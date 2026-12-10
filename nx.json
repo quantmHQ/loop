@@ -30,20 +30,6 @@
     },
     "@nx/js/node",
     {
-      "plugin": "@nx/js/typescript",
-      "include": ["apps/loop/*"],
-      "options": {
-        "typecheck": false,
-        "build": {
-          "targetName": "build",
-          "configName": "tsconfig.app.json",
-          "buildDepsName": "build-deps",
-          "watchDepsName": "watch-deps",
-          "skipBuildCheck": true
-        }
-      }
-    },
-    {
       "plugin": "@nx/oxlint",
       "options": {
         "targetName": "lint"

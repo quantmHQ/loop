@@ -5,6 +5,19 @@
   "projectType": "application",
   "tags": [],
   "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "apps/loop/dist",
+        "main": "apps/loop/src/main.ts",
+        "tsConfig": "apps/loop/tsconfig.app.json",
+        "stripLeadingPaths": true,
+        "clean": true
+      }
+    },
     "prune-lockfile": {
       "dependsOn": ["build"],
       "cache": true,
