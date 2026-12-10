@@ -35,7 +35,10 @@ describe('loops', () => {
   });
 
   it('finds a workflow step by name', () => {
-    expect(run('observe')).toContainEqual({ leap: { name: 'lab', step: 'observe' } });
+    expect(run('observe')).toContainEqual({
+      leap: { name: 'lab', step: 'observe' },
+      about: expect.any(String),
+    });
   });
 
   it('finds content outside workflows by name', () => {
@@ -51,7 +54,7 @@ describe('loops', () => {
         }
       ).structuredContent.matches;
 
-      expect(matches).toContainEqual({ leap: { path: ['references', 'glossary'] } });
+      expect(matches).toContainEqual({ leap: { path: ['references', 'glossary'] }, about: '' });
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -59,5 +62,39 @@ describe('loops', () => {
 
   it('returns an empty array on no match', () => {
     expect(run('zzzznope')).toEqual([]);
+  });
+});
+
+describe('loops descriptions', () => {
+  const root = mkdtempSync(join(tmpdir(), 'quantm-loops-'));
+
+  beforeAll(() => {
+    mkdirSync(join(root, 'references'), { recursive: true });
+    mkdirSync(join(root, 'auth'), { recursive: true });
+    writeFileSync(
+      join(root, 'references', 'alpha.md'),
+      '---\ndescription: jwt authentication\n---\n',
+    );
+    writeFileSync(join(root, 'auth', 'beta.md'), 'plain');
+  });
+
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+  const search = (text: string): Matches =>
+    (
+      loops([root])({ query: text }, ctx) as unknown as {
+        structuredContent: { matches: Matches };
+      }
+    ).structuredContent.matches;
+
+  it('finds a loop by its description and returns it', () => {
+    expect(search('jwt')).toContainEqual({
+      leap: { path: ['references', 'alpha'] },
+      about: 'jwt authentication',
+    });
+  });
+
+  it('ranks a description match above an address match', () => {
+    expect(search('auth')[0]?.leap).toEqual({ path: ['references', 'alpha'] });
   });
 });

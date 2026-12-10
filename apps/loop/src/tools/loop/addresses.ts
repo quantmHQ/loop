@@ -9,12 +9,16 @@ export const TEMPLATES = join(__dirname, '../../templates');
 export interface Address {
   segments: string[];
   leap: Leap;
+  root: string;
+  file: string;
 }
 
 export interface RootOptions {
   cwd?: string;
   home?: string;
 }
+
+const EXT = ['.qtm', '.md', '.njk'];
 
 /** Never throws — a missing path is simply absent. */
 const stat = (path: string) => {
@@ -64,21 +68,48 @@ const invert = (segments: string[]): Leap => {
   }
 };
 
-/** Skips `_`-prefixed entries and non-`.njk` files — partials compose bodies and stray files never become addressable pages. */
-const walk = (dir: string, segments: string[]): Address[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    if (e.name.startsWith('_')) return [];
+/**
+ * Skips `_`-prefixed entries and unknown extensions. One address per base name,
+ * keeping the highest-priority extension: `.qtm`, then `.md`, then `.njk`.
+ */
+const walk = (root: string, dir: string, segments: string[]): Address[] => {
+  const files = new Map<string, { name: string; rank: number }>();
+  const out: Address[] = [];
+
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name.startsWith('_')) continue;
 
     const path = join(dir, e.name);
 
-    if (stat(path)?.isDirectory()) return walk(path, [...segments, e.name]);
+    if (stat(path)?.isDirectory()) {
+      out.push(...walk(root, path, [...segments, e.name]));
+      continue;
+    }
 
-    if (!e.name.endsWith('.njk')) return [];
+    const ext = EXT.find((value) => e.name.endsWith(value));
 
-    const next = [...segments, e.name.slice(0, -4)];
+    if (ext === undefined) continue;
 
-    return [{ segments: next, leap: invert(next) }];
-  });
+    const base = e.name.slice(0, -ext.length);
+    const rank = EXT.indexOf(ext);
+    const hit = files.get(base);
+
+    if (hit === undefined || rank < hit.rank) files.set(base, { name: e.name, rank });
+  }
+
+  for (const [base, file] of files) {
+    const next = [...segments, base];
+
+    out.push({
+      segments: next,
+      leap: invert(next),
+      root,
+      file: [...segments, file.name].join('/'),
+    });
+  }
+
+  return out;
+};
 
 /** Enforces root precedence — the first root to list an address keeps it; later roots cannot shadow it. */
 export const list = (templateRoots: string[] = roots()): Address[] => {
@@ -86,7 +117,7 @@ export const list = (templateRoots: string[] = roots()): Address[] => {
   const addresses: Address[] = [];
 
   for (const root of templateRoots) {
-    for (const address of walk(root, [])) {
+    for (const address of walk(root, root, [])) {
       const key = address.segments.join('/');
 
       if (seen.has(key)) continue;

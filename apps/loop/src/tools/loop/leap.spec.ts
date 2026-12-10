@@ -74,3 +74,30 @@ describe('leap', () => {
     expect(rendered.isError).toBeUndefined();
   });
 });
+
+describe('leap formats', () => {
+  const root = mkdtempSync(join(tmpdir(), 'quantm-leap-'));
+  const tool = leap(renderer(root), [root]);
+  const read = async (input: Leap): Promise<string> =>
+    ((await tool(LEAP_SCHEMA.parse(input), ctx)) as unknown as Rendered).content[0]?.text ?? '';
+
+  beforeAll(() => {
+    mkdirSync(join(root, 'references'), { recursive: true });
+    writeFileSync(join(root, 'references', 'note.md'), '---\ndescription: meta\n---\n\nbody');
+    writeFileSync(join(root, 'references', 'ext.qtm'), 'qtm body');
+  });
+
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+  it('renders markdown and qtm', async () => {
+    expect(await read({ path: ['references', 'ext'] })).toBe('qtm body');
+    expect(await read({ path: ['references', 'note'] })).toContain('body');
+  });
+
+  it('strips frontmatter', async () => {
+    const text = await read({ path: ['references', 'note'] });
+
+    expect(text).not.toContain('description');
+    expect(text).not.toContain('---');
+  });
+});

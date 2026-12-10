@@ -1,7 +1,8 @@
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import type { Environment } from 'nunjucks';
 
-import { list, roots } from './addresses.js';
+import { meta } from '../../core/markdown.js';
+import { type Address, list, roots } from './addresses.js';
 import { LEAP_SCHEMA, PATH_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
 
 /** Leap call → file segments under `workflows/` — folder precedent: the routine's charter outranks its sibling file. */
@@ -75,6 +76,8 @@ const missing = (err: unknown): boolean =>
 /**
  * Renders one resolved template through nunjucks — bodies compose (bench `_base` inheritance), the engine owns delivery.
  *
+ * Frontmatter is metadata: it is removed from the page before delivery.
+ *
  * not_found carries `isError: true` — the flag is transport, the text prefix is the
  * semantic the tool description teaches (report and stop, never improvise).
  */
@@ -105,21 +108,22 @@ export const leap =
     const data = parsed.data;
     const candidates = 'path' in data ? [data.path] : compose(data);
     const params = 'params' in data ? data.params : undefined;
+    const all = list(templateRoots ?? roots());
+    const at = new Map(all.map((entry) => [entry.segments.join('/'), entry]));
 
     for (const segments of candidates) {
+      const hit: Address | undefined = at.get(segments.join('/'));
+
+      if (hit === undefined) continue;
+
       try {
-        return {
-          content: [
-            {
-              type: 'text',
-              text: njk.render(`${segments.join('/')}.njk`, { ...context, ...params }),
-            },
-          ],
-        };
+        const text = njk.render(hit.file, { ...context, ...params });
+
+        return { content: [{ type: 'text', text: meta(text).body }] };
       } catch (err) {
         if (!missing(err)) throw err;
 
-        console.error(`[leap] template not found: ${segments.join('/')}`, err);
+        console.error(`[leap] template not found: ${hit.file}`, err);
       }
     }
 

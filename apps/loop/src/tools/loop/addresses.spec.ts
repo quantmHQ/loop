@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { renderer } from '../../core/renderer.js';
+import { meta } from '../../core/markdown.js';
 import { TEMPLATES, list, roots } from './addresses.js';
 import { leap } from './leap.js';
 import { LEAP_SCHEMA } from './schemas.js';
@@ -41,6 +42,8 @@ describe('addresses', () => {
     expect(lab).toEqual({
       segments: ['workflows', 'lab', 'charter'],
       leap: { name: 'lab' },
+      root: TEMPLATES,
+      file: 'workflows/lab/charter.njk',
     });
   });
 
@@ -53,6 +56,8 @@ describe('addresses', () => {
     expect(classify).toEqual({
       segments: ['workflows', 'okf', 'classify', 'charter'],
       leap: { name: 'okf', routine: 'classify' },
+      root: TEMPLATES,
+      file: 'workflows/okf/classify/charter.njk',
     });
   });
 
@@ -64,6 +69,8 @@ describe('addresses', () => {
     expect(observe).toEqual({
       segments: ['workflows', 'lab', 'steps', 'observe'],
       leap: { name: 'lab', step: 'observe' },
+      root: TEMPLATES,
+      file: 'workflows/lab/steps/observe.njk',
     });
   });
 
@@ -75,12 +82,14 @@ describe('addresses', () => {
     expect(catalog).toEqual({
       segments: ['workflows', 'okf', 'classify', 'steps', 'catalog'],
       leap: { name: 'okf', routine: 'classify', step: 'catalog' },
+      root: TEMPLATES,
+      file: 'workflows/okf/classify/steps/catalog.njk',
     });
   });
 
   it('round-trips every address: its params render exactly its own template', async () => {
-    for (const { segments, leap } of all) {
-      const expected = njk.render(`${segments.join('/')}.njk`, values);
+    for (const { leap, file } of all) {
+      const expected = meta(njk.render(file, values)).body;
       const rendered = (await load(LEAP_SCHEMA.parse(leap), ctx)) as unknown as Rendered;
 
       expect(rendered.isError).toBeUndefined();
@@ -129,6 +138,8 @@ describe('roots', () => {
     expect(glossary).toEqual({
       segments: ['references', 'glossary'],
       leap: { path: ['references', 'glossary'] },
+      root: global,
+      file: 'references/glossary.njk',
     });
   });
 
@@ -140,5 +151,37 @@ describe('roots', () => {
     )) as unknown as Rendered;
 
     expect(rendered.content[0]?.text).toBe('local');
+  });
+});
+
+describe('extension priority', () => {
+  const base = mkdtempSync(join(tmpdir(), 'quantm-ext-'));
+  const one = join(base, 'one');
+  const two = join(base, 'two');
+
+  beforeAll(() => {
+    mkdirSync(join(one, 'workflows', 'demo'), { recursive: true });
+    mkdirSync(join(one, 'references'), { recursive: true });
+    mkdirSync(join(two, 'references'), { recursive: true });
+    writeFileSync(join(one, 'workflows', 'demo', 'charter.njk'), 'njk');
+    writeFileSync(join(one, 'workflows', 'demo', 'charter.md'), 'md');
+    writeFileSync(join(one, 'workflows', 'demo', 'charter.qtm'), 'qtm');
+    writeFileSync(join(one, 'references', 'note.md'), 'one');
+    writeFileSync(join(two, 'references', 'note.qtm'), 'two');
+  });
+
+  afterAll(() => rmSync(base, { recursive: true, force: true }));
+
+  it('prefers qtm, then md, then njk in one root', () => {
+    const demo = list([one]).find((a) => a.segments.join('/') === 'workflows/demo/charter');
+
+    expect(demo?.file).toBe('workflows/demo/charter.qtm');
+  });
+
+  it('prefers the first root over the extension', () => {
+    const note = list([one, two]).find((a) => a.segments.join('/') === 'references/note');
+
+    expect(note?.root).toBe(one);
+    expect(note?.file).toBe('references/note.md');
   });
 });

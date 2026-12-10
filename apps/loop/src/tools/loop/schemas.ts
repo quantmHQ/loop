@@ -35,7 +35,7 @@ export const LOOPS_SCHEMA = z.object({
 });
 
 export const LOOPS_OUTPUT_SCHEMA = z.object({
-  matches: z.array(z.object({ leap: LEAP_SCHEMA })),
+  matches: z.array(z.object({ leap: LEAP_SCHEMA, about: z.string() })),
 });
 
 export type LoopsOutput = z.infer<typeof LOOPS_OUTPUT_SCHEMA>;
