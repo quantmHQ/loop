@@ -1,14 +1,27 @@
 {
   "name": "@quantm.io/loop",
   "version": "0.0.2",
-  "description": "An agentic workflow engine for long-running workflows, served over MCP.",
+  "description": "Quantm: an agentic workflow engine for long-running workflows, served over MCP stdio.",
   "keywords": [
     "agent",
+    "agentic",
     "cli",
+    "knowledge-base",
     "mcp",
-    "workflow"
+    "model-context-protocol",
+    "okf",
+    "workflow",
+    "workflow-engine"
   ],
+  "homepage": "https://github.com/quantmHQ/loop#readme",
+  "bugs": {
+    "url": "https://github.com/quantmHQ/loop/issues"
+  },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quantmHQ/loop.git"
+  },
   "bin": {
     "loop": "./dist/main.js"
   },
