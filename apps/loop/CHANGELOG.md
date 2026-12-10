@@ -1,3 +1,13 @@
+## 0.0.4 (2026-12-10)
+
+### 🚀 Features
+
+- **loop:** read qtm, md, and njk templates with frontmatter ([002b0f3](https://github.com/quantmHQ/loop/commit/002b0f3))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.3 (2026-12-10)
 
 ### 🚀 Features
