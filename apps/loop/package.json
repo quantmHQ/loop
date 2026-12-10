@@ -1,16 +1,25 @@
 {
   "name": "@quantm.io/loop",
   "version": "0.0.1",
+  "description": "An agentic workflow engine for long-running workflows, served over MCP.",
+  "keywords": [
+    "agent",
+    "cli",
+    "mcp",
+    "workflow"
+  ],
   "license": "MIT",
   "bin": {
     "loop": "./dist/main.js"
   },
   "files": [
     "dist",
-    "!dist/*.tsbuildinfo"
+    "!dist/*.tsbuildinfo",
+    "CHANGELOG.md"
   ],
   "type": "commonjs",
   "main": "./dist/main.js",
+  "types": "./dist/main.d.ts",
   "publishConfig": {
     "access": "public"
   },

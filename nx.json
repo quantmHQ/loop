@@ -46,5 +46,22 @@
     "test": {
       "dependsOn": ["^build"]
     }
+  },
+  "release": {
+    "projects": ["@quantm.io/loop"],
+    "projectsRelationship": "independent",
+    "version": {
+      "conventionalCommits": true,
+      "fallbackCurrentVersionResolver": "disk",
+      "preVersionCommand": "pnpm nx build @quantm.io/loop"
+    },
+    "changelog": {
+      "projectChangelogs": true,
+      "automaticFromRef": true
+    },
+    "git": {
+      "commit": true,
+      "tag": true
+    }
   }
 }
