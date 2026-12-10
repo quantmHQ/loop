@@ -1,0 +1,17 @@
+{
+  "name": "@quantm.io/loop",
+  "version": "0.0.1",
+  "license": "MIT",
+  "bin": {
+    "loop": "./dist/main.js"
+  },
+  "files": [
+    "dist",
+    "!dist/*.tsbuildinfo"
+  ],
+  "main": "./dist/main.js",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {}
+}
