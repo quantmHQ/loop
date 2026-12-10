@@ -1,6 +1,6 @@
 {
   "name": "@quantm.io/loop",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "An agentic workflow engine for long-running workflows, served over MCP.",
   "keywords": [
     "agent",
