@@ -45,7 +45,7 @@ type Warn = (message: string) => void;
 
 const AGENT = join('.agents', 'quantm');
 
-const DEFAULTS: Padding = { strategy: 'serial', record: 5, doc: 2 };
+const DEFAULTS: Padding = { strategy: 'calendar', record: 2, doc: 2 };
 
 const table = (value: unknown): Raw =>
   typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Raw) : {};
@@ -132,15 +132,6 @@ const collect = (raw: Raw, file: string, base: string, home: string, warn: Warn)
   return part;
 };
 
-/** Nearest `adrs` bundle that carries a wiki, else `<root>/adrs`. */
-const nearest = (root: string, cwd: string): string => {
-  for (let dir = cwd; ; dir = dirname(dir)) {
-    if (existsSync(join(dir, 'adrs', 'wiki'))) return join(dir, 'adrs');
-
-    if (dirname(dir) === dir) return join(root, 'adrs');
-  }
-};
-
 export const resolveConfig = (options: Options = {}): Config => {
   const cwd = resolve(options.cwd ?? process.cwd());
   const home = resolve(options.home ?? homedir());
@@ -155,8 +146,8 @@ export const resolveConfig = (options: Options = {}): Config => {
 
   return {
     root,
-    okf: { path: merged.okf ?? nearest(root, cwd) },
-    adrs: { path: merged.adrs ?? join(root, 'adrs', 'src') },
+    okf: { path: merged.okf ?? join(root, '.okfs') },
+    adrs: { path: merged.adrs ?? join(root, 'docs') },
     claim: {
       source: merged.source ?? 'filesystem',
       padding: {

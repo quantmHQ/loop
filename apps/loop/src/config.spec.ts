@@ -28,23 +28,12 @@ describe('resolveConfig', () => {
     const config = resolveConfig({ cwd, home, warn: () => {} });
 
     expect(config.root).toBe(cwd);
-    expect(config.adrs.path).toBe(join(cwd, 'adrs', 'src'));
-    expect(config.okf.path).toBe(join(cwd, 'adrs'));
+    expect(config.adrs.path).toBe(join(cwd, 'docs'));
+    expect(config.okf.path).toBe(join(cwd, '.okfs'));
     expect(config.claim).toEqual({
       source: 'filesystem',
-      padding: { strategy: 'serial', record: 5, doc: 2 },
+      padding: { strategy: 'calendar', record: 2, doc: 2 },
     });
-  });
-
-  it('finds the nearest adrs bundle for the okf default', () => {
-    const cwd = fresh('bundle/nested');
-    const home = fresh('bundle-home');
-
-    mkdirSync(join(base, 'bundle', 'adrs', 'wiki'), { recursive: true });
-
-    expect(resolveConfig({ cwd, home, warn: () => {} }).okf.path).toBe(
-      join(base, 'bundle', 'adrs'),
-    );
   });
 
   it('reads the project file and resolves paths from the project root', () => {
@@ -120,7 +109,7 @@ describe('resolveConfig', () => {
 
     const config = resolveConfig({ cwd, home, warn: (m) => warned.push(m) });
 
-    expect(config.claim.padding).toEqual({ strategy: 'serial', record: 5, doc: 2 });
+    expect(config.claim.padding).toEqual({ strategy: 'calendar', record: 2, doc: 2 });
     expect(warned).toHaveLength(2);
   });
 
