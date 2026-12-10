@@ -7,6 +7,8 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 
 import { loadConfig, paths } from './config.js';
 import { renderer } from './core/renderer.js';
+import { type Command, USAGE, parse } from './install/args.js';
+import { run, spot } from './install/run.js';
 import { DOCS_SCHEMA, docs } from './tools/docs/docs.js';
 import { roots } from './tools/loop/addresses.js';
 import { leap } from './tools/loop/leap.js';
@@ -14,10 +16,9 @@ import { loops } from './tools/loop/loops.js';
 import { LEAP_SCHEMA, LOOPS_OUTPUT_SCHEMA, LOOPS_SCHEMA } from './tools/loop/schemas.js';
 import { OKFS_SCHEMA, okfs } from './tools/okf/okfs.js';
 
-const templates = roots();
-const config = loadConfig();
-
 const create = async () => {
+  const templates = roots();
+  const config = loadConfig();
   const skills = await loadSkills(join(__dirname, 'skills'));
   const nunjucks = renderer(templates);
   const server = new McpServer(
@@ -72,4 +73,24 @@ const create = async () => {
   return server;
 };
 
-void serveStdio(create);
+const boot = async (): Promise<void> => {
+  let cmd: Command;
+
+  try {
+    cmd = parse(process.argv.slice(2));
+  } catch (err) {
+    console.error((err as Error).message);
+    console.error(USAGE);
+    process.exitCode = 1;
+    return;
+  }
+
+  if (cmd.kind === 'install') {
+    process.exitCode = await run(cmd, spot());
+    return;
+  }
+
+  await serveStdio(create);
+};
+
+void boot();
