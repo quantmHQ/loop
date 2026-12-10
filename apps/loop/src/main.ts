@@ -7,6 +7,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 
 import { loadConfig, paths } from './config.js';
 import { renderer } from './core/renderer.js';
+import { DOCS_SCHEMA, docs } from './tools/docs/docs.js';
 import { roots } from './tools/loop/addresses.js';
 import { leap } from './tools/loop/leap.js';
 import { loops } from './tools/loop/loops.js';
@@ -55,6 +56,15 @@ const create = async () => {
       inputSchema: OKFS_SCHEMA,
     },
     okfs,
+  );
+
+  server.registerTool(
+    'docs',
+    {
+      description: 'Records tools.',
+      inputSchema: DOCS_SCHEMA,
+    },
+    docs,
   );
 
   skills.attach(server);
