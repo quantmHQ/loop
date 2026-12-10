@@ -1,0 +1,5 @@
+Merge every contract from the compile stage — the first fan-out, the removed routing, the discovery routing:
+
+- Domain deltas: dedupe by `path`; on conflict, last-write-wins per field and `adrs` unions; `delete` set-unions; a path both upserted and deleted → delete wins; the `discovered` key is routing-only and ignored here.
+- Concept deltas stay flat — merge by `slug` under the same conflict rules.
+- Stitch the domain entries into a tree by `parent`.

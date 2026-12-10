@@ -1,0 +1,57 @@
+import { SHOW_SCHEMA, show } from './show.js';
+
+const ctx = {} as Parameters<typeof show>[1];
+
+interface Shown {
+  content: { text: string }[];
+  isError?: boolean;
+}
+
+const run = (input: { page: string; section?: string; full?: boolean }): Shown =>
+  show(input, ctx) as unknown as Shown;
+
+const text = (input: { page: string; section?: string; full?: boolean }): string =>
+  run(input).content[0]?.text ?? '';
+
+describe('show', () => {
+  it('resolves a folder to its index page', () => {
+    expect(text({ page: 'wiki/domains/auth' }).split('\n')[0]).toContain('wiki/domains/auth/index');
+  });
+
+  it('returns an outline, not the body', () => {
+    const found = text({ page: 'wiki/domains/auth' });
+
+    expect(found).toContain('Sections');
+    expect(found).toContain('Subsystems');
+    expect(found).not.toContain('## Problem');
+  });
+
+  it('returns one section verbatim', () => {
+    const found = text({ page: 'wiki/domains/grading-engine/booklet', section: 'Anti-patterns' });
+
+    expect(found.startsWith('## Anti-patterns')).toBe(true);
+    expect(found).not.toContain('## Problem');
+  });
+
+  it('returns the whole body only with full', () => {
+    const page = 'wiki/domains/auth/jwt-authentication';
+    const outline = text({ page });
+    const full = text({ page, full: true });
+
+    expect(outline.length).toBeLessThan(full.length);
+    expect(full).toContain('## Problem');
+  });
+
+  it('reports an unknown page as not_found', () => {
+    const found = run({ page: 'wiki/domains/nope' });
+
+    expect(found.isError).toBe(true);
+    expect(found.content[0]?.text).toBe('not_found: wiki/domains/nope');
+  });
+
+  it('rejects section and full together', () => {
+    expect(() =>
+      SHOW_SCHEMA.parse({ page: 'wiki/domains/auth', section: 'Problem', full: true }),
+    ).toThrow();
+  });
+});

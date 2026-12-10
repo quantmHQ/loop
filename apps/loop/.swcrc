@@ -18,5 +18,12 @@
     "type": "commonjs"
   },
   "sourceMaps": true,
-  "exclude": ["jest.config.[ct]s", ".*\\.spec.tsx?$", ".*\\.test.tsx?$", ".*.js$"]
+  "exclude": [
+    "jest.config.[ct]s",
+    ".*\\.spec.tsx?$",
+    ".*\\.test.tsx?$",
+    ".*\\.njk$",
+    ".*\\.md$",
+    ".*.js$"
+  ]
 }

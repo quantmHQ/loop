@@ -1,3 +1,63 @@
-#!/usr/bin/env node
-// @nx-target-name: serve
-console.log('Hello World');
+// src/main.ts
+import { join } from 'node:path';
+
+import { McpServer } from '@modelcontextprotocol/server';
+import { loadSkills } from '@modelcontextprotocol/server/ext/skills/node';
+import { serveStdio } from '@modelcontextprotocol/server/stdio';
+
+import { renderer } from './core/renderer.js';
+import { roots } from './tools/loop/addresses.js';
+import { leap } from './tools/loop/leap.js';
+import { loops } from './tools/loop/loops.js';
+import { LEAP_SCHEMA, LOOPS_OUTPUT_SCHEMA, LOOPS_SCHEMA } from './tools/loop/schemas.js';
+import { OKFS_SCHEMA, okfs } from './tools/okf/okfs.js';
+
+const templates = roots();
+
+const create = async () => {
+  const skills = await loadSkills(join(__dirname, 'skills'));
+  const nunjucks = renderer(templates);
+  const server = new McpServer(
+    {
+      name: 'quantm',
+      version: 'technical-preview',
+      description: 'An agentic workflow engine for long running workflows.',
+    },
+    { capabilities: { tools: {} } },
+  );
+
+  server.registerTool(
+    'leap',
+    {
+      description:
+        'Leap to one page of a loop only when ready to work it (after independent work per your charter, or on entering the step) — reading ahead biases the work. Never read template files or run commands to discover pages. not_found means the page is not authored: report and stop; never improvise.',
+      inputSchema: LEAP_SCHEMA,
+    },
+    leap(nunjucks),
+  );
+
+  server.registerTool(
+    'loops',
+    {
+      description: 'Find a loop by name. Returns call objects; pass a match to `leap` verbatim.',
+      inputSchema: LOOPS_SCHEMA,
+      outputSchema: LOOPS_OUTPUT_SCHEMA,
+    },
+    loops(),
+  );
+
+  server.registerTool(
+    'okfs',
+    {
+      description: 'Knowledge graph tools.',
+      inputSchema: OKFS_SCHEMA,
+    },
+    okfs,
+  );
+
+  skills.attach(server);
+
+  return server;
+};
+
+void serveStdio(create);

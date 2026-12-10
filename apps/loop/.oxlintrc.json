@@ -1,4 +1,8 @@
 {
   "extends": ["../../.oxlintrc.json"],
-  "plugins": ["jest"]
+  "plugins": ["jest"],
+  "rules": {
+    "jest/no-conditional-expect": "off",
+    "jest/require-to-throw-message": "off"
+  }
 }
