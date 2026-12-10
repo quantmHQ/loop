@@ -2,7 +2,7 @@ Spawn one specialist per reroute flag in the specialist reports — never read a
 
 A flag is `{ "target": "<slug>", "from": "<source page>", "content": "<what belongs there>" }`. Group the flags by `target`; a target with no flag is never spawned.
 
-Resolve each target against `adrs/index.md`:
+Resolve each target against `{{ okf }}/index.md`:
 
 - a slug under `## Concepts` → spawn the concepts workflow
 - a slug under a domain heading → spawn the domains workflow, with the target leaf path
@@ -11,6 +11,6 @@ Commission: `concepts on <folder>` or `domains on <folder>`, carrying the target
 
 Parallel across distinct parents; sequential within a shared parent. Same validation as the first fan-out — an invalid or missing Index Delta fails fast.
 
-Fold `adrs/removed.md` in: when it exists, read its `## [source-slug] → [target-slug]` headings, treat each as a flag, then delete the file.
+Fold `{{ okf }}/removed.md` in: when it exists, read its `## [source-slug] → [target-slug]` headings, treat each as a flag, then delete the file.
 
 Each flag lands in exactly one target or is reported as unresolved — never dropped.

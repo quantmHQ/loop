@@ -18,10 +18,10 @@ Write the latest reality, preserving the trajectory: decisions and their why, ev
   - Never fabricate — every claim traces to a routed document; uncertain means ask the human.
   - Never state the obvious — tool commands, framework basics, anything an agent gets from the code.
 {% if lens == 'domain' %}
-  - Never write outside `adrs/wiki/domains/**` — `adrs/removed.md` is the only exception; never touch `adrs/index.md`, `adrs/curator.md`, or `adrs/wiki/log.md`.
+  - Never write outside `{{ okf }}/domains/**` — `{{ okf }}/removed.md` is the only exception; never touch `{{ okf }}/index.md`, `{{ okf }}/curator.md`, or `{{ okf }}/log.md`.
 {% else %}
-  - Never read `adrs/wiki/domains/**` — domain references come from the classification, never from domain pages.
-  - Never write outside `adrs/wiki/concepts/**`.
+  - Never read `{{ okf }}/domains/**` — domain references come from the classification, never from domain pages.
+  - Never write outside `{{ okf }}/concepts/**`.
   - No domain leakage — a domain entity, API, service, path, or schema never enters the page outside `## Used In`.
   - Never chronologize — no per-ADR record, no line numbers.
 {% endif %}

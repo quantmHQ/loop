@@ -1,0 +1,115 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { type Config, type Padding } from '../../config.js';
+import { NEXT_SCHEMA, allocate } from './next.js';
+
+const base = mkdtempSync(join(tmpdir(), 'quantm-next-'));
+
+const fresh = (name: string, files: string[] = []): string => {
+  const dir = join(base, name);
+
+  mkdirSync(dir, { recursive: true });
+
+  for (const file of files) writeFileSync(join(dir, file), '');
+
+  return dir;
+};
+
+const config = (path: string, padding: Partial<Padding> = {}): Config => ({
+  root: path,
+  okf: { path: join(path, '.okfs') },
+  adrs: { path },
+  claim: {
+    source: 'filesystem',
+    padding: { strategy: 'serial', record: 5, doc: 2, ...padding },
+  },
+});
+
+const name = (result: Awaited<ReturnType<typeof allocate>>): string => {
+  expect(result.isError).toBeUndefined();
+
+  return result.structuredContent?.name ?? '';
+};
+
+afterEach(() => jest.useRealTimers());
+
+afterAll(() => rmSync(base, { recursive: true, force: true }));
+
+describe('next', () => {
+  it('allocates a serial record with the record width', async () => {
+    const root = fresh('serial', ['00001-alpha', '00002-beta', '2.claim']);
+
+    expect(name(await allocate({ name: 'auth-redesign' }, config(root)))).toBe(
+      '00003-auth-redesign',
+    );
+  });
+
+  it('allocates a calendar record with the record width', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) });
+
+    const root = fresh('calendar', ['20261210-01-alpha', '20261210-02-beta', '20251231-09-old']);
+    const result = await allocate(
+      { name: 'auth-redesign' },
+      config(root, { strategy: 'calendar', record: 2 }),
+    );
+
+    expect(name(result)).toBe('20261210-03-auth-redesign');
+  });
+
+  it('allocates a document inside a record with the doc width', async () => {
+    const root = fresh('document');
+
+    fresh('document/00001-alpha', ['01-discovery.md', '02-plan.md']);
+
+    expect(
+      name(await allocate({ record: '00001-alpha', name: 'rollout-notes' }, config(root))),
+    ).toBe('03-rollout-notes');
+  });
+
+  it('counts a legacy claim file', async () => {
+    const root = fresh('legacy', ['3.claim']);
+
+    expect(name(await allocate({ name: 'demo' }, config(root)))).toBe('00004-demo');
+  });
+
+  it('uses the configured records root', async () => {
+    const root = fresh('custom', ['00001-alpha']);
+
+    expect(name(await allocate({ name: 'demo' }, config(root)))).toBe('00002-demo');
+  });
+
+  it('reports a missing record', async () => {
+    const root = fresh('missing');
+    const result = await allocate({ record: '00009-nope', name: 'demo' }, config(root));
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toContain('not_found');
+    expect(result.content[0]?.text).toContain('00009-nope');
+  });
+
+  it('never truncates a sequence wider than the width', async () => {
+    const root = fresh('wide', ['00009-alpha']);
+
+    expect(name(await allocate({ name: 'demo' }, config(root, { record: 1 })))).toBe('10-demo');
+  });
+
+  it('does not repeat a name across calls', async () => {
+    const root = fresh('repeat');
+    const first = name(await allocate({ name: 'demo' }, config(root)));
+    const second = name(await allocate({ name: 'demo' }, config(root)));
+
+    expect(first).not.toBe(second);
+  });
+
+  it('rejects a bad name', () => {
+    expect(() => NEXT_SCHEMA.parse({ name: 'Auth' })).toThrow();
+    expect(() => NEXT_SCHEMA.parse({ name: '../x' })).toThrow();
+  });
+
+  it('rejects a record with a separator', () => {
+    expect(() => NEXT_SCHEMA.parse({ record: 'a/b', name: 'demo' })).toThrow();
+    expect(() => NEXT_SCHEMA.parse({ record: '..', name: 'demo' })).toThrow();
+  });
+});

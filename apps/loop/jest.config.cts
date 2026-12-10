@@ -15,7 +15,7 @@ module.exports = {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  // The okf specs assert the rexun repo's `adrs/` corpus, which this package does not carry.
-  testPathIgnorePatterns: ['/tools/okf/'],
+  // The okf specs assert the rexun repo's ADR corpus, which this package does not carry.
+  testPathIgnorePatterns: ['/tools/okf/(show|search|okfs|log)\\.spec\\.ts$'],
   coverageDirectory: 'test-output/jest/coverage',
 };

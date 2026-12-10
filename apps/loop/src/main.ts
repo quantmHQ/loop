@@ -5,6 +5,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { loadSkills } from '@modelcontextprotocol/server/ext/skills/node';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 
+import { loadConfig, paths } from './config.js';
 import { renderer } from './core/renderer.js';
 import { roots } from './tools/loop/addresses.js';
 import { leap } from './tools/loop/leap.js';
@@ -13,6 +14,7 @@ import { LEAP_SCHEMA, LOOPS_OUTPUT_SCHEMA, LOOPS_SCHEMA } from './tools/loop/sch
 import { OKFS_SCHEMA, okfs } from './tools/okf/okfs.js';
 
 const templates = roots();
+const config = loadConfig();
 
 const create = async () => {
   const skills = await loadSkills(join(__dirname, 'skills'));
@@ -33,7 +35,7 @@ const create = async () => {
         'Leap to one page of a loop only when ready to work it (after independent work per your charter, or on entering the step) — reading ahead biases the work. Never read template files or run commands to discover pages. not_found means the page is not authored: report and stop; never improvise.',
       inputSchema: LEAP_SCHEMA,
     },
-    leap(nunjucks),
+    leap(nunjucks, undefined, paths(config)),
   );
 
   server.registerTool(

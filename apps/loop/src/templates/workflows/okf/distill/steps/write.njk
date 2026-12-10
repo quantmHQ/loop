@@ -35,7 +35,7 @@ Folder routing: route every content item to its best-fit leaf (traverse sub-doma
 
 Walk ancestors, creating missing hubs as thin shells. Promotion is autonomous: a content page covering ≥3 subsystems AND exceeding 150 lines → folder + thin hub, child subsystem pages, parent catalog link → `<slug>/index.md`, original deleted; recurses. Re-render every hub in the touched subtree as a thin shell — stray content redistributed to its best-fit leaf; catalogs reconcile against disk.
 {% elseif lens == 'concept' %}
-Land the filtered drafts at `adrs/wiki/concepts/<slug>.md`.
+Land the filtered drafts at `{{ okf }}/concepts/<slug>.md`.
 
 Used In: a domain already listed → append the linked ADR to its parenthetical; a new domain from the classification → add `- [domain](../domains/<domain>.md) ([ADR-XXXXX](…))`. Evolution: upsert the row (Date | ADR | Key Decision | Change — two sentences). Pattern Description stays net-state present tense.
 {% else %}

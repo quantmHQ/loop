@@ -8,7 +8,8 @@ import { leap } from './leap.js';
 import { LEAP_SCHEMA, type Leap } from './schemas.js';
 
 const njk = renderer(TEMPLATES);
-const load = leap(njk, [TEMPLATES]);
+const values = { adrs: 'adrs/src', okf: 'adrs' };
+const load = leap(njk, [TEMPLATES], values);
 const ctx = {} as Parameters<typeof load>[1];
 
 interface Rendered {

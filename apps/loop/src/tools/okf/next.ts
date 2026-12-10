@@ -1,23 +1,60 @@
-import { readdir, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { readdir, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { type Config, loadConfig } from '../../config.js';
+
+const SLUG = /^[a-z][a-z0-9-]*$/;
+const RECORD = /^[a-z0-9][a-z0-9-]*$/;
+
 export const NEXT_SCHEMA = z.object({
-  folder: z
+  record: z
     .string()
     .trim()
-    .min(1)
-    .describe('adrs/src for a new ADR folder, or an existing ADR folder for its next document'),
-  slug: z.string().trim().min(1).describe('Label recorded with the claim'),
+    .regex(RECORD, 'record must be a record name')
+    .optional()
+    .describe('A record name returned by an earlier call. Omit it to allocate a new record.'),
+  name: z
+    .string()
+    .trim()
+    .regex(SLUG, 'name must be lowercase letters, digits, and dashes')
+    .describe('Short label for the new record or document.'),
 });
 
 export const NEXT_OUTPUT_SCHEMA = z.object({
-  claim: z.string().describe('Document Number. You must left pad as per the requirements.'),
+  name: z.string().describe('The allocated name. Use it verbatim.'),
 });
 
-/** Folder entries, empty when the folder does not exist yet. */
+interface Result {
+  [key: string]: unknown;
+  content: { type: 'text'; text: string }[];
+  structuredContent?: { name: string };
+  isError?: boolean;
+}
+
+const success = (name: string): Result => ({
+  content: [{ type: 'text', text: name }],
+  structuredContent: { name },
+});
+
+const failure = (text: string): Result => ({ content: [{ type: 'text', text }], isError: true });
+
+const pad = (n: number, width: number): string => String(n).padStart(width, '0');
+
+/** Local date, not UTC. */
+const day = (d = new Date()): string =>
+  `${d.getFullYear()}${pad(d.getMonth() + 1, 2)}${pad(d.getDate(), 2)}`;
+
+const isDir = async (dir: string): Promise<boolean> => {
+  try {
+    return (await stat(dir)).isDirectory();
+  } catch {
+    return false;
+  }
+};
+
 const entries = async (dir: string): Promise<string[]> => {
   try {
     return await readdir(dir);
@@ -26,35 +63,86 @@ const entries = async (dir: string): Promise<string[]> => {
   }
 };
 
-/** Highest number already on disk — docs, folders and claims all parse. */
-const disk = async (dir: string): Promise<number> =>
-  (await entries(dir)).reduce((n, f) => Math.max(n, Number.parseInt(f, 10) || 0), 0);
+const CALENDAR = /^(\d{8})-(\d+)-/;
+const SERIAL = /^(\d+)(?:-|\.)/;
 
-const take = async (folder: string, slug: string): Promise<number> => {
-  const ns = resolve(process.cwd(), folder);
-  let n = (await disk(ns)) + 1;
+/** Highest record sequence for the day. A calendar-shaped name never counts as serial. */
+const recordMax = (files: string[], strategy: 'serial' | 'calendar', date: string): number =>
+  files.reduce((max, file) => {
+    const calendar = CALENDAR.exec(file);
 
-  for (let i = 0; i < 1000; i += 1) {
+    if (strategy === 'calendar') {
+      return calendar?.[1] === date ? Math.max(max, Number(calendar[2])) : max;
+    }
+
+    if (calendar !== null) return max;
+
+    const serial = SERIAL.exec(file);
+
+    return serial?.[1] === undefined ? max : Math.max(max, Number(serial[1]));
+  }, 0);
+
+/** Highest document sequence. Legacy `3.claim` files count. */
+const docMax = (files: string[]): number =>
+  files.reduce((max, file) => {
+    const serial = SERIAL.exec(file);
+
+    return serial?.[1] === undefined ? max : Math.max(max, Number(serial[1]));
+  }, 0);
+
+/** The claim file is the lock: `wx` lets one process win a sequence. */
+const take = async (
+  dir: string,
+  start: number,
+  key: (n: number) => string,
+  form: (n: number) => string,
+): Promise<string> => {
+  for (let n = start; n < start + 1000; n += 1) {
     try {
-      // `wx` — atomic across processes; only one creator ever wins a number.
-      await writeFile(join(ns, `${n}.claim`), slug, { flag: 'wx' });
+      await writeFile(join(dir, `${key(n)}.claim`), '', { flag: 'wx' });
 
-      return n;
+      return form(n);
     } catch (err) {
       if ((err as { code?: string }).code !== 'EEXIST') throw err;
-
-      n += 1;
     }
   }
 
-  throw new Error(`next: no free number in ${ns}`);
+  throw new Error(`next: no free name in ${dir}`);
 };
 
-export const next: ToolCallback<typeof NEXT_SCHEMA> = async ({ folder, slug }) => {
-  const claim = String(await take(folder, slug));
+export const allocate = async (
+  input: z.infer<typeof NEXT_SCHEMA>,
+  config: Config,
+): Promise<Result> => {
+  const dir = input.record === undefined ? config.adrs.path : join(config.adrs.path, input.record);
 
-  return {
-    content: [{ type: 'text', text: claim }],
-    structuredContent: { claim } satisfies z.infer<typeof NEXT_OUTPUT_SCHEMA>,
-  };
+  if (!(await isDir(dir))) return failure(`not_found: ${dir}`);
+
+  const files = await entries(dir);
+  const { strategy, record, doc } = config.claim.padding;
+
+  if (input.record === undefined) {
+    const date = day();
+    const key = (n: number): string =>
+      strategy === 'calendar' ? `${date}-${pad(n, record)}` : pad(n, record);
+    const name = await take(
+      dir,
+      recordMax(files, strategy, date) + 1,
+      key,
+      (n) => `${key(n)}-${input.name}`,
+    );
+
+    return success(name);
+  }
+
+  const name = await take(
+    dir,
+    docMax(files) + 1,
+    (n) => pad(n, doc),
+    (n) => `${pad(n, doc)}-${input.name}`,
+  );
+
+  return success(name);
 };
+
+export const next: ToolCallback<typeof NEXT_SCHEMA> = (input) => allocate(input, loadConfig());

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { resolve as absolute, dirname, join, relative } from 'node:path';
+import { resolve as absolute, basename, dirname, join, relative } from 'node:path';
 
+import { loadConfig } from '../../config.js';
 import { type Doc, ranker } from './ranker.js';
 
 export interface Section {
@@ -98,7 +99,19 @@ const split = (body: string): Section[] => {
   return out;
 };
 
-/** Wiki-internal links become page ids, links into `src/NNNNN-` become cited ADRs. */
+/** A link into the records root names a record: the first segment under it, claim-shaped. */
+const record = (rel: string): string | undefined => {
+  const config = loadConfig();
+  const prefix = relative(config.okf.path, config.adrs.path);
+
+  if (prefix === '' || !rel.startsWith(`${prefix}/`)) return undefined;
+
+  const first = rel.slice(prefix.length + 1).split('/')[0];
+
+  return first !== undefined && /^\d+(?:-\d+)?-/.test(first) ? first : undefined;
+};
+
+/** Bundle-internal links become page ids, links into the records root become cited ADRs. */
 const links = (body: string, path: string, root: string): { to: string[]; adrs: string[] } => {
   const to = new Set<string>();
   const adrs = new Set<string>();
@@ -110,14 +123,14 @@ const links = (body: string, path: string, root: string): { to: string[]; adrs: 
 
     const rel = relative(root, absolute(dirname(path), target));
 
-    if (rel.startsWith('wiki/')) {
+    if (!rel.startsWith('..')) {
       to.add(rel.replace(/\.md$/, ''));
       continue;
     }
 
-    const adr = /(?:^|\/)src\/(\d{5}-[^/]+)\//.exec(rel);
+    const adr = record(rel) ?? /(?:^|\/)src\/(\d{5}-[^/]+)\//.exec(rel)?.[1];
 
-    if (adr?.[1] !== undefined) adrs.add(adr[1]);
+    if (adr !== undefined) adrs.add(adr);
   }
 
   return { to: [...to], adrs: [...adrs] };
@@ -183,7 +196,7 @@ const specs = (root: string): Map<string, string> => {
   if (!existsSync(file)) return out;
 
   for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const match = /^- \[([^\]]+)\]\(wiki\/specs\/[^)]+\) — (.*)$/.exec(line);
+    const match = /^- \[([^\]]+)\]\((?:[^)]*\/)?specs\/[^)]+\)\s+[—-]\s+(.*)$/.exec(line);
 
     if (match?.[1] !== undefined && match[2] !== undefined) out.set(match[1], match[2].trim());
   }
@@ -191,40 +204,33 @@ const specs = (root: string): Map<string, string> => {
   return out;
 };
 
-/** Walks up from the working directory to the `adrs/` bundle — the bundle is located, never configured. */
-const find = (): string => {
-  let dir = process.cwd();
-
-  for (;;) {
-    if (existsSync(join(dir, 'adrs/wiki'))) return join(dir, 'adrs');
-
-    const up = dirname(dir);
-
-    if (up === dir) throw new Error(`adr bundle not found from ${process.cwd()}`);
-
-    dir = up;
-  }
-};
+/** The configured OKF bundle root; the walk-up default lives in config. */
+const find = (): string => loadConfig().okf.path;
 
 let cache: { stamp: string; idx: Index } | undefined;
 
 const stamp = (root: string): string => {
-  const files = [join(root, 'index.md'), ...walk(join(root, 'wiki'))];
+  const files = [join(root, 'index.md'), ...walk(root)].filter((file) => existsSync(file));
 
   return files.map((f) => `${f}:${statSync(f).mtimeMs}`).join('|');
 };
 
-/** Excludes log.md from pages — it is the log tool's data, carried as Index.log. */
+/** OKF reserved names: index is the catalog, log is the log tool's data. A file without `type` is not a concept. */
+const RESERVED = new Set(['index.md', 'log.md']);
+
 const build = (root: string): Index => {
-  const log = join(root, 'wiki/log.md');
-  const pages = walk(join(root, 'wiki'))
-    .filter((file) => file !== log)
-    .map((file) => page(file, root));
+  const log = join(root, 'log.md');
+  const pages = walk(root)
+    .filter((file) => !RESERVED.has(basename(file)))
+    .map((file) => page(file, root))
+    .filter((p) => p.kind !== '');
   const desc = specs(root);
 
-  for (const p of pages)
-    if (p.kind === 'Spec' && p.desc === '')
-      p.desc = desc.get(p.id.replace('wiki/specs/', '')) ?? '';
+  for (const p of pages) {
+    const slug = /(?:^|\/)specs\/(.+)$/.exec(p.id)?.[1];
+
+    if (p.kind === 'Spec' && p.desc === '' && slug !== undefined) p.desc = desc.get(slug) ?? '';
+  }
 
   return {
     root,
@@ -237,11 +243,14 @@ const build = (root: string): Index => {
 
 /**
  * Loads the index, rebuilding when any probed file moved — a compile can rewrite
- * the wiki while a session is live. The mtime sweep runs on every load; it costs
+ * the bundle while a session is live. The mtime sweep runs on every load; it costs
  * far less than the reparse it guards.
  */
 const load = (): Index => {
   const root = find();
+
+  if (!existsSync(root)) throw new Error(`okf bundle not found: ${root}`);
+
   const now = `${root}|${stamp(root)}`;
 
   if (cache?.stamp !== now) cache = { stamp: now, idx: build(root) };
@@ -271,7 +280,8 @@ const covers = (ref: Ref, path: string): boolean => {
   return a === b || b.startsWith(`${a}/`) || a.startsWith(`${b}/`);
 };
 
-/** Probes a reference from the repo root — the index root is `adrs/`, one level below. */
-const exists = (idx: Index, path: string): boolean => existsSync(absolute(idx.root, '..', path));
+/** Probes a reference from the project root. */
+const exists = (_idx: Index, path: string): boolean =>
+  existsSync(absolute(loadConfig().root, path));
 
 export const idx = { load, resolve, covers, exists };

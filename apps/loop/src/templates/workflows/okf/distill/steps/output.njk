@@ -7,7 +7,7 @@ Report — outcome: pages compiled. Blockers: unresolved audit failures, open qu
 ```json
 {
   "domains": {
-    "upsert": [{ "path": "<root>/<child>", "parent": "<root>", "kind": "root | subdomain | subsystem", "slug": "<slug>", "link": "wiki/domains/<path>.md | /index.md", "summary": "one-line from frontmatter description", "not_about": "donts from frontmatter", "adrs": ["00001"] }],
+    "upsert": [{ "path": "<root>/<child>", "parent": "<root>", "kind": "root | subdomain | subsystem", "slug": "<slug>", "link": "domains/<path>.md | /index.md", "summary": "one-line from frontmatter description", "not_about": "donts from frontmatter", "adrs": ["00001"] }],
     "delete": ["<full path>"]
   },
   "concepts": { "upsert": [], "delete": [] },
@@ -21,7 +21,7 @@ One upsert entry per touched node — the target leaf and any created or updated
 {
   "domains": { "upsert": [], "delete": [] },
   "concepts": {
-    "upsert": [{ "slug": "<slug>", "page_link": "wiki/concepts/<slug>.md", "summary": "one-line from frontmatter description", "not_about": "donts from frontmatter", "used_in": ["wiki/domains/<domain>.md"] }],
+    "upsert": [{ "slug": "<slug>", "page_link": "concepts/<slug>.md", "summary": "one-line from frontmatter description", "not_about": "donts from frontmatter", "used_in": ["domains/<domain>.md"] }],
     "delete": ["<slug>"]
   }
 }

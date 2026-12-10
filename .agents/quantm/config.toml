@@ -1,0 +1,13 @@
+[okf]
+path = ".okfs"
+
+[adrs]
+path = "docs"
+
+[adrs.claim]
+source = "filesystem"
+
+[adrs.claim.filesystem.padding]
+strategy = "calendar"
+record = 2
+doc = 2

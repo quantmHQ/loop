@@ -8,7 +8,8 @@ import { leap } from './leap.js';
 import { LEAP_SCHEMA } from './schemas.js';
 
 const njk = renderer(TEMPLATES);
-const load = leap(njk);
+const values = { adrs: 'adrs/src', okf: 'adrs' };
+const load = leap(njk, undefined, values);
 const ctx = {} as Parameters<typeof load>[1];
 
 interface Rendered {
@@ -79,7 +80,7 @@ describe('addresses', () => {
 
   it('round-trips every address: its params render exactly its own template', async () => {
     for (const { segments, leap } of all) {
-      const expected = njk.render(`${segments.join('/')}.njk`);
+      const expected = njk.render(`${segments.join('/')}.njk`, values);
       const rendered = (await load(LEAP_SCHEMA.parse(leap), ctx)) as unknown as Rendered;
 
       expect(rendered.isError).toBeUndefined();

@@ -2,8 +2,8 @@ Per spec action in your commission:
 
 1. Read `{adr-folder}/{file}`.
 2. Canonical slug: strip the leading numeric prefix from the H1 (`04 — Taxonomy & Scoring Contract` → `Taxonomy & Scoring Contract`), then kebab-case. Author-side numbering drifts across ADRs; the title is the stable identity — never the filename.
-3. Resolve the action: `new` or `revision` executes as classified; `ambiguous` resolves by content against `## Specs` in `adrs/index.md` — the summary is the signal, not the slug; still unclear → ask the human.
-4. Write `adrs/wiki/specs/<canonical-slug>.md` — frontmatter injected, body and original H1 verbatim:
+3. Resolve the action: `new` or `revision` executes as classified; `ambiguous` resolves by content against `## Specs` in `{{ okf }}/index.md` — the summary is the signal, not the slug; still unclear → ask the human.
+4. Write `{{ okf }}/specs/<canonical-slug>.md` — frontmatter injected, body and original H1 verbatim:
 
 ```yaml
 ---

@@ -79,7 +79,11 @@ const missing = (err: unknown): boolean =>
  * semantic the tool description teaches (report and stop, never improvise).
  */
 export const leap =
-  (njk: Environment, templateRoots?: string[]): ToolCallback<typeof LEAP_SCHEMA> =>
+  (
+    njk: Environment,
+    templateRoots?: string[],
+    context: Record<string, unknown> = {},
+  ): ToolCallback<typeof LEAP_SCHEMA> =>
   (input) => {
     const parsed =
       'path' in input ? PATH_SCHEMA.safeParse(input) : WORKFLOW_SCHEMA.safeParse(input);
@@ -105,7 +109,12 @@ export const leap =
     for (const segments of candidates) {
       try {
         return {
-          content: [{ type: 'text', text: njk.render(`${segments.join('/')}.njk`, { ...params }) }],
+          content: [
+            {
+              type: 'text',
+              text: njk.render(`${segments.join('/')}.njk`, { ...context, ...params }),
+            },
+          ],
         };
       } catch (err) {
         if (!missing(err)) throw err;

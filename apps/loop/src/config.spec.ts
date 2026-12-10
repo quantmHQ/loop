@@ -1,0 +1,148 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { resolveConfig } from './config.js';
+
+const base = mkdtempSync(join(tmpdir(), 'quantm-config-'));
+
+const fresh = (name: string): string => {
+  const dir = join(base, name);
+
+  mkdirSync(dir, { recursive: true });
+
+  return dir;
+};
+
+const write = (root: string, toml: string): void => {
+  mkdirSync(join(root, '.agents', 'quantm'), { recursive: true });
+  writeFileSync(join(root, '.agents', 'quantm', 'config.toml'), toml);
+};
+
+afterAll(() => rmSync(base, { recursive: true, force: true }));
+
+describe('resolveConfig', () => {
+  it('uses the defaults when no file exists', () => {
+    const cwd = fresh('empty');
+    const home = fresh('empty-home');
+    const config = resolveConfig({ cwd, home, warn: () => {} });
+
+    expect(config.root).toBe(cwd);
+    expect(config.adrs.path).toBe(join(cwd, 'adrs', 'src'));
+    expect(config.okf.path).toBe(join(cwd, 'adrs'));
+    expect(config.claim).toEqual({
+      source: 'filesystem',
+      padding: { strategy: 'serial', record: 5, doc: 2 },
+    });
+  });
+
+  it('finds the nearest adrs bundle for the okf default', () => {
+    const cwd = fresh('bundle/nested');
+    const home = fresh('bundle-home');
+
+    mkdirSync(join(base, 'bundle', 'adrs', 'wiki'), { recursive: true });
+
+    expect(resolveConfig({ cwd, home, warn: () => {} }).okf.path).toBe(
+      join(base, 'bundle', 'adrs'),
+    );
+  });
+
+  it('reads the project file and resolves paths from the project root', () => {
+    const cwd = fresh('project/nested');
+    const root = join(base, 'project');
+    const home = fresh('project-home');
+
+    write(
+      root,
+      `[okf]\npath = ".okfs"\n\n[adrs]\npath = "docs"\n\n[adrs.claim]\nsource = "filesystem"\n\n[adrs.claim.filesystem.padding]\nstrategy = "calendar"\nrecord = 2\ndoc = 3\n`,
+    );
+
+    const config = resolveConfig({ cwd, home, warn: () => {} });
+
+    expect(config.root).toBe(root);
+    expect(config.okf.path).toBe(join(root, '.okfs'));
+    expect(config.adrs.path).toBe(join(root, 'docs'));
+    expect(config.claim.padding).toEqual({ strategy: 'calendar', record: 2, doc: 3 });
+  });
+
+  it('reads the user file and resolves paths from home', () => {
+    const cwd = fresh('user-only');
+    const home = fresh('user-home');
+
+    write(home, `[adrs]\npath = "records"\n`);
+
+    expect(resolveConfig({ cwd, home, warn: () => {} }).adrs.path).toBe(join(home, 'records'));
+  });
+
+  it('merges the project over the user file per key', () => {
+    const cwd = fresh('merge');
+    const home = fresh('merge-home');
+
+    write(home, `[okf]\npath = "user-okf"\n\n[adrs]\npath = "user-adrs"\n`);
+    write(cwd, `[adrs]\npath = "project-adrs"\n`);
+
+    const config = resolveConfig({ cwd, home, warn: () => {} });
+
+    expect(config.okf.path).toBe(join(home, 'user-okf'));
+    expect(config.adrs.path).toBe(join(cwd, 'project-adrs'));
+  });
+
+  it('expands a leading tilde', () => {
+    const cwd = fresh('tilde');
+    const home = fresh('tilde-home');
+
+    write(cwd, `[adrs]\npath = "~/records"\n`);
+
+    expect(resolveConfig({ cwd, home, warn: () => {} }).adrs.path).toBe(join(home, 'records'));
+  });
+
+  it('warns and ignores a malformed project file', () => {
+    const cwd = fresh('malformed');
+    const home = fresh('malformed-home');
+    const warned: string[] = [];
+
+    write(home, `[adrs]\npath = "from-user"\n`);
+    write(cwd, `[adrs\npath = "broken"\n`);
+
+    const config = resolveConfig({ cwd, home, warn: (m) => warned.push(m) });
+
+    expect(config.adrs.path).toBe(join(home, 'from-user'));
+    expect(warned).toHaveLength(1);
+    expect(warned[0]).toContain('config.toml');
+  });
+
+  it('warns and falls back on an invalid field', () => {
+    const cwd = fresh('invalid');
+    const home = fresh('invalid-home');
+    const warned: string[] = [];
+
+    write(cwd, `[adrs.claim.filesystem.padding]\nstrategy = "weekly"\nrecord = 0\n`);
+
+    const config = resolveConfig({ cwd, home, warn: (m) => warned.push(m) });
+
+    expect(config.claim.padding).toEqual({ strategy: 'serial', record: 5, doc: 2 });
+    expect(warned).toHaveLength(2);
+  });
+
+  it('ignores unknown keys without a warning', () => {
+    const cwd = fresh('unknown');
+    const home = fresh('unknown-home');
+    const warned: string[] = [];
+
+    write(cwd, `[adrs]\npath = "docs"\nfuture = "value"\n\n[unknown]\nkey = 1\n`);
+
+    const config = resolveConfig({ cwd, home, warn: (m) => warned.push(m) });
+
+    expect(config.adrs.path).toBe(join(cwd, 'docs'));
+    expect(warned).toEqual([]);
+  });
+
+  it('does not throw on a bad file', () => {
+    const cwd = fresh('no-throw');
+    const home = fresh('no-throw-home');
+
+    write(cwd, `not toml [[[`);
+
+    expect(() => resolveConfig({ cwd, home, warn: () => {} })).not.toThrow();
+  });
+});
