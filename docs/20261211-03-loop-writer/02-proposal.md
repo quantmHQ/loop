@@ -7,209 +7,154 @@ description: Proposal to put all prompt templates in one prompts root and share 
 
 ## Summary
 
-All prompt files move into one directory tree: `prompts/`. The tree has three surfaces (`workflows/`, `skills/`, `agents/`) and one fragment directory (`_os/`). The project home, the user home, and the framework home have the same shape. The system renders each surface at the point of use. The skill catalog uses the MCP skills extension's own registration path.
+All prompt files move into one directory root: `prompts/`. It holds three surfaces (`workflows/`, `skills/`, `agents/`) and one fragment directory, `_os/`. The framework home gains this root; the project and user homes keep `workflows/` only. One nunjucks environment, rooted at the homes, renders every surface at the point of use. The skill catalog is served through the MCP skills extension's registration path, with the existing `quantm` namespace and the existing `instruct` and `qtm` skills.
 
 ## Problem
 
 ### Three prompt directories
 
-Prompt files are in three directories: `templates/`, `agents/defs/`, and `skills/`. Each directory has a separate build rule and a separate loader.
+Prompt files are in three directories: `templates/`, `agents/defs/`, and `skills/`. Each has its own build rule and loader, and no shared prompt root, so one cannot include a file from another. A text that two of them need exists twice. Two copies can diverge, and a divergence is a defect.
 
-| Directory | Content | Render point |
-| --- | --- | --- |
-| `templates/` | Workflow charters and steps | Runtime, with nunjucks parameters |
-| `agents/defs/` | Agent definitions | Install, one file for each harness |
-| `skills/` | Skill entrypoints and references | No render. The system copies static text. |
+### Three surfaces need one OS
 
-The three directories do not have a common root. One directory cannot include a file from another directory. A text that two directories need must exist two times. Two copies can become different. A difference is a defect.
-
-### Three consumers need one OS
-
-The OS is the cockpit text and the leap discipline. At this time the OS is in the flywheel agent definition only. Three consumers need parts of it.
+The OS is the cockpit text and the leap discipline. Today it exists only inside the flywheel agent definition. Three consumers need parts of it.
 
 | Consumer | Where it runs | OS parts |
 | --- | --- | --- |
 | `flywheel` agent | Dedicated subagent | Identity, mission workflow, grammar, flight, tools, sub-agent handoff, comms |
 | `inline` reference | Caller session | Grammar, flight, tools, comms. No identity. No handoff. |
-| `bootstrap` reference | Authoring interview | Grammar and page shape. No runtime tool rules. |
+| `bootstrap` reference | Authoring interview | Grammar and page shape. No runtime rules |
 
-A copy for each consumer causes the same defect as the three directories.
+A copy per consumer reproduces the three-directory defect.
 
-### The extension defines skill references, not a file-load instruction
+### The extension resolves references; it does not compose them
 
-The MCP skills extension defines references as part of the skill. A client resolves a relative reference against the skill root, as a filesystem path resolves. A server can also declare `directoryRead` to list a directory such as `references/`.
+The MCP skills extension defines a skill as a folder, addressed by the URI of its `SKILL.md`. A client resolves a relative reference against the skill root. A server may declare `directoryRead` to list a directory such as `references/`.
 
-A standalone OS file outside the skill is different. The skill must tell the reader to load a path. That instruction can be skipped in a long prompt. The file is also outside the skill root, so a client has no rule for it.
+So a reference must be a file inside the skill, and its bytes are served as they are stored. That is the constraint the design must satisfy: the composed OS text has to be inside the published reference before the client sees it. Pointing the reader at an external file is a load instruction the client has no rule to follow, and the reader can skip it.
 
 ### A build render step adds work
 
-One alternative renders the agent and skill files in the build. This alternative adds a render target, a render script, and separate rules for source and output. It also adds cache rules and tests. The render produces five files.
+Rendering agents and skills during the build adds a target, a script, separate source and output rules, cache rules, and tests, to produce five files. `nx build` must already yield a complete `dist` in one target, because `preVersionCommand` runs it. The added step buys nothing over rendering at use.
 
 ## Proposal
 
-### One prompt home
+### One prompt root
 
-Proposed: All prompt trees move under `prompts/`. The framework build copies `prompts/` as one asset tree to `dist/prompts/`.
+All prompt trees move under `src/prompts/`. The build copies them as one asset tree to `dist/prompts/`.
 
 ```text
 prompts/
-├── _os/            # Shared OS fragments. Not published.
-├── agents/         # Harness-specific agent templates
-├── skills/         # Skill entrypoints and references
-└── workflows/      # Workflow charters and steps
-    └── _partials/  # Shared workflow includes. Not published.
+├── _os/         # Charter fragments. Included, never published.
+├── agents/      # Harness-specific agent templates
+├── skills/      # Skill entrypoints and references
+└── workflows/   # Workflow charters and steps
 ```
 
-The tree sets one boundary for framework assets and user overrides. Root precedence uses one directory shape for the project, the user, and the framework.
+`_os/` is the only new directory. It exists because three surfaces share charter fragments.
 
-### Home shape
+### Homes
 
-A home is a directory that holds prompts. The three homes have the same shape.
+A home is a directory the runtime searches. The list and its order do not change; `prompts/` joins it as the framework home.
 
-```text
-<home>/
-├── workflows/
-│   └── _partials/
-├── skills/
-├── agents/
-└── _os/
-```
-
-| Home | Path | State at this time |
+| Home | Path | Carries |
 | --- | --- | --- |
-| Project | `<root>/.agents/quantm/` | Has `workflows/` and `config.toml` |
-| User | `~/.agents/quantm/` | Has `workflows/` |
-| Framework | `<package>/prompts/` | New. Replaces four directories. |
+| Project | `<root>/.agents/quantm/` | `workflows/`, `config.toml` |
+| User | `~/.agents/quantm/` | `workflows/` |
+| Framework | `<package>/prompts/` | `workflows/`, `skills/`, `agents/`, `_os/` |
 
-The harness-native skill directories are different. OpenCode reads `.agents/skills`. Claude reads `.claude/skills`. This proposal keeps both.
+Project and user homes carry workflows, because that is what a user authors. The skill and agent surfaces belong to the framework. The harness-native skill directories are separate and unchanged: OpenCode reads `.agents/skills`, Claude reads `.claude/skills`.
 
-Boundary: The system builds one rendered skill record. The MCP catalog serves the record. `--install` writes the same record to each harness that needs a filesystem copy. The bytes are identical on both paths.
+### Resolution stays as it is
 
-### Surface resolution
+`homes()` returns the home directories. Addresses keep the `workflows` prefix. `compose`, `invert`, `leap({ path })`, and the extension priority in `addresses.ts` are untouched. The move adds a directory to the search list; it does not change how a page is addressed, ranked, or rendered.
 
-A surface is one prompt category that the runtime looks up by name. The surfaces are `workflows`, `skills`, and `agents`.
+One rule is needed because `loops` walks the homes and would now see the other surfaces.
 
 ```ts
-type Surface = 'workflows' | 'skills' | 'agents';
-
-/** Project, then user, then framework. The first home wins. */
-export const homes = (o?: { cwd?: string; home?: string }): string[];
-
-/** `<home>/<surface>`. A missing directory falls out of the list. */
-export const roots = (surface: Surface, o?: { cwd?: string; home?: string }): string[];
-
-export const FRAMEWORK = join(__dirname, '../../prompts');
+if (segments.length === 0 && (e.name === 'agents' || e.name === 'skills')) continue;
 ```
 
-Each surface has its own root. `loops` and `leap` resolve only against `roots('workflows')`. A skill, an agent, or a fragment is never an address.
+The walk already skips entries starting with `_`, at each depth, so `_os/` needs no rule.
 
-### Workflow surface
+### Rendering
 
-`loops` lists the workflow surface, and nothing else. The walk starts at `<home>/workflows`. The existing `_` rule skips `_partials` at each depth.
-
-This removes the `workflows` prefix from the address shape. `compose` returns `[name, ..., 'charter']`. `invert` drops its `root !== 'workflows'` branch. `leap({path})` addresses a page relative to the workflow surface.
-
-A page under `skills/` or `agents/` is not reachable through `leap`. The boundary is the root, not a name check.
-
-### Shadowing
-
-`list()` gives an address to the first home that defines it. Skills and agents use the same rule by name. The first home that defines `skills/qtm` owns `skills/qtm`.
-
-The system renders through one nunjucks environment. The environment has all homes as roots, in precedence order. An include therefore falls through to the framework home when the page came from the project home. This property makes an override useful. Without it, an override must copy each fragment.
-
-### Render contract
-
-The system renders at the point of use. One function serves all surfaces.
+One environment, rooted at the homes in precedence order.
 
 ```ts
 const env = renderer(homes());
-export const render = (path: string): string => env.render(path);
 ```
 
-| Surface | Call site | Output | Source path |
-| --- | --- | --- | --- |
-| Agents | `--install` | `flywheel.md` for each harness | `agents/flywheel/<harness>.njk` |
-| Skills | Record build at startup and at install | An in-memory record of `.md` text | `skills/<name>/**` |
-| Workflows | `leap` | A page with parameters | `workflows/**` |
+Bare includes resolve across roots, so a workflow in the project home can include a framework fragment, and a project workflow stays small. Includes are not a new feature and need no directory of their own; a workflow includes whatever nunjucks can resolve, exactly as today.
 
-Rule: `.md` is literal text. `.njk` is a template. One artifact has one extension. A folder that has both `inline.md` and `inline.njk` is an error. A spec checks the real tree.
+| Surface | Call site | Source |
+| --- | --- | --- |
+| Agents | `--install` | `agents/flywheel/<harness>.njk` |
+| Skills | Record build, at startup and at install | `skills/<name>/**` |
+| Workflows | `leap` | `workflows/**` |
 
-nunjucks is necessary at runtime in all cases. `leap` needs parameters and `{% raw %}`. The skill record build also uses nunjucks. This proposal adds no build render step.
+All three prompt extensions are nunjucks sources; `.qtm` is the native one and `.md` the familiar one. Their resolution order is the existing one and is out of scope here. Editing a home does not reach a harness copy until the next `--install`; the installed bytes and the served bytes are identical at install time.
 
-### Render sequence
+### Skill record
 
-`run.ts` must render all action texts before the first write.
+The server does not implement `skills/list`, `skills/get`, `resources/read`, digests, or directory listing. The extension owns them.
 
-At this time `skill(...)` runs before `plan(...)`. `flywheel(action.harness)` runs inside `apply(...)`. A template error in the agent can therefore stop the install after some writes. The fix: render the agent texts with the skill record, pass both through the plan, and start the writes after all renders succeed. A missing include then causes zero writes.
-
-### Skill registration
-
-The system does not implement any skill protocol method. It does not implement `skills/list`, `skills/get`, `resources/read`, digests, or directory listing. The MCP skills extension owns these.
-
-The system supplies one rendered record and uses the registration path that the SDK already provides:
+The server builds one record and hands it to the SDK. The record is the skill folder with every file rendered through the environment, keyed as `qtm/SKILL.md`, `qtm/references/inline.md`, `instruct/SKILL.md`. Names and the `quantm` namespace are unchanged. `.md` is the name for a published reference; `_os` fragments are `.njk` and never enter the record.
 
 ```ts
-import { memorySkillFiles } from '@modelcontextprotocol/server/ext/skills';
-import { SkillsExtension } from '@modelcontextprotocol/server/ext/skills';
-
-const record = skillRecord('qtm', homes());     // { 'qtm/SKILL.md': text, 'qtm/references/inline.md': text, ... }
-const skills = await SkillsExtension.load(memorySkillFiles(record));
-skills.attach(server);
+const record = skillRecord(homes());   // render pass over skills/**
+const skills = await SkillsExtension.load(memorySkillFiles(record), { prefix: 'quantm' });
 ```
 
-`memorySkillFiles` is the SDK's in-memory adapter. `SkillsExtension.load` builds the catalog, the entries, the digests, and the frontmatter checks. The catalog lists and serves only `.md` keys, so a `.njk` name cannot reach a client. The catalog also provides `directoryRead`, so a client can list `references/`.
+`SkillsExtension.load` builds the catalog, entries, digests, and frontmatter checks. The catalog serves every file it is given, so the record is the filter: a fragment cannot reach a client because it is not a key. Render determinism matters because the digest covers the rendered bytes; the templates read no time and no environment.
 
-Render determinism is a requirement. The digest covers the rendered bytes. A render that depends on time or the environment would change the digest between the build and the read. The framework templates use no such input.
+### Install
+
+`--install` writes the same record to the harness path, at the same names, so a harness without extension support resolves references from the filesystem exactly as a client resolves them from the catalog. One record, two delivery paths, identical bytes.
+
+At present `plan()` renders the agent for the state check and `run.ts` renders it again to write. Both renders move before the first write, so a template error yields zero writes instead of a partial install.
 
 ### Harness capability
 
 Skill delivery and tool access are separate.
 
-| Harness | Reference resolution | Skill delivery |
+| Harness | Skill delivery | Runtime tools in the main session |
 | --- | --- | --- |
-| Claude | Native support for the extension and relative references | The MCP catalog |
-| OpenCode | No native support | `--install` writes the full record to `.agents/skills/qtm` |
-| Cursor | No native support | `--install` writes the full record to `.agents/skills/qtm` |
+| Claude | Installed copy at `.claude/skills/qtm`; the catalog exists where the server is attached | Neither `loops` nor `leap` |
+| OpenCode | `--install` writes the record to `.agents/skills/qtm` | `loops` and `leap` |
+| Cursor | `--install` writes the record to `.agents/skills/qtm` | `loops` and `leap` |
 
-Where the harness has native support, the catalog is sufficient. Where it does not, `--install` writes every file of the record, references included, so the harness loader can resolve them.
+On Claude the server is scoped to the `flywheel` agent, so the main session can read the skill but cannot classify. Routing must state this: where `loops` is unavailable, the skill forwards the request to `flywheel` and reports that it did. Without that rule, `kind: inline` produces an agent looking for a tool it does not have.
 
 ### OS projection
 
-The OS is four fragments. A fragment is a file that the system includes and does not publish.
+Four fragments, each a unit one surface can take or leave.
 
 | File | Content | Invariant |
 | --- | --- | --- |
-| `_os/grammar.njk` | `step`, `condition`, `cycle`, and their attributes | Declarative. No `leap`. No `halt`. No pilot rule. |
-| `_os/pilot.njk` | Flight, weapons, comms, glossary | No identity. No sub-agent handoff. Comms is the last section and stays plain. |
-| `_os/flywheel.njk` | Identity, mission workflow, forbidden, sub-agents | Flywheel only. |
-| `_os/pages.njk` | Charter and step shape, `description`, position of control vocabulary | Authoring only. |
+| `_os/grammar.njk` | `step`, `condition`, `cycle`, and the levers: `name`, `order`, `inline`, `halt` | Declarative. No tool names. No pilot rule |
+| `_os/pilot.njk` | Flight, weapons, comms, glossary | No identity. No sub-agent handoff. Comms last, plain |
+| `_os/flywheel.njk` | Identity, mission workflow, forbidden, sub-agents | Flywheel only |
+| `_os/pages.njk` | Charter and step shape, `description`, where control vocabulary sits | Authoring only |
 
 | Consumer | Fragments |
 | --- | --- |
 | `agents/flywheel/{opencode,claude,cursor}.njk` | grammar, pilot, flywheel |
-| `skills/qtm/references/inline.njk` | grammar, pilot |
-| `skills/qtm/references/bootstrap.njk` | grammar, pages |
+| `skills/qtm/references/inline.md` | grammar, pilot |
+| `skills/qtm/references/bootstrap.md` | grammar, pages |
 
-Choice: `grammar` has no runtime tool name. `bootstrap` needs the loop vocabulary. `bootstrap` must not receive runtime execution rules. The authoring interview and the runtime are different contexts.
+The grammar holds the full control vocabulary, `halt` included: a loop author must be able to end a loop early, and the control-grammar spec omits nothing. It holds no tool name, so bootstrap can teach the shape without teaching the runtime.
 
-Choice: `inline` does not receive identity or sub-agent handoff. `inline` runs in the caller session. Identity text competes with the host agent role. The `inline` file starts with two lines: the loop runs in this session, and the system does not launch `flywheel`.
+`inline` omits identity and handoff because it runs in the caller's session, where the host agent already has a role and no subagent will be launched. Its first two lines say so.
 
-### Workflow partials
-
-`_partials/` is for workflows only. Include paths are relative to the workflow surface, for example `{% include '_partials/table.njk' %}`. A project partial replaces a framework partial with the same path. The directory can be absent until a workflow needs it.
-
-The workflow renderer has the workflow surfaces as roots. A workflow cannot include `_os/`: the path is outside every root. This is the boundary rule, not a style rule.
+Flights, weapons, comms, and glossary stay one fragment. They are one voice: the pilot's. Splitting them creates a matrix nobody asked for.
 
 ### Skill routing
 
-The skill classifies the request one time. The branch line names the reference with a relative path, so the host resolves it against the skill root.
+The skill classifies once.
 
-- A request that names `bootstrap`, or asks for a new workflow, reads `references/bootstrap.md`.
-- Any other request calls `loops` and uses the top match.
-- No match: the skill reports that no loop matches and asks. It does not invent a loop.
-- `kind: inline`: the skill reads `references/inline.md`, calls `leap`, and flies the loop in this session.
-- `kind: agent`: the skill reads `references/agent.md` and sends the request and the loop name to `flywheel` without changes.
-
-### Inline without leap
-
-`inline` needs the `leap` tool in the current session. Some harnesses limit the MCP tools to the `flywheel` agent. The main session can read the skill but cannot call `leap`. The skill must state the result: where `leap` is unavailable, the skill sends the loop to `flywheel` and reports this action. Without this rule, `kind: inline` produces an agent that looks for a tool that it does not have.
+- A request naming `bootstrap`, or asking for a new workflow, reads `references/bootstrap.md`.
+- Otherwise it calls `loops` and takes the top match.
+- No match: the skill says so and asks. It does not invent a loop.
+- `kind: inline`: read `references/inline.md`, call `leap`, fly the loop here.
+- `kind: agent`: read `references/agent.md`, send the request and loop name to `flywheel` unchanged.
