@@ -1,9 +1,5 @@
-The `flywheel` agent is an independent agent that provides repository automation tools and predefined developer workflows.
-
-Send the request to the `flywheel` agent exactly as written. Include the workflow name and the task unchanged.
-
 Follow these rules:
 
 - Never look up what the workflow name means.
-- Never check the task first.
+- Never inspect or gate the task before sending it.
 - Never run any steps yourself.

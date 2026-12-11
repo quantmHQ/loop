@@ -144,7 +144,7 @@ describe('references', () => {
   it('keeps the inline run in this conversation and carries no handoff', () => {
     const text = files['qtm/references/inline.md'] ?? '';
 
-    expect(text.startsWith('You are running this workflow yourself, in this conversation.')).toBe(true);
+    expect(text.startsWith('<cockpit>')).toBe(true);
     expect(text).toContain('<cockpit>');
     expect(text).toContain('<weapons>');
     expect(text).toContain('<report>');
