@@ -2,11 +2,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { TEMPLATES } from './addresses.js';
+import { PROMPTS } from './addresses.js';
 import { loops } from './loops.js';
 import type { Matches } from './schemas.js';
 
-const tool = loops([TEMPLATES]);
+const tool = loops([PROMPTS]);
 const ctx = {} as Parameters<typeof tool>[1];
 
 const run = (text: string): Matches =>
@@ -66,6 +66,15 @@ describe('loops', () => {
 
   it('returns an empty array on no match', () => {
     expect(run('zzzznope')).toEqual([]);
+  });
+
+  it('returns no agent or skill page', () => {
+    const roots = run('qtm instruct flywheel bootstrap agents skills')
+      .map(({ leap }) => ('path' in leap ? leap.path[0] : undefined))
+      .filter(first => first !== undefined);
+
+    expect(roots).not.toContain('agents');
+    expect(roots).not.toContain('skills');
   });
 });
 

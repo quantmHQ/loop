@@ -2,7 +2,6 @@ import { join } from 'node:path';
 
 import { parse } from 'jsonc-parser';
 
-import { flywheel } from '../agents/flywheel.js';
 import type { Harness, Scope } from './args.js';
 import { type State, entry, read, same, state as check } from './edit.js';
 import { type Sources, diff } from './sources.js';
@@ -15,6 +14,7 @@ export interface Action {
   path: string;
   state: State;
   detail: string;
+  text?: string;
 }
 
 export interface Spot {
@@ -26,13 +26,22 @@ export interface Intent {
   harnesses: Harness[];
   scope: Scope;
   sources?: Sources;
+  agents: Record<Harness, string>;
 }
 
 export const OPENCODE = { type: 'local', command: ['npx', '-y', '@quantm.io/loop'] };
 
 export const CURSOR = { type: 'stdio', command: 'npx', args: ['-y', '@quantm.io/loop'] };
 
-const KEYS = { opencode: ['mcp', 'servers', 'quantm'], cursor: ['mcpServers', 'quantm'] };
+export const CLAUDE = { type: 'stdio', command: 'npx', args: ['-y', '@quantm.io/loop'] };
+
+export const KEYS: Record<Harness, string[]> = {
+  opencode: ['mcp', 'servers', 'quantm'],
+  claude: ['mcpServers', 'quantm'],
+  cursor: ['mcpServers', 'quantm'],
+};
+
+export const VALUES: Record<Harness, unknown> = { opencode: OPENCODE, claude: CLAUDE, cursor: CURSOR };
 
 const EXT = ['opencode.json', 'opencode.jsonc'];
 
@@ -59,7 +68,7 @@ const paths = (harness: Harness, intent: Intent, spot: Spot): Paths => {
   if (harness === 'opencode')
     return {
       server: global ? config(join(root, '.config', 'opencode')) : config(root),
-      skill: join(root, '.agents', 'skills', 'qtm'),
+      skill: join(root, '.agents', 'skills'),
       agent: global
         ? join(root, '.config', 'opencode', 'agents', 'flywheel.md')
         : join(root, '.opencode', 'agents', 'flywheel.md'),
@@ -67,13 +76,14 @@ const paths = (harness: Harness, intent: Intent, spot: Spot): Paths => {
 
   if (harness === 'claude')
     return {
-      skill: join(root, '.claude', 'skills', 'qtm'),
+      server: join(root, global ? '.claude.json' : '.mcp.json'),
+      skill: join(root, '.claude', 'skills'),
       agent: join(root, '.claude', 'agents', 'flywheel.md'),
     };
 
   return {
     server: join(root, '.cursor', 'mcp.json'),
-    skill: join(root, '.agents', 'skills', 'qtm'),
+    skill: join(root, '.agents', 'skills'),
     agent: join(root, '.cursor', 'agents', 'flywheel.md'),
   };
 };
@@ -103,7 +113,7 @@ const server = (harness: Harness, path: string, keys: string[], value: unknown):
 const item = (harness: Harness, kind: Kind, path: string, text: string): Action => {
   const state = check(path, text);
 
-  return { harness, kind, path, state, detail: detail(state) };
+  return { harness, kind, path, state, detail: detail(state), text };
 };
 
 const folder = (harness: Harness, directory: string, files: Record<string, string>): Action => {
@@ -149,15 +159,10 @@ export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>):
   for (const harness of intent.harnesses) {
     const target = paths(harness, intent, spot);
 
-    if (target.server !== undefined) {
-      const keys = harness === 'opencode' ? KEYS.opencode : KEYS.cursor;
-      const value = harness === 'opencode' ? OPENCODE : CURSOR;
-
-      list.push(server(harness, target.server, keys, value));
-    }
+    if (target.server !== undefined) list.push(server(harness, target.server, KEYS[harness], VALUES[harness]));
 
     add(list, folder(harness, target.skill, skill));
-    add(list, item(harness, 'agent', target.agent, flywheel(harness)));
+    add(list, item(harness, 'agent', target.agent, intent.agents[harness]));
   }
 
   const config = configure(intent, spot);

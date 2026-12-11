@@ -3,13 +3,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { renderer } from '../../core/renderer.js';
-import { TEMPLATES } from './addresses.js';
+import { PROMPTS } from './addresses.js';
 import { leap } from './leap.js';
 import { LEAP_SCHEMA, type Leap } from './schemas.js';
 
-const njk = renderer(TEMPLATES);
+const njk = renderer(PROMPTS);
 const values = { adrs: 'adrs/src', okf: 'adrs' };
-const load = leap(njk, [TEMPLATES], values);
+const load = leap(njk, [PROMPTS], values);
 const ctx = {} as Parameters<typeof load>[1];
 
 interface Rendered {

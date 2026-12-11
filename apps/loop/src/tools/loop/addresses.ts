@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 import type { Leap } from './schemas.js';
 
-export const TEMPLATES = join(__dirname, '../../templates');
+export const PROMPTS = join(__dirname, '../../prompts');
 
 export interface Address {
   segments: string[];
@@ -42,9 +42,11 @@ const locate = (cwd: string): string | undefined => {
 
 /** Project, then global, then bundled — the first root wins an address. */
 export const roots = ({ cwd = process.cwd(), home = homedir() }: RootOptions = {}): string[] =>
-  [...new Set([locate(cwd), join(home, '.agents', 'quantm'), TEMPLATES])].filter(
+  [...new Set([locate(cwd), join(home, '.agents', 'quantm'), PROMPTS])].filter(
     (root): root is string => root !== undefined && stat(root)?.isDirectory() === true,
   );
+
+export const homes = roots;
 
 /** Inverts resolution — files under `workflows/` become workflow calls (routine files included), the rest is `{path}` content. */
 const invert = (segments: string[]): Leap => {
@@ -78,6 +80,8 @@ const walk = (root: string, dir: string, segments: string[]): Address[] => {
 
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     if (e.name.startsWith('_')) continue;
+
+    if (segments.length === 0 && (e.name === 'agents' || e.name === 'skills')) continue;
 
     const path = join(dir, e.name);
 

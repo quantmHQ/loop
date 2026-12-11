@@ -1,27 +1,24 @@
-import { join } from 'node:path';
-
 import { McpServer } from '@modelcontextprotocol/server';
-import { loadSkills } from '@modelcontextprotocol/server/ext/skills/node';
+import { SkillsExtension, memorySkillFiles } from '@modelcontextprotocol/server/ext/skills';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 
 import { loadConfig, paths } from './config.js';
-import { renderer } from './core/renderer.js';
+import { env, record } from './core/prompts.js';
 import { type Command, USAGE, parse } from './install/args.js';
 import { run, spot } from './install/run.js';
 import { DOCS_SCHEMA, docs } from './tools/docs/docs.js';
-import { roots } from './tools/loop/addresses.js';
+import { homes } from './tools/loop/addresses.js';
 import { leap } from './tools/loop/leap.js';
 import { loops } from './tools/loop/loops.js';
 import { LEAP_SCHEMA, LOOPS_OUTPUT_SCHEMA, LOOPS_SCHEMA } from './tools/loop/schemas.js';
 import { OKFS_SCHEMA, okfs } from './tools/okf/okfs.js';
 
 const create = async () => {
-  const templates = roots();
+  const roots = homes();
   const config = loadConfig();
-  const skills = await loadSkills(join(__dirname, 'skills'), {
-    prefix: 'quantm',
-  });
-  const nunjucks = renderer(templates);
+  const nunjucks = env(roots);
+  const files = record(nunjucks, roots);
+  const skills = await SkillsExtension.load(memorySkillFiles(files), { prefix: 'quantm' });
   const server = new McpServer(
     {
       name: 'quantm',
@@ -38,7 +35,7 @@ const create = async () => {
         'Leap to one page of a loop only when ready to work it (after independent work per your charter, or on entering the step) — reading ahead biases the work. Never read template files or run commands to discover pages. not_found means the page is not authored: report and stop; never improvise.',
       inputSchema: LEAP_SCHEMA,
     },
-    leap(nunjucks, undefined, paths(config)),
+    leap(nunjucks, roots, paths(config)),
   );
 
   server.registerTool(

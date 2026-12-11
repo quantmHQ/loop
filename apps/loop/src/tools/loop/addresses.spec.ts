@@ -4,11 +4,11 @@ import { join } from 'node:path';
 
 import { meta } from '../../core/markdown.js';
 import { renderer } from '../../core/renderer.js';
-import { TEMPLATES, list, roots } from './addresses.js';
+import { PROMPTS, list, roots } from './addresses.js';
 import { leap } from './leap.js';
 import { LEAP_SCHEMA } from './schemas.js';
 
-const njk = renderer(TEMPLATES);
+const njk = renderer(PROMPTS);
 const values = { adrs: 'adrs/src', okf: 'adrs' };
 const load = leap(njk, undefined, values);
 const ctx = {} as Parameters<typeof load>[1];
@@ -19,7 +19,7 @@ interface Rendered {
 }
 
 describe('addresses', () => {
-  const all = list([TEMPLATES]);
+  const all = list([PROMPTS]);
 
   it('finds the authored charters', () => {
     const charters = all.filter(({ segments }) => segments[segments.length - 1] === 'charter');
@@ -33,6 +33,12 @@ describe('addresses', () => {
     expect(partials).toEqual([]);
   });
 
+  it('indexes no agent or skill surface', () => {
+    const surfaces = all.filter(({ segments }) => segments[0] === 'agents' || segments[0] === 'skills');
+
+    expect(surfaces).toEqual([]);
+  });
+
   it('inverts a known workflow to its charter call', () => {
     const lab = all.find(
       ({ leap }) => 'name' in leap && !('routine' in leap) && !('step' in leap) && leap.name === 'lab',
@@ -41,7 +47,7 @@ describe('addresses', () => {
     expect(lab).toEqual({
       segments: ['workflows', 'lab', 'charter'],
       leap: { name: 'lab' },
-      root: TEMPLATES,
+      root: PROMPTS,
       file: 'workflows/lab/charter.njk',
     });
   });
@@ -54,7 +60,7 @@ describe('addresses', () => {
     expect(classify).toEqual({
       segments: ['workflows', 'okf', 'classify', 'charter'],
       leap: { name: 'okf', routine: 'classify' },
-      root: TEMPLATES,
+      root: PROMPTS,
       file: 'workflows/okf/classify/charter.njk',
     });
   });
@@ -65,7 +71,7 @@ describe('addresses', () => {
     expect(observe).toEqual({
       segments: ['workflows', 'lab', 'steps', 'observe'],
       leap: { name: 'lab', step: 'observe' },
-      root: TEMPLATES,
+      root: PROMPTS,
       file: 'workflows/lab/steps/observe.njk',
     });
   });
@@ -76,7 +82,7 @@ describe('addresses', () => {
     expect(catalog).toEqual({
       segments: ['workflows', 'okf', 'classify', 'steps', 'catalog'],
       leap: { name: 'okf', routine: 'classify', step: 'catalog' },
-      root: TEMPLATES,
+      root: PROMPTS,
       file: 'workflows/okf/classify/steps/catalog.njk',
     });
   });
@@ -113,7 +119,7 @@ describe('roots', () => {
   afterAll(() => rmSync(base, { recursive: true, force: true }));
 
   it('orders project, global, bundled', () => {
-    expect(roots({ cwd, home })).toEqual([local, global, TEMPLATES]);
+    expect(roots({ cwd, home })).toEqual([local, global, PROMPTS]);
   });
 
   it('keeps the first root for a duplicated address', () => {

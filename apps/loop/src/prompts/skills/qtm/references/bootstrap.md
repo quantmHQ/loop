@@ -21,9 +21,12 @@ Use their words. Iterate until they approve the diagram: it is the spec, and not
 
 ## Write
 
-Write the approved diagram as the loop's pages: `charter.md` and `steps/<step>.md`, a `description` on every page, `kind: inline` when the loop is the body itself, the control vocabulary only where the work branches or repeats.
+Write the approved diagram as the loop's pages: `charter.md` and `steps/<step>.md`, a `description` on every page, the control vocabulary only where the work branches or repeats.
 
 Write to the user's realm, `~/.agents/quantm/workflows/<slug>`, or to this project's, `.agents/quantm/workflows/<slug>`, when they ask for it.
 Validate the slug, and never overwrite an existing loop: load it, redraw it, update only on an explicit yes.
 
 Prove it before reporting: the search finds it, and the charter and every step render.
+
+{% include '_os/grammar.njk' %}
+{% include '_os/pages.njk' %}

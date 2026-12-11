@@ -1,15 +1,15 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { flywheel } from '../agents/flywheel.js';
+import { agent, env, record } from '../core/prompts.js';
+import { homes } from '../tools/loop/addresses.js';
 import type { Harness, Install, Scope } from './args.js';
-import { USAGE } from './args.js';
+import { HARNESS, USAGE } from './args.js';
 import { detect, type Spot } from './detect.js';
 import { patch, put } from './edit.js';
-import { type Action, type Intent, CURSOR, OPENCODE, plan } from './plan.js';
+import { type Action, type Intent, KEYS, VALUES, plan } from './plan.js';
 import { ask, tty } from './prompt.js';
 import { type Mark, row } from './report.js';
-import { skill } from './skills.js';
 import { type Sources, read as load, write } from './sources.js';
 
 const TITLE: Record<Harness, string> = {
@@ -125,13 +125,11 @@ const apply = (action: Action, ctx: Context): Mark => {
   if (action.state === 'unreadable') return '✗';
   if (action.state === 'conflict' && !ctx.force) return '✗';
 
-  if (action.kind === 'server' && action.harness === 'opencode')
-    patch(action.path, ['mcp', 'servers', 'quantm'], OPENCODE);
-  else if (action.kind === 'server' && action.harness === 'cursor')
-    patch(action.path, ['mcpServers', 'quantm'], CURSOR);
+  if (action.kind === 'server' && action.harness !== undefined)
+    patch(action.path, KEYS[action.harness], VALUES[action.harness]);
   else if (action.kind === 'skill')
     for (const [name, text] of Object.entries(ctx.skill)) put(join(action.path, name), text);
-  else if (action.kind === 'agent' && action.harness !== undefined) put(action.path, flywheel(action.harness));
+  else if (action.kind === 'agent' && action.text !== undefined) put(action.path, action.text);
   else if (action.kind === 'config' && ctx.sources !== undefined) write(action.path, ctx.sources);
 
   return '✓';
@@ -202,8 +200,11 @@ export const run = async (cmd: Install, spot: Spot): Promise<number> => {
 
   const scope = live && cmd.scope !== 'project' ? await pickScope(cmd.scope) : cmd.scope;
   const sources = live ? await pickSources(scope === 'global' ? spot.home : spot.cwd) : undefined;
-  const files = skill(join(__dirname, '..'));
-  const intent: Intent = { harnesses: list, scope, sources };
+  const roots = homes();
+  const nunjucks = env(roots);
+  const files = record(nunjucks, roots);
+  const agents = Object.fromEntries(HARNESS.map(name => [name, agent(nunjucks, name)])) as Record<Harness, string>;
+  const intent: Intent = { harnesses: list, scope, sources, agents };
   const actions = plan(intent, spot, files);
 
   if (live || cmd.dry) console.log(preview(actions, scope));

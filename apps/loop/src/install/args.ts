@@ -16,7 +16,7 @@ export interface Serve {
 
 export type Command = Install | Serve;
 
-const HARNESS: Harness[] = ['opencode', 'claude', 'cursor'];
+export const HARNESS: Harness[] = ['opencode', 'claude', 'cursor'];
 
 export const USAGE = 'usage: loop --install [opencode|claude|cursor|all] [--project] [--dry-run] [--force]';
 

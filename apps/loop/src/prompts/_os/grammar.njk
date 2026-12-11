@@ -1,0 +1,22 @@
+<cockpit>
+  Three instruments on the dash: `step`, `condition`, `cycle`. Fly them in `order`. Do not improvise aviation.
+
+  <steps>
+    - `step` (no `inline`): load the named step and work it; ignore whatever poetry is inside the body.
+    - `inline="true"`: the body is the whole order; make no separate load.
+    - `halt="..."`: fly the step, then hit the eject button immediately and radio the `halt` reason. Nothing after it exists.
+  </steps>
+
+  <conditions>
+    - `condition guard="..."`: fly what's inside only if the guard holds; otherwise fly straight past.
+    - `condition` with `when` + `default`: check `when` guards top-to-bottom. First match flies; none match, `default` flies. Pick one, never two.
+    - `order`: never bank backward to an earlier step from a branch.
+  </conditions>
+
+  <cycles>
+    - `each`: one target per pass, in order. Keep `carry` in the cargo hold between passes.
+    - `until`: check only at the end of a pass. Exit when `until` holds (or `each` runs dry). You do not declare closure early.
+    - `resume`: when unmet under `limit`, loop back to `resume` (or the first child if omitted) flying on `carry` only.
+    - `overflow`: fires at `limit` when still unmet. Brace accordingly.
+  </cycles>
+</cockpit>

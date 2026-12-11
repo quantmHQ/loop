@@ -18,18 +18,8 @@
         "clean": true,
         "assets": [
           {
-            "input": "apps/loop/src/templates",
-            "output": "templates",
-            "glob": "**/*"
-          },
-          {
-            "input": "apps/loop/src/agents",
-            "output": "agents",
-            "glob": "**/*"
-          },
-          {
-            "input": "apps/loop/src/skills",
-            "output": "skills",
+            "input": "apps/loop/src/prompts",
+            "output": "prompts",
             "glob": "**/*"
           }
         ]
