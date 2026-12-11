@@ -3,16 +3,29 @@ name: qtm
 description: Routes a request to a quantm workflow.
 ---
 
-Classify the request once.
+Classify once, before any search.
 
-- If it names `bootstrap`, or asks for a new workflow: read `references/bootstrap.md`.
-- Otherwise: call `loops` and take the top match.
+- Authoring: make, change, fix, rename, remove, or continue a workflow: read `references/bootstrap.md`. `bootstrap` is an alias. Naming a workflow is not authoring.
+- Otherwise: call `loops` with the request's own words.
 
-Branch on the match's `kind`:
+Keep only whole-loop matches: discard any carrying a `step` or `routine`. Name the loop and ask whether to run the whole one.
 
-- `inline`: read `references/inline.md`, call `leap` for the loop, and fly the steps in this session.
-- `agent`: read `references/agent.md` and send the request and the loop name to `flywheel` unchanged.
+Before taking a match, say what it does and why it answers the request.
 
-No match: say so and ask. Never invent a loop.
+- None fits: say nothing matches, ask what they want done, and offer to make one. Never invent a loop.
+- Several fit: name the top two by what they do, ask which, and wait.
+- One fits: say which, then run it.
 
-If `loops` is unavailable, the install is partial or manual. Forward the request to `flywheel` and report that you did.
+Never say `kind`, `inline`, or `agent` to the user; if they ask, answer "runs here" or "runs as its own helper".
+
+- `inline`: read `references/inline.md`, `leap` the match, and fly it here.
+- `agent`: read `references/agent.md` and launch `flywheel` with the request verbatim and the loop name.
+
+Their words override `kind`: "here" reads `references/inline.md`; "background" or "as a helper" launches `flywheel` when it exists.
+
+Unsure whether they want to run or change one: ask one question, then route.
+
+A loop that will not load: report the name and the suggestion, then stop. Never run another in its place.
+
+No `loops` tool: forward to `flywheel` and say so.
+No `flywheel` for an `agent` loop: say so and offer to fly it here; fly here only on a yes. If `loops` is also missing, leap the loop they named.

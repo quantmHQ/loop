@@ -127,22 +127,66 @@ describe('agent', () => {
       expect(text.trimEnd().endsWith('</comms>')).toBe(true);
     }
   });
+
+  it('enters a named loop before searching', () => {
+    const text = agent(njk, 'opencode');
+
+    expect(text).toContain('A loop named in the request: enter it with `leap`');
+    expect(text).not.toContain('Compulsory search');
+    expect(text).not.toContain('Search the available loops using `loops`.');
+    expect(text.indexOf('A loop named in the request')).toBeLessThan(text.indexOf('No loop named'));
+  });
 });
 
 describe('references', () => {
   const files = record(env([PROMPTS]), [PROMPTS]);
 
-  it('starts inline with the caller session and carries no handoff', () => {
+  it('keeps the inline run in this conversation and carries no handoff', () => {
     const text = files['qtm/references/inline.md'] ?? '';
 
-    expect(text.startsWith("This reference runs in the caller's session.")).toBe(true);
+    expect(text.startsWith('You are running this workflow yourself, in this conversation.')).toBe(true);
+    expect(text).toContain('<cockpit>');
+    expect(text).toContain('<weapons>');
+    expect(text).toContain('<report>');
+    expect(text).not.toContain('<mission>');
     expect(text).not.toContain('<sub-agents>');
   });
 
-  it('teaches bootstrap no runtime tool and no kind instruction', () => {
+  it('classifies authoring before searching and never speaks kind to the user', () => {
+    const text = files['qtm/SKILL.md'] ?? '';
+
+    expect(text.indexOf('references/bootstrap.md')).toBeGreaterThan(-1);
+    expect(text.indexOf('references/bootstrap.md')).toBeLessThan(text.indexOf('`loops`'));
+    expect(text).toContain('Never say `kind`, `inline`, or `agent` to the user');
+  });
+
+  it('teaches bootstrap no runtime tool, no kind instruction, and no flywheel', () => {
     const text = files['qtm/references/bootstrap.md'] ?? '';
 
     expect(text).not.toMatch(/`(loops|leap|okfs|docs)`/);
     expect(text).not.toContain('kind:');
+    expect(text).not.toContain('flywheel');
+  });
+
+  it('gates the write on approval and redraws after every answer', () => {
+    const text = files['qtm/references/bootstrap.md'] ?? '';
+
+    expect(text).toContain('After every answer, redraw the whole picture');
+    expect(text).toContain('Nothing is written until they say yes');
+    expect(text).toContain('A correction is not a yes');
+  });
+
+  it('states the three-line bar for one part', () => {
+    const text = files['qtm/references/bootstrap.md'] ?? '';
+
+    expect(text).toContain('what goes in, what comes out, and what happens when it goes wrong');
+    expect(text).toContain('One question per message');
+  });
+
+  it('renders the shared grammar and page shape into bootstrap', () => {
+    const text = files['qtm/references/bootstrap.md'] ?? '';
+
+    expect(text).toContain('<cockpit>');
+    expect(text).toContain('<pages>');
   });
 });
