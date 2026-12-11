@@ -31,7 +31,7 @@ const NO_HARNESS = [
 
 interface Context {
   force: boolean;
-  skill: string;
+  skill: Record<string, string>;
   sources?: Sources;
 }
 
@@ -132,7 +132,8 @@ const apply = (action: Action, ctx: Context): Mark => {
     patch(action.path, ['mcp', 'servers', 'quantm'], OPENCODE);
   else if (action.kind === 'server' && action.harness === 'cursor')
     patch(action.path, ['mcpServers', 'quantm'], CURSOR);
-  else if (action.kind === 'skill') put(action.path, ctx.skill);
+  else if (action.kind === 'skill')
+    for (const [name, text] of Object.entries(ctx.skill)) put(join(action.path, name), text);
   else if (action.kind === 'agent' && action.harness !== undefined)
     put(action.path, flywheel(action.harness));
   else if (action.kind === 'config' && ctx.sources !== undefined) write(action.path, ctx.sources);
@@ -219,9 +220,9 @@ export const run = async (cmd: Install, spot: Spot): Promise<number> => {
 
   const scope = live && cmd.scope !== 'project' ? await pickScope(cmd.scope) : cmd.scope;
   const sources = live ? await pickSources(scope === 'global' ? spot.home : spot.cwd) : undefined;
-  const text = skill(join(__dirname, '..'));
+  const files = skill(join(__dirname, '..'));
   const intent: Intent = { harnesses: list, scope, sources };
-  const actions = plan(intent, spot, text);
+  const actions = plan(intent, spot, files);
 
   if (live || cmd.dry) console.log(preview(actions, scope));
 
@@ -240,7 +241,7 @@ export const run = async (cmd: Install, spot: Spot): Promise<number> => {
     return 0;
   }
 
-  const ctx: Context = { force: cmd.force, skill: text, sources };
+  const ctx: Context = { force: cmd.force, skill: files, sources };
   const done = actions.map((action) => apply(action, ctx));
   const code = results(actions, done);
 

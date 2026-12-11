@@ -60,7 +60,7 @@ const paths = (harness: Harness, intent: Intent, spot: Spot): Paths => {
   if (harness === 'opencode')
     return {
       server: global ? config(join(root, '.config', 'opencode')) : config(root),
-      skill: join(root, '.agents', 'skills', 'qtm', 'SKILL.md'),
+      skill: join(root, '.agents', 'skills', 'qtm'),
       agent: global
         ? join(root, '.config', 'opencode', 'agents', 'flywheel.md')
         : join(root, '.opencode', 'agents', 'flywheel.md'),
@@ -68,13 +68,13 @@ const paths = (harness: Harness, intent: Intent, spot: Spot): Paths => {
 
   if (harness === 'claude')
     return {
-      skill: join(root, '.claude', 'skills', 'qtm', 'SKILL.md'),
+      skill: join(root, '.claude', 'skills', 'qtm'),
       agent: join(root, '.claude', 'agents', 'flywheel.md'),
     };
 
   return {
     server: join(root, '.cursor', 'mcp.json'),
-    skill: join(root, '.agents', 'skills', 'qtm', 'SKILL.md'),
+    skill: join(root, '.agents', 'skills', 'qtm'),
     agent: join(root, '.cursor', 'agents', 'flywheel.md'),
   };
 };
@@ -107,6 +107,17 @@ const item = (harness: Harness, kind: Kind, path: string, text: string): Action 
   return { harness, kind, path, state, detail: detail(state) };
 };
 
+const folder = (harness: Harness, directory: string, files: Record<string, string>): Action => {
+  const states = Object.entries(files).map(([name, text]) => check(join(directory, name), text));
+  const state: State = states.every((s) => s === 'same')
+    ? 'same'
+    : states.some((s) => s === 'conflict')
+      ? 'conflict'
+      : 'new';
+
+  return { harness, kind: 'skill', path: directory, state, detail: detail(state) };
+};
+
 const add = (list: Action[], action: Action): void => {
   const hit = list.find((item) => item.path === action.path);
 
@@ -136,7 +147,7 @@ const configure = (intent: Intent, spot: Spot): Action | undefined => {
   };
 };
 
-export const plan = (intent: Intent, spot: Spot, skill: string): Action[] => {
+export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>): Action[] => {
   const list: Action[] = [];
 
   for (const harness of intent.harnesses) {
@@ -149,7 +160,7 @@ export const plan = (intent: Intent, spot: Spot, skill: string): Action[] => {
       list.push(server(harness, target.server, keys, value));
     }
 
-    add(list, item(harness, 'skill', target.skill, skill));
+    add(list, folder(harness, target.skill, skill));
     add(list, item(harness, 'agent', target.agent, flywheel(harness)));
   }
 

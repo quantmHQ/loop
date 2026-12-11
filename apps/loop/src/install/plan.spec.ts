@@ -22,7 +22,9 @@ afterAll(() => {
 describe('plan', () => {
   it('plans the artifacts for each harness', () => {
     const spot = fresh();
-    const list = plan({ harnesses: ['opencode', 'claude'], scope: 'global' }, spot, 'skill');
+    const list = plan({ harnesses: ['opencode', 'claude'], scope: 'global' }, spot, {
+      'SKILL.md': 'skill',
+    });
 
     expect(list.map((action) => action.kind)).toEqual([
       'server',
@@ -36,7 +38,9 @@ describe('plan', () => {
   });
 
   it('shares the skill path between opencode and cursor', () => {
-    const list = plan({ harnesses: ['opencode', 'cursor'], scope: 'global' }, fresh(), 'skill');
+    const list = plan({ harnesses: ['opencode', 'cursor'], scope: 'global' }, fresh(), {
+      'SKILL.md': 'skill',
+    });
     const skills = list.filter((action) => action.kind === 'skill');
 
     expect(skills).toHaveLength(1);
@@ -53,17 +57,15 @@ describe('plan', () => {
       JSON.stringify({ mcp: { servers: { quantm: { type: 'local', command: ['other'] } } } }),
     );
 
-    expect(plan({ harnesses: ['opencode'], scope: 'global' }, spot, 'skill')[0]?.state).toBe(
-      'conflict',
-    );
+    expect(
+      plan({ harnesses: ['opencode'], scope: 'global' }, spot, { 'SKILL.md': 'skill' })[0]?.state,
+    ).toBe('conflict');
   });
 
   it('plans a config action only for changed sources', () => {
-    const list = plan(
-      { harnesses: [], scope: 'global', sources: { okf: 'wiki' } },
-      fresh(),
-      'skill',
-    );
+    const list = plan({ harnesses: [], scope: 'global', sources: { okf: 'wiki' } }, fresh(), {
+      'SKILL.md': 'skill',
+    });
 
     expect(list.map((action) => action.kind)).toEqual(['config']);
     expect(list[0]?.detail).toContain('okf wiki');
@@ -71,7 +73,7 @@ describe('plan', () => {
     const same = plan(
       { harnesses: [], scope: 'global', sources: { okf: '.okfs', adrs: 'docs' } },
       fresh(),
-      'skill',
+      { 'SKILL.md': 'skill' },
     );
 
     expect(same[0]?.state).toBe('same');
