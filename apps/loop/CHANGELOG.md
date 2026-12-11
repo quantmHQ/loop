@@ -1,3 +1,13 @@
+## 0.0.6 (2026-12-11)
+
+### 🚀 Features
+
+- **loop:** unify prompts under one root and register the server with claude ([100b5ef](https://github.com/quantmHQ/loop/commit/100b5ef))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.5 (2026-12-11)
 
 ### 🚀 Features
