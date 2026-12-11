@@ -25,7 +25,7 @@ export const loops =
   (templateRoots?: string[]): ToolCallback<typeof LOOPS_SCHEMA> =>
   ({ query }) => {
     const all = list(templateRoots ?? roots());
-    const pages = all.map((entry) => {
+    const pages = all.map(entry => {
       const id = entry.segments.join('/');
       const { keys } = meta(readFileSync(join(entry.root, entry.file), 'utf8'));
 
@@ -35,7 +35,7 @@ export const loops =
     const at = new Map(pages.map(({ entry }) => [entry.segments.join('/'), entry]));
     const about = new Map(pages.map(({ id, keys }) => [id, keys.description ?? '']));
     const kinds = new Map(pages.map(({ id, keys }) => [id, kind(keys)]));
-    const matches = ranker.rank(docs, query, docs.length).flatMap((hit) => {
+    const matches = ranker.rank(docs, query, docs.length).flatMap(hit => {
       const entry = at.get(hit.id);
 
       return entry === undefined

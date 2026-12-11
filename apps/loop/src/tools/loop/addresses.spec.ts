@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { renderer } from '../../core/renderer.js';
 import { meta } from '../../core/markdown.js';
+import { renderer } from '../../core/renderer.js';
 import { TEMPLATES, list, roots } from './addresses.js';
 import { leap } from './leap.js';
 import { LEAP_SCHEMA } from './schemas.js';
@@ -28,15 +28,14 @@ describe('addresses', () => {
   });
 
   it('indexes no scaffolding', () => {
-    const partials = all.filter(({ segments }) => segments.some((s) => s.startsWith('_')));
+    const partials = all.filter(({ segments }) => segments.some(s => s.startsWith('_')));
 
     expect(partials).toEqual([]);
   });
 
   it('inverts a known workflow to its charter call', () => {
     const lab = all.find(
-      ({ leap }) =>
-        'name' in leap && !('routine' in leap) && !('step' in leap) && leap.name === 'lab',
+      ({ leap }) => 'name' in leap && !('routine' in leap) && !('step' in leap) && leap.name === 'lab',
     );
 
     expect(lab).toEqual({
@@ -49,8 +48,7 @@ describe('addresses', () => {
 
   it('inverts a known routine to the workflow+routine call', () => {
     const classify = all.find(
-      ({ leap }) =>
-        'name' in leap && 'routine' in leap && !('step' in leap) && leap.routine === 'classify',
+      ({ leap }) => 'name' in leap && 'routine' in leap && !('step' in leap) && leap.routine === 'classify',
     );
 
     expect(classify).toEqual({
@@ -62,9 +60,7 @@ describe('addresses', () => {
   });
 
   it('inverts a known step to the step call', () => {
-    const observe = all.find(
-      ({ leap }) => 'name' in leap && 'step' in leap && leap.step === 'observe',
-    );
+    const observe = all.find(({ leap }) => 'name' in leap && 'step' in leap && leap.step === 'observe');
 
     expect(observe).toEqual({
       segments: ['workflows', 'lab', 'steps', 'observe'],
@@ -75,9 +71,7 @@ describe('addresses', () => {
   });
 
   it('inverts a routine step to the workflow+routine+step call', () => {
-    const catalog = all.find(
-      ({ segments }) => segments.join('/') === 'workflows/okf/classify/steps/catalog',
-    );
+    const catalog = all.find(({ segments }) => segments.join('/') === 'workflows/okf/classify/steps/catalog');
 
     expect(catalog).toEqual({
       segments: ['workflows', 'okf', 'classify', 'steps', 'catalog'],
@@ -123,17 +117,13 @@ describe('roots', () => {
   });
 
   it('keeps the first root for a duplicated address', () => {
-    const demo = list(roots({ cwd, home })).filter(
-      ({ segments }) => segments.join('/') === 'workflows/demo/charter',
-    );
+    const demo = list(roots({ cwd, home })).filter(({ segments }) => segments.join('/') === 'workflows/demo/charter');
 
     expect(demo).toHaveLength(1);
   });
 
   it('inverts content outside workflows to the path form', () => {
-    const glossary = list(roots({ cwd, home })).find(
-      ({ segments }) => segments.join('/') === 'references/glossary',
-    );
+    const glossary = list(roots({ cwd, home })).find(({ segments }) => segments.join('/') === 'references/glossary');
 
     expect(glossary).toEqual({
       segments: ['references', 'glossary'],
@@ -173,13 +163,13 @@ describe('extension priority', () => {
   afterAll(() => rmSync(base, { recursive: true, force: true }));
 
   it('prefers qtm, then md, then njk in one root', () => {
-    const demo = list([one]).find((a) => a.segments.join('/') === 'workflows/demo/charter');
+    const demo = list([one]).find(a => a.segments.join('/') === 'workflows/demo/charter');
 
     expect(demo?.file).toBe('workflows/demo/charter.qtm');
   });
 
   it('prefers the first root over the extension', () => {
-    const note = list([one, two]).find((a) => a.segments.join('/') === 'references/note');
+    const note = list([one, two]).find(a => a.segments.join('/') === 'references/note');
 
     expect(note?.root).toBe(one);
     expect(note?.file).toBe('references/note.md');

@@ -71,11 +71,11 @@ export const split = (body: string): Section[] => {
 
 /** Reads the `Implementation References` section — its name is the authoring contract; a renamed heading yields no refs. */
 export const refs = (sections: Section[]): Ref[] => {
-  const section = sections.find((s) => s.name === 'Implementation References');
+  const section = sections.find(s => s.name === 'Implementation References');
 
   if (section === undefined) return [];
 
-  return section.text.split(/\r?\n/).flatMap((line) => {
+  return section.text.split(/\r?\n/).flatMap(line => {
     const bullet = BULLET.exec(line);
 
     if (bullet?.[1] === undefined) return [];
@@ -84,8 +84,6 @@ export const refs = (sections: Section[]): Ref[] => {
     const suffix = SUFFIX.exec(raw);
     const note = NOTE.exec(line.slice(bullet[0].length))?.[1] ?? '';
 
-    return [
-      { path: suffix === null ? raw : raw.slice(0, -suffix[0].length), line: suffix?.[1], note },
-    ];
+    return [{ path: suffix === null ? raw : raw.slice(0, -suffix[0].length), line: suffix?.[1], note }];
   });
 };

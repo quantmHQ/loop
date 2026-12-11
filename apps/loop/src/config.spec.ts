@@ -1,3 +1,4 @@
+// oxlint-disable no-empty-function
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -51,7 +52,11 @@ describe('resolveConfig', () => {
     expect(config.root).toBe(root);
     expect(config.okf.path).toBe(join(root, '.okfs'));
     expect(config.adrs.path).toBe(join(root, 'docs'));
-    expect(config.claim.padding).toEqual({ strategy: 'calendar', record: 2, doc: 3 });
+    expect(config.claim.padding).toEqual({
+      strategy: 'calendar',
+      record: 2,
+      doc: 3,
+    });
   });
 
   it('reads the user file and resolves paths from home', () => {
@@ -93,7 +98,7 @@ describe('resolveConfig', () => {
     write(home, `[adrs]\npath = "from-user"\n`);
     write(cwd, `[adrs\npath = "broken"\n`);
 
-    const config = resolveConfig({ cwd, home, warn: (m) => warned.push(m) });
+    const config = resolveConfig({ cwd, home, warn: m => warned.push(m) });
 
     expect(config.adrs.path).toBe(join(home, 'from-user'));
     expect(warned).toHaveLength(1);
@@ -107,9 +112,13 @@ describe('resolveConfig', () => {
 
     write(cwd, `[adrs.claim.filesystem.padding]\nstrategy = "weekly"\nrecord = 0\n`);
 
-    const config = resolveConfig({ cwd, home, warn: (m) => warned.push(m) });
+    const config = resolveConfig({ cwd, home, warn: m => warned.push(m) });
 
-    expect(config.claim.padding).toEqual({ strategy: 'calendar', record: 2, doc: 2 });
+    expect(config.claim.padding).toEqual({
+      strategy: 'calendar',
+      record: 2,
+      doc: 2,
+    });
     expect(warned).toHaveLength(2);
   });
 
@@ -120,7 +129,7 @@ describe('resolveConfig', () => {
 
     write(cwd, `[adrs]\npath = "docs"\nfuture = "value"\n\n[unknown]\nkey = 1\n`);
 
-    const config = resolveConfig({ cwd, home, warn: (m) => warned.push(m) });
+    const config = resolveConfig({ cwd, home, warn: m => warned.push(m) });
 
     expect(config.adrs.path).toBe(join(cwd, 'docs'));
     expect(warned).toEqual([]);

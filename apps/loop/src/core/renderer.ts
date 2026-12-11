@@ -14,7 +14,7 @@ class RelativeFileSystemLoader extends nunjucks.FileSystemLoader {
   }
 }
 
-export const renderer: CreateRenderer = (root) =>
+export const renderer: CreateRenderer = root =>
   new nunjucks.Environment(new RelativeFileSystemLoader(root, { noCache: true }), {
     autoescape: false,
   });

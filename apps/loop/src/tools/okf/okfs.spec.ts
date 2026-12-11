@@ -9,9 +9,7 @@ interface Shown {
 describe('okfs', () => {
   it('rejects zero or two modes', () => {
     expect(OKFS_SCHEMA.safeParse({}).success).toBe(false);
-    expect(OKFS_SCHEMA.safeParse({ log: {}, show: { page: 'wiki/domains/auth' } }).success).toBe(
-      false,
-    );
+    expect(OKFS_SCHEMA.safeParse({ log: {}, show: { page: 'wiki/domains/auth' } }).success).toBe(false);
   });
 
   it('dispatches one mode', () => {

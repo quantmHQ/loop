@@ -12,13 +12,12 @@ export interface Spot {
 const has = (path: string): boolean => existsSync(path);
 
 const bin = (path: string | undefined, name: string): boolean =>
-  (path ?? '').split(':').some((dir) => dir !== '' && has(join(dir, name)));
+  (path ?? '').split(':').some(dir => dir !== '' && has(join(dir, name)));
 
 export const detect = (spot: Spot): Harness[] => {
   const list: Harness[] = [];
 
-  if (bin(spot.path, 'opencode') || has(join(spot.home, '.config', 'opencode')))
-    list.push('opencode');
+  if (bin(spot.path, 'opencode') || has(join(spot.home, '.config', 'opencode'))) list.push('opencode');
 
   if (bin(spot.path, 'claude') || has(join(spot.home, '.claude'))) list.push('claude');
 

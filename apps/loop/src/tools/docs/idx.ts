@@ -64,17 +64,17 @@ const entry = (dir: string, name: string): Record => {
 /** A record is a claim-named folder with its documents, or a claim-named file standing alone. */
 const walk = (root: string): Record[] =>
   readdirSync(root, { withFileTypes: true })
-    .filter((e) => !e.name.startsWith('.'))
-    .flatMap((e) => {
+    .filter(e => !e.name.startsWith('.'))
+    .flatMap(e => {
       if (e.isDirectory()) {
         if (CLAIM.exec(e.name) === null) return [];
 
         const rec = entry(root, e.name);
 
         rec.documents = readdirSync(join(root, e.name))
-          .filter((f) => f.endsWith('.md'))
+          .filter(f => f.endsWith('.md'))
           .sort()
-          .map((f) => document(join(root, e.name, f), rec.id, root));
+          .map(f => document(join(root, e.name, f), rec.id, root));
 
         return [rec];
       }
@@ -93,22 +93,22 @@ const walk = (root: string): Record[] =>
 const describe = (records: Record[]): void => {
   for (const rec of records) {
     rec.title = rec.documents[0]?.title ?? rec.id;
-    rec.desc = rec.documents.find((d) => d.desc !== '')?.desc ?? '';
+    rec.desc = rec.documents.find(d => d.desc !== '')?.desc ?? '';
   }
 };
 
 /** Every record and document as one rankable page; the record ranks ahead of its documents. */
 const flat = (records: Record[]): Document[] =>
-  records.flatMap((rec) => {
+  records.flatMap(rec => {
     const head: Document = {
       id: rec.id,
       path: rec.path,
       record: rec.id,
       title: rec.title,
       desc: rec.desc,
-      body: rec.documents.map((d) => d.body).join('\n'),
+      body: rec.documents.map(d => d.body).join('\n'),
       sections: [],
-      refs: rec.documents.flatMap((d) => d.refs),
+      refs: rec.documents.flatMap(d => d.refs),
     };
 
     return [head, ...rec.documents];
@@ -119,17 +119,13 @@ const find = (): string => loadConfig().adrs.path;
 let cache: { stamp: string; idx: Index } | undefined;
 
 const walkFiles = (dir: string): string[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory()
-      ? walkFiles(join(dir, e.name))
-      : e.name.endsWith('.md')
-        ? [join(dir, e.name)]
-        : [],
+  readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+    e.isDirectory() ? walkFiles(join(dir, e.name)) : e.name.endsWith('.md') ? [join(dir, e.name)] : [],
   );
 
 const stamp = (root: string): string =>
   walkFiles(root)
-    .map((f) => `${f}:${statSync(f).mtimeMs}`)
+    .map(f => `${f}:${statSync(f).mtimeMs}`)
     .join('|');
 
 const build = (root: string): Index => {
@@ -137,7 +133,7 @@ const build = (root: string): Index => {
 
   describe(records);
 
-  const documents = records.flatMap((r) => r.documents);
+  const documents = records.flatMap(r => r.documents);
   const at = new Map<string, Record | Document>();
 
   for (const rec of records) at.set(rec.id, rec);

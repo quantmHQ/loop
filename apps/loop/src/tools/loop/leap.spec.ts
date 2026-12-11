@@ -46,10 +46,7 @@ describe('leap', () => {
     writeFileSync(join(root, 'references', 'glossary.njk'), 'glossary');
 
     try {
-      const rendered = await leap(renderer(root), [root])(
-        LEAP_SCHEMA.parse({ path: ['references', 'glossary'] }),
-        ctx,
-      );
+      const rendered = await leap(renderer(root), [root])(LEAP_SCHEMA.parse({ path: ['references', 'glossary'] }), ctx);
 
       expect((rendered as unknown as Rendered).content[0]?.text).toBe('glossary');
     } finally {
@@ -58,10 +55,7 @@ describe('leap', () => {
   });
 
   it('signals not_found with the nearest match on a bad address', async () => {
-    const rendered = (await load(
-      LEAP_SCHEMA.parse({ name: 'lab', step: 'phaze' }),
-      ctx,
-    )) as unknown as Rendered;
+    const rendered = (await load(LEAP_SCHEMA.parse({ name: 'lab', step: 'phaze' }), ctx)) as unknown as Rendered;
 
     expect(rendered.isError).toBe(true);
     expect(rendered.content[0]?.text).toContain('not_found: workflows/lab/steps/phaze');

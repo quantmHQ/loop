@@ -5,8 +5,7 @@ const ctx = {} as Parameters<typeof log>[1];
 const run = (input: { since?: string; adr?: string; limit?: number }): string =>
   (log(input, ctx) as unknown as { content: { text: string }[] }).content[0]?.text ?? '';
 
-const entries = (text: string): string[] =>
-  text.split('\n\n').filter((block) => block.startsWith('['));
+const entries = (text: string): string[] => text.split('\n\n').filter(block => block.startsWith('['));
 
 describe('log', () => {
   it('renders one compile entry by ADR number', () => {
@@ -26,10 +25,10 @@ describe('log', () => {
 
     expect(found.length).toBeGreaterThanOrEqual(5);
 
-    const dates = found.map((block) => block.slice(1, 11));
+    const dates = found.map(block => block.slice(1, 11));
 
     expect([...dates].sort().reverse()).toEqual(dates);
-    expect(dates.every((date) => date >= '2026-11-30')).toBe(true);
+    expect(dates.every(date => date >= '2026-11-30')).toBe(true);
   });
 
   it('defaults to ten entries', () => {

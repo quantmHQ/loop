@@ -24,9 +24,7 @@ describe('args', () => {
   });
 
   it('collects harnesses and flags', () => {
-    expect(
-      install(['--install', 'opencode', 'cursor', '--project', '--dry-run', '--force']),
-    ).toEqual({
+    expect(install(['--install', 'opencode', 'cursor', '--project', '--dry-run', '--force'])).toEqual({
       kind: 'install',
       harnesses: ['opencode', 'cursor'],
       scope: 'project',

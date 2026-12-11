@@ -72,8 +72,7 @@ const read = (file: string, warn: Warn): Raw => {
 };
 
 const resolvePath = (value: string, base: string, home: string): string => {
-  const expanded =
-    value === '~' ? home : value.startsWith('~/') ? join(home, value.slice(2)) : value;
+  const expanded = value === '~' ? home : value.startsWith('~/') ? join(home, value.slice(2)) : value;
 
   return isAbsolute(expanded) ? expanded : resolve(base, expanded);
 };
@@ -93,8 +92,7 @@ const collect = (raw: Raw, file: string, base: string, home: string, warn: Warn)
   const okf = table(raw.okf).path;
 
   if (okf !== undefined) {
-    if (typeof okf === 'string' && okf.trim() !== '')
-      part.okf = resolvePath(okf.trim(), base, home);
+    if (typeof okf === 'string' && okf.trim() !== '') part.okf = resolvePath(okf.trim(), base, home);
     else warn(`${file}: okf.path must be a non-empty string`);
   }
 
@@ -102,8 +100,7 @@ const collect = (raw: Raw, file: string, base: string, home: string, warn: Warn)
   const path = adrs.path;
 
   if (path !== undefined) {
-    if (typeof path === 'string' && path.trim() !== '')
-      part.adrs = resolvePath(path.trim(), base, home);
+    if (typeof path === 'string' && path.trim() !== '') part.adrs = resolvePath(path.trim(), base, home);
     else warn(`${file}: adrs.path must be a non-empty string`);
   }
 

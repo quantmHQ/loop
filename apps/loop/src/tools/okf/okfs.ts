@@ -13,7 +13,7 @@ export const OKFS_SCHEMA = z
   })
   .strict()
   .superRefine((raw, ctx) => {
-    const keys = [raw.search, raw.show, raw.log].filter((key) => key !== undefined);
+    const keys = [raw.search, raw.show, raw.log].filter(key => key !== undefined);
 
     if (keys.length !== 1) {
       ctx.addIssue({ code: 'custom', message: 'Pass exactly one of search, show, log.' });

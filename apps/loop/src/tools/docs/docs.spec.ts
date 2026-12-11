@@ -26,10 +26,7 @@ describe('docs', () => {
 
   it('rejects zero or two modes', () => {
     expect(DOCS_SCHEMA.safeParse({}).success).toBe(false);
-    expect(
-      DOCS_SCHEMA.safeParse({ next: { name: 'demo' }, show: { page: '20261210-01-alpha' } })
-        .success,
-    ).toBe(false);
+    expect(DOCS_SCHEMA.safeParse({ next: { name: 'demo' }, show: { page: '20261210-01-alpha' } }).success).toBe(false);
   });
 
   it('dispatches one mode', () => {

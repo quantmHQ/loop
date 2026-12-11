@@ -10,8 +10,7 @@ const tool = loops([TEMPLATES]);
 const ctx = {} as Parameters<typeof tool>[1];
 
 const run = (text: string): Matches =>
-  (tool({ query: text }, ctx) as unknown as { structuredContent: { matches: Matches } })
-    .structuredContent.matches;
+  (tool({ query: text }, ctx) as unknown as { structuredContent: { matches: Matches } }).structuredContent.matches;
 
 describe('loops', () => {
   it('returns only calls that resolve', () => {
@@ -27,7 +26,7 @@ describe('loops', () => {
   it('finds every workflow by charter', () => {
     const workflows = run('charter')
       .map(({ leap }) => leap)
-      .filter((i) => 'name' in i);
+      .filter(i => 'name' in i);
 
     expect(workflows.length).toBeGreaterThan(0);
     expect(workflows).toContainEqual({ name: 'lab' });

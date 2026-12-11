@@ -1,3 +1,34 @@
 {
-  "singleQuote": true
+  "printWidth": 120,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "arrowParens": "avoid",
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "sortPackageJson": false,
+  "sortImports": {
+    "groups": ["builtin", "external", "quantm", "aliases", ["sibling", "parent"], "index"],
+    "customGroups": [
+      { "groupName": "quantm", "elementNamePattern": ["@quantm/**"] },
+      {
+        "groupName": "aliases",
+        "elementNamePattern": [
+          "#lib/**",
+          "$app/**",
+          "$env/**",
+          "$lib/**",
+          "$modules/**",
+          "$service-worker",
+          "~/**",
+          "@/**"
+        ]
+      }
+    ],
+    "newlinesBetween": true,
+    "order": "asc",
+    "ignoreCase": true
+  }
 }

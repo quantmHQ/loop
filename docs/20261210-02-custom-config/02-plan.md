@@ -61,14 +61,14 @@ record = 2
 doc = 2
 ```
 
-| Key | Type | Default | Rule |
-| --- | --- | --- | --- |
-| `okf.path` | string | nearest `adrs` bundle with `wiki`, else `adrs` | OKF bundle root |
-| `adrs.path` | string | `adrs/src` | records root |
-| `adrs.claim.source` | string | `filesystem` | only `filesystem` |
-| `...padding.strategy` | string | `serial` | `serial` or `calendar` |
-| `...padding.record` | integer | `5` | must be 1 or more |
-| `...padding.doc` | integer | `2` | must be 1 or more |
+| Key                   | Type    | Default                                        | Rule                   |
+| --------------------- | ------- | ---------------------------------------------- | ---------------------- |
+| `okf.path`            | string  | nearest `adrs` bundle with `wiki`, else `adrs` | OKF bundle root        |
+| `adrs.path`           | string  | `adrs/src`                                     | records root           |
+| `adrs.claim.source`   | string  | `filesystem`                                   | only `filesystem`      |
+| `...padding.strategy` | string  | `serial`                                       | `serial` or `calendar` |
+| `...padding.record`   | integer | `5`                                            | must be 1 or more      |
+| `...padding.doc`      | integer | `2`                                            | must be 1 or more      |
 
 Unknown keys are ignored without a warning. A newer server can add keys without a break for an older one.
 
@@ -150,7 +150,10 @@ Change `apps/loop/src/tools/okf/next.ts`.
 ```ts
 export const NEXT_SCHEMA = z.object({
   record: z.string().trim().min(1).optional(),
-  name: z.string().trim().regex(/^[a-z][a-z0-9-]*$/),
+  name: z
+    .string()
+    .trim()
+    .regex(/^[a-z][a-z0-9-]*$/),
 });
 
 export const NEXT_OUTPUT_SCHEMA = z.object({
@@ -192,8 +195,7 @@ The tool returns `{ name }` only. The name is complete and uses no padding instr
 ```ts
 const pad = (n: number, width: number): string => String(n).padStart(width, '0');
 
-const bucket = (d = new Date()): string =>
-  `${d.getFullYear()}${pad(d.getMonth() + 1, 2)}${pad(d.getDate(), 2)}`;
+const bucket = (d = new Date()): string => `${d.getFullYear()}${pad(d.getMonth() + 1, 2)}${pad(d.getDate(), 2)}`;
 ```
 
 - `pad` never truncates. A number wider than the width keeps all digits.
@@ -210,13 +212,13 @@ const bucket = (d = new Date()): string =>
 
 Replace the path literals in `src/templates`:
 
-| Current literal | Replacement |
-| --- | --- |
-| `adrs/src` | `{{ adrs }}` |
-| `adrs/wiki/` | `{{ okf }}/` |
+| Current literal                                       | Replacement                                      |
+| ----------------------------------------------------- | ------------------------------------------------ |
+| `adrs/src`                                            | `{{ adrs }}`                                     |
+| `adrs/wiki/`                                          | `{{ okf }}/`                                     |
 | `adrs/index.md`, `adrs/curator.md`, `adrs/removed.md` | `{{ okf }}/index.md` and the same for the others |
-| `adrs/wiki/log.md` | `{{ okf }}/log.md` |
-| `wiki/domains/<path>.md` in payload examples | `domains/<path>.md` |
+| `adrs/wiki/log.md`                                    | `{{ okf }}/log.md`                               |
+| `wiki/domains/<path>.md` in payload examples          | `domains/<path>.md`                              |
 
 - Keep the literal `adrs/` only in prose that names the ADR system, not a path.
 - Verify with `grep -rn 'adrs/\|wiki/' apps/loop/src/templates`.
@@ -303,4 +305,3 @@ Then check the built server over stdio in a temporary repo:
 5. Repeat and compare the names.
 6. Send `tools/call` for `next` with the returned record.
 7. Check the claim files on disk.
-

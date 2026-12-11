@@ -86,7 +86,7 @@ const walk = (root: string, dir: string, segments: string[]): Address[] => {
       continue;
     }
 
-    const ext = EXT.find((value) => e.name.endsWith(value));
+    const ext = EXT.find(value => e.name.endsWith(value));
 
     if (ext === undefined) continue;
 

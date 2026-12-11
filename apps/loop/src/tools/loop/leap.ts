@@ -6,15 +6,7 @@ import { type Address, list, roots } from './addresses.js';
 import { LEAP_SCHEMA, PATH_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
 
 /** Leap call → file segments under `workflows/` — folder precedent: the routine's charter outranks its sibling file. */
-const compose = ({
-  name,
-  routine,
-  step,
-}: {
-  name: string;
-  routine?: string;
-  step?: string;
-}): string[][] => {
+const compose = ({ name, routine, step }: { name: string; routine?: string; step?: string }): string[][] => {
   if (step && routine) return [['workflows', name, routine, 'steps', step]];
 
   if (step) return [['workflows', name, 'steps', step]];
@@ -40,11 +32,7 @@ const distance = (a: string, b: string): number => {
     for (let i = 1; i <= a.length; i++) {
       const tmp = row[i] ?? 0;
 
-      row[i] = Math.min(
-        (row[i] ?? 0) + 1,
-        (row[i - 1] ?? 0) + 1,
-        prev + (a[i - 1] === b[j - 1] ? 0 : 1),
-      );
+      row[i] = Math.min((row[i] ?? 0) + 1, (row[i - 1] ?? 0) + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
       prev = tmp;
     }
   }
@@ -54,7 +42,7 @@ const distance = (a: string, b: string): number => {
 
 /** Per-requested-segment best match anywhere in the candidate — a typo or a swap still lands. */
 const score = (requested: string[], candidate: string[]): number =>
-  requested.reduce((sum, r) => sum + Math.min(...candidate.map((c) => distance(r, c))), 0) +
+  requested.reduce((sum, r) => sum + Math.min(...candidate.map(c => distance(r, c))), 0) +
   Math.abs(requested.length - candidate.length);
 
 const nearest = (segments: string[], templateRoots: string[]): string => {
@@ -70,8 +58,7 @@ const nearest = (segments: string[], templateRoots: string[]): string => {
 };
 
 /** Distinguishes nunjucks' miss from real failures — a miss is the not_found path, anything else is a bug. */
-const missing = (err: unknown): boolean =>
-  err instanceof Error && err.message.includes('template not found');
+const missing = (err: unknown): boolean => err instanceof Error && err.message.includes('template not found');
 
 /**
  * Renders one resolved template through nunjucks — bodies compose (bench `_base` inheritance), the engine owns delivery.
@@ -87,18 +74,15 @@ export const leap =
     templateRoots?: string[],
     context: Record<string, unknown> = {},
   ): ToolCallback<typeof LEAP_SCHEMA> =>
-  (input) => {
-    const parsed =
-      'path' in input ? PATH_SCHEMA.safeParse(input) : WORKFLOW_SCHEMA.safeParse(input);
+  input => {
+    const parsed = 'path' in input ? PATH_SCHEMA.safeParse(input) : WORKFLOW_SCHEMA.safeParse(input);
 
     if (!parsed.success) {
       return {
         content: [
           {
             type: 'text',
-            text: parsed.error.issues
-              .map((i) => `${i.path.join('.') || 'input'}: ${i.message}`)
-              .join('\n'),
+            text: parsed.error.issues.map(i => `${i.path.join('.') || 'input'}: ${i.message}`).join('\n'),
           },
         ],
         isError: true,
@@ -109,7 +93,7 @@ export const leap =
     const candidates = 'path' in data ? [data.path] : compose(data);
     const params = 'params' in data ? data.params : undefined;
     const all = list(templateRoots ?? roots());
-    const at = new Map(all.map((entry) => [entry.segments.join('/'), entry]));
+    const at = new Map(all.map(entry => [entry.segments.join('/'), entry]));
 
     for (const segments of candidates) {
       const hit: Address | undefined = at.get(segments.join('/'));

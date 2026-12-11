@@ -2,8 +2,8 @@ import { join } from 'node:path';
 
 import { parse } from 'jsonc-parser';
 
-import type { Harness, Scope } from './args.js';
 import { flywheel } from '../agents/flywheel.js';
+import type { Harness, Scope } from './args.js';
 import { type State, entry, read, same, state as check } from './edit.js';
 import { type Sources, diff } from './sources.js';
 
@@ -36,15 +36,14 @@ const KEYS = { opencode: ['mcp', 'servers', 'quantm'], cursor: ['mcpServers', 'q
 
 const EXT = ['opencode.json', 'opencode.jsonc'];
 
-const base = (intent: Intent, spot: Spot): string =>
-  intent.scope === 'global' ? spot.home : spot.cwd;
+const base = (intent: Intent, spot: Spot): string => (intent.scope === 'global' ? spot.home : spot.cwd);
 
 const config = (dir: string): string => {
-  const direct = EXT.map((name) => join(dir, name));
-  const nested = EXT.map((name) => join(dir, '.opencode', name));
+  const direct = EXT.map(name => join(dir, name));
+  const nested = EXT.map(name => join(dir, '.opencode', name));
   const all = [...nested, ...direct];
 
-  return all.find((path) => read(path) !== undefined) ?? direct[0] ?? join(dir, 'opencode.json');
+  return all.find(path => read(path) !== undefined) ?? direct[0] ?? join(dir, 'opencode.json');
 };
 
 interface Paths {
@@ -109,9 +108,9 @@ const item = (harness: Harness, kind: Kind, path: string, text: string): Action 
 
 const folder = (harness: Harness, directory: string, files: Record<string, string>): Action => {
   const states = Object.entries(files).map(([name, text]) => check(join(directory, name), text));
-  const state: State = states.every((s) => s === 'same')
+  const state: State = states.every(s => s === 'same')
     ? 'same'
-    : states.some((s) => s === 'conflict')
+    : states.some(s => s === 'conflict')
       ? 'conflict'
       : 'new';
 
@@ -119,7 +118,7 @@ const folder = (harness: Harness, directory: string, files: Record<string, strin
 };
 
 const add = (list: Action[], action: Action): void => {
-  const hit = list.find((item) => item.path === action.path);
+  const hit = list.find(item => item.path === action.path);
 
   if (hit === undefined) {
     list.push(action);
@@ -140,10 +139,7 @@ const configure = (intent: Intent, spot: Spot): Action | undefined => {
     kind: 'config',
     path,
     state: keys.length === 0 ? 'same' : 'new',
-    detail:
-      keys.length === 0
-        ? 'defaults, no file written'
-        : keys.map((key) => `${key} ${change[key]}`).join(' · '),
+    detail: keys.length === 0 ? 'defaults, no file written' : keys.map(key => `${key} ${change[key]}`).join(' · '),
   };
 };
 

@@ -7,11 +7,9 @@ interface Shown {
   isError?: boolean;
 }
 
-const run = (input: { page: string; section?: string; full?: boolean }): Shown =>
-  show(input, ctx) as unknown as Shown;
+const run = (input: { page: string; section?: string; full?: boolean }): Shown => show(input, ctx) as unknown as Shown;
 
-const text = (input: { page: string; section?: string; full?: boolean }): string =>
-  run(input).content[0]?.text ?? '';
+const text = (input: { page: string; section?: string; full?: boolean }): string => run(input).content[0]?.text ?? '';
 
 describe('show', () => {
   it('resolves a folder to its index page', () => {
@@ -50,8 +48,6 @@ describe('show', () => {
   });
 
   it('rejects section and full together', () => {
-    expect(() =>
-      SHOW_SCHEMA.parse({ page: 'wiki/domains/auth', section: 'Problem', full: true }),
-    ).toThrow();
+    expect(() => SHOW_SCHEMA.parse({ page: 'wiki/domains/auth', section: 'Problem', full: true })).toThrow();
   });
 });

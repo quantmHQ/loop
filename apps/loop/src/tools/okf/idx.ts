@@ -92,12 +92,8 @@ const page = (file: string, root: string): Page => {
 };
 
 const walk = (dir: string): string[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory()
-      ? walk(join(dir, entry.name))
-      : entry.name.endsWith('.md')
-        ? [join(dir, entry.name)]
-        : [],
+  readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? walk(join(dir, entry.name)) : entry.name.endsWith('.md') ? [join(dir, entry.name)] : [],
   );
 
 /** Spec pages carry no description; the catalog holds one line each. */
@@ -122,9 +118,9 @@ const find = (): string => loadConfig().okf.path;
 let cache: { stamp: string; idx: Index } | undefined;
 
 const stamp = (root: string): string => {
-  const files = [join(root, 'index.md'), ...walk(root)].filter((file) => existsSync(file));
+  const files = [join(root, 'index.md'), ...walk(root)].filter(file => existsSync(file));
 
-  return files.map((f) => `${f}:${statSync(f).mtimeMs}`).join('|');
+  return files.map(f => `${f}:${statSync(f).mtimeMs}`).join('|');
 };
 
 /** OKF reserved names: index is the catalog, log is the log tool's data. A file without `type` is not a concept. */
@@ -133,9 +129,9 @@ const RESERVED = new Set(['index.md', 'log.md']);
 const build = (root: string): Index => {
   const log = join(root, 'log.md');
   const pages = walk(root)
-    .filter((file) => !RESERVED.has(basename(file)))
-    .map((file) => page(file, root))
-    .filter((p) => p.kind !== '');
+    .filter(file => !RESERVED.has(basename(file)))
+    .map(file => page(file, root))
+    .filter(p => p.kind !== '');
   const desc = specs(root);
 
   for (const p of pages) {
@@ -148,7 +144,7 @@ const build = (root: string): Index => {
     root,
     pages,
     docs: ranker.build(pages),
-    at: new Map(pages.map((p) => [p.id, p])),
+    at: new Map(pages.map(p => [p.id, p])),
     log: existsSync(log) ? readFileSync(log, 'utf8') : '',
   };
 };
@@ -193,7 +189,6 @@ const covers = (ref: Ref, path: string): boolean => {
 };
 
 /** Probes a reference from the project root. */
-const exists = (_idx: Index, path: string): boolean =>
-  existsSync(absolute(loadConfig().root, path));
+const exists = (_idx: Index, path: string): boolean => existsSync(absolute(loadConfig().root, path));
 
 export const idx = { load, resolve, covers, exists };

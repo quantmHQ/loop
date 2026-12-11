@@ -15,23 +15,21 @@ const head = (page: Page): string => {
 };
 
 const sections = (page: Page): string => {
-  const lines = page.sections.map((s) => `  ${s.name} (${s.text.split(/\r?\n/).length} lines)`);
+  const lines = page.sections.map(s => `  ${s.name} (${s.text.split(/\r?\n/).length} lines)`);
 
   return ['Sections', ...(lines.length === 0 ? ['  (none)'] : lines)].join('\n');
 };
 
 const around = (w: Index, page: Page): string => {
-  const to = page.to.map((id) => `  ${id}`);
-  const from = w.pages.filter((p) => p.to.includes(page.id)).map((p) => `  ${p.id}`);
+  const to = page.to.map(id => `  ${id}`);
+  const from = w.pages.filter(p => p.to.includes(page.id)).map(p => `  ${p.id}`);
 
-  return [
-    [`Linked to (${to.length})`, ...to].join('\n'),
-    [`Linked from (${from.length})`, ...from].join('\n'),
-  ].join('\n\n');
+  return [[`Linked to (${to.length})`, ...to].join('\n'), [`Linked from (${from.length})`, ...from].join('\n')].join(
+    '\n\n',
+  );
 };
 
-const cites = (page: Page): string =>
-  [`ADRs (${page.adrs.length})`, ...page.adrs.map((adr) => `  ${adr}`)].join('\n');
+const cites = (page: Page): string => [`ADRs (${page.adrs.length})`, ...page.adrs.map(adr => `  ${adr}`)].join('\n');
 
 const counts = (page: Page): string => `References (${page.refs.length})`;
 
@@ -47,7 +45,7 @@ export const SHOW_SCHEMA = z
     section: z.string().trim().min(1).optional().describe('Exact heading to fetch.'),
     full: z.boolean().optional().describe('Whole page body.'),
   })
-  .refine((v) => !(v.section !== undefined && v.full === true), {
+  .refine(v => !(v.section !== undefined && v.full === true), {
     error: 'Pass section or full, not both.',
   });
 
@@ -61,14 +59,12 @@ export const show: ToolCallback<typeof SHOW_SCHEMA> = ({ page, section, full }) 
   const w = idx.load();
   const found = idx.resolve(w, page);
 
-  if (found === undefined)
-    return { content: [{ type: 'text', text: `not_found: ${page}` }], isError: true };
+  if (found === undefined) return { content: [{ type: 'text', text: `not_found: ${page}` }], isError: true };
 
   if (section !== undefined) {
-    const hit = found.sections.find((s) => s.name.toLowerCase() === section.toLowerCase());
+    const hit = found.sections.find(s => s.name.toLowerCase() === section.toLowerCase());
 
-    if (hit === undefined)
-      return { content: [{ type: 'text', text: `not_found: ${page}#${section}` }], isError: true };
+    if (hit === undefined) return { content: [{ type: 'text', text: `not_found: ${page}#${section}` }], isError: true };
 
     return { content: [{ type: 'text', text: hit.text }] };
   }

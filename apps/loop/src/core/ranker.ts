@@ -30,7 +30,7 @@ const tokenize = (text: string): string[] =>
   text
     .toLowerCase()
     .split(TOKEN)
-    .filter((token) => token !== '');
+    .filter(token => token !== '');
 
 const count = (tokens: string[], term: string): number => {
   // Terms of 4+ characters also match by prefix; shorter terms match exactly.
@@ -43,7 +43,7 @@ const count = (tokens: string[], term: string): number => {
 };
 
 const build = (pages: Source[]): Doc[] =>
-  pages.map((page) => ({
+  pages.map(page => ({
     id: page.id,
     title: tokenize(page.title),
     desc: tokenize(page.desc),
@@ -61,7 +61,7 @@ const rank = (docs: Doc[], query: string, limit: number): Hit[] => {
   const freq = new Map<string, number>();
 
   for (const term of new Set(terms))
-    freq.set(term, docs.filter((doc) => FIELDS.some((f) => count(doc[f], term) > 0)).length);
+    freq.set(term, docs.filter(doc => FIELDS.some(f => count(doc[f], term) > 0)).length);
 
   const hits: Hit[] = [];
 

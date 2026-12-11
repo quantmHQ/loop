@@ -1,4 +1,3 @@
-// src/main.ts
 import { join } from 'node:path';
 
 import { McpServer } from '@modelcontextprotocol/server';
@@ -19,7 +18,9 @@ import { OKFS_SCHEMA, okfs } from './tools/okf/okfs.js';
 const create = async () => {
   const templates = roots();
   const config = loadConfig();
-  const skills = await loadSkills(join(__dirname, 'skills'));
+  const skills = await loadSkills(join(__dirname, 'skills'), {
+    prefix: 'quantm',
+  });
   const nunjucks = renderer(templates);
   const server = new McpServer(
     {
@@ -82,6 +83,7 @@ const boot = async (): Promise<void> => {
     console.error((err as Error).message);
     console.error(USAGE);
     process.exitCode = 1;
+
     return;
   }
 

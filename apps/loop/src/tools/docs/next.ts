@@ -44,8 +44,7 @@ const failure = (text: string): Result => ({ content: [{ type: 'text', text }], 
 const pad = (n: number, width: number): string => String(n).padStart(width, '0');
 
 /** Local date, not UTC. */
-const day = (d = new Date()): string =>
-  `${d.getFullYear()}${pad(d.getMonth() + 1, 2)}${pad(d.getDate(), 2)}`;
+const day = (d = new Date()): string => `${d.getFullYear()}${pad(d.getMonth() + 1, 2)}${pad(d.getDate(), 2)}`;
 
 const isDir = async (dir: string): Promise<boolean> => {
   try {
@@ -110,10 +109,7 @@ const take = async (
   throw new Error(`next: no free name in ${dir}`);
 };
 
-export const allocate = async (
-  input: z.infer<typeof NEXT_SCHEMA>,
-  config: Config,
-): Promise<Result> => {
+export const allocate = async (input: z.infer<typeof NEXT_SCHEMA>, config: Config): Promise<Result> => {
   const dir = input.record === undefined ? config.adrs.path : join(config.adrs.path, input.record);
 
   if (!(await isDir(dir))) return failure(`not_found: ${dir}`);
@@ -123,14 +119,8 @@ export const allocate = async (
 
   if (input.record === undefined) {
     const date = day();
-    const key = (n: number): string =>
-      strategy === 'calendar' ? `${date}-${pad(n, record)}` : pad(n, record);
-    const name = await take(
-      dir,
-      recordMax(files, strategy, date) + 1,
-      key,
-      (n) => `${key(n)}-${input.name}`,
-    );
+    const key = (n: number): string => (strategy === 'calendar' ? `${date}-${pad(n, record)}` : pad(n, record));
+    const name = await take(dir, recordMax(files, strategy, date) + 1, key, n => `${key(n)}-${input.name}`);
 
     return success(name);
   }
@@ -138,11 +128,11 @@ export const allocate = async (
   const name = await take(
     dir,
     docMax(files) + 1,
-    (n) => pad(n, doc),
-    (n) => `${pad(n, doc)}-${input.name}`,
+    n => pad(n, doc),
+    n => `${pad(n, doc)}-${input.name}`,
   );
 
   return success(name);
 };
 
-export const next: ToolCallback<typeof NEXT_SCHEMA> = (input) => allocate(input, loadConfig());
+export const next: ToolCallback<typeof NEXT_SCHEMA> = input => allocate(input, loadConfig());

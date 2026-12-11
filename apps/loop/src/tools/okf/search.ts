@@ -7,8 +7,7 @@ import { ranker } from './ranker.js';
 
 const MAX = 400;
 
-const clip = (text: string): string =>
-  text.length <= MAX ? text : `${text.slice(0, MAX).replace(/\s+\S*$/, '')}…`;
+const clip = (text: string): string => (text.length <= MAX ? text : `${text.slice(0, MAX).replace(/\s+\S*$/, '')}…`);
 
 const label = (page: Page): string => (page.kind === '' ? 'Page' : page.kind);
 
@@ -26,7 +25,7 @@ const find = (w: Index, query: string, limit: number, tag?: string): string => {
   if (hits.length === 0) return 'no matches';
 
   return hits
-    .flatMap((hit) => {
+    .flatMap(hit => {
       const page = w.at.get(hit.id);
 
       return page === undefined ? [] : [shape(page, tag ?? hit.score.toFixed(2))];
@@ -42,8 +41,8 @@ const find = (w: Index, query: string, limit: number, tag?: string): string => {
  * disk renders flagged `(missing)`.
  */
 const cover = (w: Index, path: string, limit: number): string => {
-  const found = w.pages.flatMap((page) => {
-    const refs = page.refs.filter((ref) => idx.covers(ref, path));
+  const found = w.pages.flatMap(page => {
+    const refs = page.refs.filter(ref => idx.covers(ref, path));
 
     return refs.length === 0 ? [] : [{ page, refs }];
   });
@@ -80,7 +79,7 @@ export const SEARCH_SCHEMA = z
       .optional()
       .describe('Optional  limit, default is 5, maximum is  25.'),
   })
-  .refine((v) => (v.query === undefined) !== (v.path === undefined), {
+  .refine(v => (v.query === undefined) !== (v.path === undefined), {
     error: 'Pass exactly one of query or path.',
   });
 

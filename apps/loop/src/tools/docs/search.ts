@@ -6,8 +6,7 @@ import { type Index, idx } from './idx.js';
 
 const MAX = 400;
 
-const clip = (text: string): string =>
-  text.length <= MAX ? text : `${text.slice(0, MAX).replace(/\s+\S*$/, '')}…`;
+const clip = (text: string): string => (text.length <= MAX ? text : `${text.slice(0, MAX).replace(/\s+\S*$/, '')}…`);
 
 const shape = (w: Index, id: string, tag: string): string => {
   const entry = w.at.get(id);
@@ -26,8 +25,8 @@ const find = (w: Index, query: string, limit: number, tag?: string): string => {
   if (hits.length === 0) return 'no matches';
 
   return hits
-    .map((hit) => shape(w, hit.id, tag ?? hit.score.toFixed(2)))
-    .filter((line) => line !== '')
+    .map(hit => shape(w, hit.id, tag ?? hit.score.toFixed(2)))
+    .filter(line => line !== '')
     .join('\n\n');
 };
 
@@ -38,8 +37,8 @@ const find = (w: Index, query: string, limit: number, tag?: string): string => {
  * whose file is gone on disk renders flagged `(missing)`.
  */
 const cover = (w: Index, path: string, limit: number): string => {
-  const found = w.records.flatMap((rec) => {
-    const refs = rec.documents.flatMap((d) => d.refs.filter((ref) => idx.covers(ref, path)));
+  const found = w.records.flatMap(rec => {
+    const refs = rec.documents.flatMap(d => d.refs.filter(ref => idx.covers(ref, path)));
 
     return refs.length === 0 ? [] : [{ rec, refs }];
   });
@@ -76,7 +75,7 @@ export const SEARCH_SCHEMA = z
       .optional()
       .describe('Optional limit, default is 5, maximum is 25.'),
   })
-  .refine((v) => (v.query === undefined) !== (v.path === undefined), {
+  .refine(v => (v.query === undefined) !== (v.path === undefined), {
     error: 'Pass exactly one of query or path.',
   });
 

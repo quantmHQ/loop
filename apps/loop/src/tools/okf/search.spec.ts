@@ -8,17 +8,13 @@ const run = (input: { query?: string; path?: string; limit?: number }): string =
 const hits = (text: string): string[] =>
   text
     .split('\n\n')
-    .map((block) => (block.split('\n')[0] ?? '').split(' ')[0] ?? '')
-    .filter((id) => id !== '');
+    .map(block => (block.split('\n')[0] ?? '').split(' ')[0] ?? '')
+    .filter(id => id !== '');
 
 describe('search', () => {
   it('ranks keywords against the stock oracle', () => {
-    expect(hits(run({ query: 'invite email resend' }))[0]).toBe(
-      'wiki/domains/auth/invite-pipeline',
-    );
-    expect(hits(run({ query: 'prisma migration naming' }))[0]).toBe(
-      'wiki/concepts/prisma-standards',
-    );
+    expect(hits(run({ query: 'invite email resend' }))[0]).toBe('wiki/domains/auth/invite-pipeline');
+    expect(hits(run({ query: 'prisma migration naming' }))[0]).toBe('wiki/concepts/prisma-standards');
   });
 
   it('ranks the witness arms above the contract page', () => {

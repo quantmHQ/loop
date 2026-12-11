@@ -41,19 +41,14 @@ describe('next', () => {
   it('allocates a serial record with the record width', async () => {
     const root = fresh('serial', ['00001-alpha', '00002-beta', '2.claim']);
 
-    expect(name(await allocate({ name: 'auth-redesign' }, config(root)))).toBe(
-      '00003-auth-redesign',
-    );
+    expect(name(await allocate({ name: 'auth-redesign' }, config(root)))).toBe('00003-auth-redesign');
   });
 
   it('allocates a calendar record with the record width', async () => {
     jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) });
 
     const root = fresh('calendar', ['20261210-01-alpha', '20261210-02-beta', '20251231-09-old']);
-    const result = await allocate(
-      { name: 'auth-redesign' },
-      config(root, { strategy: 'calendar', record: 2 }),
-    );
+    const result = await allocate({ name: 'auth-redesign' }, config(root, { strategy: 'calendar', record: 2 }));
 
     expect(name(result)).toBe('20261210-03-auth-redesign');
   });
@@ -63,9 +58,9 @@ describe('next', () => {
 
     fresh('document/00001-alpha', ['01-discovery.md', '02-plan.md']);
 
-    expect(
-      name(await allocate({ record: '00001-alpha', name: 'rollout-notes' }, config(root))),
-    ).toBe('03-rollout-notes');
+    expect(name(await allocate({ record: '00001-alpha', name: 'rollout-notes' }, config(root)))).toBe(
+      '03-rollout-notes',
+    );
   });
 
   it('counts a legacy claim file', async () => {

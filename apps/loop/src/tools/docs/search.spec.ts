@@ -32,8 +32,8 @@ const run = (input: { query?: string; path?: string; limit?: number }): string =
 const hits = (text: string): string[] =>
   text
     .split('\n\n')
-    .map((block) => (block.split('\n')[0] ?? '').split(' ')[0] ?? '')
-    .filter((id) => id !== '');
+    .map(block => (block.split('\n')[0] ?? '').split(' ')[0] ?? '')
+    .filter(id => id !== '');
 
 describe('docs search', () => {
   afterAll(() => {

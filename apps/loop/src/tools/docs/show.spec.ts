@@ -18,10 +18,7 @@ file(
   '20261210-01-alpha/01-brief.md',
   '---\ntitle: Alpha Brief\ndescription: The pitch\n---\n\n# Alpha\n\n## Problem\n\nThe problem.\n\n## Solution\n\nThe fix.\n',
 );
-file(
-  '20261210-01-alpha/02-plan.md',
-  '---\ntitle: Alpha Plan\n---\n\n# Plan\n\n## Steps\n\nOne step.\n',
-);
+file('20261210-01-alpha/02-plan.md', '---\ntitle: Alpha Plan\n---\n\n# Plan\n\n## Steps\n\nOne step.\n');
 file('00002-beta.md', '---\ntitle: Beta Note\n---\n\n# Beta\n\n## Notes\n\nFlat record.\n');
 process.chdir(base);
 
@@ -32,11 +29,9 @@ interface Shown {
   isError?: boolean;
 }
 
-const run = (input: { page: string; section?: string; full?: boolean }): Shown =>
-  show(input, ctx) as unknown as Shown;
+const run = (input: { page: string; section?: string; full?: boolean }): Shown => show(input, ctx) as unknown as Shown;
 
-const text = (input: { page: string; section?: string; full?: boolean }): string =>
-  run(input).content[0]?.text ?? '';
+const text = (input: { page: string; section?: string; full?: boolean }): string => run(input).content[0]?.text ?? '';
 
 describe('docs show', () => {
   afterAll(() => {
@@ -94,8 +89,6 @@ describe('docs show', () => {
   });
 
   it('rejects section and full together', () => {
-    expect(() =>
-      SHOW_SCHEMA.parse({ page: '20261210-01-alpha', section: 'Problem', full: true }),
-    ).toThrow();
+    expect(() => SHOW_SCHEMA.parse({ page: '20261210-01-alpha', section: 'Problem', full: true })).toThrow();
   });
 });

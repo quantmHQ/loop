@@ -5,8 +5,7 @@ import { applyEdits, modify, parse } from 'jsonc-parser';
 
 export type State = 'new' | 'same' | 'conflict' | 'unreadable' | 'shared';
 
-export const read = (path: string): string | undefined =>
-  existsSync(path) ? readFileSync(path, 'utf8') : undefined;
+export const read = (path: string): string | undefined => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
 
 export const entry = (text: string | undefined, keys: string[]): unknown => {
   if (text === undefined) return undefined;
@@ -30,9 +29,7 @@ export const same = (a: unknown, b: unknown): boolean => {
 
   if (left.length !== right.length || left.some((key, i) => key !== right[i])) return false;
 
-  return left.every((key) =>
-    same((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
-  );
+  return left.every(key => same((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
 };
 
 export const state = (path: string, text: string): State => {

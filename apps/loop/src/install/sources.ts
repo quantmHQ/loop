@@ -8,9 +8,7 @@ export interface Sources {
   adrs?: string;
 }
 
-interface Table {
-  [key: string]: unknown;
-}
+type Table = Record<string, unknown>;
 
 const DEFAULT: Sources = { okf: '.okfs', adrs: 'docs' };
 

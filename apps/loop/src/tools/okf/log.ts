@@ -15,7 +15,7 @@ export interface Entry {
 const BLOCK = /^(\d{4}-\d{2}-\d{2})\] compile \| ADR-(\d+)/;
 
 const field = (block: string, key: string): string => {
-  const line = block.split(/\r?\n/).find((l) => l.startsWith(`- ${key}:`)) ?? '';
+  const line = block.split(/\r?\n/).find(l => l.startsWith(`- ${key}:`)) ?? '';
 
   return line.slice(key.length + 3).trim();
 };
@@ -27,8 +27,8 @@ const clean = (value: string): string[] => {
 
   return raw
     .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s !== '');
+    .map(s => s.trim())
+    .filter(s => s !== '');
 };
 
 /** Parses the compiler's log entries — `## [date] compile | ADR-N` headers, `- key: value` bullets beneath. */
@@ -69,11 +69,9 @@ const match = (entry: Entry, adr: string | undefined): boolean => {
 const shape = (entry: Entry): string => {
   const lines = [`[${entry.date}] ADR-${entry.adr}  ${entry.slug}`];
 
-  if (entry.created.length > 0)
-    lines.push(`  created (${entry.created.length}): ${entry.created.join(', ')}`);
+  if (entry.created.length > 0) lines.push(`  created (${entry.created.length}): ${entry.created.join(', ')}`);
 
-  if (entry.updated.length > 0)
-    lines.push(`  updated (${entry.updated.length}): ${entry.updated.join(', ')}`);
+  if (entry.updated.length > 0) lines.push(`  updated (${entry.updated.length}): ${entry.updated.join(', ')}`);
 
   lines.push(`  contradictions: ${entry.contradictions}`);
 
@@ -89,13 +87,11 @@ export const LOG_SCHEMA = z.object({
 /** Renders compile history newest-first — the log file's own order is the sort; `limit` slices from the top. */
 export const log: ToolCallback<typeof LOG_SCHEMA> = ({ since, adr, limit }) => {
   const entries = parse(idx.load().log)
-    .filter((entry) => match(entry, adr))
-    .filter((entry) => since === undefined || entry.date >= since)
+    .filter(entry => match(entry, adr))
+    .filter(entry => since === undefined || entry.date >= since)
     .slice(0, limit ?? 10);
 
   return {
-    content: [
-      { type: 'text', text: entries.length === 0 ? 'no changes' : entries.map(shape).join('\n\n') },
-    ],
+    content: [{ type: 'text', text: entries.length === 0 ? 'no changes' : entries.map(shape).join('\n\n') }],
   };
 };

@@ -13,7 +13,7 @@ export const DOCS_SCHEMA = z
   })
   .strict()
   .superRefine((raw, ctx) => {
-    const keys = [raw.next, raw.search, raw.show].filter((key) => key !== undefined);
+    const keys = [raw.next, raw.search, raw.show].filter(key => key !== undefined);
 
     if (keys.length !== 1) {
       ctx.addIssue({ code: 'custom', message: 'Pass exactly one of next, search, show.' });

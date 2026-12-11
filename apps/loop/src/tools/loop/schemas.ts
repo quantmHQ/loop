@@ -9,20 +9,13 @@ export const WORKFLOW_SCHEMA = z
     name: SLUG_SCHEMA.describe('Workflow name'),
     routine: SLUG_SCHEMA.optional().describe('Routine within the workflow'),
     step: SLUG_SCHEMA.optional().describe('Current step name, not number'),
-    params: z
-      .record(z.string(), z.unknown())
-      .optional()
-      .describe('Optional extra data for dynamic steps'),
+    params: z.record(z.string(), z.unknown()).optional().describe('Optional extra data for dynamic steps'),
   })
   .strict();
 
 export const PATH_SCHEMA = z
   .object({
-    path: z
-      .array(SLUG_SCHEMA)
-      .min(1)
-      .max(4)
-      .describe('Content address under the template root, one slug per level'),
+    path: z.array(SLUG_SCHEMA).min(1).max(4).describe('Content address under the template root, one slug per level'),
   })
   .strict();
 
@@ -35,9 +28,7 @@ export const LOOPS_SCHEMA = z.object({
 });
 
 export const LOOPS_OUTPUT_SCHEMA = z.object({
-  matches: z.array(
-    z.object({ leap: LEAP_SCHEMA, about: z.string(), kind: z.enum(['agent', 'interactive']) }),
-  ),
+  matches: z.array(z.object({ leap: LEAP_SCHEMA, about: z.string(), kind: z.enum(['agent', 'interactive']) })),
 });
 
 export type LoopsOutput = z.infer<typeof LOOPS_OUTPUT_SCHEMA>;

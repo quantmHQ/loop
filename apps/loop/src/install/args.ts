@@ -18,8 +18,7 @@ export type Command = Install | Serve;
 
 const HARNESS: Harness[] = ['opencode', 'claude', 'cursor'];
 
-export const USAGE =
-  'usage: loop --install [opencode|claude|cursor|all] [--project] [--dry-run] [--force]';
+export const USAGE = 'usage: loop --install [opencode|claude|cursor|all] [--project] [--dry-run] [--force]';
 
 const flag = (arg: string, install: Install): boolean => {
   if (arg === '--project') install.scope = 'project';

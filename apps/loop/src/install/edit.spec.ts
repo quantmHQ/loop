@@ -12,10 +12,7 @@ describe('edit', () => {
   it('adds a key and keeps comments and siblings', () => {
     const file = join(base, 'opencode.json');
 
-    writeFileSync(
-      file,
-      '{\n  // keep me\n  "mcp": { "servers": { "other": { "type": "local" } } }\n}\n',
-    );
+    writeFileSync(file, '{\n  // keep me\n  "mcp": { "servers": { "other": { "type": "local" } } }\n}\n');
 
     expect(patch(file, ['mcp', 'servers', 'quantm'], { type: 'local' })).toBe('new');
 
