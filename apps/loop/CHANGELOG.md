@@ -1,3 +1,17 @@
+## 0.0.5 (2026-12-11)
+
+### 🚀 Features
+
+- **qtm:** classify the request and install skill references ([810a1aa](https://github.com/quantmHQ/loop/commit/810a1aa))
+
+### 🩹 Fixes
+
+- **loop:** ship the full flywheel agent as templates ([7a51fc4](https://github.com/quantmHQ/loop/commit/7a51fc4))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.4 (2026-12-10)
 
 ### 🚀 Features

@@ -75,10 +75,7 @@ describe('loops descriptions', () => {
   beforeAll(() => {
     mkdirSync(join(root, 'references'), { recursive: true });
     mkdirSync(join(root, 'auth'), { recursive: true });
-    writeFileSync(
-      join(root, 'references', 'alpha.md'),
-      '---\ndescription: jwt authentication\nkind: interactive\n---\n',
-    );
+    writeFileSync(join(root, 'references', 'alpha.md'), '---\ndescription: jwt authentication\nkind: inline\n---\n');
     writeFileSync(join(root, 'auth', 'beta.md'), 'plain');
   });
 
@@ -95,7 +92,7 @@ describe('loops descriptions', () => {
     expect(search('jwt')).toContainEqual({
       leap: { path: ['references', 'alpha'] },
       about: 'jwt authentication',
-      kind: 'interactive',
+      kind: 'inline',
     });
   });
 

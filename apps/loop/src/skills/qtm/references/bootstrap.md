@@ -1,22 +1,29 @@
-Interview the user into a new workflow.
+# Bootstrap
 
-One question at a time, each with a proposed default.
-Ask only what the conversation has not already answered.
-Never ask two questions at once, and never assume an answer.
+Interview the user into a new loop. They know their work, not quantm: never teach the engine, translate.
 
-After every answer, redraw the emerging workflow as a mermaid flowchart:
-steps are nodes, edges carry `step`, `condition`, and `cycle`.
-The diagram is the spec: the user corrects the loop by correcting the shape.
+## Understand
 
-Finish only when the user approves the diagram.
+A loop has a trigger, an input, steps, branches, repeats, an output, and stops.
+For each step know what goes in, what comes out, and when it fails or asks the user.
+A step whose output you cannot state in one line is not understood: ask one concrete question in the user's own world.
 
-Then write the workflow:
+## Interview
 
-- `.agents/quantm/workflows/<slug>/charter.md`
-- `.agents/quantm/workflows/<slug>/steps/<step>.md`
+Open once, wide: walk me through it, what comes in, what you do, what goes out, unorganized.
+Then one question at a time, only where the answer changes the shape: a bad run, a decision, a repeat, a stop.
+Never ask about quantm, never ask two things at once, never run a questionnaire.
 
-Every page carries frontmatter with a `description`; a charter that runs a dialogue carries `kind: interactive`.
-Validate the slug, and never overwrite an existing workflow.
-Nothing is written before an explicit yes.
+## Draw
 
-Prove it before reporting: the search finds the workflow, and its charter and every step render.
+After every answer, redraw the loop as a mermaid flowchart: nodes are the user's steps, edges their conditions and repeats.
+Use their words. Iterate until they approve the diagram: it is the spec, and nothing is written before they approve it.
+
+## Write
+
+Write the approved diagram as the loop's pages: `charter.md` and `steps/<step>.md`, a `description` on every page, `kind: inline` when the loop is the body itself, the control vocabulary only where the work branches or repeats.
+
+Write to the user's realm, `~/.agents/quantm/workflows/<slug>`, or to this project's, `.agents/quantm/workflows/<slug>`, when they ask for it.
+Validate the slug, and never overwrite an existing loop: load it, redraw it, update only on an explicit yes.
+
+Prove it before reporting: the search finds it, and the charter and every step render.

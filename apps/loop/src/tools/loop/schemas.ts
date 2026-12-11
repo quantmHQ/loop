@@ -28,7 +28,7 @@ export const LOOPS_SCHEMA = z.object({
 });
 
 export const LOOPS_OUTPUT_SCHEMA = z.object({
-  matches: z.array(z.object({ leap: LEAP_SCHEMA, about: z.string(), kind: z.enum(['agent', 'interactive']) })),
+  matches: z.array(z.object({ leap: LEAP_SCHEMA, about: z.string(), kind: z.enum(['agent', 'inline']) })),
 });
 
 export type LoopsOutput = z.infer<typeof LOOPS_OUTPUT_SCHEMA>;
