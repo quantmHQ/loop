@@ -38,6 +38,7 @@ describe('loops', () => {
     expect(run('observe')).toContainEqual({
       leap: { name: 'lab', step: 'observe' },
       about: expect.any(String),
+      kind: 'agent',
     });
   });
 
@@ -54,7 +55,11 @@ describe('loops', () => {
         }
       ).structuredContent.matches;
 
-      expect(matches).toContainEqual({ leap: { path: ['references', 'glossary'] }, about: '' });
+      expect(matches).toContainEqual({
+        leap: { path: ['references', 'glossary'] },
+        about: '',
+        kind: 'agent',
+      });
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -73,7 +78,7 @@ describe('loops descriptions', () => {
     mkdirSync(join(root, 'auth'), { recursive: true });
     writeFileSync(
       join(root, 'references', 'alpha.md'),
-      '---\ndescription: jwt authentication\n---\n',
+      '---\ndescription: jwt authentication\nkind: interactive\n---\n',
     );
     writeFileSync(join(root, 'auth', 'beta.md'), 'plain');
   });
@@ -87,10 +92,11 @@ describe('loops descriptions', () => {
       }
     ).structuredContent.matches;
 
-  it('finds a loop by its description and returns it', () => {
+  it('finds a loop by its description and returns its kind', () => {
     expect(search('jwt')).toContainEqual({
       leap: { path: ['references', 'alpha'] },
       about: 'jwt authentication',
+      kind: 'interactive',
     });
   });
 

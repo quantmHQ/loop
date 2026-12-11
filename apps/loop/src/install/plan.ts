@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { parse } from 'jsonc-parser';
 
 import type { Harness, Scope } from './args.js';
-import { render } from './agents.js';
+import { flywheel } from '../agents/flywheel.js';
 import { type State, entry, read, same, state as check } from './edit.js';
 import { type Sources, diff } from './sources.js';
 
@@ -60,22 +60,22 @@ const paths = (harness: Harness, intent: Intent, spot: Spot): Paths => {
   if (harness === 'opencode')
     return {
       server: global ? config(join(root, '.config', 'opencode')) : config(root),
-      skill: join(root, '.agents', 'skills', 'quantm', 'SKILL.md'),
+      skill: join(root, '.agents', 'skills', 'qtm', 'SKILL.md'),
       agent: global
-        ? join(root, '.config', 'opencode', 'agents', 'quantm.md')
-        : join(root, '.opencode', 'agents', 'quantm.md'),
+        ? join(root, '.config', 'opencode', 'agents', 'flywheel.md')
+        : join(root, '.opencode', 'agents', 'flywheel.md'),
     };
 
   if (harness === 'claude')
     return {
-      skill: join(root, '.claude', 'skills', 'quantm', 'SKILL.md'),
-      agent: join(root, '.claude', 'agents', 'quantm.md'),
+      skill: join(root, '.claude', 'skills', 'qtm', 'SKILL.md'),
+      agent: join(root, '.claude', 'agents', 'flywheel.md'),
     };
 
   return {
     server: join(root, '.cursor', 'mcp.json'),
-    skill: join(root, '.agents', 'skills', 'quantm', 'SKILL.md'),
-    agent: join(root, '.cursor', 'agents', 'quantm.md'),
+    skill: join(root, '.agents', 'skills', 'qtm', 'SKILL.md'),
+    agent: join(root, '.cursor', 'agents', 'flywheel.md'),
   };
 };
 
@@ -150,7 +150,7 @@ export const plan = (intent: Intent, spot: Spot, skill: string): Action[] => {
     }
 
     add(list, item(harness, 'skill', target.skill, skill));
-    add(list, item(harness, 'agent', target.agent, render(harness)));
+    add(list, item(harness, 'agent', target.agent, flywheel(harness)));
   }
 
   const config = configure(intent, spot);

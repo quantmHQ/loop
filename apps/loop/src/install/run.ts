@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import type { Harness, Install, Scope } from './args.js';
 import { USAGE } from './args.js';
-import { render } from './agents.js';
+import { flywheel } from '../agents/flywheel.js';
 import { detect, type Spot } from './detect.js';
 import { patch, put } from './edit.js';
 import { type Action, type Intent, CURSOR, OPENCODE, plan } from './plan.js';
@@ -134,7 +134,7 @@ const apply = (action: Action, ctx: Context): Mark => {
     patch(action.path, ['mcpServers', 'quantm'], CURSOR);
   else if (action.kind === 'skill') put(action.path, ctx.skill);
   else if (action.kind === 'agent' && action.harness !== undefined)
-    put(action.path, render(action.harness));
+    put(action.path, flywheel(action.harness));
   else if (action.kind === 'config' && ctx.sources !== undefined) write(action.path, ctx.sources);
 
   return '✓';

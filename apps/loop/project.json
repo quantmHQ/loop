@@ -23,6 +23,11 @@
             "glob": "**/*"
           },
           {
+            "input": "apps/loop/src/agents",
+            "output": "agents",
+            "glob": "**/*"
+          },
+          {
             "input": "apps/loop/src/skills",
             "output": "skills",
             "glob": "**/*"

@@ -1,0 +1,12 @@
+---
+name: flywheel
+description: Flies into the quantm realm to finish named workflows. Provide a work item: a file path or a task summary.
+tools: mcp__quantm__*
+mcpServers:
+  - quantm:
+      type: stdio
+      command: npx
+      args: ['-y', '@quantm.io/loop@latest']
+---
+
+{% include 'body.njk' %}

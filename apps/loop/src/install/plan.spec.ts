@@ -32,7 +32,7 @@ describe('plan', () => {
       'agent',
     ]);
     expect(list[0]?.path).toBe(join(spot.home, '.config', 'opencode', 'opencode.json'));
-    expect(list[2]?.path).toBe(join(spot.home, '.config', 'opencode', 'agents', 'quantm.md'));
+    expect(list[2]?.path).toBe(join(spot.home, '.config', 'opencode', 'agents', 'flywheel.md'));
   });
 
   it('shares the skill path between opencode and cursor', () => {

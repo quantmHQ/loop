@@ -5,7 +5,7 @@ An agentic workflow engine for long-running workflows.
 ## Quick start
 
 ```sh
-npx -y @quantm.io/loop --install
+npx -y @quantm.io/loop@latest --install
 ```
 
 Installs the MCP server, the `quantm` skill, and the `quantm` agent.
