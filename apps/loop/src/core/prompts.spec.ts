@@ -160,33 +160,49 @@ describe('references', () => {
     expect(text).toContain('Never say `kind`, `inline`, or `agent` to the user');
   });
 
-  it('teaches bootstrap no runtime tool, no kind instruction, and no flywheel', () => {
-    const text = files['qtm/references/bootstrap.md'] ?? '';
+  const bootstrap = Object.entries(files)
+    .filter(([key]) => key.startsWith('qtm/references/bootstrap'))
+    .map(([, text]) => text)
+    .join('\n');
 
-    expect(text).not.toMatch(/`(loops|leap|okfs|docs)`/);
-    expect(text).not.toContain('kind:');
-    expect(text).not.toContain('flywheel');
+  it('teaches bootstrap no runtime tool, no kind instruction, and no flywheel', () => {
+    expect(bootstrap).not.toMatch(/`(loops|leap|okfs|docs)`/);
+    expect(bootstrap).not.toContain('kind:');
+    expect(bootstrap).not.toContain('flywheel');
   });
 
   it('gates the write on approval and redraws after every answer', () => {
-    const text = files['qtm/references/bootstrap.md'] ?? '';
+    const charter = files['qtm/references/bootstrap.md'] ?? '';
+    const draw = files['qtm/references/bootstrap/steps/draw.md'] ?? '';
 
-    expect(text).toContain('After every answer, redraw the whole picture');
-    expect(text).toContain('Nothing is written until they say yes');
-    expect(text).toContain('A correction is not a yes');
+    expect(draw).toContain('After every answer, redraw the whole picture');
+    expect(charter).toContain('Nothing is written until they say yes');
+    expect(charter).toContain('A correction is not a yes');
   });
 
   it('states the three-line bar for one part', () => {
-    const text = files['qtm/references/bootstrap.md'] ?? '';
+    const understand = files['qtm/references/bootstrap/steps/understand.md'] ?? '';
+    const interview = files['qtm/references/bootstrap/steps/interview.md'] ?? '';
 
-    expect(text).toContain('what goes in, what comes out, and what happens when it goes wrong');
-    expect(text).toContain('One question per message');
+    expect(understand).toContain('what goes in, what comes out, and what happens when it goes wrong');
+    expect(interview).toContain('One question per message');
   });
 
-  it('renders the shared grammar and page shape into bootstrap', () => {
-    const text = files['qtm/references/bootstrap.md'] ?? '';
+  it('renders the shared grammar and page shape into the write step', () => {
+    const text = files['qtm/references/bootstrap/steps/write.md'] ?? '';
 
     expect(text).toContain('<cockpit>');
     expect(text).toContain('<pages>');
+  });
+
+  it('gives every step in the bootstrap charter exactly one page', () => {
+    const charter = files['qtm/references/bootstrap.md'] ?? '';
+    const named = [...charter.matchAll(/^\d+\. `([a-z]+)`:/gm)].map(match => match[1]);
+    const pages = Object.keys(files)
+      .filter(key => key.startsWith('qtm/references/bootstrap/steps/'))
+      .map(key => key.slice('qtm/references/bootstrap/steps/'.length, -'.md'.length));
+
+    expect(named.length).toBeGreaterThan(0);
+    expect([...named].sort()).toEqual([...pages].sort());
   });
 });
