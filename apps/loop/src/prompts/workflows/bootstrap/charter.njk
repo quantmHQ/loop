@@ -1,5 +1,6 @@
 ---
 description: Writes a loop's charter and step pages from an approved picture.
+kind: inline
 ---
 
 Write the charter page and one page per step from the confirmed answers, then lint.
@@ -9,8 +10,18 @@ Write the charter page and one page per step from the confirmed answers, then li
   A param is missing: ask one question for it, then stop until it arrives. Never re-interview; the picture is approved.
 </missing>
 {% else %}
-{% if scope == 'project' %}{% set base = '.agents' %}{% else %}{% set base = '~/.agents' %}{% endif %}
-{% if routine == 'new' %}{% set path = base + '/quantm/workflows/' + name %}{% else %}{% set path = base + '/quantm/workflows/' + routine + '/' + name %}{% endif %}
+{% if scope == 'project' %}
+  {% set base = '.agents' %}
+{% else %}
+  {% set base = '~/.agents' %}
+{% endif %}
+
+{% if routine == 'new' %}
+  {% set path = base + '/quantm/workflows/' + name %}
+{% else %}
+  {% set path = base + '/quantm/workflows/' + routine + '/' + name %}
+{% endif %}
+
 <picture>
 {{ picture }}
 </picture>
@@ -59,9 +70,9 @@ Write the charter page and one page per step from the confirmed answers, then li
 
 <pages>
   A loop is `charter.md` and `steps/<name>.md`.
-  The charter states the trigger, the input, the steps in order, and the output.
+  The charter carries `identity`, `forbidden`, `mission`, execution extras, and the `<workflow>` block, in that order.
   The steps are a `<workflow>` block: every step, condition, and cycle carries `order`.
-  A step page states what goes in, what to do in order, what comes out, and when it fails or asks the user. Detail follows the step: a branch, a repeat, a trap, or a tool gets its own rule.
+  A step page carries `frame` when the vantage changes, `objectives` or `objective` for done, and a body of prose or steps.
   Every page carries a `description`: one line, in the user's words.
 
   Each step page is read only when its step begins.
@@ -79,7 +90,14 @@ Write the charter page and one page per step from the confirmed answers, then li
 <workflow>
   <step name="spec" order="1">read the composition spec</step>
   <step name="charter" order="2">write the charter page</step>
-  <cycle name="steps" order="3" each="every step in the approved picture" carry="the pages written so far" limit="40" overflow="halt and report the step that did not fit">
+  <cycle
+    name="steps"
+    order="3"
+    each="every step in the approved picture"
+    carry="the pages written so far"
+    limit="40"
+    overflow="halt and report the step that did not fit"
+  >
     <step name="step" order="1">write the step page</step>
   </cycle>
   <step name="lint" order="4">render, check, and pass or send back</step>

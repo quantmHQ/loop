@@ -2,7 +2,14 @@
 
 Frontmatter: `description: {{ description }}` verbatim; `kind: inline` for `inline`, no `kind` key for `agent`.
 
-Body: the trigger, the input, a `<workflow>` block of the confirmed steps named exactly as their pages with `order` on every step, condition, and cycle, then the output.
+Sections, in this order:
+
+- `identity` — who the worker is and its one job. One or two lines.
+- `forbidden` — the boundaries. Never methods, never why.
+- `mission` — the trigger, the input, the output.
+- Extra sections only as execution needs: tone, placement, an output contract, a hand-off rule. A section that does not change execution does not exist.
+
+Then the `<workflow>` block: the confirmed steps named exactly as their pages, `order` on every step, condition, and cycle.
 
 The spec read at step 1 is the only authority on control shape; omit what this charter cannot reach.
 
