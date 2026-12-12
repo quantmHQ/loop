@@ -7,7 +7,7 @@ Write the charter page and one page per step from the confirmed answers, then li
 
 {% if not picture or not scope or not kind or not routine or not name or not description or not steps %}
 <missing>
-  A param is missing: ask one question for it, then stop until it arrives. Never re-interview; the picture is approved.
+  A param is missing: ask one question for it, then stop until it arrives. Never re-interview.
 </missing>
 {% else %}
 {% if scope == 'project' %}
@@ -59,8 +59,9 @@ Write the charter page and one page per step from the confirmed answers, then li
 </assumptions>
 
 <forbidden>
-  - Never re-interview; a missing detail is a param you ask for or an assumption you record.
-  - Never write a page outside the picture, and never copy the picture into the pages.
+  - Never re-interview.
+  - Never write a page outside the picture.
+  - Never copy the picture into the pages.
   - Never narrate reasoning or explain why a rule exists.
 </forbidden>
 
@@ -70,7 +71,7 @@ Write the charter page and one page per step from the confirmed answers, then li
 
 <pages>
   A loop is `charter.md` and `steps/<name>.md`.
-  The charter carries `identity`, `forbidden`, `mission`, execution extras, and the `<workflow>` block, in that order.
+  The charter carries `forbidden`, `identity`, `mission`, execution extras, and the `<workflow>` block, in that order.
   The steps are a `<workflow>` block: every step, condition, and cycle carries `order`.
   A step page carries `frame` when the vantage changes, `objectives` or `objective` for done, and a body of prose or steps.
   Every page carries a `description`: one line, in the user's words.
@@ -78,17 +79,18 @@ Write the charter page and one page per step from the confirmed answers, then li
   Each step page is read only when its step begins.
   A condition sits at the branch, a cycle at the repeat, a stop where the loop ends early.
   A linear step carries no control vocabulary.
-  Write in the user's own words; the vocabulary is shape, not subject matter.
+  Write in the user's own words.
 </pages>
 
 <params>
-  Every step leap carries these answers as params.
+  Every step leap carries the params.
 </params>
 
 {% include '_os/interpreter.njk' %}
 
 <workflow>
   <step name="spec" order="1">read the composition spec</step>
+  <step name="skill" order="2" inline="true">load the `instruct` skill.</step>
   <step name="charter" order="2">write the charter page</step>
   <cycle
     name="steps"
