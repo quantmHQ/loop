@@ -26,11 +26,20 @@ Ask one question at a time until every part is understood:
 
 This is the interview's exit bar, not a step before the questions.
 
-Find the shape: when it starts, what arrives, what they do, where they choose, what they repeat, what they hand back, and when it stops or needs them.
+Understand one step fully before you move to the next. A step can be one action or a small workflow: branches, repeats, traps, tools, and a call to a person.
 
-A part is understood only when you can say three things, one line each: what goes in, what comes out, and what happens when it goes wrong or someone has to be asked. If any of the three is vague, ask.
+A step is understood when its page could stand alone at that step:
 
-Stop when every part has its three lines, every choice has its sides, every repeat has its exit, and the hand-back and the stops are clear. Then ask what changes when the case is not typical.
+- what goes in
+- what to do, in order: each branch with its sides, each repeat with its exit, each trap with how to spot it, and the rule behind each choice
+- what comes out
+- when it stops early, fails, or asks the human
+
+If any of these is vague, ask about that step, not the next one.
+
+Keep the whole shape in view: when it starts, what arrives, what they do, where they choose, what they repeat, what they hand back, and when it stops or needs them.
+
+Stop when every step has all four, every choice has its sides, every repeat has its exit, and the hand-back and the stops are clear. Then ask what changes when the case is not typical.
 
 ## Draw
 
@@ -50,6 +59,8 @@ Show only the picture and one question:
 ## Approve
 
 Iterate draw and answer until they approve. Nothing is written until they say yes. A correction is not a yes: redraw and ask again. A maybe is not a yes.
+
+## Launch
 
 Before the leap, settle the four things the writing loop cannot ask for:
 

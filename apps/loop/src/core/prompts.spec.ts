@@ -195,12 +195,14 @@ describe('references', () => {
     expect((bootstrap.match(/`leap`/g) ?? []).length).toBe(1);
   });
 
-  it('renders the interview: interview, understand, draw, approve', () => {
-    for (const heading of ['## Interview', '## Understand', '## Draw', '## Approve'])
+  it('renders the interview: interview, understand, draw, approve, launch', () => {
+    for (const heading of ['## Interview', '## Understand', '## Draw', '## Approve', '## Launch'])
       expect(bootstrap).toContain(heading);
 
     expect(bootstrap.indexOf('## Interview')).toBeLessThan(bootstrap.indexOf('## Understand'));
     expect(bootstrap.indexOf('## Understand')).toBeLessThan(bootstrap.indexOf('## Draw'));
+    expect(bootstrap.indexOf('## Draw')).toBeLessThan(bootstrap.indexOf('## Approve'));
+    expect(bootstrap.indexOf('## Approve')).toBeLessThan(bootstrap.indexOf('## Launch'));
     expect(bootstrap).not.toContain('references/bootstrap/steps/');
     expect(bootstrap).not.toContain('## Write');
     expect(bootstrap).not.toContain('## Prove');
@@ -212,8 +214,11 @@ describe('references', () => {
     expect(bootstrap).toContain('A correction is not a yes');
   });
 
-  it('states the three-line bar and the one-question rule', () => {
-    expect(bootstrap).toContain('what goes in, what comes out, and what happens when it goes wrong');
+  it('states the four-line bar and the one-question rule', () => {
+    expect(bootstrap).toContain('what goes in');
+    expect(bootstrap).toContain('what to do, in order');
+    expect(bootstrap).toContain('what comes out');
+    expect(bootstrap).toContain('when it stops early, fails, or asks the human');
     expect(bootstrap).toContain('One question per message');
   });
 });
