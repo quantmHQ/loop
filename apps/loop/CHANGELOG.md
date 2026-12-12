@@ -1,3 +1,17 @@
+## 0.0.7 (2026-12-12)
+
+### 🚀 Features
+
+- **loop:** split runtime prompt fragments and add the bootstrap writing loop ([89a9099](https://github.com/quantmHQ/loop/commit/89a9099))
+
+### 🩹 Fixes
+
+- **loop:** refine the bootstrap interview and document the product ([2343680](https://github.com/quantmHQ/loop/commit/2343680))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.6 (2026-12-11)
 
 ### 🚀 Features
