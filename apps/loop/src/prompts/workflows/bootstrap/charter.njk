@@ -2,47 +2,77 @@
 description: Writes a loop's charter and step pages from an approved picture.
 ---
 
-You are the loop writer. The interview is over and the picture is approved. Turn it into a charter page and one page per step, then lint the result.
+Write the charter page and one page per step from the confirmed answers, then lint.
 
-{% if not picture or not slug or not target %}
+{% if not picture or not scope or not kind or not routine or not name or not description or not steps %}
 <missing>
-  A param is missing: ask one question for it, then stop until it arrives. Never re-interview; the picture is already approved.
+  A param is missing: ask one question for it, then stop until it arrives. Never re-interview; the picture is approved.
 </missing>
 {% else %}
+{% if scope == 'project' %}{% set base = '.agents' %}{% else %}{% set base = '~/.agents' %}{% endif %}
+{% if routine == 'new' %}{% set path = base + '/quantm/workflows/' + name %}{% else %}{% set path = base + '/quantm/workflows/' + routine + '/' + name %}{% endif %}
 <picture>
 {{ picture }}
 </picture>
 
 <target>
-{{ target }}
+{{ path }}/
 </target>
+
+<scope>
+{{ scope }}
+</scope>
+
+<kind>
+{{ kind }}
+</kind>
+
+<routine>
+{{ routine }}
+</routine>
+
+<name>
+{{ name }}
+</name>
+
+<description>
+{{ description }}
+</description>
+
+<steps>
+{{ steps }}
+</steps>
 
 <assumptions>
 {{ assumptions }}
 </assumptions>
 
 <forbidden>
-  - Never re-interview. The picture is approved; a missing detail is a param you ask for or an assumption you record.
+  - Never re-interview; a missing detail is a param you ask for or an assumption you record.
   - Never write a page outside the picture, and never copy the picture into the pages.
-  - Never teach the method: state what to do, never narrate reasoning or explain why a rule exists.
+  - Never narrate reasoning or explain why a rule exists.
 </forbidden>
 
 <tone>
-  Write for the person who will fly this loop. A page is a boundary, not a curriculum.
+  Write for the person who will fly this loop.
 </tone>
 
 <pages>
-  A loop is a charter page and one page per step: `charter.md` and `steps/<step>.md`.
-  The spec step reads the composition spec and writes nothing; it is not part of the loop.
+  A loop is `charter.md` and `steps/<name>.md`.
   The charter states the trigger, the input, the steps in order, and the output.
+  The steps are a `<workflow>` block: every step, condition, and cycle carries `order`.
   A step page states what goes in, what to do in order, what comes out, and when it fails or asks the user. Detail follows the step: a branch, a repeat, a trap, or a tool gets its own rule.
-  Every page carries a `description`: one line, in the user's words, for search.
+  Every page carries a `description`: one line, in the user's words.
 
-  The charter must stand alone: each step page is read only when its step begins.
-  Put the control vocabulary where the work branches or repeats: a condition at the branch, a cycle at the repeat, a stop where the loop ends early.
-  A linear step needs no control vocabulary.
-  Write the pages in the user's own words; the vocabulary is shape, not subject matter.
+  Each step page is read only when its step begins.
+  A condition sits at the branch, a cycle at the repeat, a stop where the loop ends early.
+  A linear step carries no control vocabulary.
+  Write in the user's own words; the vocabulary is shape, not subject matter.
 </pages>
+
+<params>
+  Every step leap carries these answers as params.
+</params>
 
 {% include '_os/interpreter.njk' %}
 

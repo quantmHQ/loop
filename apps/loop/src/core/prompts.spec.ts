@@ -32,8 +32,12 @@ const FRAGMENT = {
 
 const PARAMS = {
   picture: 'start["start"] --> stop["stop"]',
-  slug: 'demo',
-  target: '~/.agents/quantm/workflows/demo',
+  scope: 'machine',
+  kind: 'agent',
+  routine: 'new',
+  name: 'demo',
+  description: 'Checks an invoice against its order.',
+  steps: 'check-invoice\npay',
   assumptions: 'none',
 };
 
@@ -269,11 +273,59 @@ describe('bootstrap workflow', () => {
   });
 
   it('asks for a missing param instead of interviewing again', () => {
-    const text = njk.render('workflows/bootstrap/charter.njk', { slug: 'demo' });
+    const text = njk.render('workflows/bootstrap/charter.njk', { name: 'demo' });
 
     expect(text).toContain('A param is missing');
     expect(text).toContain('Never re-interview');
     expect(text).not.toContain('<workflow>');
+  });
+
+  it('resolves the target from scope, routine, and name', () => {
+    const machine = njk.render('workflows/bootstrap/charter.njk', PARAMS);
+
+    expect(machine).toContain('~/.agents/quantm/workflows/demo/');
+
+    const project = njk.render('workflows/bootstrap/charter.njk', {
+      ...PARAMS,
+      scope: 'project',
+    });
+
+    expect(project).toContain('.agents/quantm/workflows/demo/');
+
+    const routine = njk.render('workflows/bootstrap/charter.njk', {
+      ...PARAMS,
+      scope: 'project',
+      routine: 'bugfix',
+      name: 'trace',
+    });
+
+    expect(routine).toContain('.agents/quantm/workflows/bugfix/trace/');
+  });
+
+  it('carries the six confirmed answers into the artifact rules', () => {
+    const charter = njk.render('workflows/bootstrap/steps/charter.njk', PARAMS);
+    const step = njk.render('workflows/bootstrap/steps/step.njk', PARAMS);
+    const lint = njk.render('workflows/bootstrap/steps/lint.njk', PARAMS);
+    const workflow = njk.render('workflows/bootstrap/charter.njk', PARAMS);
+
+    for (const text of [charter, step]) {
+      expect(text).toContain(PARAMS.name);
+      expect(text).toContain(PARAMS.steps);
+    }
+
+    expect(charter).toContain(PARAMS.description);
+
+    expect(charter).toContain('kind: inline');
+    expect(charter).toContain('no `kind` key');
+    expect(workflow).toContain('<workflow>');
+
+    for (const value of [PARAMS.scope, PARAMS.routine, PARAMS.name, PARAMS.description, PARAMS.steps.split('\n')[0]])
+      expect(lint).toContain(value);
+
+    expect(lint).toContain('kind: inline');
+    expect(lint).toContain('<workflow>');
+    expect(lint).toContain('order');
+    expect(lint).toContain('- [ ]');
   });
 
   it('keeps the composition authority in the spec, never in the writing steps', () => {

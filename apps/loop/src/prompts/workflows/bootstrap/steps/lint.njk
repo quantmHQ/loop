@@ -1,17 +1,16 @@
-Render every page before you pass it:
+- [ ] The loop
+  - [ ] The pages sit at the target for `{{ name }}` under `{{ scope }}`, routine `{{ routine }}`.
+  - [ ] Every confirmed name in `{{ steps }}` is one page and one matching charter `name`.
+  - [ ] No page is outside the picture.
+- [ ] The charter
+  - [ ] The frontmatter is `{{ description }}` verbatim.
+  - [ ] `kind: inline` is present for `inline` and absent for `agent`.
+  - [ ] The steps are a `<workflow>` block.
+    - [ ] Every step, condition, and cycle carries `order`.
+  - [ ] The charter flies the job with no step page open.
+  - [ ] Its control follows the spec read at step 1: nesting, condition forms, closure authority, exits, and sides.
+- [ ] Each step page
+  - [ ] It stands at its step.
+  - [ ] Its control follows the spec read at step 1: nesting, condition forms, closure authority, exits, and sides.
 
-- The charter alone must fly the job: every branch, repeat, stop, and the hand-back, with no step page open.
-- Each step page must stand at its step, without the ones after it.
-- Every part in the picture has exactly one page, and no page is outside the picture.
-- Every page has its one-line `description`, and every name in the charter matches a page.
-
-Check the control shape against the spec read at step 1, never against a restatement of it:
-
-- Every page obeys the spec's nesting and condition forms.
-- Every cycle in the pages names its closure authority where the spec requires one.
-- Every repeat has an exit, and every branch has a side.
-
-Pass or send back:
-
-- A failed page goes back to the step that wrote it with the reason; rewrite it, then lint again.
-- At most three passes. On the third failure, halt and report the failing page, what is wrong, and what you tried.
+Anything unchecked goes back to the step that wrote it with the reason; three failed passes halt with the page, the fault, and what was tried.

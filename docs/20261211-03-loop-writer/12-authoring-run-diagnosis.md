@@ -55,7 +55,7 @@ The naming split and the `spec` step are settled in `11-runtime-authoring-split-
 | Fact | The question |
 |---|---|
 | Scope | This project only, or every project on this machine? |
-| Form | Runs here, or as its own helper? |
+| Kind | Runs inline in this session, or as its own agent? |
 | Routine | A new workflow, or a routine of an existing workflow? |
 | Name | The slug, confirmed. |
 | Description | One line, confirmed. |
@@ -66,7 +66,7 @@ The naming split and the `spec` step are settled in `11-runtime-authoring-split-
 | Answer | The authoring writes |
 |---|---|
 | Scope | `.agents/quantm/workflows/<slug>/` or `~/.agents/quantm/workflows/<slug>/` |
-| Form | `kind: inline` in frontmatter for "here"; no key for a helper |
+| Kind | `kind: inline` in frontmatter for `inline`; no `kind` key for `agent` |
 | Routine | `workflows/<workflow>/<routine>/` instead of `workflows/<slug>/` |
 | Name | the folder name and every `name` in the charter |
 | Description | the frontmatter `description` |

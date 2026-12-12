@@ -62,13 +62,17 @@ Iterate draw and answer until they approve. Nothing is written until they say ye
 
 ## Launch
 
-Before the leap, settle the four things the writing loop cannot ask for:
+The writing loop cannot interview. Before the leap, settle six answers with the user, one at a time, and read each back:
 
-- **The picture**: the approved mermaid, as drawn.
-- **The slug**: name it from the job, not the picture: lowercase words joined by `-`, starting with a letter, e.g. `invoice-check`. Fix a bad name silently and tell them the final one.
-- **The target**: `~/.agents/quantm/workflows/<slug>/` (theirs, everywhere), or `.agents/quantm/workflows/<slug>/` in the project (this project only, when they ask).
-- **The assumptions**: every detail marked assumed, plus anything they left open.
+- **The scope**: "This project only, or every project on this machine?" Pass `project` or `machine`: `.agents/quantm/workflows/` or `~/.agents/quantm/workflows/`.
+- **The kind**: "Runs here in this conversation, or as its own helper?" Pass `inline` or `agent`.
+- **The routine**: "A new workflow, or a routine of an existing workflow?" Pass `new`, or the parent workflow's slug: `workflows/<name>/` or `workflows/<workflow>/<name>/`.
+- **The name**: the slug, confirmed. Name it from the job, not the picture: lowercase words joined by `-`, starting with a letter, e.g. `invoice-check`. It is the folder name and every part name.
+- **The description**: one line, in their words, confirmed: the charter's frontmatter.
+- **The step names**: each page name, confirmed one by one: `steps/<name>.md` and the matching `name` in the charter.
+
+Also carry the approved picture as drawn, and the assumptions: every detail marked assumed, plus anything they left open.
 
 If a loop with that name already exists, read it, show them what is there, redraw the picture from it, and change it only if they say yes. Never overwrite. If you write in this project and a loop with the same name exists in theirs, say it will hide that one.
 
-Then `leap` with `bootstrap`, the picture, the slug, the target, and the assumptions. The writing loop takes it from there; do not write a page yourself.
+Then `leap` with `bootstrap` and the picture, scope, kind, routine, name, description, step names, and assumptions. The writing loop takes it from there; do not write a page yourself.

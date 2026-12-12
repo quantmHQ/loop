@@ -1,31 +1,11 @@
-Write one page per step from the picture: `steps/<name>.md`, named exactly as the charter names it.
+`steps/<name>.md` for one confirmed step, named exactly as the charter names it.
 
-Frontmatter: a one-line `description`.
+Frontmatter: a one-line `description` in the user's words.
 
-Body:
+Body: what goes in, what to do in order with only what this step needs, what comes out, and when it fails, stops, or asks the user. A branch, repeat, trap, or tool gets its own rule.
 
-- What goes in.
-- What to do, in order, and only what this step needs when it runs.
-- What comes out.
-- When it fails, stops, or asks the user.
+The spec read before this step is the only authority on control shape; repeat nothing it states.
 
-Detail follows the step: a branch, a repeat, a trap, or a tool gets its own rule.
+Control sits where the work branches or repeats, with `order` on every condition and cycle. A linear step stays plain prose.
 
-<spec>
-  The spec read before this step is the only authority on control shape. Keep this page valid against it; repeat nothing it already states.
-</spec>
-
-<placement>
-  Put control where this page's work branches or repeats:
-
-  - A condition at the branch: guard when one path runs, select when exactly one of several runs.
-  - A cycle at the repeat, with its exit and its limit.
-  - A halt where the step ends the whole loop.
-
-  A linear step stays plain prose; never add control vocabulary it cannot hit.
-</placement>
-
-Rules:
-
-- One part, one result: split a sentence that names two results; merge parts that only polish the same one.
-- Never repeat the charter, and never write a later step's work here.
+The loop folder is `{{ name }}`; the page name is a confirmed step name: {{ steps }}.
