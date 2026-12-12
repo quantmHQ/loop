@@ -1,3 +1,18 @@
+## 0.0.9 (2026-12-12)
+
+### 🚀 Features
+
+- **loop:** ship the bugfix workflow ([6097f27](https://github.com/quantmHQ/loop/commit/6097f27))
+
+### 🩹 Fixes
+
+- **loop:** wire the six launch answers into authoring ([1583407](https://github.com/quantmHQ/loop/commit/1583407))
+- **loop:** split the runtime interpreter from the authoring spec ([5027074](https://github.com/quantmHQ/loop/commit/5027074))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.8 (2026-12-12)
 
 ### 💅 Refactors
