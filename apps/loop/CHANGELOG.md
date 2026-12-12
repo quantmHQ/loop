@@ -1,3 +1,17 @@
+## 0.0.8 (2026-12-12)
+
+### 💅 Refactors
+
+- **loop:** rename addresses to entries and move the free-form call to `{ at }` ([e33b5dc](https://github.com/quantmHQ/loop/commit/e33b5dc))
+
+### 🏡 Chore
+
+- **loop:** add opencode sync target for skills and flywheel agent ([14d5fac](https://github.com/quantmHQ/loop/commit/14d5fac))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.7 (2026-12-12)
 
 ### 🚀 Features
