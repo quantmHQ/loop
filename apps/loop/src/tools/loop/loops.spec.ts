@@ -2,11 +2,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { PROMPTS } from './addresses.js';
+import { BUNDLE } from './entries.js';
 import { loops } from './loops.js';
 import type { Matches } from './schemas.js';
 
-const tool = loops([PROMPTS]);
+const tool = loops([BUNDLE]);
 const ctx = {} as Parameters<typeof tool>[1];
 
 const run = (text: string): Matches =>
@@ -18,7 +18,7 @@ describe('loops', () => {
       if ('name' in leap) {
         expect(leap.name).toBeTruthy();
       } else {
-        expect(leap.path.length).toBeGreaterThan(0);
+        expect(leap.at.length).toBeGreaterThan(0);
       }
     }
   });
@@ -55,7 +55,7 @@ describe('loops', () => {
       ).structuredContent.matches;
 
       expect(matches).toContainEqual({
-        leap: { path: ['references', 'glossary'] },
+        leap: { at: ['references', 'glossary'] },
         about: '',
         kind: 'agent',
       });
@@ -70,7 +70,7 @@ describe('loops', () => {
 
   it('returns no agent or skill page', () => {
     const roots = run('qtm instruct flywheel bootstrap agents skills')
-      .map(({ leap }) => ('path' in leap ? leap.path[0] : undefined))
+      .map(({ leap }) => ('at' in leap ? leap.at[0] : undefined))
       .filter(first => first !== undefined);
 
     expect(roots).not.toContain('agents');
@@ -99,13 +99,13 @@ describe('loops descriptions', () => {
 
   it('finds a loop by its description and returns its kind', () => {
     expect(search('jwt')).toContainEqual({
-      leap: { path: ['references', 'alpha'] },
+      leap: { at: ['references', 'alpha'] },
       about: 'jwt authentication',
       kind: 'inline',
     });
   });
 
-  it('ranks a description match above an address match', () => {
-    expect(search('auth')[0]?.leap).toEqual({ path: ['references', 'alpha'] });
+  it('ranks a description match above an entry match', () => {
+    expect(search('auth')[0]?.leap).toEqual({ at: ['references', 'alpha'] });
   });
 });

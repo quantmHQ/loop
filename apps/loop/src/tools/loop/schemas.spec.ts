@@ -18,21 +18,21 @@ describe('LEAP_SCHEMA', () => {
     });
   });
 
-  it('parses the content address', () => {
-    expect(LEAP_SCHEMA.parse({ path: ['references', 'glossary'] })).toEqual({
-      path: ['references', 'glossary'],
+  it('parses the entry form', () => {
+    expect(LEAP_SCHEMA.parse({ at: ['references', 'glossary'] })).toEqual({
+      at: ['references', 'glossary'],
     });
-    expect(LEAP_SCHEMA.parse({ path: ['okf', 'classify', 'steps', 'read'] })).toEqual({
-      path: ['okf', 'classify', 'steps', 'read'],
+    expect(LEAP_SCHEMA.parse({ at: ['okf', 'classify', 'steps', 'read'] })).toEqual({
+      at: ['okf', 'classify', 'steps', 'read'],
     });
   });
 
   it('rejects mixed forms, unknown keys, and out-of-bound depths', () => {
-    expect(() => LEAP_SCHEMA.parse({ name: 'lab', path: ['references'] })).toThrow();
+    expect(() => LEAP_SCHEMA.parse({ name: 'lab', at: ['references'] })).toThrow();
     expect(() => LEAP_SCHEMA.parse({ name: 'Bad Slug' })).toThrow();
     expect(() => LEAP_SCHEMA.parse({})).toThrow();
-    expect(() => LEAP_SCHEMA.parse({ path: [] })).toThrow();
-    expect(() => LEAP_SCHEMA.parse({ path: ['a', 'b', 'c', 'd', 'e'] })).toThrow();
+    expect(() => LEAP_SCHEMA.parse({ at: [] })).toThrow();
+    expect(() => LEAP_SCHEMA.parse({ at: ['a', 'b', 'c', 'd', 'e'] })).toThrow();
     expect(() => LEAP_SCHEMA.parse(['references', 'glossary'])).toThrow();
   });
 });

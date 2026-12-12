@@ -7,17 +7,17 @@ import { env, record } from './core/prompts.js';
 import { type Command, USAGE, parse } from './install/args.js';
 import { run, spot } from './install/run.js';
 import { DOCS_SCHEMA, docs } from './tools/docs/docs.js';
-import { homes } from './tools/loop/addresses.js';
+import { roots } from './tools/loop/entries.js';
 import { leap } from './tools/loop/leap.js';
 import { loops } from './tools/loop/loops.js';
 import { LEAP_SCHEMA, LOOPS_OUTPUT_SCHEMA, LOOPS_SCHEMA } from './tools/loop/schemas.js';
 import { OKFS_SCHEMA, okfs } from './tools/okf/okfs.js';
 
 const create = async () => {
-  const roots = homes();
+  const dirs = roots();
   const config = loadConfig();
-  const nunjucks = env(roots);
-  const files = record(nunjucks, roots);
+  const nunjucks = env(dirs);
+  const files = record(nunjucks, dirs);
   const skills = await SkillsExtension.load(memorySkillFiles(files), { prefix: 'quantm' });
   const server = new McpServer(
     {
@@ -35,7 +35,7 @@ const create = async () => {
         'Leap to one page of a loop only when ready to work it (after independent work per your charter, or on entering the step) — reading ahead biases the work. Never read template files or run commands to discover pages. not_found means the page is not authored: report and stop; never improvise.',
       inputSchema: LEAP_SCHEMA,
     },
-    leap(nunjucks, roots, paths(config)),
+    leap(nunjucks, dirs, paths(config)),
   );
 
   server.registerTool(

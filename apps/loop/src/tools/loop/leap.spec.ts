@@ -3,13 +3,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { renderer } from '../../core/renderer.js';
-import { PROMPTS } from './addresses.js';
+import { BUNDLE } from './entries.js';
 import { leap } from './leap.js';
 import { LEAP_SCHEMA, type Leap } from './schemas.js';
 
-const njk = renderer(PROMPTS);
+const njk = renderer(BUNDLE);
 const values = { adrs: 'adrs/src', okf: 'adrs' };
-const load = leap(njk, [PROMPTS], values);
+const load = leap(njk, [BUNDLE], values);
 const ctx = {} as Parameters<typeof load>[1];
 
 interface Rendered {
@@ -40,13 +40,13 @@ describe('leap', () => {
     }
   });
 
-  it('renders content by path from a non-bundled root', async () => {
+  it('renders content by at from a non-bundled root', async () => {
     const root = mkdtempSync(join(tmpdir(), 'flywheel-leap-'));
     mkdirSync(join(root, 'references'));
     writeFileSync(join(root, 'references', 'glossary.njk'), 'glossary');
 
     try {
-      const rendered = await leap(renderer(root), [root])(LEAP_SCHEMA.parse({ path: ['references', 'glossary'] }), ctx);
+      const rendered = await leap(renderer(root), [root])(LEAP_SCHEMA.parse({ at: ['references', 'glossary'] }), ctx);
 
       expect((rendered as unknown as Rendered).content[0]?.text).toBe('glossary');
     } finally {
@@ -54,12 +54,31 @@ describe('leap', () => {
     }
   });
 
-  it('signals not_found with the nearest match on a bad address', async () => {
+  it('signals not_found with the call form on a bad workflow call', async () => {
     const rendered = (await load(LEAP_SCHEMA.parse({ name: 'lab', step: 'phaze' }), ctx)) as unknown as Rendered;
 
     expect(rendered.isError).toBe(true);
-    expect(rendered.content[0]?.text).toContain('not_found: workflows/lab/steps/phaze');
-    expect(rendered.content[0]?.text).toContain('did you mean: workflows/lab/steps/observe');
+    expect(rendered.content[0]?.text).toContain('not_found: {"name":"lab","step":"phaze"}');
+    expect(rendered.content[0]?.text).toContain('did you mean: {"name":"lab","step":"observe"}');
+  });
+
+  it('signals not_found with the call form on a bad entry', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'flywheel-miss-'));
+    mkdirSync(join(root, 'references'));
+    writeFileSync(join(root, 'references', 'glossary.njk'), 'glossary');
+
+    try {
+      const rendered = (await leap(renderer(root), [root])(
+        LEAP_SCHEMA.parse({ at: ['references', 'glossry'] }),
+        ctx,
+      )) as unknown as Rendered;
+
+      expect(rendered.isError).toBe(true);
+      expect(rendered.content[0]?.text).toContain('not_found: {"at":["references","glossry"]}');
+      expect(rendered.content[0]?.text).toContain('did you mean: {"at":["references","glossary"]}');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('is a quiet pass when the call resolves', async () => {
@@ -84,12 +103,12 @@ describe('leap formats', () => {
   afterAll(() => rmSync(root, { recursive: true, force: true }));
 
   it('renders markdown and qtm', async () => {
-    expect(await read({ path: ['references', 'ext'] })).toBe('qtm body');
-    expect(await read({ path: ['references', 'note'] })).toContain('body');
+    expect(await read({ at: ['references', 'ext'] })).toBe('qtm body');
+    expect(await read({ at: ['references', 'note'] })).toContain('body');
   });
 
   it('strips frontmatter', async () => {
-    const text = await read({ path: ['references', 'note'] });
+    const text = await read({ at: ['references', 'note'] });
 
     expect(text).not.toContain('description');
     expect(text).not.toContain('---');

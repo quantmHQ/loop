@@ -4,15 +4,15 @@ import { join, relative, sep } from 'node:path';
 import type { Environment } from 'nunjucks';
 
 import type { Harness } from '../install/args.js';
-import { homes } from '../tools/loop/addresses.js';
+import { roots } from '../tools/loop/entries.js';
 import { renderer } from './renderer.js';
 
-export const env = (roots: string[] = homes()): Environment => renderer(roots);
+export const env = (dirs: string[] = roots()): Environment => renderer(dirs);
 
-export const record = (env: Environment, roots: string[] = homes()): Record<string, string> => {
+export const record = (env: Environment, dirs: string[] = roots()): Record<string, string> => {
   const files: Record<string, string> = {};
 
-  for (const root of roots) {
+  for (const root of dirs) {
     const base = join(root, 'skills');
 
     if (!existsSync(base)) continue;

@@ -175,7 +175,7 @@ Template roots resolve in order:
 2. `~/.agents/quantm`
 3. the bundled templates in this package
 
-The first root that lists an address owns it. Skills ship in `skills/` and load at startup.
+The first root that lists a template entry owns it. Skills ship in `skills/` and load at startup.
 
 ## License
 

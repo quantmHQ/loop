@@ -3,7 +3,7 @@ import { z } from 'zod';
 const SLUG = /^[a-z][a-z0-9-]*$/;
 const SLUG_SCHEMA = z.string().regex(SLUG);
 
-/** The leap call contract — workflow form or content address, exclusive. */
+/** The leap call contract — workflow form or free-form entry, exclusive. */
 export const WORKFLOW_SCHEMA = z
   .object({
     name: SLUG_SCHEMA.describe('Workflow name'),
@@ -13,18 +13,18 @@ export const WORKFLOW_SCHEMA = z
   })
   .strict();
 
-export const PATH_SCHEMA = z
+export const AT_SCHEMA = z
   .object({
-    path: z.array(SLUG_SCHEMA).min(1).max(4).describe('Content address under the template root, one slug per level'),
+    at: z.array(SLUG_SCHEMA).min(1).max(4).describe('Entry location under the template root, one slug per level'),
   })
   .strict();
 
-export const LEAP_SCHEMA = z.union([WORKFLOW_SCHEMA, PATH_SCHEMA]);
+export const LEAP_SCHEMA = z.union([WORKFLOW_SCHEMA, AT_SCHEMA]);
 
 export type Leap = z.input<typeof LEAP_SCHEMA>;
 
 export const LOOPS_SCHEMA = z.object({
-  query: z.string().describe('Text to match against template addresses'),
+  query: z.string().describe('Text to match against template entries'),
 });
 
 export const LOOPS_OUTPUT_SCHEMA = z.object({

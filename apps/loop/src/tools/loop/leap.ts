@@ -2,22 +2,22 @@ import type { ToolCallback } from '@modelcontextprotocol/server';
 import type { Environment } from 'nunjucks';
 
 import { meta } from '../../core/markdown.js';
-import { type Address, list, roots } from './addresses.js';
-import { LEAP_SCHEMA, PATH_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
+import { type Entry, name, roots, scan } from './entries.js';
+import { AT_SCHEMA, LEAP_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
 
-/** Leap call → file segments under `workflows/` — folder precedent: the routine's charter outranks its sibling file. */
-const compose = ({ name, routine, step }: { name: string; routine?: string; step?: string }): string[][] => {
-  if (step && routine) return [['workflows', name, routine, 'steps', step]];
+/** Leap call → candidate at arrays under `workflows/` — folder precedent: the routine's charter outranks its sibling file. */
+const seek = ({ name: workflow, routine, step }: { name: string; routine?: string; step?: string }): string[][] => {
+  if (step && routine) return [['workflows', workflow, routine, 'steps', step]];
 
-  if (step) return [['workflows', name, 'steps', step]];
+  if (step) return [['workflows', workflow, 'steps', step]];
 
   if (routine)
     return [
-      ['workflows', name, routine, 'charter'],
-      ['workflows', name, routine],
+      ['workflows', workflow, routine, 'charter'],
+      ['workflows', workflow, routine],
     ];
 
-  return [['workflows', name, 'charter']];
+  return [['workflows', workflow, 'charter']];
 };
 
 /** Levenshtein edit distance — one rolling row. */
@@ -45,16 +45,21 @@ const score = (requested: string[], candidate: string[]): number =>
   requested.reduce((sum, r) => sum + Math.min(...candidate.map(c => distance(r, c))), 0) +
   Math.abs(requested.length - candidate.length);
 
-const nearest = (segments: string[], templateRoots: string[]): string => {
-  let best = { path: '', rank: Infinity };
+/** Closest entry to a missed call, or nothing when no entry exists. */
+const nearest = (at: string[], dirs: string[]): Entry | undefined => {
+  let best: Entry | undefined;
+  let rank = Infinity;
 
-  for (const { segments: candidate } of list(templateRoots)) {
-    const rank = score(segments, candidate);
+  for (const entry of scan(dirs)) {
+    const next = score(at, entry.at);
 
-    if (rank < best.rank) best = { path: candidate.join('/'), rank };
+    if (next < rank) {
+      best = entry;
+      rank = next;
+    }
   }
 
-  return best.path;
+  return best;
 };
 
 /** Distinguishes nunjucks' miss from real failures — a miss is the not_found path, anything else is a bug. */
@@ -69,13 +74,9 @@ const missing = (err: unknown): boolean => err instanceof Error && err.message.i
  * semantic the tool description teaches (report and stop, never improvise).
  */
 export const leap =
-  (
-    njk: Environment,
-    templateRoots?: string[],
-    context: Record<string, unknown> = {},
-  ): ToolCallback<typeof LEAP_SCHEMA> =>
+  (njk: Environment, dirs?: string[], context: Record<string, unknown> = {}): ToolCallback<typeof LEAP_SCHEMA> =>
   input => {
-    const parsed = 'path' in input ? PATH_SCHEMA.safeParse(input) : WORKFLOW_SCHEMA.safeParse(input);
+    const parsed = 'at' in input ? AT_SCHEMA.safeParse(input) : WORKFLOW_SCHEMA.safeParse(input);
 
     if (!parsed.success) {
       return {
@@ -90,13 +91,13 @@ export const leap =
     }
 
     const data = parsed.data;
-    const candidates = 'path' in data ? [data.path] : compose(data);
+    const candidates = 'at' in data ? [data.at] : seek(data);
     const params = 'params' in data ? data.params : undefined;
-    const all = list(templateRoots ?? roots());
-    const at = new Map(all.map(entry => [entry.segments.join('/'), entry]));
+    const all = scan(dirs ?? roots());
+    const index = new Map(all.map(entry => [entry.at.join('/'), entry]));
 
-    for (const segments of candidates) {
-      const hit: Address | undefined = at.get(segments.join('/'));
+    for (const at of candidates) {
+      const hit: Entry | undefined = index.get(at.join('/'));
 
       if (hit === undefined) continue;
 
@@ -113,17 +114,20 @@ export const leap =
 
     const preferred = candidates[0];
 
-    // candidates is never empty — compose and the path form always yield one;
+    // candidates is never empty — seek and the at form always yield one;
     // the guard only narrows the indexed access for the type checker.
     if (preferred === undefined) {
       return { content: [{ type: 'text', text: 'not_found' }], isError: true };
     }
 
+    const miss = JSON.stringify(name(preferred));
+    const hint = nearest(preferred, dirs ?? roots());
+
     return {
       content: [
         {
           type: 'text',
-          text: `not_found: ${preferred.join('/')}\ndid you mean: ${nearest(preferred, templateRoots ?? roots())}`,
+          text: hint === undefined ? `not_found: ${miss}` : `not_found: ${miss}\ndid you mean: ${JSON.stringify(hint.leap)}`,
         },
       ],
       isError: true,

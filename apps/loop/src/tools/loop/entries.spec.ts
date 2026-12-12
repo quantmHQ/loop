@@ -4,11 +4,11 @@ import { join } from 'node:path';
 
 import { meta } from '../../core/markdown.js';
 import { renderer } from '../../core/renderer.js';
-import { PROMPTS, list, roots } from './addresses.js';
+import { BUNDLE, name, roots, scan } from './entries.js';
 import { leap } from './leap.js';
 import { LEAP_SCHEMA } from './schemas.js';
 
-const njk = renderer(PROMPTS);
+const njk = renderer(BUNDLE);
 const values = { adrs: 'adrs/src', okf: 'adrs' };
 const load = leap(njk, undefined, values);
 const ctx = {} as Parameters<typeof load>[1];
@@ -18,25 +18,36 @@ interface Rendered {
   isError?: boolean;
 }
 
-describe('addresses', () => {
-  const all = list([PROMPTS]);
+describe('entries', () => {
+  const all = scan([BUNDLE]);
 
   it('finds the authored charters', () => {
-    const charters = all.filter(({ segments }) => segments[segments.length - 1] === 'charter');
+    const charters = all.filter(({ at }) => at[at.length - 1] === 'charter');
 
     expect(charters.length).toBeGreaterThan(0);
   });
 
   it('indexes no scaffolding', () => {
-    const partials = all.filter(({ segments }) => segments.some(s => s.startsWith('_')));
+    const partials = all.filter(({ at }) => at.some(s => s.startsWith('_')));
 
     expect(partials).toEqual([]);
   });
 
   it('indexes no agent or skill surface', () => {
-    const surfaces = all.filter(({ segments }) => segments[0] === 'agents' || segments[0] === 'skills');
+    const surfaces = all.filter(({ at }) => at[0] === 'agents' || at[0] === 'skills');
 
     expect(surfaces).toEqual([]);
+  });
+
+  it('names every workflow and locates every free-form entry', () => {
+    for (const { at, leap } of all) {
+      if (at[0] === 'workflows') expect('name' in leap).toBe(true);
+      else expect('at' in leap).toBe(true);
+    }
+  });
+
+  it('round-trips an at through its leap', () => {
+    for (const { at, leap } of all) expect(name(at)).toEqual(leap);
   });
 
   it('inverts a known workflow to its charter call', () => {
@@ -45,9 +56,9 @@ describe('addresses', () => {
     );
 
     expect(lab).toEqual({
-      segments: ['workflows', 'lab', 'charter'],
+      at: ['workflows', 'lab', 'charter'],
       leap: { name: 'lab' },
-      root: PROMPTS,
+      root: BUNDLE,
       file: 'workflows/lab/charter.njk',
     });
   });
@@ -58,9 +69,9 @@ describe('addresses', () => {
     );
 
     expect(classify).toEqual({
-      segments: ['workflows', 'okf', 'classify', 'charter'],
+      at: ['workflows', 'okf', 'classify', 'charter'],
       leap: { name: 'okf', routine: 'classify' },
-      root: PROMPTS,
+      root: BUNDLE,
       file: 'workflows/okf/classify/charter.njk',
     });
   });
@@ -69,25 +80,25 @@ describe('addresses', () => {
     const observe = all.find(({ leap }) => 'name' in leap && 'step' in leap && leap.step === 'observe');
 
     expect(observe).toEqual({
-      segments: ['workflows', 'lab', 'steps', 'observe'],
+      at: ['workflows', 'lab', 'steps', 'observe'],
       leap: { name: 'lab', step: 'observe' },
-      root: PROMPTS,
+      root: BUNDLE,
       file: 'workflows/lab/steps/observe.njk',
     });
   });
 
   it('inverts a routine step to the workflow+routine+step call', () => {
-    const catalog = all.find(({ segments }) => segments.join('/') === 'workflows/okf/classify/steps/catalog');
+    const catalog = all.find(({ at }) => at.join('/') === 'workflows/okf/classify/steps/catalog');
 
     expect(catalog).toEqual({
-      segments: ['workflows', 'okf', 'classify', 'steps', 'catalog'],
+      at: ['workflows', 'okf', 'classify', 'steps', 'catalog'],
       leap: { name: 'okf', routine: 'classify', step: 'catalog' },
-      root: PROMPTS,
+      root: BUNDLE,
       file: 'workflows/okf/classify/steps/catalog.njk',
     });
   });
 
-  it('round-trips every address: its params render exactly its own template', async () => {
+  it('round-trips every entry: its params render exactly its own template', async () => {
     for (const { leap, file } of all) {
       const expected = meta(njk.render(file, values)).body;
       const rendered = (await load(LEAP_SCHEMA.parse(leap), ctx)) as unknown as Rendered;
@@ -119,27 +130,27 @@ describe('roots', () => {
   afterAll(() => rmSync(base, { recursive: true, force: true }));
 
   it('orders project, global, bundled', () => {
-    expect(roots({ cwd, home })).toEqual([local, global, PROMPTS]);
+    expect(roots({ cwd, home })).toEqual([local, global, BUNDLE]);
   });
 
-  it('keeps the first root for a duplicated address', () => {
-    const demo = list(roots({ cwd, home })).filter(({ segments }) => segments.join('/') === 'workflows/demo/charter');
+  it('keeps the first root for a duplicated entry', () => {
+    const demo = scan(roots({ cwd, home })).filter(({ at }) => at.join('/') === 'workflows/demo/charter');
 
     expect(demo).toHaveLength(1);
   });
 
-  it('inverts content outside workflows to the path form', () => {
-    const glossary = list(roots({ cwd, home })).find(({ segments }) => segments.join('/') === 'references/glossary');
+  it('locates content outside workflows with the at form', () => {
+    const glossary = scan(roots({ cwd, home })).find(({ at }) => at.join('/') === 'references/glossary');
 
     expect(glossary).toEqual({
-      segments: ['references', 'glossary'],
-      leap: { path: ['references', 'glossary'] },
+      at: ['references', 'glossary'],
+      leap: { at: ['references', 'glossary'] },
       root: global,
       file: 'references/glossary.njk',
     });
   });
 
-  it('renders the first root for a duplicated address', async () => {
+  it('renders the first root for a duplicated entry', async () => {
     const merged = roots({ cwd, home });
     const rendered = (await leap(renderer(merged), merged)(
       LEAP_SCHEMA.parse({ name: 'demo' }),
@@ -169,13 +180,13 @@ describe('extension priority', () => {
   afterAll(() => rmSync(base, { recursive: true, force: true }));
 
   it('prefers qtm, then md, then njk in one root', () => {
-    const demo = list([one]).find(a => a.segments.join('/') === 'workflows/demo/charter');
+    const demo = scan([one]).find(a => a.at.join('/') === 'workflows/demo/charter');
 
     expect(demo?.file).toBe('workflows/demo/charter.qtm');
   });
 
   it('prefers the first root over the extension', () => {
-    const note = list([one, two]).find(a => a.segments.join('/') === 'references/note');
+    const note = scan([one, two]).find(a => a.at.join('/') === 'references/note');
 
     expect(note?.root).toBe(one);
     expect(note?.file).toBe('references/note.md');

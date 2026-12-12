@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { PROMPTS } from '../tools/loop/addresses.js';
+import { BUNDLE } from '../tools/loop/entries.js';
 import { agent, env, record } from './prompts.js';
 
 const dirs: string[] = [];
@@ -98,7 +98,7 @@ describe('record', () => {
   });
 
   it('carries the whole real skill tree', () => {
-    const files = record(env([PROMPTS]), [PROMPTS]);
+    const files = record(env([BUNDLE]), [BUNDLE]);
 
     expect(files).toMatchObject({
       'qtm/SKILL.md': expect.any(String),
@@ -111,7 +111,7 @@ describe('record', () => {
 });
 
 describe('agent', () => {
-  const njk = env([PROMPTS]);
+  const njk = env([BUNDLE]);
 
   it('gives opencode a subagent with quantm permissions', () => {
     const text = agent(njk, 'opencode');
@@ -155,7 +155,7 @@ describe('agent', () => {
 });
 
 describe('references', () => {
-  const files = record(env([PROMPTS]), [PROMPTS]);
+  const files = record(env([BUNDLE]), [BUNDLE]);
 
   it('keeps the inline run in this conversation and carries no handoff', () => {
     const text = files['qtm/references/inline.md'] ?? '';
@@ -224,10 +224,10 @@ describe('references', () => {
 });
 
 describe('fragments', () => {
-  const njk = env([PROMPTS]);
+  const njk = env([BUNDLE]);
 
   it('keeps _os runtime-only: no authoring rule and no page shape', () => {
-    for (const name of readdirSync(join(PROMPTS, '_os'))) {
+    for (const name of readdirSync(join(BUNDLE, '_os'))) {
       const text = njk.render(`_os/${name}`);
 
       expect(text).not.toContain('<pages>');
@@ -247,7 +247,7 @@ describe('fragments', () => {
 });
 
 describe('bootstrap workflow', () => {
-  const njk = env([PROMPTS]);
+  const njk = env([BUNDLE]);
 
   it('renders the charter and all three writing steps', () => {
     const charter = njk.render('workflows/bootstrap/charter.njk', PARAMS);

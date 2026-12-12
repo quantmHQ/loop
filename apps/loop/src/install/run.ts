@@ -2,7 +2,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { agent, env, record } from '../core/prompts.js';
-import { homes } from '../tools/loop/addresses.js';
+import { roots } from '../tools/loop/entries.js';
 import type { Harness, Install, Scope } from './args.js';
 import { HARNESS, USAGE } from './args.js';
 import { detect, type Spot } from './detect.js';
@@ -200,9 +200,9 @@ export const run = async (cmd: Install, spot: Spot): Promise<number> => {
 
   const scope = live && cmd.scope !== 'project' ? await pickScope(cmd.scope) : cmd.scope;
   const sources = live ? await pickSources(scope === 'global' ? spot.home : spot.cwd) : undefined;
-  const roots = homes();
-  const nunjucks = env(roots);
-  const files = record(nunjucks, roots);
+  const dirs = roots();
+  const nunjucks = env(dirs);
+  const files = record(nunjucks, dirs);
   const agents = Object.fromEntries(HARNESS.map(name => [name, agent(nunjucks, name)])) as Record<Harness, string>;
   const intent: Intent = { harnesses: list, scope, sources, agents };
   const actions = plan(intent, spot, files);

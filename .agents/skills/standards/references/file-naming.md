@@ -7,7 +7,7 @@
 ## Number
 
 - **Singular** for one thing: `config.ts`, `renderer.ts`.
-- **Plural** for a collection: `schemas.ts`, `addresses.ts`.
+- **Plural** for a collection: `schemas.ts`, `entries.ts`.
 
 ## Examples
 
