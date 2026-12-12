@@ -1,12 +1,13 @@
 - [ ] The loop
-  - [ ] The pages sit at the target for `{{ name }}` under `{{ scope }}`, routine `{{ routine }}`.
-  - [ ] Every confirmed name in `{{ steps }}` is one page and one matching charter `name`.
+  - [ ] The pages sit at the confirmed target folder: the scope's base + `/quantm/workflows/` + the confirmed name, under the confirmed parent when the routine is not `new`.
+  - [ ] Every confirmed step name is one page and one matching charter `name`.
+  - [ ] Frontmatter `description` field is not a tutorial about the internals of the workflow. the text is short, one sentence of what the workflow automates.
   - [ ] No page is outside the picture.
 - [ ] The charter
   - [ ] Each line on the charter earns its place. Each sentence qualifies the rulebook laid by `instruct`.
   - [ ] It carries `identity`, `forbidden`, `mission`, and the `<workflow>` block, in that order.
   - [ ] Extra sections serve execution.
-  - [ ] The frontmatter is `{{ description }}` verbatim.
+  - [ ] The frontmatter is the confirmed description, verbatim.
   - [ ] `kind: inline` is present for `inline` and absent for `agent`.
   - [ ] The steps are a `<workflow>` block.
     - [ ] Every step, condition, and cycle carries `order`.

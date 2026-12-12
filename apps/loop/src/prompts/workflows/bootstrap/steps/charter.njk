@@ -1,6 +1,6 @@
-`charter.md` at the target, standing alone.
+`charter.md` at the target, standing alone. The target folder: the scope's base (`.agents` for `project`, `~/.agents` for `machine`) + `/quantm/workflows/` + the confirmed name, under the confirmed parent workflow's folder when the routine is not `new`.
 
-Frontmatter: `description: {{ description }}` verbatim; `kind: inline` for `inline`, no `kind` key for `agent`.
+Frontmatter: `description:` — the confirmed description, verbatim; `kind: inline` for `inline`, no `kind` key for `agent`.
 
 Sections, in this order:
 
@@ -13,4 +13,4 @@ Then the `<workflow>` block: the confirmed steps named exactly as their pages, `
 
 The spec read at step 1 is the only authority on control shape; omit what this charter cannot reach.
 
-The folder is `{{ name }}`; every `name` is one of {{ steps }}; every part carries `order`.
+Every `name` is one of the confirmed step names; every part carries `order`.

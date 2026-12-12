@@ -5,59 +5,6 @@ kind: inline
 
 Write the charter page and one page per step from the confirmed answers, then lint.
 
-{% if not picture or not scope or not kind or not routine or not name or not description or not steps %}
-<missing>
-  A param is missing: ask one question for it, then stop until it arrives. Never re-interview.
-</missing>
-{% else %}
-{% if scope == 'project' %}
-  {% set base = '.agents' %}
-{% else %}
-  {% set base = '~/.agents' %}
-{% endif %}
-
-{% if routine == 'new' %}
-  {% set path = base + '/quantm/workflows/' + name %}
-{% else %}
-  {% set path = base + '/quantm/workflows/' + routine + '/' + name %}
-{% endif %}
-
-<picture>
-{{ picture }}
-</picture>
-
-<target>
-{{ path }}/
-</target>
-
-<scope>
-{{ scope }}
-</scope>
-
-<kind>
-{{ kind }}
-</kind>
-
-<routine>
-{{ routine }}
-</routine>
-
-<name>
-{{ name }}
-</name>
-
-<description>
-{{ description }}
-</description>
-
-<steps>
-{{ steps }}
-</steps>
-
-<assumptions>
-{{ assumptions }}
-</assumptions>
-
 <forbidden>
   - Never re-interview.
   - Never write a page outside the picture.
@@ -88,19 +35,16 @@ Write the charter page and one page per step from the confirmed answers, then li
   Write in the user's own words.
 </pages>
 
-<params>
-  Every step leap carries the params.
-</params>
-
 {% include '_os/interpreter.njk' %}
 
 <workflow>
-  <step name="spec" order="1">read the composition spec</step>
-  <step name="skill" order="2" inline="true">load the `instruct` skill.</step>
-  <step name="charter" order="2">write the charter page</step>
+  <step name="validate" order="1" inline="true">Confirm from this conversation: the picture as approved, the scope (`project` or `machine`), the kind (`inline` or `agent`), the routine (`new` or the parent workflow's slug), the name, the description, the step names, and the assumptions. Anything missing or unclear: settle it with the user, one question at a time, best guess attached. Nothing is written until every answer is confirmed.</step>
+  <step name="spec" order="2">read the composition spec</step>
+  <step name="skill" order="3" inline="true">load the `instruct` skill.</step>
+  <step name="charter" order="3">write the charter page</step>
   <cycle
     name="steps"
-    order="3"
+    order="4"
     each="every step in the approved picture"
     carry="the pages written so far"
     limit="40"
@@ -108,6 +52,5 @@ Write the charter page and one page per step from the confirmed answers, then li
   >
     <step name="step" order="1">write the step page</step>
   </cycle>
-  <step name="lint" order="4">render, check, and pass or send back</step>
+  <step name="lint" order="5">render, check, and pass or send back</step>
 </workflow>
-{% endif %}
