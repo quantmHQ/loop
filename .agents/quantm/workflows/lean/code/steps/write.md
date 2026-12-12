@@ -2,8 +2,10 @@
 
 The smallest complete change exists, and everything it breaks is fixed.
 
-1. First pass: write the minimum that works.
-2. Returned pass: fix only what never_cut flagged.
-3. Fix every caller, test, and fixture the change breaks.
-4. Fix bugs at the root cause once in shared code, never in one caller.
-5. Mark known limits with a comment: `shortcut: <limit>, <when to upgrade>`.
+<steps>
+  <step name="first-pass" order="1" inline="true">write the minimum that works</step>
+  <step name="returned-pass" order="2" inline="true">fix only what sanity flagged</step>
+  <step name="fix-reach" order="3" inline="true">fix every caller, test, and fixture the change breaks</step>
+  <step name="root-cause" order="4" inline="true">fix bugs at the root cause once in shared code, never in one caller</step>
+  <step name="shortcut" order="5" inline="true">mark known limits with a comment: shortcut names the limit and when to upgrade</step>
+</steps>

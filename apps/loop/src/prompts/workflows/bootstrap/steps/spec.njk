@@ -67,8 +67,8 @@ Condition rules: conditions guard or select. Cycles repeat.
 
 ```xml
 <workflow>
-  <!-- Default: loads dynamic instruction for "ingest"; body is discarded at runtime -->
-  <step name="ingest" order="1">gather the diff and target specification</step>
+  <!-- Default: loads dynamic instruction for "ingest" from its step page; self-closing -->
+  <step name="ingest" order="1"/>
 
   <!-- Selecting condition: no guard on <condition>; <when> + <default> required -->
   <condition order="2">
@@ -79,7 +79,7 @@ Condition rules: conditions guard or select. Cycles repeat.
       </step>
     </when>
     <default>
-      <step name="index-targets" order="1">map affected modules and test targets</step>
+      <step name="index-targets" order="1"/>
     </default>
   </condition>
 
@@ -90,7 +90,7 @@ Condition rules: conditions guard or select. Cycles repeat.
          carry="accumulated findings across files"
          limit="20"
          overflow="escalate remaining unreviewed files to human reviewer">
-    <step name="inspect-file" order="1">audit the current file against charter rules</step>
+    <step name="inspect-file" order="1"/>
     <condition guard="the current file cannot be parsed or lacks required context" order="2">
       <step name="escalate-unreadable" order="1" inline="true"
             halt="blocked on unreadable or ungrounded file">

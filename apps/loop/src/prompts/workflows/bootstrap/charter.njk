@@ -71,10 +71,16 @@ Write the charter page and one page per step from the confirmed answers, then li
 
 <pages>
   A loop is `charter.md` and `steps/<name>.md`.
-  The charter carries `forbidden`, `identity`, `mission`, execution extras, and the `<workflow>` block, in that order.
+  The charter carries `identity`, `forbidden`, `mission`, execution extras, and the `<workflow>` block, in that order.
   The steps are a `<workflow>` block: every step, condition, and cycle carries `order`.
+  A dynamic step is self-closing: `name` and `order` only, its instruction lives in its page.
+  A step with `inline="true"` carries its body: instructional and complete.
+  The charter's frontmatter carries a `description`: one line, in the user's words; step pages carry no frontmatter.
   A step page carries `frame` when the vantage changes, `objectives` or `objective` for done, and a body of prose or steps.
-  Every page carries a `description`: one line, in the user's words.
+  A verification step's list is a markdown checklist.
+
+  Every other list is wrapped in xml tags named for what the list represents.
+  Names are kebab case: a picture id written with `_` names the page with `-`.
 
   Each step page is read only when its step begins.
   A condition sits at the branch, a cycle at the repeat, a stop where the loop ends early.

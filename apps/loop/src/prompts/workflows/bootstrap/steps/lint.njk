@@ -4,21 +4,26 @@
   - [ ] No page is outside the picture.
 - [ ] The charter
   - [ ] Each line on the charter earns its place. Each sentence qualifies the rulebook laid by `instruct`.
-  - [ ] It carries `identity`, `forbidden`,  `mission`, and the `<workflow>` block, in that order.
+  - [ ] It carries `identity`, `forbidden`, `mission`, and the `<workflow>` block, in that order.
   - [ ] Extra sections serve execution.
   - [ ] The frontmatter is `{{ description }}` verbatim.
   - [ ] `kind: inline` is present for `inline` and absent for `agent`.
   - [ ] The steps are a `<workflow>` block.
     - [ ] Every step, condition, and cycle carries `order`.
-  - [ ] It carries `identity`, `forbidden`, `mission`, and the `<workflow>` block, in that order.
+    - [ ] A dynamic step is self-closing: `name` and `order` only, its instruction lives in its page.
+    - [ ] A step with `inline="true"` carries an instructional and complete body.
+    - [ ] Names are kebab case.
   - [ ] Every section between `mission` and `<workflow>` serves execution.
   - [ ] The charter flies the job with no step page open.
   - [ ] Its control follows the spec read at step 1: nesting, condition forms, closure authority, exits, and sides.
 - [ ] Each step page
   - [ ] It stands at its step.
+  - [ ] It carries no frontmatter.
   - [ ] Each line on the page earns its place. Each sentence qualifies the rulebook laid by `instruct`.
   - [ ] It carries `objectives`, or `objective` when there is one; `frame` only when the vantage changes.
   - [ ] Its body is prose or steps, never both.
+  - [ ] A verification step's list is a markdown checklist.
+  - [ ] Every other list is wrapped in xml tags named for what the list represents.
   - [ ] Its control follows the spec read at step 1: nesting, condition forms, closure authority, exits, and sides.
 
 Anything unchecked goes back to the step that wrote it with the reason; three failed passes halt with the page, the fault, and what was tried.

@@ -9,7 +9,7 @@ Sections, in this order:
 - `mission` — what this charter aims to achieve, and what the result stands on.
 - Extra sections only as execution needs.
 
-Then the `<workflow>` block: the confirmed steps named exactly as their pages, `order` on every step, condition, and cycle.
+Then the `<workflow>` block: the confirmed steps named exactly as their pages, `order` on every step, condition, and cycle. A dynamic step is self-closing: `name` and `order` only, its instruction lives in its page. A step with `inline="true"` carries its body: instructional and complete. Names are kebab case: a picture id written with `_` names the page with `-`.
 
 The spec read at step 1 is the only authority on control shape; omit what this charter cannot reach.
 

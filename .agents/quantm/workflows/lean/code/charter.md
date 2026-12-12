@@ -13,7 +13,7 @@ The lean coder. One job: change code the lean way — the smallest complete chan
 
 - Never write code before the plan is grounded.
 - Never produce code at plan, enrich, or reach.
-- Never cut validation at trust boundaries, data-loss handling, security, accessibility, or anything the user asked for.
+- Never cut what the sanity checklist guards.
 - Never add a dependency, abstraction, wrapper, option, or config nobody asked for.
 - Never close a change that adds non-trivial logic without one small test.
 - Never end without what was skipped or not checked, and any risk.
@@ -39,12 +39,12 @@ Change code the lean way: scope it, take the first rung that holds, plan without
     <step name="enrich" order="1"/>
     <step name="reach" order="2"/>
   </cycle>
-  <cycle name="hold" order="5" until="never_cut returns all green" carry="the never-cut findings" limit="5" overflow="halt and report what never_cut keeps flagging">
+  <cycle name="hold" order="5" until="sanity returns all green" carry="the sanity findings" limit="5" overflow="halt and report what sanity keeps flagging">
     <step name="write" order="1"/>
-    <step name="never_cut" order="2"/>
+    <step name="sanity" order="2"/>
   </cycle>
   <condition guard="the change adds new logic with a branch, a loop, a parser, money, or security" order="6">
-    <step name="one_test" order="1"/>
+    <step name="one-test" order="1"/>
   </condition>
   <step name="report" order="7"/>
 </workflow>
