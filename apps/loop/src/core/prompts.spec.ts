@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -346,5 +346,56 @@ describe('bootstrap workflow', () => {
 
     expect(njk.render('skills/qtm/references/inline.md')).not.toContain('MUST NOT nest');
     expect(agent(njk, 'opencode')).not.toContain('MUST NOT nest');
+  });
+});
+
+describe('bugfix workflow', () => {
+  const njk = env([BUNDLE]);
+
+  it('declares five steps, each with a page, and closes the condition', () => {
+    const charter = njk.render('workflows/bugfix/charter.njk');
+
+    expect(charter).toContain('</condition>');
+
+    for (const name of ['record', 'trace', 'reproduce', 'diagnose', 'write']) {
+      expect(charter).toContain(`name="${name}"`);
+      expect(njk.render(`workflows/bugfix/steps/${name}.njk`).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('nests the conditional step under the condition at order 1', () => {
+    const charter = njk.render('workflows/bugfix/charter.njk');
+
+    expect(charter).toContain('<condition guard="the evidence reproduces on this machine" order="3">');
+    expect(charter).toContain('<step name="reproduce" order="1">');
+  });
+
+  it('carries frontmatter on the charter and the format, so loops can find them', () => {
+    for (const file of ['workflows/bugfix/charter.njk', 'workflows/bugfix/format.njk']) {
+      const text = readFileSync(join(BUNDLE, file), 'utf8');
+
+      expect(text.startsWith('---\n')).toBe(true);
+      expect(text).toContain('description:');
+    }
+  });
+
+  it('routes enrichment through the tools and speaks the current vocabulary', () => {
+    const pages = [
+      'charter',
+      'format',
+      'steps/record',
+      'steps/trace',
+      'steps/reproduce',
+      'steps/diagnose',
+      'steps/write',
+    ].map(page => njk.render(`workflows/bugfix/${page}.njk`));
+
+    const all = pages.join('\n');
+
+    expect(all).toContain('okfs');
+    expect(all).toContain('docs');
+    expect(all).not.toContain('adrs/src');
+    expect(all).not.toContain('raise');
+    expect(all).not.toContain('.okfs');
   });
 });
