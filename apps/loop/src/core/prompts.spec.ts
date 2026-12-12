@@ -22,7 +22,7 @@ afterAll(() => {
 /** One unique marker per `_os` fragment, so a consumer's row is checkable by set. */
 const FRAGMENT = {
   identity: '<mission>',
-  grammar: '<cockpit>',
+  interpreter: '<cockpit>',
   flight: 'Never peek at the next leap',
   weapons: '<weapons>',
   handoff: '<sub-agents>',
@@ -178,10 +178,10 @@ describe('references', () => {
 
   const bootstrap = files['qtm/references/bootstrap.md'] ?? '';
 
-  it('renders the inline row: grammar, flight, weapons, comms, glossary', () => {
+  it('renders the inline row: interpreter, flight, weapons, comms, glossary', () => {
     const text = files['qtm/references/inline.md'] ?? '';
 
-    for (const key of ['grammar', 'flight', 'weapons', 'comms', 'glossary'] as const)
+    for (const key of ['interpreter', 'flight', 'weapons', 'comms', 'glossary'] as const)
       expect(text).toContain(FRAGMENT[key]);
 
     expect(text).not.toContain(FRAGMENT.identity);
@@ -236,10 +236,10 @@ describe('fragments', () => {
     }
   });
 
-  it('gives the bootstrap workflow charter the grammar row and nothing else', () => {
+  it('gives the bootstrap workflow charter the interpreter row and nothing else', () => {
     const text = njk.render('workflows/bootstrap/charter.njk', PARAMS);
 
-    expect(text).toContain(FRAGMENT.grammar);
+    expect(text).toContain(FRAGMENT.interpreter);
 
     for (const key of ['identity', 'flight', 'weapons', 'handoff', 'comms', 'glossary'] as const)
       expect(text).not.toContain(FRAGMENT[key]);
@@ -249,12 +249,13 @@ describe('fragments', () => {
 describe('bootstrap workflow', () => {
   const njk = env([BUNDLE]);
 
-  it('renders the charter and all three writing steps', () => {
+  it('renders the spec first, then the charter and writing steps', () => {
     const charter = njk.render('workflows/bootstrap/charter.njk', PARAMS);
 
     expect(charter).toContain('<workflow>');
+    expect(charter.indexOf('name="spec"')).toBeLessThan(charter.indexOf('name="charter"'));
 
-    for (const name of ['charter', 'step', 'lint']) {
+    for (const name of ['spec', 'charter', 'step', 'lint']) {
       expect(charter).toContain(`name="${name}"`);
       expect(njk.render(`workflows/bootstrap/steps/${name}.njk`, PARAMS).length).toBeGreaterThan(0);
     }
@@ -275,19 +276,23 @@ describe('bootstrap workflow', () => {
     expect(text).not.toContain('<workflow>');
   });
 
-  it('carries the write-side control rules in the writing steps and nowhere in the runtime', () => {
-    const pages = [
-      njk.render('workflows/bootstrap/steps/charter.njk', PARAMS),
-      njk.render('workflows/bootstrap/steps/step.njk', PARAMS),
-    ];
+  it('keeps the composition authority in the spec, never in the writing steps', () => {
+    const spec = njk.render('workflows/bootstrap/steps/spec.njk', PARAMS);
+    const pages = ['charter', 'step', 'lint'].map(name =>
+      njk.render(`workflows/bootstrap/steps/${name}.njk`, PARAMS),
+    );
+
+    expect(spec).toContain('cycle` MUST NOT nest within another `cycle`');
+    expect(spec).toContain('An instance omits what its flow cannot hit');
 
     for (const text of pages) {
-      expect(text).toContain('Closure authority');
-      expect(text).toContain('MUST NOT nest');
-      expect(text).toContain('Guarding');
+      expect(text).toContain('spec');
+      expect(text).not.toContain('MUST NOT nest');
+      expect(text).not.toContain('Guarding');
+      expect(text).not.toContain('Closure authority');
     }
 
-    expect(njk.render('skills/qtm/references/inline.md')).not.toContain('Closure authority');
-    expect(agent(njk, 'opencode')).not.toContain('Closure authority');
+    expect(njk.render('skills/qtm/references/inline.md')).not.toContain('MUST NOT nest');
+    expect(agent(njk, 'opencode')).not.toContain('MUST NOT nest');
   });
 });

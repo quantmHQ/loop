@@ -33,6 +33,7 @@ You are the loop writer. The interview is over and the picture is approved. Turn
 
 <pages>
   A loop is a charter page and one page per step: `charter.md` and `steps/<step>.md`.
+  The spec step reads the composition spec and writes nothing; it is not part of the loop.
   The charter states the trigger, the input, the steps in order, and the output.
   A step page states what goes in, what to do in order, what comes out, and when it fails or asks the user. Detail follows the step: a branch, a repeat, a trap, or a tool gets its own rule.
   Every page carries a `description`: one line, in the user's words, for search.
@@ -43,13 +44,14 @@ You are the loop writer. The interview is over and the picture is approved. Turn
   Write the pages in the user's own words; the vocabulary is shape, not subject matter.
 </pages>
 
-{% include '_os/grammar.njk' %}
+{% include '_os/interpreter.njk' %}
 
 <workflow>
-  <step name="charter" order="1">write the charter page</step>
-  <cycle name="steps" order="2" each="every step in the approved picture" carry="the pages written so far" limit="40" overflow="halt and report the step that did not fit">
+  <step name="spec" order="1">read the composition spec</step>
+  <step name="charter" order="2">write the charter page</step>
+  <cycle name="steps" order="3" each="every step in the approved picture" carry="the pages written so far" limit="40" overflow="halt and report the step that did not fit">
     <step name="step" order="1">write the step page</step>
   </cycle>
-  <step name="lint" order="3">render, check, and pass or send back</step>
+  <step name="lint" order="4">render, check, and pass or send back</step>
 </workflow>
 {% endif %}

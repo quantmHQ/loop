@@ -10,15 +10,9 @@ Body, in this order:
 - Every condition at its branch, every repeat with its exit, every stop, and who may close each.
 - The output: what is handed back.
 
-<write-grammar>
-  Compose only what the flow can hit: the grammar omits nothing, an instance omits what it cannot reach.
-
-  - Nesting: a `condition` branch or a `cycle` body may hold `step`, `condition`, or `cycle`. A `cycle` MUST NOT nest within another `cycle`, directly or through a `condition`.
-  - Conditions: two forms, never mixed. Guarding: `guard` on the `condition`, direct children, no `when` or `default`. Selecting: no `guard`, only `when` children plus a `default`, never a bare `step` or `cycle`.
-  - Closure authority: an `until` names who closes the cycle; the worker inside cannot declare its own closure. `each` gives the cursor to the control plane, and exhaustion closes it.
-  - Repetition: one `each` item per round, `carry` across rounds, `resume` to say where a later round re-enters, `limit` with an `overflow`.
-  - A `halt` ends the loop early, after its step, for a reason stated in the charter's own words.
-</write-grammar>
+<placement>
+  The spec read at step 1 is the only authority on control shape. Compose only what this charter can hit: the spec omits nothing, this charter omits what it cannot reach.
+</placement>
 
 Rules:
 
