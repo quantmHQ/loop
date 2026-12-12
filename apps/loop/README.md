@@ -1,10 +1,12 @@
 # @quantm.io/loop
 
-An agentic workflow engine for long-running workflows.
+An agentic workflow engine that runs toward a goal without babysitting.
 
-You describe a job once. Quantm writes it down as a loop: a charter that holds the order, and one page per step. An agent then flies it one step at a time. It reads the charter in full, and each step page only when that step begins, so a long workflow never has to fit in one context.
+Describe a job once. Quantm compiles it into a step-by-step loop. An agent executes one step at a time with scoped instructions and only the context required for that step. Because the agent cannot see upcoming steps, it optimizes for the current step's goal rather than gaming the next prompt.
 
-The same engine runs the workflows shipped with the package, the ones you write, and the writer that writes them.
+Quantm also packages internal documentation into an [OKF](https://github.com/open-knowledge-format/open-knowledge-format) bundle backed by a BM25 style ranking, delivering bite-sized context on demand for knowledge-heavy steps.
+
+One engine powers built-in workflows, custom workflows, and the workflow generator itself.
 
 ## Requirements
 
@@ -103,11 +105,11 @@ Supported agents: OpenCode, Claude Code, Cursor.
 
 ## Shipped Workflow
 
-| Workflow    | Routines                                                                           |
-| ----------- | ---------------------------------------------------------------------------------- |
+| Workflow    | Routines                                                                             |
+| ----------- | ------------------------------------------------------------------------------------ |
 | `lab`       | one worker flow: `observe`, `transform`, `report`                                    |
-| `okf`       | `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs`  |
-| `bootstrap` | the writing loop: `charter`, `step`, `lint`                                         |
+| `okf`       | `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs` |
+| `bootstrap` | the writing loop: `charter`, `step`, `lint`                                          |
 
 Call a workflow with `leap({ name: "okf", routine: "classify" })`. Add `step` to read one step of it.
 
@@ -158,7 +160,7 @@ doc = 2
 | --------------------- | ------------ | ------------------------------------------- |
 | `okf.path`            | `.okfs`      | OKF bundle root                             |
 | `adrs.path`           | `docs`       | records root                                |
-| `adrs.claim.source`   | `filesystem` | claim store; only `filesystem` is supported  |
+| `adrs.claim.source`   | `filesystem` | claim store; only `filesystem` is supported |
 | `...padding.strategy` | `calendar`   | `serial` or `calendar`                      |
 | `...padding.record`   | `2`          | sequence width for record names             |
 | `...padding.doc`      | `2`          | sequence width for document names           |
