@@ -1,3 +1,15 @@
+## 0.0.10 (2026-12-12)
+
+### 🚀 Features
+
+- **loop:** page discipline for the bootstrap writer, hold cycle for lean code ([8457d38](https://github.com/quantmHQ/loop/commit/8457d38))
+- **loop:** hold the bootstrap writer to the instruct discipline ([4a8ec4f](https://github.com/quantmHQ/loop/commit/4a8ec4f))
+- **loop:** give authored charters the shipped shape ([b5762fc](https://github.com/quantmHQ/loop/commit/b5762fc))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.9 (2026-12-12)
 
 ### 🚀 Features
