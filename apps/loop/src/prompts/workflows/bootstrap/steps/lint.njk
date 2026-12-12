@@ -1,0 +1,18 @@
+Render every page before you pass it:
+
+- The charter alone must fly the job: every branch, repeat, stop, and the hand-back, with no step page open.
+- Each step page must stand at its step, without the ones after it.
+- Every part in the picture has exactly one page, and no page is outside the picture.
+- Every page has its one-line `description`, and every name in the charter matches a page.
+
+Check the control shape:
+
+- No `cycle` inside a `cycle`.
+- No condition mixing `guard` with `when` or `default`.
+- Every `until` names its closure authority.
+- Every repeat has an exit, and every branch has a side.
+
+Pass or send back:
+
+- A failed page goes back to the step that wrote it with the reason; rewrite it, then lint again.
+- At most three passes. On the third failure, halt and report the failing page, what is wrong, and what you tried.

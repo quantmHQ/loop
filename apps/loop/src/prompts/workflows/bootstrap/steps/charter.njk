@@ -1,0 +1,27 @@
+Write `charter.md` at the target. It is the only page read in full before the first step, so it must stand alone.
+
+Frontmatter: a one-line `description` in the user's words.
+
+Body, in this order:
+
+- The trigger: when the loop starts.
+- The input: what arrives.
+- The steps in order, one line each, named exactly as their pages.
+- Every condition at its branch, every repeat with its exit, every stop, and who may close each.
+- The output: what is handed back.
+
+<write-grammar>
+  Compose only what the flow can hit: the grammar omits nothing, an instance omits what it cannot reach.
+
+  - Nesting: a `condition` branch or a `cycle` body may hold `step`, `condition`, or `cycle`. A `cycle` MUST NOT nest within another `cycle`, directly or through a `condition`.
+  - Conditions: two forms, never mixed. Guarding: `guard` on the `condition`, direct children, no `when` or `default`. Selecting: no `guard`, only `when` children plus a `default`, never a bare `step` or `cycle`.
+  - Closure authority: an `until` names who closes the cycle; the worker inside cannot declare its own closure. `each` gives the cursor to the control plane, and exhaustion closes it.
+  - Repetition: one `each` item per round, `carry` across rounds, `resume` to say where a later round re-enters, `limit` with an `overflow`.
+  - A `halt` ends the loop early, after its step, for a reason stated in the charter's own words.
+</write-grammar>
+
+Rules:
+
+- Name every part exactly as its page.
+- Never write a later step's work into the charter.
+- Never repeat the picture.

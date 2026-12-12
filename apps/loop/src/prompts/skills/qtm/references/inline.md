@@ -1,5 +1,8 @@
 {% include '_os/grammar.njk' %}
-{% include '_os/pilot.njk' %}
+{% include '_os/flight.njk' %}
+{% include '_os/weapons.njk' %}
+{% include '_os/comms.njk' %}
+{% include '_os/glossary.njk' %}
 
 <workflow>
   The workflow is already chosen: do not search for it again.

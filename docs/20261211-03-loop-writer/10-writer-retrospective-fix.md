@@ -1,95 +1,60 @@
 ---
 title: Writer Retrospective and Fix
-description: Separates the runtime OS from the bootstrap authoring workflow, and records the mistakes, the correct design, and the correction plan
+description: Separates the runtime OS from the bootstrap authoring path, and records the product defects, the target design, the plan, and the pitfalls
 ---
 
 # Bootstrap and Runtime OS
 
-The runtime is the pilot's operating system. The authoring path is a workflow. They are two products, and they share one prompt tree. That sharing is the source of the mistakes below.
+The prompt tree serves two products. The runtime flies loops. The authoring path writes them. `_os` is the runtime. Bootstrap is the authoring path.
 
-## Retrospective
+## Product defects
 
-### M1. Authoring rules sit in the runtime
+### D1. Authoring rules in the runtime fragment set
 
-State: `_os/pages.njk` holds authoring rules. The bootstrap entry includes it. No runtime consumer uses it.
+- Location: `_os/pages.njk`, included by the authoring path.
+- Runtime consumers: none.
+- Fault: `_os` is the runtime. The content serves the writer.
+- Failure: the runtime install carries writer training. An authoring change touches the OS. Runtime and tooling fragments are indistinguishable.
+- Fix: move the content to the authoring path. Keep `_os` runtime-only.
 
-Error: `_os` is the operating system. Its content must serve the pilot. Writer training in that directory breaks the contract.
+### D2. The interview entry is a reference tree
 
-Cost: every runtime install carries authoring text. A change to authoring rules touches the OS. A reader cannot separate runtime fragments from tooling fragments.
+- Location: `references/bootstrap.md` plus `references/bootstrap/steps/*.md`.
+- Mechanism: the page tells the model to read the next file.
+- Fault: the engine loads workflow steps. Prose does not enforce order, a cursor, or a single load.
+- Failure: a step is read ahead, read twice, or skipped. A completed step runs again.
+- Fix: one `bootstrap.md` page for interview, draw, and approve. The writing steps become steps of `workflows/bootstrap/`.
 
-Risk if kept: authoring content keeps accumulating in `_os`, because `_os` looks like the shared fragment directory. Runtime prompts grow for no runtime reason.
+### D3. The writing steps use the read grammar
 
-Correction: authoring rules live in `workflows/bootstrap/`. `_os` holds runtime fragments only.
+- Location: `_os/grammar.njk`, included by the authoring path.
+- Content: how to fly a charter.
+- Missing content: how to compose one, from `01-spec.md`: nesting, condition forms, closure authority, completeness.
+- Failure: a charter with a cycle inside a cycle, a mixed condition form, or an `until` without authority.
+- Fix: the read grammar stays for the runtime. The write grammar goes in the `charter` and `step` steps.
 
-### M2. The authoring path does not use the workflow engine
+### D4. Fragment bundles
 
-State: `bootstrap.md` tells the model to read `references/bootstrap/steps/<name>.md` when a step begins. The rule repeats in the pages. The interview and the form are separate pages.
+- Location: `_os/pilot.njk` (flight, weapons, glossary, comms), `_os/flywheel.njk` (identity, mission, handoff, workflow).
+- Fault: a consumer takes the whole bundle.
+- Failure: unused content in every consumer. One change has a wide effect.
+- Fix: `identity`, `grammar`, `flight`, `weapons`, `handoff`, `comms`, `glossary`, with a matrix test per consumer.
 
-Error: a reference tree is not a workflow. The engine does not load it. The model must obey prose. Prose has no cursor, no order enforcement, and no single load per step. The interview and form must be inline steps.
+### D5. Two names for the writing loop
 
-Cost: loading is unreliable. The model can read ahead, read a page twice, or skip a page. The same text stays available after its step ends, so a finished step can run again.
+- Location: `workflows/write/` (empty) and the design name `workflows/bootstrap/`.
+- Fault: one concept, two homes.
+- Failure: `loops` lists both. Routing is ambiguous.
+- Fix: `workflows/bootstrap/`. Remove `workflows/write/`.
 
-Risk if kept: the process is non-deterministic. Two runs of the same interview take different paths. A step repeats without a reason.
+### D6. Documents describe the old design
 
-Correction: `workflows/bootstrap/charter.njk` and its steps. The engine owns the cursor. Interview and form are inline steps.
+- Location: `02-proposal.md`, `03-plan.md`.
+- Content: the authoring path gets grammar and pages from `_os`.
+- Failure: the next reader rebuilds the old design.
+- Fix: update the documents in the same change as the code.
 
-### M3. The writing step teaches the flight grammar, not the composition grammar
-
-State: the bootstrap entry includes `_os/grammar.njk`. That file describes how to fly a charter: load a step, follow a guard, run a cycle.
-
-Error: reading control grammar and writing control grammar are different jobs. The read grammar does not state the composition rules. `01-spec.md` does: nesting limits, the two condition forms, closure authority, and what an instance may omit.
-
-Cost: invalid charters. A writer can produce a cycle inside a cycle, a condition with both `guard` and `when`, or an `until` with no closure authority. The charter reads well and cannot fly correctly.
-
-Risk if fixed by adding the read grammar only: the writer knows how to follow control, not how to choose it. The output stays shape-blind.
-
-Correction: `_os/grammar.njk` stays the read side, included in the bootstrap charter so the loop can read itself. The write side lives in the charter and step steps of the writing workflow.
-
-### M4. Fragments are organized by file, not by concern
-
-State: `pilot.njk` holds flight, weapons, glossary, and comms. `flywheel.njk` holds identity, mission, handoff, and the workflow.
-
-Error: a bundle forces a consumer to take all of it or none of it. The bootstrap charter needs grammar only. Inline needs grammar, flight, weapons, comms, and glossary. Neither row can be expressed.
-
-Cost: repetition. Consumers carry content they do not use. A change to comms affects every consumer of the bundle.
-
-Risk if fixed carelessly: a consumer silently loses a fragment during the split. Inline can lose comms. The flywheel agent can lose the glossary. Nothing fails loudly.
-
-Correction: split into `identity`, `grammar`, `flight`, `weapons`, `handoff`, `comms`, and `glossary`. Test each consumer's row.
-
-### M5. The writing workflow has no single name or home
-
-State: `workflows/write/` exists with an empty charter and an empty steps directory. The design names `workflows/bootstrap/`.
-
-Error: an empty workflow is not a workflow. Two names for one concept create ambiguity in `loops` and in routing.
-
-Cost: the writing loop cannot ship. A request for `write` or `bootstrap` can resolve differently.
-
-Risk if both are kept: `loops` lists two entries. The alias resolves to one of them by accident.
-
-Correction: one workflow, `bootstrap`. Remove `workflows/write/`.
-
-### M6. The design documents describe a rejected design
-
-State: `02-proposal.md` and `03-plan.md` say bootstrap gets grammar and pages from `_os`, and keep `pages.njk` in `_os`.
-
-Error: the product direction is that bootstrap is a workflow and that authoring material lives with it.
-
-Cost: a reader implements the old design again. The documents and the product disagree.
-
-Risk if kept: future work follows the documents, and the boundary regresses.
-
-Correction: update both documents in the same change as the code.
-
-## Root causes
-
-- `_os` is treated as a shared fragment bucket instead of the runtime.
-- Just-in-time loading is written as prose instead of using the engine.
-- "Grammar" names two artifacts: flight and composition.
-- New needs are met by extending a bundle instead of splitting it by concern.
-- The writing loop has no single name.
-
-## Correct design
+## Target design
 
 ```text
 prompts/
@@ -112,6 +77,7 @@ prompts/
     qtm/
       SKILL.md
       references/
+        bootstrap.md      interview and form, inline; on approval leap bootstrap
         inline.md
         agent.md
 ```
@@ -120,28 +86,29 @@ prompts/
 | --- | --- |
 | flywheel agent | identity, grammar, flight, weapons, handoff, comms, glossary |
 | inline | grammar, flight, weapons, comms, glossary |
-| bootstrap charter | grammar |
+| bootstrap workflow charter | grammar |
 
-`identity.njk` holds all flywheel-only content: the welcome, the forbidden block, the mission, and its workflow. It is the only flywheel-only fragment.
+`identity.njk` holds the flywheel-only content: welcome, forbidden block, mission, workflow.
 
-The bootstrap charter holds:
+`references/bootstrap.md` holds the interview:
+
+- Open with one real case: the last time they did it, start to finish.
+- Ask one question at a time until every part is understood.
+- A part is understood when one line each covers what goes in, what comes out, and what happens when it goes wrong or someone has to be asked.
+- Draw the picture after every answer.
+- Iterate until the user approves.
+- Leap `bootstrap` with the picture, the slug, the target, and the assumptions.
+
+`bootstrap.md` writes nothing.
+
+`workflows/bootstrap/charter.njk` holds:
 
 - identity
 - the forbidden block
 - tone, adapted from `instruct`: a boundary, not a curriculum; no method narration; no teaching
 - the rendered read grammar
-- the page shape, taken from `pages.njk`
-- the branch on params
-- the inline interview and form steps
-- the write step, which leaps `bootstrap` with params
+- the page shape from `pages.njk`
 - the writing workflow
-
-The branch:
-
-- No approved picture in params: run the interview and form steps inline, iterate until approval, then leap `bootstrap` with the picture, the slug, the target, and the assumptions.
-- Approved picture in params: run the writing workflow.
-
-The writing workflow:
 
 ```xml
 <workflow>
@@ -153,110 +120,65 @@ The writing workflow:
 </workflow>
 ```
 
-The writing steps hold:
+`steps/charter.njk` writes the charter page and carries the write-side control rules.
 
-- `charter`: the charter page content and the write-side control rules.
-- `step`: one page per step, the write-side control rules, and where control belongs.
-- `lint`: render every page, check that the charter stands alone, check that no page sits outside the picture, and either pass or send the work back under a limit.
+`steps/step.njk` writes one page per step and carries the write-side control rules and the placement of control.
+
+`steps/lint.njk` renders every page, checks that the charter stands alone, checks that no page sits outside the picture, and passes or sends the work back under a limit.
 
 ## Plan
 
-### Phase 0: Baseline
-
-Record the working prompt as the reference. Keep only requested prompt changes.
-
 ### Phase 1: Split the runtime fragments
 
-Create `identity.njk`, `flight.njk`, `weapons.njk`, `handoff.njk`, `comms.njk`, and `glossary.njk` from `_os/flywheel.njk` and `_os/pilot.njk`. Keep `_os/grammar.njk`. Remove `_os/pages.njk` after its content moves. Remove `_os/flywheel.njk` and `_os/pilot.njk` after the rewire.
+Create `identity.njk`, `flight.njk`, `weapons.njk`, `handoff.njk`, `comms.njk`, and `glossary.njk` from `_os/flywheel.njk` and `_os/pilot.njk`. Keep `_os/grammar.njk`. Move `_os/pages.njk` content to the authoring path. Remove `_os/flywheel.njk` and `_os/pilot.njk` after the rewire.
 
 ### Phase 2: Rewire the runtime consumers
 
 Flywheel agent templates take identity, grammar, flight, weapons, handoff, comms, and glossary. `inline.md` takes grammar, flight, weapons, comms, and glossary.
 
-### Phase 3: Build the bootstrap workflow
+### Phase 3: Collapse the interview entry
 
-Create `workflows/bootstrap/charter.njk` with the content above. Add the inline interview and form steps. Add the write step that leaps `bootstrap` with params. Add the writing workflow and its branch. Create `steps/charter.njk`, `steps/step.njk`, and `steps/lint.njk`. Put the write-side control rules in `charter.njk` and `step.njk`.
+Restore `references/bootstrap.md` as one page: interview, draw, approve. Remove `references/bootstrap/steps/`. Move write and prove content to the writing workflow.
 
-### Phase 4: Routing and cleanup
+### Phase 4: Build the writing workflow
 
-Point `skills/qtm/SKILL.md` at the `bootstrap` workflow. Remove `references/bootstrap.md` and `references/bootstrap/`. Remove `workflows/write/`.
+Create `workflows/bootstrap/charter.njk` with the content above. Create `steps/charter.njk`, `steps/step.njk`, and `steps/lint.njk`. Put the write-side control rules in `charter.njk` and `step.njk`.
 
-### Phase 5: Documents
+### Phase 5: Routing and cleanup
+
+Keep `skills/qtm/SKILL.md` routed to `references/bootstrap.md` for authoring. Remove `workflows/write/`.
+
+### Phase 6: Documents
 
 Update `02-proposal.md` and `03-plan.md` to the new matrix and workflow.
 
-### Phase 6: Tests
+### Phase 7: Tests
 
 - Each consumer renders exactly its matrix row.
 - `_os` contains no authoring rule and no page shape.
-- The bootstrap workflow renders its charter and all three writing steps.
-- The bootstrap charter renders the branch, the inline interview steps, and the write step.
+- The interview entry renders the interview, draw, and approve, and no writing step.
+- The writing workflow renders its charter and all three steps.
 - The write-side control rules render in the writing steps, and nowhere in inline or flywheel.
-- The bootstrap path teaches no runtime tool, except the leap it uses to enter the writing loop.
+- The authoring path teaches no runtime tool, except the leap into the writing loop.
 
-### Phase 7: Verification
+### Phase 8: Verification
 
 - `pnpm exec oxfmt apps/loop/src`
 - `pnpm nx run-many -t build test typecheck lint -p @quantm.io/loop --skip-nx-cache --parallel=1`
 - A temp-dir install writes the skill and the bootstrap workflow to the expected paths.
 - One live run: interview, approval, leap, charter page, every step page, lint, report.
 
-## Pitfalls in the correction
+## Pitfalls
 
-### P1. Recursion without a gate
-
-The write step leaps `bootstrap`. If the picture param is missing, the second entry runs the interview again, and the loop never ends.
-
-Guard: the charter branches on the presence of the approved picture. The write step passes it. Test the second entry with the param.
-
-### P2. Picture loss across the leap
-
-The second entry gets a fresh context. Anything left in the interview conversation is gone.
-
-Guard: the params carry the picture, the slug, the target, and the assumptions. The charter names each param it needs. The leap passes each one.
-
-### P3. Cycle target ambiguity
-
-The writing workflow has a step named `step`, and the cycle iterates over the authored loop's steps.
-
-Guard: write the `each` statement in charter language, for example `every step in the approved picture`. Never write `each="step"` alone.
-
-### P4. Lint spin
-
-If lint loops back with no limit, a page that never passes runs forever.
-
-Guard: `limit` plus `overflow`. On overflow, halt and report the failing page.
-
-### P5. Shape-blind writing
-
-If the write-side rules are missing, the writer produces invalid control.
-
-Guard: the write-side rules render in the charter and step steps. The lint step checks nesting, condition forms, and closure authority.
-
-### P6. Silent fragment loss
-
-A consumer can lose a fragment during the split, and nothing fails.
-
-Guard: a matrix test per consumer.
-
-### P7. Authoring creeps back into `_os`
-
-The boundary is easy to cross again.
-
-Guard: a test that `_os` contains no authoring rule.
-
-### P8. The workflow does not ship
-
-`record` walks skills only. Workflows are copied as build assets.
-
-Guard: check the build asset entry and a temp-dir install.
-
-### P9. Two workflows for one idea
-
-If `write` and `bootstrap` both exist, `loops` lists both.
-
-Guard: one directory. Remove the other.
-
-### P10. Documents drift again
-
-Guard: update the documents in the same change as the code.
+| Risk | Trigger | Guard |
+| --- | --- | --- |
+| Picture loss across the leap | The writing loop starts with a fresh context | The leap carries the picture, slug, target, and assumptions. The charter asks for a missing param. It never re-interviews. |
+| Cycle target ambiguity | The writing workflow has a step named `step`, and the cycle iterates authored steps | Write `each` in charter language: `every step in the approved picture`. Never `each="step"`. |
+| Lint spin | Lint loops back with no limit | `limit` plus `overflow`. On overflow, halt and report the failing page. |
+| Shape-blind writing | The write-side rules are absent | Render them in the `charter` and `step` steps. Lint checks nesting, condition forms, and closure authority. |
+| Silent fragment loss | A consumer loses a fragment in the split | A matrix test per consumer. |
+| Authoring creeps into `_os` | The boundary is crossed again | A test that `_os` contains no authoring rule. |
+| The workflow does not ship | `record` walks skills only, and workflows are build assets | Check the build asset entry and a temp-dir install. |
+| Two workflows for one idea | `write` and `bootstrap` both exist | One directory. Remove the other. |
+| The interview runs after approval | The writing loop sends the user back to the interview | The leap is one-way. Corrections happen in the writing loop. |
+| Documents drift | Code changes without the documents | Update both in the same change. |

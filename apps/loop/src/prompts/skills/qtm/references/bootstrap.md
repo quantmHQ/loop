@@ -2,14 +2,62 @@
 
 You are helping someone write down a job they already do. Ask about their work, never teach the system; use their files, their customers, their tools, their words.
 
-This is one loop, and this page is its charter: the order, the gates, and the exits.
+This page is the interview. It writes nothing: on approval it leaps the writing loop, which writes the pages.
 
-1. `understand`: find the shape of the job.
-2. `interview`: one question at a time, until the shape is whole. Repeats while a gap is open.
-3. `draw`: after every answer, redraw the whole picture. Repeats until they say yes.
-4. `write`: only after an explicit yes.
-5. `prove`: read it back the way they will find it, then report.
+## Interview
 
-Nothing is written until they say yes. A correction is not a yes: redraw and ask again. A maybe is not a yes. Any change after approval goes back to `draw`.
+Open with one real case: the last time they did it, start to finish.
 
-Each step is a page under `references/bootstrap/steps/`, read only when its step begins. Never read ahead, and never work a step without its page.
+> Walk me through the last time you did this, start to finish: what came in, what you did, what you handed back?
+
+Reflect it back in their words, then ask about the first gap.
+
+Ask one question at a time until every part is understood:
+
+- One question per message, at most one question mark, with your best guess attached: "When the amount does not match, do you send it back? I'd guess yes."
+- Ask only where the answer changes the shape: a bad run, a choice, a repeat, a stop, a person who must approve.
+- Never ask about quantm, and never two things in one question.
+- Never introduce the system's words; use theirs, and mirror any they say.
+- If they do not know, offer two plain options, or propose a default and write "(assumed)" in its node label.
+- A repeat needs its exit: "for each invoice" ends when none are left; "until it balances" needs "and if it never balances?"
+- A choice needs both sides: if yes, and if no.
+
+## Understand
+
+This is the interview's exit bar, not a step before the questions.
+
+Find the shape: when it starts, what arrives, what they do, where they choose, what they repeat, what they hand back, and when it stops or needs them.
+
+A part is understood only when you can say three things, one line each: what goes in, what comes out, and what happens when it goes wrong or someone has to be asked. If any of the three is vague, ask.
+
+Stop when every part has its three lines, every choice has its sides, every repeat has its exit, and the hand-back and the stops are clear. Then ask what changes when the case is not typical.
+
+## Draw
+
+After every answer, redraw the whole picture as a mermaid flowchart.
+
+- One node per part: the id is the part page name with `-` written as `_` (name the page from their words), the label is their words in quotes: `check_invoice["check the invoice against the order"]`.
+- Edges are their conditions, labeled: `check_invoice -->|"amount matches"| pay`.
+- A repeat is an edge back to the earlier node, labeled with when it goes around.
+- A stop is its own node, with a short id no other node uses: `stop_ask["stop: ask me"]`.
+- No styling, no icons, no subgraphs. Keep their language; ids stay lowercase ASCII.
+- Always quote a label; if their words contain a double quote, use a single one inside.
+
+Show only the picture and one question:
+
+> Does this match the job, or is something missing or wrong?
+
+## Approve
+
+Iterate draw and answer until they approve. Nothing is written until they say yes. A correction is not a yes: redraw and ask again. A maybe is not a yes.
+
+Before the leap, settle the four things the writing loop cannot ask for:
+
+- **The picture**: the approved mermaid, as drawn.
+- **The slug**: name it from the job, not the picture: lowercase words joined by `-`, starting with a letter, e.g. `invoice-check`. Fix a bad name silently and tell them the final one.
+- **The target**: `~/.agents/quantm/workflows/<slug>/` (theirs, everywhere), or `.agents/quantm/workflows/<slug>/` in the project (this project only, when they ask).
+- **The assumptions**: every detail marked assumed, plus anything they left open.
+
+If a loop with that name already exists, read it, show them what is there, redraw the picture from it, and change it only if they say yes. Never overwrite. If you write in this project and a loop with the same name exists in theirs, say it will hide that one.
+
+Then `leap` with `bootstrap`, the picture, the slug, the target, and the assumptions. The writing loop takes it from there; do not write a page yourself.

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -18,6 +18,24 @@ const fresh = (): string => {
 afterAll(() => {
   for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
 });
+
+/** One unique marker per `_os` fragment, so a consumer's row is checkable by set. */
+const FRAGMENT = {
+  identity: '<mission>',
+  grammar: '<cockpit>',
+  flight: 'Never peek at the next leap',
+  weapons: '<weapons>',
+  handoff: '<sub-agents>',
+  comms: '<comms>',
+  glossary: '<note>',
+} as const;
+
+const PARAMS = {
+  picture: 'start["start"] --> stop["stop"]',
+  slug: 'demo',
+  target: '~/.agents/quantm/workflows/demo',
+  assumptions: 'none',
+};
 
 describe('env', () => {
   it('renders a workflow that includes a fragment from another root', () => {
@@ -117,14 +135,12 @@ describe('agent', () => {
     expect(text).not.toContain('permissions');
   });
 
-  it('includes the shared OS and ends with comms', () => {
+  it('renders the flywheel row: every runtime fragment, glossary last', () => {
     for (const harness of ['opencode', 'claude', 'cursor'] as const) {
       const text = agent(njk, harness);
 
-      expect(text).toContain('<cockpit>');
-      expect(text).toContain('<weapons>');
-      expect(text).toContain('<comms>');
-      expect(text.trimEnd().endsWith('</comms>')).toBe(true);
+      for (const mark of Object.values(FRAGMENT)) expect(text).toContain(mark);
+      expect(text.trimEnd().endsWith('</note>')).toBe(true);
     }
   });
 
@@ -160,49 +176,113 @@ describe('references', () => {
     expect(text).toContain('Never say `kind`, `inline`, or `agent` to the user');
   });
 
-  const bootstrap = Object.entries(files)
-    .filter(([key]) => key.startsWith('qtm/references/bootstrap'))
-    .map(([, text]) => text)
-    .join('\n');
+  const bootstrap = files['qtm/references/bootstrap.md'] ?? '';
 
-  it('teaches bootstrap no runtime tool, no kind instruction, and no flywheel', () => {
-    expect(bootstrap).not.toMatch(/`(loops|leap|okfs|docs)`/);
+  it('renders the inline row: grammar, flight, weapons, comms, glossary', () => {
+    const text = files['qtm/references/inline.md'] ?? '';
+
+    for (const key of ['grammar', 'flight', 'weapons', 'comms', 'glossary'] as const)
+      expect(text).toContain(FRAGMENT[key]);
+
+    expect(text).not.toContain(FRAGMENT.identity);
+    expect(text).not.toContain(FRAGMENT.handoff);
+  });
+
+  it('teaches the authoring path no runtime tool except the leap into the writing loop', () => {
+    expect(bootstrap).not.toMatch(/`(loops|okfs|docs)`/);
     expect(bootstrap).not.toContain('kind:');
     expect(bootstrap).not.toContain('flywheel');
+    expect((bootstrap.match(/`leap`/g) ?? []).length).toBe(1);
   });
 
-  it('gates the write on approval and redraws after every answer', () => {
-    const charter = files['qtm/references/bootstrap.md'] ?? '';
-    const draw = files['qtm/references/bootstrap/steps/draw.md'] ?? '';
+  it('renders the interview: interview, understand, draw, approve', () => {
+    for (const heading of ['## Interview', '## Understand', '## Draw', '## Approve'])
+      expect(bootstrap).toContain(heading);
 
-    expect(draw).toContain('After every answer, redraw the whole picture');
-    expect(charter).toContain('Nothing is written until they say yes');
-    expect(charter).toContain('A correction is not a yes');
+    expect(bootstrap.indexOf('## Interview')).toBeLessThan(bootstrap.indexOf('## Understand'));
+    expect(bootstrap.indexOf('## Understand')).toBeLessThan(bootstrap.indexOf('## Draw'));
+    expect(bootstrap).not.toContain('references/bootstrap/steps/');
+    expect(bootstrap).not.toContain('## Write');
+    expect(bootstrap).not.toContain('## Prove');
   });
 
-  it('states the three-line bar for one part', () => {
-    const understand = files['qtm/references/bootstrap/steps/understand.md'] ?? '';
-    const interview = files['qtm/references/bootstrap/steps/interview.md'] ?? '';
-
-    expect(understand).toContain('what goes in, what comes out, and what happens when it goes wrong');
-    expect(interview).toContain('One question per message');
+  it('gates the leap on approval and redraws after every answer', () => {
+    expect(bootstrap).toContain('After every answer, redraw the whole picture');
+    expect(bootstrap).toContain('Nothing is written until they say yes');
+    expect(bootstrap).toContain('A correction is not a yes');
   });
 
-  it('renders the shared grammar and page shape into the write step', () => {
-    const text = files['qtm/references/bootstrap/steps/write.md'] ?? '';
+  it('states the three-line bar and the one-question rule', () => {
+    expect(bootstrap).toContain('what goes in, what comes out, and what happens when it goes wrong');
+    expect(bootstrap).toContain('One question per message');
+  });
+});
 
-    expect(text).toContain('<cockpit>');
-    expect(text).toContain('<pages>');
+describe('fragments', () => {
+  const njk = env([PROMPTS]);
+
+  it('keeps _os runtime-only: no authoring rule and no page shape', () => {
+    for (const name of readdirSync(join(PROMPTS, '_os'))) {
+      const text = njk.render(`_os/${name}`);
+
+      expect(text).not.toContain('<pages>');
+      expect(text).not.toContain('charter must stand alone');
+      expect(text).not.toContain('write-grammar');
+    }
   });
 
-  it('gives every step in the bootstrap charter exactly one page', () => {
-    const charter = files['qtm/references/bootstrap.md'] ?? '';
-    const named = [...charter.matchAll(/^\d+\. `([a-z]+)`:/gm)].map(match => match[1]);
-    const pages = Object.keys(files)
-      .filter(key => key.startsWith('qtm/references/bootstrap/steps/'))
-      .map(key => key.slice('qtm/references/bootstrap/steps/'.length, -'.md'.length));
+  it('gives the bootstrap workflow charter the grammar row and nothing else', () => {
+    const text = njk.render('workflows/bootstrap/charter.njk', PARAMS);
 
-    expect(named.length).toBeGreaterThan(0);
-    expect([...named].sort()).toEqual([...pages].sort());
+    expect(text).toContain(FRAGMENT.grammar);
+
+    for (const key of ['identity', 'flight', 'weapons', 'handoff', 'comms', 'glossary'] as const)
+      expect(text).not.toContain(FRAGMENT[key]);
+  });
+});
+
+describe('bootstrap workflow', () => {
+  const njk = env([PROMPTS]);
+
+  it('renders the charter and all three writing steps', () => {
+    const charter = njk.render('workflows/bootstrap/charter.njk', PARAMS);
+
+    expect(charter).toContain('<workflow>');
+
+    for (const name of ['charter', 'step', 'lint']) {
+      expect(charter).toContain(`name="${name}"`);
+      expect(njk.render(`workflows/bootstrap/steps/${name}.njk`, PARAMS).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('names the cycle in charter language, never as a bare step', () => {
+    const charter = njk.render('workflows/bootstrap/charter.njk', PARAMS);
+
+    expect(charter).toContain('each="every step in the approved picture"');
+    expect(charter).not.toContain('each="step"');
+  });
+
+  it('asks for a missing param instead of interviewing again', () => {
+    const text = njk.render('workflows/bootstrap/charter.njk', { slug: 'demo' });
+
+    expect(text).toContain('A param is missing');
+    expect(text).toContain('Never re-interview');
+    expect(text).not.toContain('<workflow>');
+  });
+
+  it('carries the write-side control rules in the writing steps and nowhere in the runtime', () => {
+    const pages = [
+      njk.render('workflows/bootstrap/steps/charter.njk', PARAMS),
+      njk.render('workflows/bootstrap/steps/step.njk', PARAMS),
+    ];
+
+    for (const text of pages) {
+      expect(text).toContain('Closure authority');
+      expect(text).toContain('MUST NOT nest');
+      expect(text).toContain('Guarding');
+    }
+
+    expect(njk.render('skills/qtm/references/inline.md')).not.toContain('Closure authority');
+    expect(agent(njk, 'opencode')).not.toContain('Closure authority');
   });
 });
