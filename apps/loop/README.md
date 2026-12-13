@@ -61,8 +61,7 @@ The skill meets the request where it is: judgment maps the words to a loop, a ro
 | Workflow | Routines                                                                                              |
 | -------- | ----------------------------------------------------------------------------------------------------- |
 | `core`   | `workflow` — the writing loop: `spec`, `charter`, `step`, `lint` — and `refine`                        |
-| `lean`   | `code` — code changes on minimal surface area                                                          |
-| `bugfix` | one diagnosis flow: `record`, `trace`, `reproduce`, `diagnose`, `write`, and `format`                  |
+| `lean`   | `code` — code changes on minimal surface area — and `bugfix` — one diagnosis flow: `record`, `trace`, `reproduce`, `diagnose`, `write`, and `format` |
 | `lab`    | one worker flow: `observe`, `transform`, `report`                                                      |
 | `okf`    | `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs`                   |
 
