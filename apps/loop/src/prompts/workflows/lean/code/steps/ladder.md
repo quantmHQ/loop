@@ -1,5 +1,28 @@
 ## objective
 
-The first option that fully works is named.
+The first option that fully works is named. No code exists yet.
 
-Take the first rung that holds, in order: does it need to exist; already in this codebase; standard library; platform feature; installed dependency; one line a reader gets at a glance; otherwise the minimum code that works. A house component beats a native widget. Never add a dependency for a few lines. Between options of equal size, take the one that is correct on edge cases. No code here — the rung is where the plan starts.
+<forbidden>
+- add a dependency for a few lines
+- cut the guards:
+  - validation at trust boundaries
+  - error handling that prevents data loss
+  - security
+  - accessibility
+  - anything the user asked for
+</forbidden>
+
+<rungs>
+  <rung order="1">Nothing needs it: skip it.</rung>
+  <rung order="2">The codebase has it: use it the way the surrounding code does.</rung>
+  <rung order="3">The standard library has it: use it. The codebase's own way wins.</rung>
+  <rung order="4">The platform does it: use it.</rung>
+  <rung order="5">An installed dependency does it: use it.</rung>
+  <rung order="6">One line a reader gets at a glance: write that line.</rung>
+  <rung order="7">Nothing above holds: write the minimum code that works.</rung>
+  <rung order="8">Two options of the same size: take the one that is correct on edge cases.</rung>
+</rungs>
+
+<result>
+  a named option: the first rung that holds, concrete for this change, violating nothing in forbidden
+</result>
