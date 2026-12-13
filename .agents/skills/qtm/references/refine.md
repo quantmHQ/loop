@@ -50,4 +50,4 @@ Confirm with the user, one at a time:
 
 Also carry the refined picture as drawn, and the assumptions: every detail marked assumed, plus anything they left open.
 
-Then read `references/inline.md`, and call `leap` on the quantm mcp server with `name: bootstrap` and `params: { kind: 'refine' }`. The first step confirms the corrections from this conversation; the writing loop takes it from there. Do not write a page yourself.
+Then read `references/inline.md`, and call `leap` on the quantm mcp server with `name: core`, `routine: workflow`, and `params: { kind: 'refine' }`. The first step confirms the corrections from this conversation; the writing loop takes it from there. Do not write a page yourself.
