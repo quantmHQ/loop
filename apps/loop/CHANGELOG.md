@@ -1,3 +1,17 @@
+## 0.0.12 (2026-12-13)
+
+### 🚀 Features
+
+- **loop:** qtm skill runs individual steps and carries the engine premise; readme opens with the motivation ([d1e7305](https://github.com/quantmHQ/loop/commit/d1e7305))
+
+### 🩹 Fixes
+
+- **loop:** writer carries the engine premise; lean code pages corrected ([39f71ef](https://github.com/quantmHQ/loop/commit/39f71ef))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.11 (2026-12-13)
 
 ### 🚀 Features
