@@ -1,3 +1,14 @@
+## 0.0.11 (2026-12-13)
+
+### 🚀 Features
+
+- **loop:** fork the writing loop on kind — create and refine — and route refining in qtm ([5da05cd](https://github.com/quantmHQ/loop/commit/5da05cd))
+- **loop:** bootstrap confirms answers in validate step ([bc8f58f](https://github.com/quantmHQ/loop/commit/bc8f58f))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.10 (2026-12-12)
 
 ### 🚀 Features
