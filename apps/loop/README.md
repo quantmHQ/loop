@@ -2,7 +2,7 @@
 
 Quantm, an agentic workflow engine, is designed to address the following failure modes:
 
-- New sessions require context gathering.
+- New sessions require knowledge building.
 - Compaction doesn't always filter the load bearing facts, because compaction depends on harness instructions — not what the job requires.
 - The longer the session, the more noise it holds.
 - A long prompt with step-by-step instructions — agents gamify them: they skip, they rush, they optimize for the next steps instead of the problem.
