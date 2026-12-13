@@ -77,4 +77,4 @@ If a loop with that name already exists, read it, show them what is there, redra
 
 Then read `references/inline.md`. It explains how to fly a loop.
 
-Call `leap` on the quantm mcp server with `name: bootstrap`. The first step confirms the answers from this conversation; the writing loop takes it from there. Do not write a page yourself.
+Call `leap` on the quantm mcp server with `name: core` and `routine: workflow`. The first step confirms the answers from this conversation; the writing loop takes it from there. Do not write a page yourself.

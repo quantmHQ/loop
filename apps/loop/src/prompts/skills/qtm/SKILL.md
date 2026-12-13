@@ -3,26 +3,24 @@ name: qtm
 description: Routes a request to a quantm workflow.
 ---
 
-Classify once, before any search.
+Quantm is exposed through its mcp tools: `loops` and `leap`. They are assumed. Without them, exit and say so.
 
-- Authoring: make a new workflow: read `references/bootstrap.md`. `bootstrap` is an alias.
-- Refining: change an authored workflow — add, remove, or refine its steps: read `references/refine.md`. `refine` is an alias.
-- Otherwise: call `loops` with the request's own words.
+The request arrives in any phrasing. Judgment maps it to a loop, a routine, a step, or the writer. `bootstrap` and `refine` are legacy names; judgment absorbs them.
 
-Keep only whole-loop matches: discard any carrying a `step` or `routine`.
+Route:
 
-Before taking a match, say what it does and why it answers the request.
+- Create a workflow: read `references/workflow.md`, then `leap` `core / workflow` with the confirmed answers.
+- Refine a workflow: read `references/refine.md`, then `leap` `core / workflow` with `kind: refine` and the corrections.
+- Run something: search `loops` with the request's own words.
+  - Nothing fits: say so, ask what they want done, offer to make one. Never invent a loop.
+  - Several fit: name the top two by what they do, ask which, wait.
+  - One fits: state the match in one line, then load it.
 
-- None fits: say nothing matches, ask what they want done, and offer to make one. Never invent a loop.
-- Several fit: name the top two by what they do, ask which, and wait.
-- One fits: say which, then run it.
+Loading a run:
 
-Never say `kind`, `inline`, or `agent` to the user; if they ask, answer "runs here" or "runs as its own helper".
+- A step: read `references/step.md`.
+- A whole loop: the charter declares `kind`.
+  - `inline`: read `references/inline.md`, `leap` the match, fly the loop here.
+  - `agent` — absent `kind` is `agent`: read `references/agent.md`, launch `flywheel` with the loop name and the request unchanged.
 
-- `inline`, or they say "here": read `references/inline.md`, `leap` the match, and fly it here.
-- `agent`, or they say "background" or "as a helper": read `references/agent.md` and launch `flywheel` with the loop name and the request unchanged.
-
-Unsure whether they want to run or change one: ask one question, then route.
-
-No `loops` tool: forward to `flywheel` and say so.
-No `flywheel` for an `agent` loop: say so and offer to fly it here; fly here only on a yes. If `loops` is also missing, read `references/inline.md`, leap the loop they named, and fly it here.
+A taken match is taken: state it and work. Re-parsing the request after the match is drift.

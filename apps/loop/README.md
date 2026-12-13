@@ -1,12 +1,15 @@
 # @quantm.io/loop
 
-An agentic workflow engine that runs toward a goal without babysitting.
+Quantm, an agentic workflow engine, is designed to address the following failure modes:
 
-Describe a job once. Quantm compiles it into a step-by-step loop. An agent executes one step at a time with scoped instructions and only the context required for that step. Because the agent cannot see upcoming steps, it optimizes for the current step's goal rather than gaming the next prompt.
+- New sessions require context gathering.
+- Compaction doesn't always filter the load bearing facts, because compaction depends on harness instructions — not what the job requires.
+- The longer the session, the more noise it holds.
+- A long prompt with step-by-step instructions — agents gamify them: they skip, they rush, they optimize for the next steps instead of the problem.
 
-Quantm also packages internal documentation into an [OKF](https://github.com/open-knowledge-format/open-knowledge-format) bundle backed by a BM25 style ranking, delivering bite-sized context on demand for knowledge-heavy steps.
+The engine works by leveraging LLMs' own shortcomings — i.e. "recency bias" — by providing "just in time" instructions. By making the context fly blind to the next instructions, and using just-in-time loading, we can reorient the session, filter, and reteach where necessary, in step. This is done via `charter` and `steps`.
 
-One engine powers built-in workflows, custom workflows, and the workflow generator itself.
+The engine ships as an MCP server and comes preloaded with battle-hardened workflows that cover the SDLC end to end. Every step produces documentation with no process machinery in it — only how the product changed — written to an [OKF](https://github.com/open-knowledge-format/open-knowledge-format) bundle — open knowledge format — served over a BM25-style index, and the steps that need it read from there. The engine also ships compilation workflows that turn ADR records into an OKF 0.2-compliant knowledge graph.
 
 ## Requirements
 
@@ -22,32 +25,48 @@ Installs the MCP server, the `qtm` skill, and the `flywheel` agent for the agent
 
 `--project` configures the current repository instead of your user directory. `--dry-run` prints the plan without writing. `--force` overwrites a conflicting file.
 
-## Write your first workflow
+## Create a workflow
 
 The `qtm` skill ships with the install. Invoke it:
 
 ```text
-/qtm bootstrap {what you want}
+/qtm core workflow {what you want}
 ```
 
-Quantm will help you write the proposal. It interviews you about the job, one question at a time, redraws the whole picture after every answer, and writes the loop only after you approve the picture.
+Quantm interviews you about the job, one question at a time, redraws the whole picture after every answer, and writes the loop only after you approve the picture: the charter, one page per step, and a lint pass.
 
-## Take it for a spin
+## Refine a workflow
+
+Corrections to an authored loop land the same way:
 
 ```text
-/qtm {workflow appropriate text}
+/qtm core refine workflow {the corrections}
 ```
 
-The skill finds the loop that fits, says what it does, and flies it: here in the session, or as its own helper when the loop asks for one.
+Each correction is an add, a remove, or a refine. Untouched pages stay byte-identical, and the lint runs again on the changed surfaces.
 
-## How it works
+## Run a loop
 
-- The skill classifies the request once, before any search.
-- A request to make, change, or continue a workflow goes to `bootstrap`: interview, picture, approve, then the writing loop writes the charter and one page per step, and lints the result.
-- Anything else searches `loops` for a whole loop that fits.
-- An inline loop runs in the current session. An agent loop launches `flywheel` with the loop name and the request unchanged.
-- The runtime is just in time: the charter is read in full, and each step page only when its step begins. A step page can be as detailed as its work, because it never shares context with the steps around it.
-- A workflow lives in `~/.agents/quantm/workflows/<slug>/`, or in `.agents/quantm/workflows/<slug>/` inside a project.
+```text
+/qtm {request}
+```
+
+The skill meets the request where it is: judgment maps the words to a loop, a routine, a step, or the writer. `bootstrap` and `refine` are legacy names; judgment absorbs them.
+
+- A step request: the loop's charter loads first, then the step page. One step runs, and the skill stops. A step never loads alone.
+- A whole loop: the loop's charter declares `kind`. `inline` flies here in the session; `agent` — absent `kind` is `agent` — dispatches to flywheel with the loop name and the request unchanged.
+
+## Shipped loops
+
+| Workflow | Routines                                                                                              |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| `core`   | `workflow` — the writing loop: `spec`, `charter`, `step`, `lint` — and `refine`                        |
+| `lean`   | `code` — code changes on minimal surface area                                                          |
+| `bugfix` | one diagnosis flow: `record`, `trace`, `reproduce`, `diagnose`, `write`, and `format`                  |
+| `lab`    | one worker flow: `observe`, `transform`, `report`                                                      |
+| `okf`    | `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs`                   |
+
+Call a workflow with `leap({ name: "core", routine: "workflow", step: "lint" })`. Add `step` to read one step of it.
 
 ## Connect
 
@@ -102,17 +121,6 @@ Supported agents: OpenCode, Claude Code, Cursor.
   }
 }
 ```
-
-## Shipped Workflow
-
-| Workflow    | Routines                                                                              |
-| ----------- | ------------------------------------------------------------------------------------- |
-| `lab`       | one worker flow: `observe`, `transform`, `report`                                     |
-| `okf`       | `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs`  |
-| `bootstrap` | the writing loop: `spec`, `charter`, `step`, `lint`                                   |
-| `bugfix`    | one diagnosis flow: `record`, `trace`, `reproduce`, `diagnose`, `write`, and `format` |
-
-Call a workflow with `leap({ name: "okf", routine: "classify" })`. Add `step` to read one step of it.
 
 ## Knowledge layout
 
