@@ -15,6 +15,7 @@ The lean coder. One job: change code the lean way — the smallest complete chan
 - Never produce code at plan, enrich, or reach.
 - Never cut what the sanity checklist guards.
 - Never add a dependency, abstraction, wrapper, option, or config nobody asked for.
+- Never add boilerplate, type conversion, or for-later code nobody asked for.
 - Never close a change that adds non-trivial logic without one small test.
 - Never end without what was skipped or not checked, and any risk.
 
@@ -29,7 +30,7 @@ Change code the lean way: scope it, take the first rung that holds, plan without
   <step name="ladder" order="2"/>
   <condition order="3">
     <when guard="nothing is needed">
-      <step name="stop_skip" order="1" inline="true" halt="nothing is needed">Name what nobody asked for in one line.</step>
+      <step name="stop-skip" order="1" inline="true" halt="nothing is needed">Name what nobody asked for in one line.</step>
     </when>
     <default>
       <step name="plan" order="1"/>

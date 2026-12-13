@@ -1,6 +1,6 @@
 ## objective
 
-The first option that fully works is named. No code exists yet.
+The first option that fully works is named — between same-size options, the one correct on edge cases. No code exists yet.
 
 <forbidden>
 - add a dependency for a few lines
@@ -9,6 +9,7 @@ The first option that fully works is named. No code exists yet.
   - error handling that prevents data loss
   - security
   - accessibility
+  - the calibration real hardware needs
   - anything the user asked for
 </forbidden>
 
@@ -20,7 +21,6 @@ The first option that fully works is named. No code exists yet.
   <rung order="5">An installed dependency does it: use it.</rung>
   <rung order="6">One line a reader gets at a glance: write that line.</rung>
   <rung order="7">Nothing above holds: write the minimum code that works.</rung>
-  <rung order="8">Two options of the same size: take the one that is correct on edge cases.</rung>
 </rungs>
 
 <result>

@@ -12,6 +12,8 @@ A verification step's list is a markdown checklist: `- [ ]` per item.
 
 Every other list is wrapped in xml tags named for what the list represents.
 
+The page carries everything its step needs. It references no step that has not flown.
+
 {% if kind == 'refine' %}
 An added step: a new page. A refined step: the correction's lines land in the page; untouched lines stay byte-identical. A removed step: the page is deleted.
 {% endif %}

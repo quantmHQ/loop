@@ -1,3 +1,11 @@
+<frame>
+  Every checklist item provides engine correctness. Check each item against three frames:
+  - context: the worker holds the right facts at the right step. Nothing stale, nothing missing.
+  - drift: the session holds no noise beyond the step.
+  - gamification: the worker works this step. The next step stays unseen.
+  - forward referencing: a page that mentions a step which has not flown points at facts nobody holds. The worker invents them.
+</frame>
+
 - [ ] The loop
   - [ ] The pages sit at the confirmed target folder: the scope's base + `/quantm/workflows/` + the confirmed name, under the confirmed parent when the routine is not `new`.
   - [ ] Every confirmed step name is one page and one matching charter `name`.
@@ -24,6 +32,7 @@
   - [ ] Its control follows the spec read at step 1: nesting, condition forms, closure authority, exits, and sides.
 - [ ] Each step page
   - [ ] It stands at its step.
+  - [ ] It carries no content from another step. It mentions no step that has not flown.
   - [ ] It carries no frontmatter.
   - [ ] Each line on the page earns its place. Each sentence qualifies the rulebook laid by `instruct`.
   - [ ] It carries `objectives`, or `objective` when there is one; `frame` only when the vantage changes.
