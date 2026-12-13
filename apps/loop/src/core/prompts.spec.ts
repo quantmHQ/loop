@@ -253,85 +253,84 @@ describe('fragments', () => {
 describe('bootstrap workflow', () => {
   const njk = env([BUNDLE]);
 
-  it('renders the spec first, then the charter and writing steps', () => {
-    const charter = njk.render('workflows/bootstrap/charter.njk', PARAMS);
+  it('renders the re-leap line when kind is missing', () => {
+    const text = njk.render('workflows/bootstrap/charter.njk', { name: 'demo' });
+
+    expect(text).toContain('Re-leap with `params: { kind');
+    expect(text).not.toContain('<step name=');
+  });
+
+  it('renders the create workflow on kind create: spec first, then the charter and writing steps', () => {
+    const charter = njk.render('workflows/bootstrap/charter.njk', { ...PARAMS, kind: 'create' });
 
     expect(charter).toContain('<workflow>');
     expect(charter.indexOf('name="spec"')).toBeLessThan(charter.indexOf('name="charter"'));
 
     for (const name of ['spec', 'charter', 'step', 'lint']) {
       expect(charter).toContain(`name="${name}"`);
-      expect(njk.render(`workflows/bootstrap/steps/${name}.njk`, PARAMS).length).toBeGreaterThan(0);
+      expect(njk.render(`workflows/bootstrap/steps/${name}.njk`, { ...PARAMS, kind: 'create' }).length).toBeGreaterThan(
+        0,
+      );
     }
   });
 
-  it('names the cycle in charter language, never as a bare step', () => {
-    const charter = njk.render('workflows/bootstrap/charter.njk', PARAMS);
+  it('names the create cycle in charter language, never as a bare step', () => {
+    const charter = njk.render('workflows/bootstrap/charter.njk', { ...PARAMS, kind: 'create' });
 
     expect(charter).toContain('each="every step in the approved picture"');
     expect(charter).not.toContain('each="step"');
   });
 
-  it('asks for a missing param instead of interviewing again', () => {
-    const text = njk.render('workflows/bootstrap/charter.njk', { name: 'demo' });
+  it('renders the refine workflow on kind refine: corrections cycle, remove condition', () => {
+    const charter = njk.render('workflows/bootstrap/charter.njk', { ...PARAMS, kind: 'refine' });
 
-    expect(text).toContain('A param is missing');
-    expect(text).toContain('Never re-interview');
-    expect(text).not.toContain('<workflow>');
+    expect(charter).toContain('each="every step page the corrections touch"');
+    expect(charter).toContain('a correction removes a step');
+    expect(charter).toContain('renumber `order` around the gap');
+    expect(charter).not.toContain('each="every step in the approved picture"');
   });
 
-  it('resolves the target from scope, routine, and name', () => {
-    const machine = njk.render('workflows/bootstrap/charter.njk', PARAMS);
+  it('teaches the target folder rule in the charter step page', () => {
+    const charter = njk.render('workflows/bootstrap/steps/charter.njk', { ...PARAMS, kind: 'create' });
 
-    expect(machine).toContain('~/.agents/quantm/workflows/demo/');
-
-    const project = njk.render('workflows/bootstrap/charter.njk', {
-      ...PARAMS,
-      scope: 'project',
-    });
-
-    expect(project).toContain('.agents/quantm/workflows/demo/');
-
-    const routine = njk.render('workflows/bootstrap/charter.njk', {
-      ...PARAMS,
-      scope: 'project',
-      routine: 'bugfix',
-      name: 'trace',
-    });
-
-    expect(routine).toContain('.agents/quantm/workflows/bugfix/trace/');
+    expect(charter).toContain('`.agents` for `project`');
+    expect(charter).toContain('`~/.agents` for `machine`');
+    expect(charter).toContain('/quantm/workflows/');
   });
 
-  it('carries the six confirmed answers into the artifact rules', () => {
-    const charter = njk.render('workflows/bootstrap/steps/charter.njk', PARAMS);
-    const step = njk.render('workflows/bootstrap/steps/step.njk', PARAMS);
-    const lint = njk.render('workflows/bootstrap/steps/lint.njk', PARAMS);
-    const workflow = njk.render('workflows/bootstrap/charter.njk', PARAMS);
+  it('carries the confirmed answers into the artifact rules on kind create', () => {
+    const charter = njk.render('workflows/bootstrap/steps/charter.njk', { ...PARAMS, kind: 'create' });
+    const lint = njk.render('workflows/bootstrap/steps/lint.njk', { ...PARAMS, kind: 'create' });
+    const workflow = njk.render('workflows/bootstrap/charter.njk', { ...PARAMS, kind: 'create' });
 
-    for (const text of [charter, step]) {
-      expect(text).toContain(PARAMS.name);
-      expect(text).toContain(PARAMS.steps);
-    }
-
-    expect(charter).toContain(PARAMS.description);
+    expect(workflow).toContain('<workflow>');
 
     expect(charter).toContain('kind: inline');
     expect(charter).toContain('no `kind` key');
-    expect(workflow).toContain('<workflow>');
-
-    for (const value of [PARAMS.scope, PARAMS.routine, PARAMS.name, PARAMS.description, PARAMS.steps.split('\n')[0]])
-      expect(lint).toContain(value);
 
     expect(lint).toContain('kind: inline');
     expect(lint).toContain('<workflow>');
     expect(lint).toContain('order');
     expect(lint).toContain('- [ ]');
+    expect(lint).toContain('No page is outside the picture');
+  });
+
+  it('renders the refine disciplines on kind refine', () => {
+    const charter = njk.render('workflows/bootstrap/steps/charter.njk', { ...PARAMS, kind: 'refine' });
+    const step = njk.render('workflows/bootstrap/steps/step.njk', { ...PARAMS, kind: 'refine' });
+    const lint = njk.render('workflows/bootstrap/steps/lint.njk', { ...PARAMS, kind: 'refine' });
+
+    expect(charter).toContain('Untouched lines stay byte-identical');
+    expect(step).toContain('the page is deleted');
+    expect(lint).toContain('The refinement landed');
+    expect(lint).toContain('A removed step is gone');
+    expect(lint).not.toContain('No page is outside the picture');
   });
 
   it('keeps the composition authority in the spec, never in the writing steps', () => {
     const spec = njk.render('workflows/bootstrap/steps/spec.njk', PARAMS);
     const pages = ['charter', 'step', 'lint'].map(name =>
-      njk.render(`workflows/bootstrap/steps/${name}.njk`, PARAMS),
+      njk.render(`workflows/bootstrap/steps/${name}.njk`, { ...PARAMS, kind: 'create' }),
     );
 
     expect(spec).toContain('cycle` MUST NOT nest within another `cycle`');

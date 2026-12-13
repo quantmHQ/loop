@@ -105,11 +105,11 @@ Supported agents: OpenCode, Claude Code, Cursor.
 
 ## Shipped Workflow
 
-| Workflow    | Routines                                                                             |
-| ----------- | ------------------------------------------------------------------------------------ |
-| `lab`       | one worker flow: `observe`, `transform`, `report`                                    |
-| `okf`       | `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs` |
-| `bootstrap` | the writing loop: `spec`, `charter`, `step`, `lint`                                  |
+| Workflow    | Routines                                                                              |
+| ----------- | ------------------------------------------------------------------------------------- |
+| `lab`       | one worker flow: `observe`, `transform`, `report`                                     |
+| `okf`       | `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs`  |
+| `bootstrap` | the writing loop: `spec`, `charter`, `step`, `lint`                                   |
 | `bugfix`    | one diagnosis flow: `record`, `trace`, `reproduce`, `diagnose`, `write`, and `format` |
 
 Call a workflow with `leap({ name: "okf", routine: "classify" })`. Add `step` to read one step of it.

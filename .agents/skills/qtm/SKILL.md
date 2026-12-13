@@ -5,7 +5,8 @@ description: Routes a request to a quantm workflow.
 
 Classify once, before any search.
 
-- Authoring: make, change, fix, rename, remove, or continue a workflow: read `references/bootstrap.md`. `bootstrap` is an alias. Naming a workflow is not authoring.
+- Authoring: make a new workflow: read `references/bootstrap.md`. `bootstrap` is an alias.
+- Refining: change an authored workflow — add, remove, or refine its steps: read `references/refine.md`. `refine` is an alias.
 - Otherwise: call `loops` with the request's own words.
 
 Keep only whole-loop matches: discard any carrying a `step` or `routine`.

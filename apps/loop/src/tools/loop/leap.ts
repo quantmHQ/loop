@@ -127,7 +127,10 @@ export const leap =
       content: [
         {
           type: 'text',
-          text: hint === undefined ? `not_found: ${miss}` : `not_found: ${miss}\ndid you mean: ${JSON.stringify(hint.leap)}`,
+          text:
+            hint === undefined
+              ? `not_found: ${miss}`
+              : `not_found: ${miss}\ndid you mean: ${JSON.stringify(hint.leap)}`,
         },
       ],
       isError: true,
