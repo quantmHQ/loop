@@ -1,5 +1,5 @@
 ---
-title: "cmds — commands beside the charter"
+title: 'cmds — commands beside the charter'
 description: "Ship the step; its commands belong to the repo that adopts it — leap({cmds}), project ?? machine ?? bundled ?? [], usage stays the step's prompt"
 ---
 
@@ -52,7 +52,7 @@ The query is always "get me the commands for this step."
 Proposed: `project ?? machine ?? bundled ?? []`, easy exit at the first root that declares the step:
 
 ```ts
-project[step] ?? machine[step] ?? bundled[step] ?? []
+project[step] ?? machine[step] ?? bundled[step] ?? [];
 ```
 
 Precedence: shipped < machine < project — a shipped default is overridden machine- or project-wise because of how the lookup happens. The chain reuses how the engine already resolves every file it serves; no new machinery.

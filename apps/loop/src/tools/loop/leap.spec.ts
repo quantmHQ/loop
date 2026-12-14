@@ -131,14 +131,17 @@ describe('leap cmds', () => {
     mkdirSync(join(machine, 'workflows', 'broken', 'code'), { recursive: true });
     mkdirSync(join(project, 'workflows', 'strict'), { recursive: true });
     mkdirSync(join(project, 'workflows', 'mixed', 'code'), { recursive: true });
-    writeFileSync(join(project, 'workflows', 'lean', 'code', 'cmds.toml'), [
-      '[one-test]',
-      'pass = "pnpm exec nx test loop"',
-      'typecheck = "pnpm exec nx run-many -t build"',
-      '',
-      '[deploy]',
-      'serve = "pnpm exec nx serve loop"',
-    ].join('\n'));
+    writeFileSync(
+      join(project, 'workflows', 'lean', 'code', 'cmds.toml'),
+      [
+        '[one-test]',
+        'pass = "pnpm exec nx test loop"',
+        'typecheck = "pnpm exec nx run-many -t build"',
+        '',
+        '[deploy]',
+        'serve = "pnpm exec nx serve loop"',
+      ].join('\n'),
+    );
     writeFileSync(join(machine, 'workflows', 'lean', 'code', 'cmds.toml'), '[one-test]\nmachine-only = "no"');
     writeFileSync(join(machine, 'workflows', 'lean', 'cmds.toml'), '[one-test]\nworkflow-level = "no"');
     writeFileSync(join(project, 'workflows', 'broken', 'code', 'cmds.toml'), '[one-test]\nbroken = [');
@@ -155,9 +158,7 @@ describe('leap cmds', () => {
     const rendered = await read({ cmds: { name: 'lean', routine: 'code', step: 'one-test' } });
 
     expect(rendered.isError).toBeUndefined();
-    expect(rendered.content[0]?.text).toBe(
-      'pass: pnpm exec nx test loop\ntypecheck: pnpm exec nx run-many -t build',
-    );
+    expect(rendered.content[0]?.text).toBe('pass: pnpm exec nx test loop\ntypecheck: pnpm exec nx run-many -t build');
   });
 
   it('flattens only the requested step table', async () => {

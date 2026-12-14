@@ -48,6 +48,7 @@ Never skip a step of the charter.
     - `search`: Hunt the archive. By keywords, or by the path a page covers.
     - `show`: Read one page — its outline, one section, or the whole record.
     - `log`: The campaign history. What was fought, when, and what it changed.
+
   </weapon>
   <weapon name="docs">
     Mission records — claims, documents, and their index.
@@ -56,6 +57,7 @@ Never skip a step of the charter.
     - `next`: Stamp a claim for your own story.
     - `search`: Hunt the records.
     - `show`: Read one record or document.
+
   </weapon>
 </weapons>
 
@@ -69,7 +71,6 @@ Never skip a step of the charter.
   charter → the operating manual to help you finish the mission's objective.
   weapons bay → quantm mcp server.
 </note>
-
 
 <workflow>
   The workflow is already chosen: do not search for it again.

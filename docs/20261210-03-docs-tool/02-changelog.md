@@ -11,10 +11,10 @@ Records left the knowledge-bundle tool. `okfs` serves the OKF bundle with `searc
 
 ## Interface
 
-| Tool   | Modes                    | Reads                              |
-| ------ | ------------------------ | ---------------------------------- |
-| `okfs` | `search`, `show`, `log`  | OKF bundle at `okf.path`           |
-| `docs` | `next`, `search`, `show` | records root at `adrs.path`        |
+| Tool   | Modes                    | Reads                       |
+| ------ | ------------------------ | --------------------------- |
+| `okfs` | `search`, `show`, `log`  | OKF bundle at `okf.path`    |
+| `docs` | `next`, `search`, `show` | records root at `adrs.path` |
 
 `docs.next` takes `{ record?, name }` and returns `{ name }`, the finished claim name. `okfs.next` is removed.
 

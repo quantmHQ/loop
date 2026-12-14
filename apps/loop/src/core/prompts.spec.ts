@@ -178,9 +178,9 @@ describe('core workflow', () => {
 
     for (const name of ['spec', 'charter', 'step', 'lint']) {
       expect(charter).toContain(`name="${name}"`);
-      expect(njk.render(`workflows/core/workflow/steps/${name}.njk`, { ...PARAMS, kind: 'create' }).length).toBeGreaterThan(
-        0,
-      );
+      expect(
+        njk.render(`workflows/core/workflow/steps/${name}.njk`, { ...PARAMS, kind: 'create' }).length,
+      ).toBeGreaterThan(0);
     }
   });
 

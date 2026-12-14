@@ -1,6 +1,6 @@
 ---
 title: Charter and Step Shape
-description: "Authored loops fly without boundaries or success criteria because the writer names content, never structure"
+description: 'Authored loops fly without boundaries or success criteria because the writer names content, never structure'
 ---
 
 # Charter and Step Shape

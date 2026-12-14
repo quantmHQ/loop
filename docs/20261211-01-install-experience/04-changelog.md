@@ -28,10 +28,10 @@ Interactive mode runs only when stdin and stdout are both TTYs. Named harnesses 
 
 ## Detection
 
-| Harness     | Detected when                                                |
-| ----------- | ----------------------------------------------------------- |
-| OpenCode    | `opencode` is on `PATH`, or `~/.config/opencode` exists      |
-| Claude Code | `claude` is on `PATH`, or `~/.claude` exists                 |
+| Harness     | Detected when                                                    |
+| ----------- | ---------------------------------------------------------------- |
+| OpenCode    | `opencode` is on `PATH`, or `~/.config/opencode` exists          |
+| Claude Code | `claude` is on `PATH`, or `~/.claude` exists                     |
 | Cursor      | `~/.cursor` exists, or `.cursor` exists in the working directory |
 
 Detection decides what the prompt offers and what a named harness may target. No detected harness prints the supported list and exits 1.
@@ -90,11 +90,11 @@ When every action is already in place, the installer prints `quantm is already i
 
 Each harness receives a skill folder and an agent file. OpenCode and Cursor also receive a JSON MCP entry; Claude Code receives the server inline in its agent file.
 
-| Harness     | Server entry                                      | Skill                          | Agent                               |
-| ----------- | ------------------------------------------------- | ------------------------------ | ----------------------------------- |
+| Harness     | Server entry                                                           | Skill                                        | Agent                                                                   |
+| ----------- | ---------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
 | OpenCode    | `~/.config/opencode/opencode.json` (global), `opencode.json` (project) | `~/.agents/skills/qtm`, `.agents/skills/qtm` | `~/.config/opencode/agents/flywheel.md`, `.opencode/agents/flywheel.md` |
-| Claude Code | none; inlined in the agent                        | `~/.claude/skills/qtm`, `.claude/skills/qtm` | `~/.claude/agents/flywheel.md`      |
-| Cursor      | `~/.cursor/mcp.json`, `.cursor/mcp.json`          | `~/.agents/skills/qtm`, `.agents/skills/qtm` | `~/.cursor/agents/flywheel.md`      |
+| Claude Code | none; inlined in the agent                                             | `~/.claude/skills/qtm`, `.claude/skills/qtm` | `~/.claude/agents/flywheel.md`                                          |
+| Cursor      | `~/.cursor/mcp.json`, `.cursor/mcp.json`                               | `~/.agents/skills/qtm`, `.agents/skills/qtm` | `~/.cursor/agents/flywheel.md`                                          |
 
 For OpenCode, the target is the first existing file among `.opencode/opencode.json(c)` and `opencode.json(c)` under the scope root, falling back to `opencode.json`. The entry is `mcp.servers.quantm` with `{ type: "local", command: ["npx", "-y", "@quantm.io/loop"] }`. For Cursor, the entry is `mcpServers.quantm` with `{ type: "stdio", command: "npx", args: ["-y", "@quantm.io/loop"] }`.
 
@@ -118,11 +118,11 @@ The agent is rendered from `agents/defs/flywheel/<harness>.njk` around the share
 
 Results print one line per harness: `✓` written, `=` already installed, `✗` failed. The line lists `server added`, `skill installed`, `agent installed`, or the failure reason. A `✗` on any harness makes the exit code 1. A successful write prints `Restart <harnesses> to load quantm.` and names only the harnesses that changed.
 
-| Code | Meaning                                                          |
-| ---- | ---------------------------------------------------------------- |
-| 0    | Installed, skipped, already installed, dry run, or cancelled     |
+| Code | Meaning                                                                    |
+| ---- | -------------------------------------------------------------------------- |
+| 0    | Installed, skipped, already installed, dry run, or cancelled               |
 | 1    | No harness found, named harness not detected, bad usage, or a write failed |
-| 130  | Interrupted with Ctrl+C                                          |
+| 130  | Interrupted with Ctrl+C                                                    |
 
 ## Decisions
 

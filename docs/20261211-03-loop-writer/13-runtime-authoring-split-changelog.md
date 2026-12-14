@@ -14,13 +14,13 @@ Rendered bytes do not change. The interpreter is byte-identical to the grammar i
 
 ## Interface
 
-| Surface | Before | After |
-| --- | --- | --- |
-| Runtime fragment | `_os/grammar.njk` | `_os/interpreter.njk` |
-| Include sites | 5 | 5, path changed |
-| Bootstrap workflow | `charter`, `steps` cycle, `lint` | `spec`, `charter`, `steps` cycle, `lint` |
-| Composition authority in authoring | prose bullets in `steps/charter.njk` and `steps/step.njk` | `steps/spec.njk` only |
-| Bootstrap steps | 3 | 4 |
+| Surface                            | Before                                                    | After                                    |
+| ---------------------------------- | --------------------------------------------------------- | ---------------------------------------- |
+| Runtime fragment                   | `_os/grammar.njk`                                         | `_os/interpreter.njk`                    |
+| Include sites                      | 5                                                         | 5, path changed                          |
+| Bootstrap workflow                 | `charter`, `steps` cycle, `lint`                          | `spec`, `charter`, `steps` cycle, `lint` |
+| Composition authority in authoring | prose bullets in `steps/charter.njk` and `steps/step.njk` | `steps/spec.njk` only                    |
+| Bootstrap steps                    | 3                                                         | 4                                        |
 
 Include sites updated: `agents/flywheel/claude.njk`, `agents/flywheel/cursor.njk`, `agents/flywheel/opencode.njk`, `skills/qtm/references/inline.md`, `workflows/bootstrap/charter.njk`.
 
@@ -41,12 +41,12 @@ The `<pages>` block states that the spec step writes nothing and is not part of 
 
 ## Writing steps
 
-| Page | Change |
-| --- | --- |
-| `steps/spec.njk` | New. The body of `01-spec.md`, starting at `## Control Grammar`, with no frontmatter. |
+| Page                | Change                                                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `steps/spec.njk`    | New. The body of `01-spec.md`, starting at `## Control Grammar`, with no frontmatter.                                 |
 | `steps/charter.njk` | `<write-grammar>` deleted. Replaced by `<placement>`: the spec read at step 1 is the only authority on control shape. |
-| `steps/step.njk` | `<write-grammar>` deleted. Replaced by `<spec>`: keep this page valid against the spec, repeat nothing it states. |
-| `steps/lint.njk` | Checks control shape against the spec read at step 1, never against a restatement of it. |
+| `steps/step.njk`    | `<write-grammar>` deleted. Replaced by `<spec>`: keep this page valid against the spec, repeat nothing it states.     |
+| `steps/lint.njk`    | Checks control shape against the spec read at step 1, never against a restatement of it.                              |
 
 Diff: 41 insertions, 68 deletions across 10 tracked files, plus the renamed and new prompt files.
 

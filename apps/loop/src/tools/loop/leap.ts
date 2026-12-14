@@ -3,7 +3,6 @@ import { join } from 'node:path';
 
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import type { Environment } from 'nunjucks';
-
 import { parse } from 'smol-toml';
 
 import { meta } from '../../core/markdown.js';
@@ -49,7 +48,9 @@ const cmds = ({ name: workflow, routine, step }: Cmds, dirs: string[]): string =
     }
 
     const table =
-      typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>)[step] : undefined;
+      typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+        ? (raw as Record<string, unknown>)[step]
+        : undefined;
 
     if (typeof table !== 'object' || table === null || Array.isArray(table)) continue;
 

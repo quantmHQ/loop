@@ -52,25 +52,25 @@ The naming split and the `spec` step are settled in `11-runtime-authoring-split-
 
 ### The interview asks six
 
-| Fact | The question |
-|---|---|
-| Scope | This project only, or every project on this machine? |
-| Kind | Runs inline in this session, or as its own agent? |
-| Routine | A new workflow, or a routine of an existing workflow? |
-| Name | The slug, confirmed. |
-| Description | One line, confirmed. |
-| Step names | Each page name, confirmed. |
+| Fact        | The question                                          |
+| ----------- | ----------------------------------------------------- |
+| Scope       | This project only, or every project on this machine?  |
+| Kind        | Runs inline in this session, or as its own agent?     |
+| Routine     | A new workflow, or a routine of an existing workflow? |
+| Name        | The slug, confirmed.                                  |
+| Description | One line, confirmed.                                  |
+| Step names  | Each page name, confirmed.                            |
 
 ### The authoring consumes each answer
 
-| Answer | The authoring writes |
-|---|---|
-| Scope | `.agents/quantm/workflows/<slug>/` or `~/.agents/quantm/workflows/<slug>/` |
-| Kind | `kind: inline` in frontmatter for `inline`; no `kind` key for `agent` |
-| Routine | `workflows/<workflow>/<routine>/` instead of `workflows/<slug>/` |
-| Name | the folder name and every `name` in the charter |
-| Description | the frontmatter `description` |
-| Step names | `steps/<name>.md` and the matching `name` attribute |
+| Answer      | The authoring writes                                                       |
+| ----------- | -------------------------------------------------------------------------- |
+| Scope       | `.agents/quantm/workflows/<slug>/` or `~/.agents/quantm/workflows/<slug>/` |
+| Kind        | `kind: inline` in frontmatter for `inline`; no `kind` key for `agent`      |
+| Routine     | `workflows/<workflow>/<routine>/` instead of `workflows/<slug>/`           |
+| Name        | the folder name and every `name` in the charter                            |
+| Description | the frontmatter `description`                                              |
+| Step names  | `steps/<name>.md` and the matching `name` attribute                        |
 
 ### The run fix adds
 

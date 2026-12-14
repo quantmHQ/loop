@@ -1,6 +1,6 @@
 ---
-title: "cmds — execution plan"
-description: "leap({cmds}) lands as schema, resolver, shipped cmds.toml, one-line OS weapon, leaned one-test branch — verified by build and codemode leap"
+title: 'cmds — execution plan'
+description: 'leap({cmds}) lands as schema, resolver, shipped cmds.toml, one-line OS weapon, leaned one-test branch — verified by build and codemode leap'
 ---
 
 # cmds — execution plan
@@ -26,15 +26,17 @@ Land in this order: `schemas.ts` → `leap.ts` → tests → `cmds.toml` → `we
 Add `CMDS_SCHEMA` and extend the union:
 
 ```ts
-export const CMDS_SCHEMA = z.object({
-  cmds: z
-    .object({
-      name: SLUG_SCHEMA.describe('Workflow name'),
-      routine: SLUG_SCHEMA.optional().describe('Routine within the workflow'),
-      step: SLUG_SCHEMA.describe('Step whose commands to return'),
-    })
-    .strict(),
-}).strict();
+export const CMDS_SCHEMA = z
+  .object({
+    cmds: z
+      .object({
+        name: SLUG_SCHEMA.describe('Workflow name'),
+        routine: SLUG_SCHEMA.optional().describe('Routine within the workflow'),
+        step: SLUG_SCHEMA.describe('Step whose commands to return'),
+      })
+      .strict(),
+  })
+  .strict();
 
 export const LEAP_SCHEMA = z.union([WORKFLOW_SCHEMA, AT_SCHEMA, CMDS_SCHEMA]);
 ```

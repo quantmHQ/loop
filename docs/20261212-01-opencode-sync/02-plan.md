@@ -6,11 +6,11 @@ Add an Nx target `opencode` to `@quantm.io/loop`. The target renders the bundled
 
 ## Files
 
-| File | Change |
-| --- | --- |
-| `apps/loop/src/dx/opencode.ts` | New script, about 45 lines. |
-| `apps/loop/project.json` | Add the `opencode` target. |
-| `apps/loop/tsconfig.app.json` | No change. `src/dx` builds into `dist` like the rest of `src`. |
+| File                           | Change                                                         |
+| ------------------------------ | -------------------------------------------------------------- |
+| `apps/loop/src/dx/opencode.ts` | New script, about 45 lines.                                    |
+| `apps/loop/project.json`       | Add the `opencode` target.                                     |
+| `apps/loop/tsconfig.app.json`  | No change. `src/dx` builds into `dist` like the rest of `src`. |
 
 No test file. The script composes modules that have tests: `record`, `agent`, `plan`, `write`. Verification is manual and described below.
 

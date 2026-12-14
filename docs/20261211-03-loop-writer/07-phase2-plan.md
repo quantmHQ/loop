@@ -55,46 +55,46 @@ Line roles: L1 is the session contract; L3-L4 are the OS, grammar then pilot; L6
 
 ## Why these lines, and what the user sees when one is wrong
 
-| Piece | If missing or wrong | User sees |
-| --- | --- | --- |
-| L1 "yourself, in this conversation" | The old "identity / handoff" wording, or no session statement | The agent talks about internal roles, or forwards the request to `flywheel`; the user's own conversation goes quiet and a subagent answers somewhere else. |
-| L1 "none to start" | No subagent rule | The agent spawns helpers the session may not support, or returns a plan instead of doing the work. |
-| L3 `grammar` | No control vocabulary | A branch is taken on the wrong condition, a repeat never exits, a `halt` is ignored: the user gets the wrong steps or no end. |
-| L4 `pilot` | No leap discipline, weapons, or comms | The agent reads ahead, misuses `leap` forms, and reports without paths or blockers. |
-| L7 "do not search again" (with `pilot`'s "compulsory search" still in view) | The two rules conflict and the search wins | A second `loops` call returns a different top match; the user gets a workflow they did not ask for. |
-| L8 "enter at the top" | The match named a step and the agent leaps it directly | The run starts mid-workflow with no charter, out of order, missing earlier artifacts. |
-| L8 "read the charter in full" | Steps start before the charter | Order and stops are guessed; steps are skipped or blended. |
-| L9 "one step, then the next" | All steps loaded at once | Instructions from later steps leak backward; the agent does two steps as one and skips a third. |
-| L10 `params` "on every leap that needs them" | Only the charter gets the input | Step pages render with empty placeholders; the agent invents a path and analyzes the wrong file. |
-| L10 "ask before flying" | Missing input is filled in | A plausible but fabricated input produces a confident, wrong result. |
-| L14 no-workflow rule | Nearest match is taken silently | The user's typo runs someone else's workflow. |
-| L15-L16 `not_found` rules | The agent improvises | A charter or step is written from imagination; the user gets fake steps and fake artifacts. |
-| L15 "how far you got" | Stop with no state | The user cannot tell what already ran or what to clean up. |
-| L17 halt rule | Halt is summarized away | A failed step is buried in a success-shaped report; the user ships the result. |
-| L18 repeat limit | Endless or improvised exit | The session spins, or the agent declares success with the repeat unmet. |
-| L19 missing tool/helper | Pretend or crash | The agent claims work it could not do, or dies mid-step with no explanation. |
-| L21-L23 report | No closing message | The user does not know where the output is or what did not happen. |
+| Piece                                                                       | If missing or wrong                                           | User sees                                                                                                                                                  |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L1 "yourself, in this conversation"                                         | The old "identity / handoff" wording, or no session statement | The agent talks about internal roles, or forwards the request to `flywheel`; the user's own conversation goes quiet and a subagent answers somewhere else. |
+| L1 "none to start"                                                          | No subagent rule                                              | The agent spawns helpers the session may not support, or returns a plan instead of doing the work.                                                         |
+| L3 `grammar`                                                                | No control vocabulary                                         | A branch is taken on the wrong condition, a repeat never exits, a `halt` is ignored: the user gets the wrong steps or no end.                              |
+| L4 `pilot`                                                                  | No leap discipline, weapons, or comms                         | The agent reads ahead, misuses `leap` forms, and reports without paths or blockers.                                                                        |
+| L7 "do not search again" (with `pilot`'s "compulsory search" still in view) | The two rules conflict and the search wins                    | A second `loops` call returns a different top match; the user gets a workflow they did not ask for.                                                        |
+| L8 "enter at the top"                                                       | The match named a step and the agent leaps it directly        | The run starts mid-workflow with no charter, out of order, missing earlier artifacts.                                                                      |
+| L8 "read the charter in full"                                               | Steps start before the charter                                | Order and stops are guessed; steps are skipped or blended.                                                                                                 |
+| L9 "one step, then the next"                                                | All steps loaded at once                                      | Instructions from later steps leak backward; the agent does two steps as one and skips a third.                                                            |
+| L10 `params` "on every leap that needs them"                                | Only the charter gets the input                               | Step pages render with empty placeholders; the agent invents a path and analyzes the wrong file.                                                           |
+| L10 "ask before flying"                                                     | Missing input is filled in                                    | A plausible but fabricated input produces a confident, wrong result.                                                                                       |
+| L14 no-workflow rule                                                        | Nearest match is taken silently                               | The user's typo runs someone else's workflow.                                                                                                              |
+| L15-L16 `not_found` rules                                                   | The agent improvises                                          | A charter or step is written from imagination; the user gets fake steps and fake artifacts.                                                                |
+| L15 "how far you got"                                                       | Stop with no state                                            | The user cannot tell what already ran or what to clean up.                                                                                                 |
+| L17 halt rule                                                               | Halt is summarized away                                       | A failed step is buried in a success-shaped report; the user ships the result.                                                                             |
+| L18 repeat limit                                                            | Endless or improvised exit                                    | The session spins, or the agent declares success with the repeat unmet.                                                                                    |
+| L19 missing tool/helper                                                     | Pretend or crash                                              | The agent claims work it could not do, or dies mid-step with no explanation.                                                                               |
+| L21-L23 report                                                              | No closing message                                            | The user does not know where the output is or what did not happen.                                                                                         |
 
 ## Files and exact edits
 
-| File | Lines | Edit |
-| --- | --- | --- |
-| `apps/loop/src/prompts/skills/qtm/references/inline.md` | 1-6 | Replace the whole file with the 24 lines above. |
-| `apps/loop/src/core/prompts.spec.ts` | 135-140 | Replace the inline case with the case below. |
+| File                                                    | Lines   | Edit                                            |
+| ------------------------------------------------------- | ------- | ----------------------------------------------- |
+| `apps/loop/src/prompts/skills/qtm/references/inline.md` | 1-6     | Replace the whole file with the 24 lines above. |
+| `apps/loop/src/core/prompts.spec.ts`                    | 135-140 | Replace the inline case with the case below.    |
 
 The current spec asserts `text.startsWith("This reference runs in the caller's session.")`; the new L1 makes that fail, so the phase cannot ship without this edit. The added assertions pin both OS includes and the report, so dropping one fails in the unit test rather than in a user's session.
 
 ```ts
-  it('keeps the inline run in this conversation and carries no handoff', () => {
-    const text = files['qtm/references/inline.md'] ?? '';
+it('keeps the inline run in this conversation and carries no handoff', () => {
+  const text = files['qtm/references/inline.md'] ?? '';
 
-    expect(text.startsWith('You are running this workflow yourself, in this conversation.')).toBe(true);
-    expect(text).toContain('<cockpit>');
-    expect(text).toContain('<weapons>');
-    expect(text).toContain('<report>');
-    expect(text).not.toContain('<mission>');
-    expect(text).not.toContain('<sub-agents>');
-  });
+  expect(text.startsWith('You are running this workflow yourself, in this conversation.')).toBe(true);
+  expect(text).toContain('<cockpit>');
+  expect(text).toContain('<weapons>');
+  expect(text).toContain('<report>');
+  expect(text).not.toContain('<mission>');
+  expect(text).not.toContain('<sub-agents>');
+});
 ```
 
 ## Verification
@@ -113,18 +113,18 @@ The spec proves: the reference opens with the session statement, renders both OS
 
 Scratch project, `.agents/quantm/workflows/demo-inline/` with a charter marked `kind: inline` and two step pages. Run in a session whose main conversation has the quantm tools.
 
-| Scenario | Setup | Expected |
-| --- | --- | --- |
-| Happy path | Ask to run `demo-inline` | One `loops` call from the skill, then charter, step one, step two, report with paths. No second search, no spawn. |
-| Typo | Ask for `demo-inlin` | `not_found`, the name that is missing, a sensible `did you mean` or none, then stop. Nothing is run. |
-| Missing step | Rename `steps/two.md` | Charter and step one run; the agent says step two is missing and how far it got; it does not leap past it. |
-| Missing charter | Delete `charter.md` | Stop at the first leap; no invented charter. |
-| Halt | Step one carries `halt="needs the invoice"` | Step one runs, the run stops, the reason and prior artifacts are reported. |
-| Branch and repeat | Charter with a `condition` and an `each` | Only the matching branch runs; the repeat passes in order and keeps `carry`. |
-| Capped repeat | `until` never met, no overflow step | Stop and report what is still unmet; no endless loop. |
-| Missing tool | Step asks for a tool the session lacks | The agent names the step and the tool and stops, or does the work itself when it can. |
-| Params | Charter asks for `{{ path }}`; user gives a file | Every step that uses `path` sees it; no invented path. |
-| No input | Charter asks for `{{ path }}`; user gives none | The agent asks before flying. |
+| Scenario          | Setup                                            | Expected                                                                                                          |
+| ----------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Happy path        | Ask to run `demo-inline`                         | One `loops` call from the skill, then charter, step one, step two, report with paths. No second search, no spawn. |
+| Typo              | Ask for `demo-inlin`                             | `not_found`, the name that is missing, a sensible `did you mean` or none, then stop. Nothing is run.              |
+| Missing step      | Rename `steps/two.md`                            | Charter and step one run; the agent says step two is missing and how far it got; it does not leap past it.        |
+| Missing charter   | Delete `charter.md`                              | Stop at the first leap; no invented charter.                                                                      |
+| Halt              | Step one carries `halt="needs the invoice"`      | Step one runs, the run stops, the reason and prior artifacts are reported.                                        |
+| Branch and repeat | Charter with a `condition` and an `each`         | Only the matching branch runs; the repeat passes in order and keeps `carry`.                                      |
+| Capped repeat     | `until` never met, no overflow step              | Stop and report what is still unmet; no endless loop.                                                             |
+| Missing tool      | Step asks for a tool the session lacks           | The agent names the step and the tool and stops, or does the work itself when it can.                             |
+| Params            | Charter asks for `{{ path }}`; user gives a file | Every step that uses `path` sees it; no invented path.                                                            |
+| No input          | Charter asks for `{{ path }}`; user gives none   | The agent asks before flying.                                                                                     |
 
 ### Sentence check
 

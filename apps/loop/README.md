@@ -23,13 +23,13 @@ Quantm ships preloaded with workflows:
 - **OKF backed SDLC.** Every workflow grounds its changes in the product knowledge and the conventions your team already works with.
 - **Write your own.** A workflow creator loop interviews you and writes new workflows end to end: the charter, one page per step, and a lint pass.
 
-| Workflow | Routines                                                                                              |
-| -------- | ----------------------------------------------------------------------------------------------------- |
-| `adrs`   | `from-context` — summarize the context on a given lens                                                |
-| `core`   | `workflow` — the writing loop: `spec`, `charter`, `step`, `lint` — and `refine`                        |
+| Workflow | Routines                                                                                                                                             |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adrs`   | `from-context` — summarize the context on a given lens                                                                                               |
+| `core`   | `workflow` — the writing loop: `spec`, `charter`, `step`, `lint` — and `refine`                                                                      |
 | `lean`   | `code` — code changes on minimal surface area — and `bugfix` — one diagnosis flow: `record`, `trace`, `reproduce`, `diagnose`, `write`, and `format` |
-| `lab`    | one worker flow: `observe`, `transform`, `report`                                                      |
-| `okf`    | `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs`                   |
+| `lab`    | one worker flow: `observe`, `transform`, `report`                                                                                                    |
+| `okf`    | `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs`                                                                 |
 
 Call a workflow with `leap({ name: "core", routine: "workflow", step: "lint" })`. Add `step` to read one step of it.
 

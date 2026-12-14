@@ -35,14 +35,14 @@ record = 2
 doc = 2
 ```
 
-| Key                                  | Type    | Default          | Rule                   |
-| ------------------------------------ | ------- | ---------------- | ---------------------- |
-| `okf.path`                           | string  | `<root>/.okfs`   | OKF bundle root        |
-| `adrs.path`                          | string  | `<root>/docs`    | records root           |
-| `adrs.claim.source`                  | string  | `filesystem`     | only `filesystem`      |
-| `adrs.claim.filesystem.padding.strategy` | string  | `calendar`   | `serial` or `calendar` |
-| `adrs.claim.filesystem.padding.record`   | integer | `2`          | 1 or more              |
-| `adrs.claim.filesystem.padding.doc`      | integer | `2`          | 1 or more              |
+| Key                                      | Type    | Default        | Rule                   |
+| ---------------------------------------- | ------- | -------------- | ---------------------- |
+| `okf.path`                               | string  | `<root>/.okfs` | OKF bundle root        |
+| `adrs.path`                              | string  | `<root>/docs`  | records root           |
+| `adrs.claim.source`                      | string  | `filesystem`   | only `filesystem`      |
+| `adrs.claim.filesystem.padding.strategy` | string  | `calendar`     | `serial` or `calendar` |
+| `adrs.claim.filesystem.padding.record`   | integer | `2`            | 1 or more              |
+| `adrs.claim.filesystem.padding.doc`      | integer | `2`            | 1 or more              |
 
 Unknown keys are ignored without a warning.
 

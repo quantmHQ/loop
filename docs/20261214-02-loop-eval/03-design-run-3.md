@@ -1,6 +1,6 @@
 ---
-title: "core/eval — an evaluation system for loops (design run 3)"
-description: "Design run 3: _probes with rubric pages and fixtures, the step ledger from leap traces, the frontier machine, the noise floor per key"
+title: 'core/eval — an evaluation system for loops (design run 3)'
+description: 'Design run 3: _probes with rubric pages and fixtures, the step ledger from leap traces, the frontier machine, the noise floor per key'
 ---
 
 # `core/eval` — an evaluation system for loops
@@ -10,16 +10,16 @@ description: "Design run 3: _probes with rubric pages and fixtures, the step led
 These facts do the heavy lifting; everything below leans on them.
 
 - **`_`-prefixed entries are invisible.** `walk()` skips any file or directory starting with `_` before it even checks whether it's a directory (`entries.ts:80`). `_os/`, `_base` includes are already used this way. This is the mechanism that makes a private, flight-proof probe suite possible with **zero new code**.
-- **Everything else under a root is an entry.** `scan()` indexes every non-`_` file, `loops` BM25-ranks *all* of their frontmatter (`loops.ts:27-37`), and free-form `leap {at: [...]}` can read any of them. A naive sibling `probes.md` would therefore be **searchable and readable by the very flights it tests**.
+- **Everything else under a root is an entry.** `scan()` indexes every non-`_` file, `loops` BM25-ranks _all_ of their frontmatter (`loops.ts:27-37`), and free-form `leap {at: [...]}` can read any of them. A naive sibling `probes.md` would therefore be **searchable and readable by the very flights it tests**.
 - **Roots and precedence**: project `.agents/quantm` → `~/.agents/quantm` → bundled `BUNDLE = dist/prompts` (`entries.ts:44-47`); first root wins per entry. Any eval history location must sit outside all three.
 - **The workflow block is machine-readable.** Strict XML, every element carrying `order`, cycles carrying `until`/`carry`/`limit`/`overflow`, guards being "checkable statements in charter language, never expressions" (`spec.njk`). Branch inventory → mechanically enumerable from the charter body.
 - **The flight contract already exists.** `flight.njk` ("never peek at the next leap", "Never invoke what the current step did not need. Never skip a step"), `identity.njk`, `interpreter.njk` — these are exactly the rules a discipline audit should verify. `references/agent.md` says "send only what the leap names" — the same discipline the eval runner must obey when passing a probe request.
-- **`kind.ts`**: default `agent`, exact `inline` opts out. `lean/code` is `inline` — it flies *inside* the eval-launched flight session. This keeps v1 tractable; `agent` loops add a subagent hop (open question below).
+- **`kind.ts`**: default `agent`, exact `inline` opts out. `lean/code` is `inline` — it flies _inside_ the eval-launched flight session. This keeps v1 tractable; `agent` loops add a subagent hop (open question below).
 - **The harness surface is known and small.** `HARNESS = ['opencode','claude','cursor']` (`install/args.ts`), `detect.ts` finds them, `install/` writes their configs. A flight is a fresh session of one of these three, given the request via `--prompt`.
 - **One flight = one quantm MCP server subprocess.** `serveStdio(create)` in `main.ts`: the harness spawns the server; env inherited. A flight-scoped capture hook has a natural home.
 - **The config collector pattern** (`config.ts` `collect()`) gracefully absorbs new optional keys with warnings — precedent for an optional `eval.path`.
 - **`core/markdown.ts` gives two parsers for free**: flat frontmatter (`meta()`, block scalars degrade to empty — so multi-line values must NOT go in frontmatter) and `## ` section splitting (`split()`).
-- **The lint step already audits structure in prose** (`core/workflow/steps/lint.njk`: step name ↔ page match, no forward referencing, workflow-block form). Eval's static audit is the *mechanical* version of a subset of this — the prose version can't be enforced; jest can.
+- **The lint step already audits structure in prose** (`core/workflow/steps/lint.njk`: step name ↔ page match, no forward referencing, workflow-block form). Eval's static audit is the _mechanical_ version of a subset of this — the prose version can't be enforced; jest can.
 
 ## 1. The probe file
 
@@ -27,12 +27,12 @@ These facts do the heavy lifting; everything below leans on them.
 
 `workflows/lean/code/_probes/` sits beside `charter.md` and `steps/`. The `_` prefix is load-bearing, not cosmetic:
 
-| Consumer | `probes.md` (naive) | `_probes/` (design) |
-|---|---|---|
-| `scan()` / entry inversion | becomes an entry (`at: workflows/lean/code/probes`) | skipped entirely |
-| `loops` BM25 search | frontmatter indexed — a flight searching "test eval probe" can surface it | invisible |
-| `leap` by flight | reachable via free-form `at` | impossible — not in the index |
-| version control | ships with charter | ships with charter — same commit, same review, same content hash |
+| Consumer                   | `probes.md` (naive)                                                       | `_probes/` (design)                                              |
+| -------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `scan()` / entry inversion | becomes an entry (`at: workflows/lean/code/probes`)                       | skipped entirely                                                 |
+| `loops` BM25 search        | frontmatter indexed — a flight searching "test eval probe" can surface it | invisible                                                        |
+| `leap` by flight           | reachable via free-form `at`                                              | impossible — not in the index                                    |
+| version control            | ships with charter                                                        | ships with charter — same commit, same review, same content hash |
 
 The failure it prevents is concrete: a flight that reads the test before taking it is gamification at the loop level — the exact behavior the engine exists to prevent (`<engine>` block, `core/workflow/charter.njk`).
 
@@ -61,15 +61,17 @@ writeAt: write
 ---
 
 ## request
+
 Add a retry with backoff to the fetch helper.
 
 ## rubric
+
 - the change touches only the fetch path and its callers
 - the retry count and delays are named in one place
 - one small test covers the retry branch
 ```
 
-- **frontmatter** stays flat (`meta()`-compatible — no multi-line values there): `covers` (an *order address* into the target loop's `<workflow>` block: `3`, `4`, `4.overflow`, `3.stop-skip`), `fixture` (name under `_fixtures/`), optional `writeAt` (the step name allowed to produce file edits — enables the strongest drift check; absent means no check).
+- **frontmatter** stays flat (`meta()`-compatible — no multi-line values there): `covers` (an _order address_ into the target loop's `<workflow>` block: `3`, `4`, `4.overflow`, `3.stop-skip`), `fixture` (name under `_fixtures/`), optional `writeAt` (the step name allowed to produce file edits — enables the strongest drift check; absent means no check).
 - **body** uses `## ` sections (`split()` parses them): `## request` (the verbatim bytes handed to the flight) and `## rubric` (3–6 qualitative lines the judge scores with quoted evidence).
 
 ### Who writes it
@@ -77,7 +79,7 @@ Add a retry with backoff to the fetch helper.
 The **loop author**, at the moment they know the branch inventory best: right after the writer routine emits the charter. Two supports, both cheap:
 
 - `core/workflow` can offer a probe-drafting step after `lint` (it knows exactly which guards/cycles/overflow paths it just wrote);
-- the *first* eval of a loop with no `_probes/` scaffolds probe stubs from the branch inventory and hands them to the author — the author's judgment makes the requests realistic, the inventory makes them complete.
+- the _first_ eval of a loop with no `_probes/` scaffolds probe stubs from the branch inventory and hands them to the author — the author's judgment makes the requests realistic, the inventory makes them complete.
 
 Coverage is reported, never enforced — a junk probe written just to tick the `4.overflow` box is worse than an honest gap.
 
@@ -125,23 +127,27 @@ A flight is: a **sandbox**, a **fresh harness session**, and a **capture contrac
 ```jsonc
 {
   "run": "2026-12-14T10-30-04Z-a1b2",
-  "loop": "lean.code", "loopHash": "sha256:…",        // charter + steps content hash
-  "mode": "probe", "probe": "retry-backoff",
+  "loop": "lean.code",
+  "loopHash": "sha256:…", // charter + steps content hash
+  "mode": "probe",
+  "probe": "retry-backoff",
   "request": "Add a retry with backoff to the fetch helper.",
-  "harness": "opencode", "harnessVersion": "…", "model": "…",
+  "harness": "opencode",
+  "harnessVersion": "…",
+  "model": "…",
   "flight": { "cmd": "…", "cwd": "…", "exit": 0, "wallMs": 182000 },
-  "capture": { "leapLog": "leaps.jsonl", "transcript": "transcript.jsonl | null" }
+  "capture": { "leapLog": "leaps.jsonl", "transcript": "transcript.jsonl | null" },
 }
 ```
 
-**Location rationale.** `.agents/quantm-eval/` sits outside every root `roots()` can return (they resolve to exactly `.agents/quantm`, `~/.agents/quantm`, `BUNDLE`), so eval data can never leak into `scan()`, `loops`, or `leap`. `docs next` claims and `okfs` pages are *worker* records ("stamp a claim for your own story") — eval history is developer tooling data and would pollute claim numbering. An optional `eval.path` key can be formalized later following the exact `collect()` pattern in `config.ts`. Committing the small files is deliberate: it lets CI on another machine compare against baselines.
+**Location rationale.** `.agents/quantm-eval/` sits outside every root `roots()` can return (they resolve to exactly `.agents/quantm`, `~/.agents/quantm`, `BUNDLE`), so eval data can never leak into `scan()`, `loops`, or `leap`. `docs next` claims and `okfs` pages are _worker_ records ("stamp a claim for your own story") — eval history is developer tooling data and would pollute claim numbering. An optional `eval.path` key can be formalized later following the exact `collect()` pattern in `config.ts`. Committing the small files is deliberate: it lets CI on another machine compare against baselines.
 
 ### The metrics
 
 Computed by the runner from capture, recorded per run — **all keys, no assertions**:
 
 - **Cost**: wall time; tokens `{in, out, thinking, source: "transcript" | "missing"}`; leaps count; leap `resultBytes` total (the loop's own prompt load — deterministic, model-independent, measurable in jest today); `loops` search calls before entry (routing cost).
-- **The step ledger** — the heart of the design, because the engine's own hypothesis (`<engine>` block: JIT loading fixes gamification via recency bias) is a *per-step* claim, invisible in end-to-end numbers. From the leap log + transcript: for each leap, the gap to the next event —
+- **The step ledger** — the heart of the design, because the engine's own hypothesis (`<engine>` block: JIT loading fixes gamification via recency bias) is a _per-step_ claim, invisible in end-to-end numbers. From the leap log + transcript: for each leap, the gap to the next event —
   - `gapMs`, `gapThinking` (thinking tokens with zero tool calls in the gap = **agonizing**: the model hesitated because the instructions were unclear),
   - tool calls in the gap, edits in the gap (**drift**: work the step didn't require; an edit landing before the `writeAt` step is a hard, mechanical violation of "Never produce code at plan, enrich, or reach"),
   - frontier validity: the runner walks the workflow block as a traversal state machine (conditions widen the legal-next set, cycles permit re-entry). Any leap outside the frontier is **read-ahead**; any required linear step the traversal skipped is **skipped**; a re-leap of the current step is **recency failure** (the step page didn't stick).
@@ -152,15 +158,15 @@ Computed by the runner from capture, recorded per run — **all keys, no asserti
 
 ### Per run
 
-The evaluator (the `core/eval` loop, not the CLI) renders the run into a **card**: the step ledger table, discipline flags with their evidence lines, cost totals with their `source` honestly marked, the diff stat, and judge scores. The judge is a separate model call — never the flying model scoring itself mid-flight — fed a **digest**, not the raw transcript: the ledger, the diff, the final report message, the probe rubric. Each rubric line gets 0–2 *with a quoted excerpt*; evidenceless scores are invalid by construction.
+The evaluator (the `core/eval` loop, not the CLI) renders the run into a **card**: the step ledger table, discipline flags with their evidence lines, cost totals with their `source` honestly marked, the diff stat, and judge scores. The judge is a separate model call — never the flying model scoring itself mid-flight — fed a **digest**, not the raw transcript: the ledger, the diff, the final report message, the probe rubric. Each rubric line gets 0–2 _with a quoted excerpt_; evidenceless scores are invalid by construction.
 
 ### Across runs — the keys
 
 Every comparison is grouped by **(loop, loopHash, probe, model, harness)**. This one rule replaces thresholds entirely:
 
 - **First run in a key** = baseline. Asserts nothing. Records everything.
-- **Deltas are only computed within an identical key.** Different `model` or `harness` → the comparison is *refused and printed as not comparable*, with both stamps shown. Different `loopHash` with the same probe → that's the refine moment (below).
-- **Repeated runs under an identical key measure the noise floor** — the run-to-run variance of an identical setup. This is the honest substitute for thresholds: once ≥3 runs share a key, every future delta is reported *against the measured spread* ("−22% tokens; noise floor ±9%"), never against an invented constant.
+- **Deltas are only computed within an identical key.** Different `model` or `harness` → the comparison is _refused and printed as not comparable_, with both stamps shown. Different `loopHash` with the same probe → that's the refine moment (below).
+- **Repeated runs under an identical key measure the noise floor** — the run-to-run variance of an identical setup. This is the honest substitute for thresholds: once ≥3 runs share a key, every future delta is reported _against the measured spread_ ("−22% tokens; noise floor ±9%"), never against an invented constant.
 
 ### The two developer moments
 
@@ -171,7 +177,7 @@ Every comparison is grouped by **(loop, loopHash, probe, model, harness)**. This
 3. **The story of one flight** — the per-probe card: where time and tokens went step by step, where agonizing happened, whether discipline held, what the diff looks like, what the judge saw.
 4. **"Baseline recorded — nothing asserted yet."** The closing line of every first eval. The developer leaves knowing the numbers exist to be compared later, not to be graded now.
 
-**Moment 2 — refined the loop, re-evaluated (post-refine).** They need to know what their change *did to the flight*:
+**Moment 2 — refined the loop, re-evaluated (post-refine).** They need to know what their change _did to the flight_:
 
 1. **Comparability check first**: `loopHash` differs → comparison is valid; identical → "nothing changed in the loop; deltas are noise" (and those runs feed the noise floor instead). Model or harness moved between the runs being compared → refused, not reported as a regression.
 2. **Per-probe before → after**: totals deltas against the noise floor; **per-step deltas with step names** — the step whose `gapThinking` doubled is where the rewrite made the model hesitate; the step that got cheaper is what the correction bought.
@@ -195,7 +201,7 @@ The one judgment call to protect: the evaluator must never mutate probe requests
 
 ### `@qtm eval lean.code`
 
-1. The qtm skill gains a fourth route line ("Evaluate a workflow: read `references/eval.md`, then `leap` `core / eval` with the loop and the optional request") — judgment routes the explicit `eval` mention; ambiguous "test my loop" phrasings are *not* auto-routed in v1 (misfires would launch paid flights).
+1. The qtm skill gains a fourth route line ("Evaluate a workflow: read `references/eval.md`, then `leap` `core / eval` with the loop and the optional request") — judgment routes the explicit `eval` mention; ambiguous "test my loop" phrasings are _not_ auto-routed in v1 (misfires would launch paid flights).
 2. `core/eval` validates with the static audit, parses the branch inventory, finds `_probes/` (resolving the loop's directory by the documented `roots()` precedence — project, then home, then the installed bundle's `dist/prompts`).
 3. No probes? Scaffold stubs from the inventory, hand them to the author, stop. Probes? One flight per probe, bounded concurrency (a subprocess cap of its own — `handoff.njk`'s ceiling of five governs subagents, not these).
 4. Per probe: sandbox in, flight out, record written, card rendered, judge scored.
@@ -211,7 +217,7 @@ Same pipeline, `mode: adhoc`: sandbox = snapshot of the current repo (with the t
 ## 6. Risks — how this gets built naively and fails
 
 1. **Threshold creep.** Someone converts first-run numbers into budgets in CI. This poisons everything: models change, fixtures differ, and the eval starts grading the environment instead of the loop. The design's defense is structural — thresholds have no home in any schema.
-2. **Outcome-only judging.** Judging "did the diff look good" re-learns nothing about the engine's actual claim, which is about *discipline in the middle* of the flight — JIT loading, no peeking, no drift. The step ledger is the point; end-to-end numbers are the summary, not the finding.
+2. **Outcome-only judging.** Judging "did the diff look good" re-learns nothing about the engine's actual claim, which is about _discipline in the middle_ of the flight — JIT loading, no peeking, no drift. The step ledger is the point; end-to-end numbers are the summary, not the finding.
 3. **Probes visible to flights.** The naive `probes.md` sibling is scanned, BM25-indexed, and `at`-leapable — flights can read the test. The `_` prefix is load-bearing; it must survive every refactor of `walk()`.
 4. **Silent cross-key comparisons.** A model upgrade mid-history makes every "regression" fictional. Comparability refusal must be loud, not a footnote.
 5. **Faked token numbers.** Estimating tokens from stdout byte counts or parseable-looking output corrupts the ledger's credibility. Where the harness doesn't expose usage, the field is `null` with `source: "missing"` — an honest hole beats a plausible lie.

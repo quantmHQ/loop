@@ -19,11 +19,11 @@ Prompt files are in three directories: `templates/`, `agents/defs/`, and `skills
 
 The OS is the cockpit text and the leap discipline. Today it exists only inside the flywheel agent definition. Three consumers need parts of it.
 
-| Consumer | Where it runs | OS parts |
-| --- | --- | --- |
-| `flywheel` agent | Dedicated subagent | Identity, mission workflow, grammar, flight, tools, sub-agent handoff, comms |
-| `inline` reference | Caller session | Grammar, flight, tools, comms. No identity. No handoff. |
-| `bootstrap` reference | Authoring interview | Grammar and page shape. No runtime rules |
+| Consumer              | Where it runs       | OS parts                                                                     |
+| --------------------- | ------------------- | ---------------------------------------------------------------------------- |
+| `flywheel` agent      | Dedicated subagent  | Identity, mission workflow, grammar, flight, tools, sub-agent handoff, comms |
+| `inline` reference    | Caller session      | Grammar, flight, tools, comms. No identity. No handoff.                      |
+| `bootstrap` reference | Authoring interview | Grammar and page shape. No runtime rules                                     |
 
 A copy per consumer reproduces the three-directory defect.
 
@@ -57,11 +57,11 @@ prompts/
 
 A home is a directory the runtime searches. The list and its order do not change; `prompts/` joins it as the framework home.
 
-| Home | Path | Carries |
-| --- | --- | --- |
-| Project | `<root>/.agents/quantm/` | `workflows/`, `config.toml` |
-| User | `~/.agents/quantm/` | `workflows/` |
-| Framework | `<package>/prompts/` | `workflows/`, `skills/`, `agents/`, `_os/` |
+| Home      | Path                     | Carries                                    |
+| --------- | ------------------------ | ------------------------------------------ |
+| Project   | `<root>/.agents/quantm/` | `workflows/`, `config.toml`                |
+| User      | `~/.agents/quantm/`      | `workflows/`                               |
+| Framework | `<package>/prompts/`     | `workflows/`, `skills/`, `agents/`, `_os/` |
 
 Project and user homes carry workflows, because that is what a user authors. The skill and agent surfaces belong to the framework. The harness-native skill directories are separate and unchanged: OpenCode reads `.agents/skills`, Claude reads `.claude/skills`.
 
@@ -87,11 +87,11 @@ const env = renderer(homes());
 
 Bare includes resolve across roots, so a workflow in the project home can include a framework fragment, and a project workflow stays small. Includes are not a new feature and need no directory of their own; a workflow includes whatever nunjucks can resolve, exactly as today.
 
-| Surface | Call site | Source |
-| --- | --- | --- |
-| Agents | `--install` | `agents/flywheel/<harness>.njk` |
-| Skills | Record build, at startup and at install | `skills/<name>/**` |
-| Workflows | `leap` | `workflows/**` |
+| Surface   | Call site                               | Source                          |
+| --------- | --------------------------------------- | ------------------------------- |
+| Agents    | `--install`                             | `agents/flywheel/<harness>.njk` |
+| Skills    | Record build, at startup and at install | `skills/<name>/**`              |
+| Workflows | `leap`                                  | `workflows/**`                  |
 
 All three prompt extensions are nunjucks sources; `.qtm` is the native one and `.md` the familiar one. Their resolution order is the existing one and is out of scope here. Editing a home does not reach a harness copy until the next `--install`; the installed bytes and the served bytes are identical at install time.
 
@@ -102,7 +102,7 @@ The server does not implement `skills/list`, `skills/get`, `resources/read`, dig
 The server builds one record and hands it to the SDK. The record is the skill folder with every file rendered through the environment, keyed as `qtm/SKILL.md`, `qtm/references/inline.md`, `instruct/SKILL.md`. Names and the `quantm` namespace are unchanged. `.md` is the name for a published reference; `_os` fragments are `.njk` and never enter the record.
 
 ```ts
-const record = skillRecord(homes());   // render pass over skills/**
+const record = skillRecord(homes()); // render pass over skills/**
 const skills = await SkillsExtension.load(memorySkillFiles(record), { prefix: 'quantm' });
 ```
 
@@ -118,11 +118,11 @@ At present `plan()` renders the agent for the state check and `run.ts` renders i
 
 Skill delivery and tool access are separate.
 
-| Harness | Skill delivery | Runtime tools in the main session |
-| --- | --- | --- |
-| Claude | Installed copy at `.claude/skills/qtm`; the catalog exists where the server is attached | Neither `loops` nor `leap` |
-| OpenCode | `--install` writes the record to `.agents/skills/qtm` | `loops` and `leap` |
-| Cursor | `--install` writes the record to `.agents/skills/qtm` | `loops` and `leap` |
+| Harness  | Skill delivery                                                                          | Runtime tools in the main session |
+| -------- | --------------------------------------------------------------------------------------- | --------------------------------- |
+| Claude   | Installed copy at `.claude/skills/qtm`; the catalog exists where the server is attached | Neither `loops` nor `leap`        |
+| OpenCode | `--install` writes the record to `.agents/skills/qtm`                                   | `loops` and `leap`                |
+| Cursor   | `--install` writes the record to `.agents/skills/qtm`                                   | `loops` and `leap`                |
 
 On Claude the server is scoped to the `flywheel` agent, so the main session can read the skill but cannot classify. Routing must state this: where `loops` is unavailable, the skill forwards the request to `flywheel` and reports that it did. Without that rule, `kind: inline` produces an agent looking for a tool it does not have.
 
@@ -130,18 +130,18 @@ On Claude the server is scoped to the `flywheel` agent, so the main session can 
 
 Four fragments, each a unit one surface can take or leave.
 
-| File | Content | Invariant |
-| --- | --- | --- |
-| `_os/grammar.njk` | `step`, `condition`, `cycle`, and the levers: `name`, `order`, `inline`, `halt` | Declarative. No tool names. No pilot rule |
-| `_os/pilot.njk` | Flight, weapons, comms, glossary | No identity. No sub-agent handoff. Comms last, plain |
-| `_os/flywheel.njk` | Identity, mission workflow, forbidden, sub-agents | Flywheel only |
-| `_os/pages.njk` | Charter and step shape, `description`, where control vocabulary sits | Authoring only |
+| File               | Content                                                                         | Invariant                                            |
+| ------------------ | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `_os/grammar.njk`  | `step`, `condition`, `cycle`, and the levers: `name`, `order`, `inline`, `halt` | Declarative. No tool names. No pilot rule            |
+| `_os/pilot.njk`    | Flight, weapons, comms, glossary                                                | No identity. No sub-agent handoff. Comms last, plain |
+| `_os/flywheel.njk` | Identity, mission workflow, forbidden, sub-agents                               | Flywheel only                                        |
+| `_os/pages.njk`    | Charter and step shape, `description`, where control vocabulary sits            | Authoring only                                       |
 
-| Consumer | Fragments |
-| --- | --- |
+| Consumer                                       | Fragments                |
+| ---------------------------------------------- | ------------------------ |
 | `agents/flywheel/{opencode,claude,cursor}.njk` | grammar, pilot, flywheel |
-| `skills/qtm/references/inline.md` | grammar, pilot |
-| `skills/qtm/references/bootstrap.md` | grammar, pages |
+| `skills/qtm/references/inline.md`              | grammar, pilot           |
+| `skills/qtm/references/bootstrap.md`           | grammar, pages           |
 
 The grammar holds the full control vocabulary, `halt` included: a loop author must be able to end a loop early, and the control-grammar spec omits nothing. It holds no tool name, so bootstrap can teach the shape without teaching the runtime.
 

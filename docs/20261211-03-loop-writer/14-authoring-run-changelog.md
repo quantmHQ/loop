@@ -12,14 +12,14 @@ The interview now asks and reads back six answers before the leap: scope, kind, 
 
 ## Interface
 
-| Param | Values | Consumed as |
-| --- | --- | --- |
-| `scope` | `project`, `machine` | `.agents/quantm/workflows/` or `~/.agents/quantm/workflows/` |
-| `kind` | `inline`, `agent` | `kind: inline` in charter frontmatter; absent for `agent` |
-| `routine` | `new`, or a parent workflow slug | `workflows/<name>/` or `workflows/<routine>/<name>/` |
-| `name` | confirmed slug | folder name and every charter `name` |
-| `description` | confirmed line | charter frontmatter verbatim |
-| `steps` | confirmed names, one per line | `steps/<name>.md` and a matching charter `name` |
+| Param         | Values                           | Consumed as                                                  |
+| ------------- | -------------------------------- | ------------------------------------------------------------ |
+| `scope`       | `project`, `machine`             | `.agents/quantm/workflows/` or `~/.agents/quantm/workflows/` |
+| `kind`        | `inline`, `agent`                | `kind: inline` in charter frontmatter; absent for `agent`    |
+| `routine`     | `new`, or a parent workflow slug | `workflows/<name>/` or `workflows/<routine>/<name>/`         |
+| `name`        | confirmed slug                   | folder name and every charter `name`                         |
+| `description` | confirmed line                   | charter frontmatter verbatim                                 |
+| `steps`       | confirmed names, one per line    | `steps/<name>.md` and a matching charter `name`              |
 
 `kind` keeps the runtime's two values. Absence means `agent`; the interview passes `agent` explicitly. No new vocabulary enters the runtime.
 

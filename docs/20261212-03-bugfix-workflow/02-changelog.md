@@ -27,15 +27,15 @@ The condition closes. The child step restarts at `order="1"`.
 
 ## Pages
 
-| Page | Change |
-| --- | --- |
-| `charter.njk` | Frontmatter `description`; five steps; `</condition>`; `fianlize` → `write`. |
-| `format.njk` | Frontmatter `description`; five `##` sections; the `raise` consumer removed. |
-| `steps/record.njk` | Claims through `docs { next }`; an existing record is found with `docs { search }` and read with `docs { show }`. `adrs/src` is gone. |
-| `steps/trace.njk` | Walk to file and line; enrichment through `okfs { search }` and `docs { search }`, read with `okfs { show }` and `docs { show }`. A missing archive does not stop the trace. |
-| `steps/reproduce.njk` | New. The reproduction and what it returned, or its absence. |
-| `steps/diagnose.njk` | Net state: cause against trigger, the proving reference, the fix direction and scale, an external cause as a finding. Nested `<step>` wrappers removed. |
-| `steps/write.njk` | Net state: load `{ name: "bugfix", routine: "format" }`, write at the claimed path, return the contract. |
+| Page                  | Change                                                                                                                                                                       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `charter.njk`         | Frontmatter `description`; five steps; `</condition>`; `fianlize` → `write`.                                                                                                 |
+| `format.njk`          | Frontmatter `description`; five `##` sections; the `raise` consumer removed.                                                                                                 |
+| `steps/record.njk`    | Claims through `docs { next }`; an existing record is found with `docs { search }` and read with `docs { show }`. `adrs/src` is gone.                                        |
+| `steps/trace.njk`     | Walk to file and line; enrichment through `okfs { search }` and `docs { search }`, read with `okfs { show }` and `docs { show }`. A missing archive does not stop the trace. |
+| `steps/reproduce.njk` | New. The reproduction and what it returned, or its absence.                                                                                                                  |
+| `steps/diagnose.njk`  | Net state: cause against trigger, the proving reference, the fix direction and scale, an external cause as a finding. Nested `<step>` wrappers removed.                      |
+| `steps/write.njk`     | Net state: load `{ name: "bugfix", routine: "format" }`, write at the claimed path, return the contract.                                                                     |
 
 ## Ship surface
 

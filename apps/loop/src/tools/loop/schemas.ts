@@ -19,15 +19,17 @@ export const AT_SCHEMA = z
   })
   .strict();
 
-export const CMDS_SCHEMA = z.object({
-  cmds: z
-    .object({
-      name: SLUG_SCHEMA.describe('Workflow name'),
-      routine: SLUG_SCHEMA.optional().describe('Routine within the workflow'),
-      step: SLUG_SCHEMA.describe('Step whose commands to return'),
-    })
-    .strict(),
-}).strict();
+export const CMDS_SCHEMA = z
+  .object({
+    cmds: z
+      .object({
+        name: SLUG_SCHEMA.describe('Workflow name'),
+        routine: SLUG_SCHEMA.optional().describe('Routine within the workflow'),
+        step: SLUG_SCHEMA.describe('Step whose commands to return'),
+      })
+      .strict(),
+  })
+  .strict();
 
 export const LEAP_SCHEMA = z.union([WORKFLOW_SCHEMA, AT_SCHEMA, CMDS_SCHEMA]);
 

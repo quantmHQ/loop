@@ -1,6 +1,6 @@
 ---
 title: Template Entries and the at Form
-description: "Change the address terms to entry terms and use { at } for free-form templates"
+description: 'Change the address terms to entry terms and use { at } for free-form templates'
 ---
 
 # Template Entries and the at Form
@@ -33,19 +33,19 @@ Today `invert` can return `{ path }` for a key under `workflows/`. This code can
 
 ### Terms
 
-| Current term | New term |
-| --- | --- |
-| `addresses.ts` | `entries.ts` |
-| `Address` | `Entry` |
-| `segments` | `at` |
-| `PROMPTS` | `BUNDLE` |
-| `homes` | deleted; `roots()` remains |
-| `list()` | `scan()` |
-| `invert()` | `name()` |
-| `compose()` | `seek()` |
-| `PATH_SCHEMA` | `AT_SCHEMA` |
-| `{ path }` | `{ at }` |
-| `templateRoots` | `dirs` |
+| Current term    | New term                   |
+| --------------- | -------------------------- |
+| `addresses.ts`  | `entries.ts`               |
+| `Address`       | `Entry`                    |
+| `segments`      | `at`                       |
+| `PROMPTS`       | `BUNDLE`                   |
+| `homes`         | deleted; `roots()` remains |
+| `list()`        | `scan()`                   |
+| `invert()`      | `name()`                   |
+| `compose()`     | `seek()`                   |
+| `PATH_SCHEMA`   | `AT_SCHEMA`                |
+| `{ path }`      | `{ at }`                   |
+| `templateRoots` | `dirs`                     |
 
 `walk()` and `roots()` keep their names. `Entry.root` and `Entry.file` keep theirs. `Leap` keeps its name because it is the tool name.
 
@@ -71,9 +71,7 @@ interface Entry {
 The `Leap` type in `src/tools/loop/schemas.ts` has two forms.
 
 ```ts
-type Leap =
-  | { name: string; routine?: string; step?: string; params?: Record<string, unknown> }
-  | { at: string[] };
+type Leap = { name: string; routine?: string; step?: string; params?: Record<string, unknown> } | { at: string[] };
 ```
 
 A workflow uses a name. A free-form template uses a location. A call must use one form only.
@@ -92,11 +90,11 @@ Today this rule is true. But `invert` has a `{ path }` default that cannot run. 
 
 ### What the agent sees
 
-| Surface | Workflow form | Free-form form |
-| --- | --- | --- |
-| `loops` match | `{ name, routine?, step? }` | `{ at }` |
-| `leap` input | `{ name, routine?, step?, params? }` | `{ at }` |
-| `not_found` | `{ name, ... }` | `{ at }` |
+| Surface       | Workflow form                        | Free-form form |
+| ------------- | ------------------------------------ | -------------- |
+| `loops` match | `{ name, routine?, step? }`          | `{ at }`       |
+| `leap` input  | `{ name, routine?, step?, params? }` | `{ at }`       |
+| `not_found`   | `{ name, ... }`                      | `{ at }`       |
 
 `loops` returns call objects in `matches[].leap`. The skill gives a match to `leap` without a change. The field name stays `leap` because it is the tool name.
 

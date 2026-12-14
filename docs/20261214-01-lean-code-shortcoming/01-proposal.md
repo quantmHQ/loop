@@ -1,6 +1,6 @@
 ---
 title: The lean/code shortcoming — over-asking is handled; under-specifying is not
-description: "Close the missing branches and criteria in the lean/code workflow"
+description: 'Close the missing branches and criteria in the lean/code workflow'
 ---
 
 # The lean/code shortcoming: over-asking is handled; under-specifying is not
@@ -61,7 +61,7 @@ One `kind: refine` pass over `lean/code`, plus a `write.md` touch.
 ## Solution
 
 - **ladder, rung 1** gains the vague-request default: a vague request gets the smallest version that does the core job, and the report states what a fuller build would have contained.
-- **charter, the test guard** gains *or a whole new script or app*, and states the exemption flat: trivial changes need none.
+- **charter, the test guard** gains _or a whole new script or app_, and states the exemption flat: trivial changes need none.
 - **write.md / shortcut** carries the exact form: `shortcut: <limit>, <when to upgrade>`.
 - **stop_skip stays a halt**, and the report line gains the smaller-build disclosure.
 

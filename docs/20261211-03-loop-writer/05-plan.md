@@ -11,11 +11,11 @@ description: Plan to register the quantm MCP server with Claude at user or proje
 
 ## Behavior
 
-| Command | Writes | Result |
-| --- | --- | --- |
-| `--install claude` | `~/.claude.json` → `mcpServers.quantm` | Server for every Claude session |
-| `--install claude --project` | `<root>/.mcp.json` → `mcpServers.quantm` | Server for this project |
-| either | `~/.claude/agents/flywheel.md` or `<root>/.claude/agents/flywheel.md` | Agent unchanged, clause retained |
+| Command                      | Writes                                                                | Result                           |
+| ---------------------------- | --------------------------------------------------------------------- | -------------------------------- |
+| `--install claude`           | `~/.claude.json` → `mcpServers.quantm`                                | Server for every Claude session  |
+| `--install claude --project` | `<root>/.mcp.json` → `mcpServers.quantm`                              | Server for this project          |
+| either                       | `~/.claude/agents/flywheel.md` or `<root>/.claude/agents/flywheel.md` | Agent unchanged, clause retained |
 
 Value, identical to Cursor's:
 

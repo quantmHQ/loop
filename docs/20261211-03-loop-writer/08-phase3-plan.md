@@ -6,25 +6,25 @@
 
 ## Files
 
-| File | Change |
-| --- | --- |
+| File                                                       | Change                                                                                                                                      |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/loop/src/prompts/skills/qtm/references/bootstrap.md` | Rewrite the body (current lines 3–29); keep `# Bootstrap` (1–2), the blank separator (30), and both includes (31–32). Final file: 84 lines. |
-| `apps/loop/src/core/prompts.spec.ts` | Add the spec cases in Verification under the existing `references` block (line 132 onward). No existing case changes. |
+| `apps/loop/src/core/prompts.spec.ts`                       | Add the spec cases in Verification under the existing `references` block (line 132 onward). No existing case changes.                       |
 
 No other file. `_os/pages.njk`, `_os/grammar.njk`, the skill router, and the realm resolution in `addresses.ts` are untouched.
 
 ## Final File Map
 
-| Lines | Section | Content |
-| --- | --- | --- |
-| 1 | H1 | `# Bootstrap` (unchanged) |
-| 3 | Intro | who the reader is, what they get, "their words", never teach the system |
-| 5–11 | `## Understand` | the job's shape; the three-line bar; one real case; what changes in an atypical case |
-| 13–30 | `## Interview` | one-line setup; the opening; reflection; the question rules; repeat/choice/stop probes; the stop rule |
-| 32–47 | `## Draw` | redraw every answer; node/edge/repeat/stop shapes; plain style; the single approval question; the approval gate |
-| 49–70 | `## Write` | approval only; name; realm paths; existing loop; where-it-runs deflection; charter and step pages; one-part-one-result; control shape |
-| 72–81 | `## Prove` | search and read back; render charter and every step; picture/page parity; descriptions; the closing report |
-| 83–84 | Includes | `{% include '_os/grammar.njk' %}` then `{% include '_os/pages.njk' %}` (unchanged) |
+| Lines | Section         | Content                                                                                                                               |
+| ----- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | H1              | `# Bootstrap` (unchanged)                                                                                                             |
+| 3     | Intro           | who the reader is, what they get, "their words", never teach the system                                                               |
+| 5–11  | `## Understand` | the job's shape; the three-line bar; one real case; what changes in an atypical case                                                  |
+| 13–30 | `## Interview`  | one-line setup; the opening; reflection; the question rules; repeat/choice/stop probes; the stop rule                                 |
+| 32–47 | `## Draw`       | redraw every answer; node/edge/repeat/stop shapes; plain style; the single approval question; the approval gate                       |
+| 49–70 | `## Write`      | approval only; name; realm paths; existing loop; where-it-runs deflection; charter and step pages; one-part-one-result; control shape |
+| 72–81 | `## Prove`      | search and read back; render charter and every step; picture/page parity; descriptions; the closing report                            |
+| 83–84 | Includes        | `{% include '_os/grammar.njk' %}` then `{% include '_os/pages.njk' %}` (unchanged)                                                    |
 
 ## The Reference Text
 
@@ -202,24 +202,24 @@ All four targets pass, and the existing `references` cases (no runtime tool, no 
 
 ## What the User Experiences When a Piece Is Wrong
 
-| Piece | Wrong | What the user sees |
-| --- | --- | --- |
-| Three-line bar | Missing or softened | A part that "handles it"; at run time the loop guesses, and the user cannot tell what it produced |
-| One real case | Skipped | The loop mirrors the ideal process; the bad run they know about is absent, and it fails on the first unusual input |
-| One question per message | Two or more, or a list | They answer the last one; the rest are lost; it feels like a form, and they stop reading |
-| Best guess attached | Bare question | "I don't know" and the interview stalls, or they invent an answer to move on |
-| No engine vocabulary | "Is that a cycle or a branch?" | They spend the interview learning the system instead of describing their job, and their words get replaced by ours |
-| Redraw every answer | Stale picture | They approve something that no longer matches what was said, and the files differ from the approval |
-| Quoted labels, ASCII ids | Malformed mermaid | The picture fails to render; the one artifact they can check is broken |
-| Explicit approval gate | Writes on "sure" or on a correction | Files appear they did not agree to; trust is gone and they must review or delete them |
-| Repeat exit | Not asked | The loop spins forever, or stops at the first item that does not fit |
-| Choice sides | Only the yes path | The other path is guessed at run time, silently |
-| Slug rule | Spaces, capitals, leading digit | The loop cannot be addressed; search misses it; entering it reports not found |
-| Step/charter names | Mismatch | The run dies mid-way with a not-found step, after doing half the work |
-| `description` | Missing | Search never surfaces it; the loop exists and is invisible |
-| Existing loop | Overwritten | Their earlier loop, possibly hand-edited, is replaced by a rough draft |
-| Shadow rule | Not said | They update the project copy and the user copy silently stops being used |
-| Where-it-runs | Asked or written | A runtime field they did not want, and a decision they cannot evaluate while authoring |
-| One part, one result | Merged or split wrongly | A page with two outcomes whose failure cannot be stated, or a trail of polish pages nobody can follow |
-| Proof skipped | Reported as done | They discover next morning that a page does not load, from the loop itself |
-| Invented detail | Added for completeness | The loop does things they never asked, with their name on it |
+| Piece                    | Wrong                               | What the user sees                                                                                                 |
+| ------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Three-line bar           | Missing or softened                 | A part that "handles it"; at run time the loop guesses, and the user cannot tell what it produced                  |
+| One real case            | Skipped                             | The loop mirrors the ideal process; the bad run they know about is absent, and it fails on the first unusual input |
+| One question per message | Two or more, or a list              | They answer the last one; the rest are lost; it feels like a form, and they stop reading                           |
+| Best guess attached      | Bare question                       | "I don't know" and the interview stalls, or they invent an answer to move on                                       |
+| No engine vocabulary     | "Is that a cycle or a branch?"      | They spend the interview learning the system instead of describing their job, and their words get replaced by ours |
+| Redraw every answer      | Stale picture                       | They approve something that no longer matches what was said, and the files differ from the approval                |
+| Quoted labels, ASCII ids | Malformed mermaid                   | The picture fails to render; the one artifact they can check is broken                                             |
+| Explicit approval gate   | Writes on "sure" or on a correction | Files appear they did not agree to; trust is gone and they must review or delete them                              |
+| Repeat exit              | Not asked                           | The loop spins forever, or stops at the first item that does not fit                                               |
+| Choice sides             | Only the yes path                   | The other path is guessed at run time, silently                                                                    |
+| Slug rule                | Spaces, capitals, leading digit     | The loop cannot be addressed; search misses it; entering it reports not found                                      |
+| Step/charter names       | Mismatch                            | The run dies mid-way with a not-found step, after doing half the work                                              |
+| `description`            | Missing                             | Search never surfaces it; the loop exists and is invisible                                                         |
+| Existing loop            | Overwritten                         | Their earlier loop, possibly hand-edited, is replaced by a rough draft                                             |
+| Shadow rule              | Not said                            | They update the project copy and the user copy silently stops being used                                           |
+| Where-it-runs            | Asked or written                    | A runtime field they did not want, and a decision they cannot evaluate while authoring                             |
+| One part, one result     | Merged or split wrongly             | A page with two outcomes whose failure cannot be stated, or a trail of polish pages nobody can follow              |
+| Proof skipped            | Reported as done                    | They discover next morning that a page does not load, from the loop itself                                         |
+| Invented detail          | Added for completeness              | The loop does things they never asked, with their name on it                                                       |

@@ -82,11 +82,11 @@ prompts/
         agent.md
 ```
 
-| Consumer | Fragments |
-| --- | --- |
-| flywheel agent | identity, grammar, flight, weapons, handoff, comms, glossary |
-| inline | grammar, flight, weapons, comms, glossary |
-| bootstrap workflow charter | grammar |
+| Consumer                   | Fragments                                                    |
+| -------------------------- | ------------------------------------------------------------ |
+| flywheel agent             | identity, grammar, flight, weapons, handoff, comms, glossary |
+| inline                     | grammar, flight, weapons, comms, glossary                    |
+| bootstrap workflow charter | grammar                                                      |
 
 `identity.njk` holds the flywheel-only content: welcome, forbidden block, mission, workflow.
 
@@ -170,15 +170,15 @@ Update `02-proposal.md` and `03-plan.md` to the new matrix and workflow.
 
 ## Pitfalls
 
-| Risk | Trigger | Guard |
-| --- | --- | --- |
-| Picture loss across the leap | The writing loop starts with a fresh context | The leap carries the picture, slug, target, and assumptions. The charter asks for a missing param. It never re-interviews. |
-| Cycle target ambiguity | The writing workflow has a step named `step`, and the cycle iterates authored steps | Write `each` in charter language: `every step in the approved picture`. Never `each="step"`. |
-| Lint spin | Lint loops back with no limit | `limit` plus `overflow`. On overflow, halt and report the failing page. |
-| Shape-blind writing | The write-side rules are absent | Render them in the `charter` and `step` steps. Lint checks nesting, condition forms, and closure authority. |
-| Silent fragment loss | A consumer loses a fragment in the split | A matrix test per consumer. |
-| Authoring creeps into `_os` | The boundary is crossed again | A test that `_os` contains no authoring rule. |
-| The workflow does not ship | `record` walks skills only, and workflows are build assets | Check the build asset entry and a temp-dir install. |
-| Two workflows for one idea | `write` and `bootstrap` both exist | One directory. Remove the other. |
-| The interview runs after approval | The writing loop sends the user back to the interview | The leap is one-way. Corrections happen in the writing loop. |
-| Documents drift | Code changes without the documents | Update both in the same change. |
+| Risk                              | Trigger                                                                             | Guard                                                                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Picture loss across the leap      | The writing loop starts with a fresh context                                        | The leap carries the picture, slug, target, and assumptions. The charter asks for a missing param. It never re-interviews. |
+| Cycle target ambiguity            | The writing workflow has a step named `step`, and the cycle iterates authored steps | Write `each` in charter language: `every step in the approved picture`. Never `each="step"`.                               |
+| Lint spin                         | Lint loops back with no limit                                                       | `limit` plus `overflow`. On overflow, halt and report the failing page.                                                    |
+| Shape-blind writing               | The write-side rules are absent                                                     | Render them in the `charter` and `step` steps. Lint checks nesting, condition forms, and closure authority.                |
+| Silent fragment loss              | A consumer loses a fragment in the split                                            | A matrix test per consumer.                                                                                                |
+| Authoring creeps into `_os`       | The boundary is crossed again                                                       | A test that `_os` contains no authoring rule.                                                                              |
+| The workflow does not ship        | `record` walks skills only, and workflows are build assets                          | Check the build asset entry and a temp-dir install.                                                                        |
+| Two workflows for one idea        | `write` and `bootstrap` both exist                                                  | One directory. Remove the other.                                                                                           |
+| The interview runs after approval | The writing loop sends the user back to the interview                               | The leap is one-way. Corrections happen in the writing loop.                                                               |
+| Documents drift                   | Code changes without the documents                                                  | Update both in the same change.                                                                                            |

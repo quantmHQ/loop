@@ -13,13 +13,13 @@ description: The shipped bugfix workflow declares five steps, serves three, and 
 
 `workflows/bugfix/charter.njk:11-18` declares five steps. `workflows/bugfix/steps/` serves three.
 
-| Declared step | Order | Page | Result |
-| --- | --- | --- | --- |
-| `record` | 1 | `steps/record.njk` | resolves |
-| `trace` | 2 | `steps/trace.njk` | resolves |
-| `reproduce` | 3 | none | `not_found` |
-| `diagnose` | 4 | `steps/diagnose.njk` | resolves |
-| `fianlize` | 5 | none — `steps/write.njk` matches no name | `not_found` |
+| Declared step | Order | Page                                     | Result      |
+| ------------- | ----- | ---------------------------------------- | ----------- |
+| `record`      | 1     | `steps/record.njk`                       | resolves    |
+| `trace`       | 2     | `steps/trace.njk`                        | resolves    |
+| `reproduce`   | 3     | none                                     | `not_found` |
+| `diagnose`    | 4     | `steps/diagnose.njk`                     | resolves    |
+| `fianlize`    | 5     | none — `steps/write.njk` matches no name | `not_found` |
 
 - `charter.njk:14-16` opens `<condition guard="can be reproduced" order="3">` and closes it with `<condition>`. The tag never closes.
 - `charter.njk:15` gives the child step `order="3"`, the same value as its condition at line 14.
