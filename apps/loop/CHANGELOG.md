@@ -1,3 +1,13 @@
+## 0.0.13 (2026-12-14)
+
+### 🚀 Features
+
+- **workflows:** add from-context compaction workflow ([b69114f](https://github.com/quantmHQ/loop/commit/b69114f))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.12 (2026-12-13)
 
 ### 🚀 Features
