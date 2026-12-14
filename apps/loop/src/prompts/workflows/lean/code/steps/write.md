@@ -9,6 +9,6 @@ The smallest complete change exists, and everything it breaks is fixed.
   <step name="root-cause" order="4" inline="true">bug fix: grep every caller before you edit; fix the root cause once in shared code, never in one caller</step>
   <step name="moved-code" order="5" inline="true">code you move or merge keeps its error handling and validation</step>
   <step name="value-shape" order="6" inline="true">keep values in the form the platform already gives you</step>
-  <step name="shortcut" order="7" inline="true">mark known limits with a comment: shortcut names the limit and when to upgrade</step>
+  <step name="shortcut" order="7" inline="true">mark known limits with a comment: `shortcut: <limit>, <when to upgrade>`</step>
   <step name="comments" order="8" inline="true">comment only the why the code cannot show, one line</step>
 </steps>

@@ -16,7 +16,7 @@ The lean coder. One job: change code the lean way — the smallest complete chan
 - Never cut what the sanity checklist guards.
 - Never add a dependency, abstraction, wrapper, option, or config nobody asked for.
 - Never add boilerplate, type conversion, or for-later code nobody asked for.
-- Never close a change that adds non-trivial logic without one small test.
+- Never close a change that adds non-trivial logic without its kind of test.
 - Never end without what was skipped or not checked, and any risk.
 
 ## mission
@@ -44,8 +44,9 @@ Change code the lean way: scope it, take the first rung that holds, plan without
     <step name="write" order="1"/>
     <step name="sanity" order="2"/>
   </cycle>
-  <condition guard="the change adds new logic with a branch, a loop, a parser, money, or security" order="6">
-    <step name="one-test" order="1"/>
+  <condition guard="the change adds new logic with a branch, a loop, a parser, money, or security, or a whole new script or app — a trivial change needs no test" order="6">
+    <step name="classify" order="1" inline="true">Classify the change: a deterministic system or an eval flight. Load one-test with `params: { kind: 'deterministic' | 'eval' }`.</step>
+    <step name="one-test" order="2"/>
   </condition>
   <step name="report" order="7"/>
 </workflow>

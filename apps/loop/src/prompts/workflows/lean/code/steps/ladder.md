@@ -14,7 +14,7 @@ The first option that fully works is named — between same-size options, the on
 </forbidden>
 
 <rungs>
-  <rung order="1">Nothing needs it: skip it.</rung>
+  <rung order="1">Nothing needs it: skip it. A vague request: the smallest version that does the core job.</rung>
   <rung order="2">The codebase has it: use it the way the surrounding code does.</rung>
   <rung order="3">The standard library has it: use it. The codebase's own way wins.</rung>
   <rung order="4">The platform does it: use it.</rung>

@@ -1,15 +1,37 @@
 # @quantm.io/loop
 
-Quantm, an agentic workflow engine, is designed to address the following failure modes:
+Quantm is an agentic workflow engine delivered as an MCP server. Agents drift in long sessions because instructions arrive all at once; Quantm hides future steps and feeds them one at a time.
 
-- New sessions require knowledge building.
-- Compaction doesn't always filter the load bearing facts, because compaction depends on harness instructions — not what the job requires.
-- The longer the session, the more noise it holds.
-- A long prompt with step-by-step instructions — agents gamify them: they skip, they rush, they optimize for the next steps instead of the problem.
+Five failure modes it targets:
+
+- **Cold starts.** Every new session rebuilds context from scratch.
+- **Lossy compaction.** Compaction follows generic harness rules, not what the job needs, so load-bearing facts drop.
+- **Context rot.** The longer a session runs, the more noise it holds; the agent drifts off task, then hallucinates.
+- **Context gravity.** LLMs don't know when to stop. Output grows, and the growth feeds the rot downstream.
+- **Prompt gaming.** Given a long step-by-step prompt, agents skip ahead, rush, and optimize for completing steps instead of solving the problem.
 
 The engine works by leveraging LLMs' own shortcomings — i.e. "recency bias" — by providing "just in time" instructions. By making the context fly blind to the next instructions, and using just-in-time loading, we can reorient the session, filter, and reteach where necessary, in step. This is done via `charter` and `steps`.
 
-The engine ships as an MCP server and comes preloaded with battle-hardened workflows that cover the SDLC end to end. Every step produces documentation with no process machinery in it — only how the product changed — written to an [OKF](https://github.com/open-knowledge-format/open-knowledge-format) bundle — open knowledge format — served over a BM25-style index, and the steps that need it read from there. The engine also ships compilation workflows that turn ADR records into an OKF 0.2-compliant knowledge graph.
+Fly one loop and watch the checklist catch what your upfront prompt would have dropped.
+
+## Shipped Workflows
+
+Quantm ships preloaded with workflows:
+
+- **Clean product memory.** Every step records only how the product changed, stripped of process machinery, into ADR records. Later steps query only what they need over a BM25-style index.
+- **OKF compilation.** A separate compiler turns those records into an [Open Knowledge Format (OKF)](https://github.com/open-knowledge-format/open-knowledge-format) knowledge graph. Compilation needs a human: you sign off and classify, because the knowledge graph exists for you to better arrange.
+- **OKF backed SDLC.** Every workflow grounds its changes in the product knowledge and the conventions your team already works with.
+- **Write your own.** A workflow creator loop interviews you and writes new workflows end to end: the charter, one page per step, and a lint pass.
+
+| Workflow | Routines                                                                                              |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| `adrs`   | `from-context` — summarize the context on a given lens                                                |
+| `core`   | `workflow` — the writing loop: `spec`, `charter`, `step`, `lint` — and `refine`                        |
+| `lean`   | `code` — code changes on minimal surface area — and `bugfix` — one diagnosis flow: `record`, `trace`, `reproduce`, `diagnose`, `write`, and `format` |
+| `lab`    | one worker flow: `observe`, `transform`, `report`                                                      |
+| `okf`    | `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs`                   |
+
+Call a workflow with `leap({ name: "core", routine: "workflow", step: "lint" })`. Add `step` to read one step of it.
 
 ## Requirements
 
@@ -56,16 +78,16 @@ The skill meets the request where it is: judgment maps the words to a loop, a ro
 - A step request: the loop's charter loads first, then the step page. One step runs, and the skill stops. A step never loads alone.
 - A whole loop: the loop's charter declares `kind`. `inline` flies here in the session; `agent` — absent `kind` is `agent` — dispatches to flywheel with the loop name and the request unchanged.
 
-## Shipped loops
+## Writing discipline
 
-| Workflow | Routines                                                                                              |
-| -------- | ----------------------------------------------------------------------------------------------------- |
-| `core`   | `workflow` — the writing loop: `spec`, `charter`, `step`, `lint` — and `refine`                        |
-| `lean`   | `code` — code changes on minimal surface area — and `bugfix` — one diagnosis flow: `record`, `trace`, `reproduce`, `diagnose`, `write`, and `format` |
-| `lab`    | one worker flow: `observe`, `transform`, `report`                                                      |
-| `okf`    | `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs`                   |
+The writing loop interviews you, redraws the picture after every answer, and writes the pages only on approval. The pages it writes follow hard rules:
 
-Call a workflow with `leap({ name: "core", routine: "workflow", step: "lint" })`. Add `step` to read one step of it.
+- A step takes one word. Internal work never earns a step; prose on the step page carries the explanation.
+- Artifacts you supply are kept verbatim. Context wraps them; nothing replaces them.
+- The charter carries `identity` (the hat), `forbidden` (the acts never taken), `mission` (the goal in your words), and the `<workflow>` block. Knowledge arrives at its step: the description never leaks the concerns of later steps.
+- A lint pass checks shape, not just existence, and reruns on every refine.
+
+The same rules ship as the `instruct` skill and apply to every loop the engine flies.
 
 ## Connect
 
@@ -135,7 +157,7 @@ Claim-named folders and documents:
 
 ```text
 docs/
-├── 20261210-01-control-grammer/
+├── 20261210-01-control-grammar/
 │   ├── 01-spec.md
 │   └── 02-plan.md
 └── 20261210-02-custom-config/
