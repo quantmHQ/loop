@@ -1,3 +1,13 @@
+## 0.0.14 (2026-12-14)
+
+### 🚀 Features
+
+- **loop:** refine lean/code test gate with cmds consumers ([a7c8267](https://github.com/quantmHQ/loop/commit/a7c8267))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.13 (2026-12-14)
 
 ### 🚀 Features
