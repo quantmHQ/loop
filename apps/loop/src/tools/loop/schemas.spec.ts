@@ -1,4 +1,4 @@
-import { LEAP_SCHEMA } from './schemas.js';
+import { CMDS_SCHEMA, LEAP_SCHEMA } from './schemas.js';
 
 describe('LEAP_SCHEMA', () => {
   it('parses the workflow form', () => {
@@ -29,10 +29,32 @@ describe('LEAP_SCHEMA', () => {
 
   it('rejects mixed forms, unknown keys, and out-of-bound depths', () => {
     expect(() => LEAP_SCHEMA.parse({ name: 'lab', at: ['references'] })).toThrow();
+    expect(() => LEAP_SCHEMA.parse({ name: 'lab', cmds: { name: 'lab', step: 'plan' } })).toThrow();
+    expect(() => LEAP_SCHEMA.parse({ at: ['references'], cmds: { name: 'lab', step: 'plan' } })).toThrow();
     expect(() => LEAP_SCHEMA.parse({ name: 'Bad Slug' })).toThrow();
     expect(() => LEAP_SCHEMA.parse({})).toThrow();
     expect(() => LEAP_SCHEMA.parse({ at: [] })).toThrow();
     expect(() => LEAP_SCHEMA.parse({ at: ['a', 'b', 'c', 'd', 'e'] })).toThrow();
     expect(() => LEAP_SCHEMA.parse(['references', 'glossary'])).toThrow();
+  });
+});
+
+describe('CMDS_SCHEMA', () => {
+  it('parses the cmds form with and without a routine', () => {
+    expect(CMDS_SCHEMA.parse({ cmds: { name: 'lean', step: 'one-test' } })).toEqual({
+      cmds: { name: 'lean', step: 'one-test' },
+    });
+    expect(CMDS_SCHEMA.parse({ cmds: { name: 'lean', routine: 'code', step: 'one-test' } })).toEqual({
+      cmds: { name: 'lean', routine: 'code', step: 'one-test' },
+    });
+  });
+
+  it('rejects bad slugs, extra keys, and a missing step', () => {
+    expect(() => CMDS_SCHEMA.parse({ cmds: { name: 'Bad Slug', step: 'one-test' } })).toThrow();
+    expect(() => CMDS_SCHEMA.parse({ cmds: { name: 'lean', step: 'One Test' } })).toThrow();
+    expect(() => CMDS_SCHEMA.parse({ cmds: { name: 'lean', step: 'one-test', extra: true } })).toThrow();
+    expect(() => CMDS_SCHEMA.parse({ cmds: { name: 'lean', routine: 'code' } })).toThrow();
+    expect(() => CMDS_SCHEMA.parse({ cmds: {} })).toThrow();
+    expect(() => CMDS_SCHEMA.parse({ name: 'lean', step: 'one-test' })).toThrow();
   });
 });

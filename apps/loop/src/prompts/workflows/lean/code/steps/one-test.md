@@ -9,7 +9,7 @@ The change is flown and judged on the behavior it adds: run it on the case, chec
 
 The commands run green, and a test exists that fails when the new logic breaks.
 
-The step's commands come from `leap({ cmds: { name: 'lean', routine: 'code', step: 'one-test' } })`. Run every command it returns; each must pass. No commands returned: the assert-based self-check runs alone. The test's case is the use case the change adds or the edge case the change fixes: its input and expected result come from that case. One good test, not coverage.
+Load the step's commands — the cmds power-up. Run every command; each must pass. No commands returned: the assert-based self-check runs alone. The test's case is the use case the change adds or the edge case the change fixes: its input and expected result come from that case. One good test, not coverage.
 {% else %}
 ## objective
 

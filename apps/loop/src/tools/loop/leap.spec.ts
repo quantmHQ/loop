@@ -114,3 +114,102 @@ describe('leap formats', () => {
     expect(text).not.toContain('---');
   });
 });
+
+describe('leap cmds', () => {
+  const base = mkdtempSync(join(tmpdir(), 'quantm-cmds-'));
+  const project = join(base, 'project');
+  const machine = join(base, 'machine');
+  const tool = leap(renderer(BUNDLE), [project, machine, BUNDLE]);
+  const read = async (input: Leap): Promise<Rendered> =>
+    (await tool(LEAP_SCHEMA.parse(input), ctx)) as unknown as Rendered;
+
+  beforeAll(() => {
+    mkdirSync(join(project, 'workflows', 'lean', 'code'), { recursive: true });
+    mkdirSync(join(machine, 'workflows', 'lean', 'code'), { recursive: true });
+    mkdirSync(join(machine, 'workflows', 'lean'), { recursive: true });
+    mkdirSync(join(project, 'workflows', 'broken', 'code'), { recursive: true });
+    mkdirSync(join(machine, 'workflows', 'broken', 'code'), { recursive: true });
+    mkdirSync(join(project, 'workflows', 'strict'), { recursive: true });
+    mkdirSync(join(project, 'workflows', 'mixed', 'code'), { recursive: true });
+    writeFileSync(join(project, 'workflows', 'lean', 'code', 'cmds.toml'), [
+      '[one-test]',
+      'pass = "pnpm exec nx test loop"',
+      'typecheck = "pnpm exec nx run-many -t build"',
+      '',
+      '[deploy]',
+      'serve = "pnpm exec nx serve loop"',
+    ].join('\n'));
+    writeFileSync(join(machine, 'workflows', 'lean', 'code', 'cmds.toml'), '[one-test]\nmachine-only = "no"');
+    writeFileSync(join(machine, 'workflows', 'lean', 'cmds.toml'), '[one-test]\nworkflow-level = "no"');
+    writeFileSync(join(project, 'workflows', 'broken', 'code', 'cmds.toml'), '[one-test]\nbroken = [');
+    writeFileSync(join(machine, 'workflows', 'broken', 'code', 'cmds.toml'), '[one-test]\nrescued = "yes"');
+    writeFileSync(join(project, 'workflows', 'strict', 'cmds.toml'), '[one-test]\nworkflow = "yes"');
+    writeFileSync(join(project, 'workflows', 'mixed', 'code', 'cmds.toml'), '[one-test]\ngood = "yes"\ncount = 3');
+  });
+
+  afterAll(() => rmSync(base, { recursive: true, force: true }));
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('stops at the nearer root and never merges', async () => {
+    const rendered = await read({ cmds: { name: 'lean', routine: 'code', step: 'one-test' } });
+
+    expect(rendered.isError).toBeUndefined();
+    expect(rendered.content[0]?.text).toBe(
+      'pass: pnpm exec nx test loop\ntypecheck: pnpm exec nx run-many -t build',
+    );
+  });
+
+  it('flattens only the requested step table', async () => {
+    const rendered = await read({ cmds: { name: 'lean', routine: 'code', step: 'one-test' } });
+
+    expect(rendered.content[0]?.text).not.toContain('serve');
+    expect(rendered.content[0]?.text).not.toContain('machine-only');
+  });
+
+  it('serves any step the same way', async () => {
+    const rendered = await read({ cmds: { name: 'lean', routine: 'code', step: 'deploy' } });
+
+    expect(rendered.content[0]?.text).toBe('serve: pnpm exec nx serve loop');
+  });
+
+  it('answers no_commands on a missing file', async () => {
+    const rendered = await read({ cmds: { name: 'ghost', routine: 'code', step: 'one-test' } });
+
+    expect(rendered.isError).toBeUndefined();
+    expect(rendered.content[0]?.text).toBe('no_commands');
+  });
+
+  it('answers no_commands on an undeclared step', async () => {
+    const rendered = await read({ cmds: { name: 'lean', routine: 'code', step: 'missing' } });
+
+    expect(rendered.isError).toBeUndefined();
+    expect(rendered.content[0]?.text).toBe('no_commands');
+  });
+
+  it('warns, skips a malformed root, and continues the chain', async () => {
+    const error = jest.spyOn(console, 'error').mockReturnValue(undefined);
+    const rendered = await read({ cmds: { name: 'broken', routine: 'code', step: 'one-test' } });
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining(join('workflows', 'broken', 'code', 'cmds.toml')));
+    expect(rendered.content[0]?.text).toBe('rescued: yes');
+  });
+
+  it('seeks routine-strict with no workflow-level fallback', async () => {
+    const rendered = await read({ cmds: { name: 'strict', routine: 'code', step: 'one-test' } });
+
+    expect(rendered.content[0]?.text).toBe('no_commands');
+
+    const workflow = await read({ cmds: { name: 'strict', step: 'one-test' } });
+
+    expect(workflow.content[0]?.text).toBe('workflow: yes');
+  });
+
+  it('skips non-string commands with a warning', async () => {
+    const error = jest.spyOn(console, 'error').mockReturnValue(undefined);
+    const rendered = await read({ cmds: { name: 'mixed', routine: 'code', step: 'one-test' } });
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('count must be a string'));
+    expect(rendered.content[0]?.text).toBe('good: yes');
+  });
+});

@@ -1,9 +1,20 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import type { Environment } from 'nunjucks';
 
+import { parse } from 'smol-toml';
+
 import { meta } from '../../core/markdown.js';
 import { type Entry, name, roots, scan } from './entries.js';
-import { AT_SCHEMA, LEAP_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
+import { AT_SCHEMA, CMDS_SCHEMA, LEAP_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
+
+interface Cmds {
+  name: string;
+  routine?: string;
+  step: string;
+}
 
 /** Leap call → candidate at arrays under `workflows/` — folder precedent: the routine's charter outranks its sibling file. */
 const seek = ({ name: workflow, routine, step }: { name: string; routine?: string; step?: string }): string[][] => {
@@ -18,6 +29,42 @@ const seek = ({ name: workflow, routine, step }: { name: string; routine?: strin
     ];
 
   return [['workflows', workflow, 'charter']];
+};
+
+/** The cmds resolver — the first root whose `[step]` table wins; no merge, no cross-level fallback. */
+const cmds = ({ name: workflow, routine, step }: Cmds, dirs: string[]): string => {
+  for (const root of dirs) {
+    const file = join(root, 'workflows', workflow, ...(routine ? [routine] : []), 'cmds.toml');
+
+    if (!existsSync(file)) continue;
+
+    let raw: unknown;
+
+    try {
+      raw = parse(readFileSync(file, 'utf8'));
+    } catch (err) {
+      console.error(`[cmds] ${file}: ${(err as Error).message}`);
+
+      continue;
+    }
+
+    const table =
+      typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>)[step] : undefined;
+
+    if (typeof table !== 'object' || table === null || Array.isArray(table)) continue;
+
+    const lines = Object.entries(table).flatMap(([cmd, command]) => {
+      if (typeof command === 'string') return [`${cmd}: ${command}`];
+
+      console.error(`[cmds] ${file}: ${cmd} must be a string`);
+
+      return [];
+    });
+
+    return lines.join('\n') || 'no_commands';
+  }
+
+  return 'no_commands';
 };
 
 /** Levenshtein edit distance — one rolling row. */
@@ -76,7 +123,12 @@ const missing = (err: unknown): boolean => err instanceof Error && err.message.i
 export const leap =
   (njk: Environment, dirs?: string[], context: Record<string, unknown> = {}): ToolCallback<typeof LEAP_SCHEMA> =>
   input => {
-    const parsed = 'at' in input ? AT_SCHEMA.safeParse(input) : WORKFLOW_SCHEMA.safeParse(input);
+    const parsed =
+      'cmds' in input
+        ? CMDS_SCHEMA.safeParse(input)
+        : 'at' in input
+          ? AT_SCHEMA.safeParse(input)
+          : WORKFLOW_SCHEMA.safeParse(input);
 
     if (!parsed.success) {
       return {
@@ -91,6 +143,11 @@ export const leap =
     }
 
     const data = parsed.data;
+
+    if ('cmds' in data) {
+      return { content: [{ type: 'text', text: cmds(data.cmds, dirs ?? roots()) }] };
+    }
+
     const candidates = 'at' in data ? [data.at] : seek(data);
     const params = 'params' in data ? data.params : undefined;
     const all = scan(dirs ?? roots());
