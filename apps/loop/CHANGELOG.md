@@ -1,3 +1,13 @@
+## 0.0.15 (2026-12-14)
+
+### 🚀 Features
+
+- **loop:** cmds leap form resolves per-step commands ([547cb6d](https://github.com/quantmHQ/loop/commit/547cb6d))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.14 (2026-12-14)
 
 ### 🚀 Features
