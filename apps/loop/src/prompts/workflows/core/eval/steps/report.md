@@ -1,6 +1,23 @@
 <objective>
-The answers, beside the loop's own step names.
+A full breakdown that will help us evaluate the current flow + instructions.
 </objective>
 
-The numbers in the loop's step order: time, tokens, agonizing, each step's cost, the path flown. The loop the flight actually entered is the first line; flags sit beside their steps.
-No earlier record for this loop, harness, and model: close with "baseline recorded."
+Load doc-style and clarity skills and report as per their instrcutions
+
+**Per-step metrics, reported in loop step order:**
+
+- Time
+- Tokens
+- Agonizing
+- Per-step cost
+- Path flown
+- Observed Failures
+
+**Structure:**
+
+- The first line identifies the loop the flight actually entered.
+- Flags are listed beside the steps they apply to.
+
+**Baseline:** If no earlier record exists for this loop + harness + model combination, close the report with "baseline recorded."
+
+**Observations:** The report must include feedback on what you observed over the run +  how can the quality of workflow be improved (actionable, not opinion).

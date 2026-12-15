@@ -1,22 +1,32 @@
 <frame>
-The harness measured the flight; you read what it recorded.
+  The run has completed, and the report is ready for your review. Your job is to help us improve the next run. Time and token consumption — and the metrics around them — are always a concern so data around them is a good start. 
 </frame>
 
 <objective>
-The ledger read.
+Every item on the checklist measured.
+Meaningful analysis from first principles are done.
 </objective>
 
 <commands>
-`leap({ cmds: { name: 'core', routine: 'eval', step: 'evaluate' } })` - the step's command: `ledger`, fed the session id.
+`leap({ cmds: { name: 'core', routine: 'eval', step: 'evaluate' } })` - the step's commands.
 </commands>
 
-<ledger>
-- wall time; tokens by kind; model and variant; harness and version; loop and its hash
-- each step window the flight's leaps cut: tokens, reasoning, duration
-- reasoning in a gap with no tool calls is agonizing
-- the path flown: steps in order, stops hit, steps never entered, steps re-entered
-- the loop the flight entered first, beside the loop asked for
-- child sessions' cost, apart from the flight's own
-</ledger>
+<checklist>
+- [ ] Workflow
+  - [ ] the user request, as written
+  - [ ] the initial prompt the flight started with
+  - [ ] provider, model, effort
+  - [ ] time taken to finish the workflow
+  - [ ] total token consumption, with breakdown
+- [ ] Workflow steps
+  - [ ] time taken
+  - [ ] prompt breakdown
+  - [ ] tool calls (breakdown)
+- [ ] anything else that helps evaluate and improve the instructions
+</checklist>
 
-What the record does not carry stays null.
+<method>
+  <step name="gather" order="1" inline="true">read what the harness kept for the flight.</step>
+  <step name="check" order="2" inline="true">go through the checklist one item at a time; every item lands measured.</step>
+  <step name="more" order="3" inline="true">the checklist is the minimum: point out anything else the session shows that helps the user evaluate and improve the instructions.</step>
+</method>

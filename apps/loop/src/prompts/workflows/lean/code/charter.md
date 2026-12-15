@@ -40,13 +40,16 @@ Change code the lean way: scope it, take the first rung that holds, plan without
     <step name="enrich" order="1"/>
     <step name="reach" order="2"/>
   </cycle>
-  <cycle name="hold" order="5" until="sanity returns all green" carry="the sanity findings" limit="5" overflow="halt and report what sanity keeps flagging">
+  <condition guard="the plan keeps what the codebase already has and that satisfies the request" order="5">
+    <step name="verify" order="1" inline="true" halt="the request is already satisfied">Verify it the way its user would — run it, read it. Report what was already true and how it verified.</step>
+  </condition>
+  <cycle name="hold" order="6" until="sanity returns all green" carry="the sanity findings" limit="5" overflow="halt and report what sanity keeps flagging">
     <step name="write" order="1"/>
     <step name="sanity" order="2"/>
   </cycle>
-  <condition guard="the change adds new logic with a branch, a loop, a parser, money, or security, or a whole new script or app — a trivial change needs no test" order="6">
+  <condition guard="the change adds new logic with a branch, a loop, a parser, money, or security, or a whole new file — an empty diff needs no test" order="7">
     <step name="classify" order="1" inline="true">Classify the change: a deterministic system or an eval flight. Load one-test with `params: { kind: 'deterministic' | 'eval' }`.</step>
     <step name="one-test" order="2"/>
   </condition>
-  <step name="report" order="7"/>
+  <step name="report" order="8"/>
 </workflow>
