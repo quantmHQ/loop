@@ -1,0 +1,5 @@
+# Commands belong to the repo that declares them; this file is the bundled default for opencode.
+# Another harness overrides these at machine or project level - the loop never changes.
+
+[evaluate]
+ledger = """opencode session export <session> | jq -r '.info as $i | "model \\($i.model.providerID)/\\($i.model.id) variant \\($i.model.variant // "-")", "totals in \\($i.tokens.input) out \\($i.tokens.output) reasoning \\($i.tokens.reasoning) cache \\($i.tokens.cache.read) cost \\($i.cost) ms \\($i.time.updated - $i.time.created)", (.messages[] | select(.type == "assistant") | "\\(.time.created) \\(.agent) in \\(.tokens.input) out \\(.tokens.output) reasoning \\(.tokens.reasoning)")'"""
