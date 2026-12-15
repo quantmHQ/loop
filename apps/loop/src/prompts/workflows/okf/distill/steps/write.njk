@@ -29,7 +29,7 @@ timestamp: YYYY-MM-DD
 
 Domain hub — `<slug>/index.md`, structurally identical at any depth: frontmatter, Problem, `## Subsystems` catalog (direct children only; `<slug>.md` = subsystem, `<slug>/index.md` = sub-domain), optional domain-spanning Research. Nothing else lives on a hub.
 
-K-depth links: K = folder levels below `domains/`. Concepts: `../`×(K+1) + `concepts/`; ADR sources: `../`×(K+2) + `src/`; sibling domain: `../`×K + `<slug>.md`; parent hub: `index.md`. Never hardcode depth — count K per page.
+K-depth links: K = folder levels below `domains/`. Concepts: `../`×(K+1) + `concepts/`; ADR sources: the relative path from the page to `{{ adrs }}`; sibling domain: `../`×K + `<slug>.md`; parent hub: `index.md`. Never hardcode depth — count K per page.
 
 Folder routing: route every content item to its best-fit leaf (traverse sub-domain folders; never default to a hub) — Architecture, Anti-patterns, Contradictions, Related, Evolution, Implementation References → leaf; Problem and Subsystems catalog → hub; Research → leaf unless genuinely domain-spanning. Never split a row.
 

@@ -61,7 +61,7 @@ const links = (body: string, path: string, root: string): { to: string[]; adrs: 
       continue;
     }
 
-    const adr = record(rel) ?? /(?:^|\/)src\/(\d{5}-[^/]+)\//.exec(rel)?.[1];
+    const adr = record(rel);
 
     if (adr !== undefined) adrs.add(adr);
   }

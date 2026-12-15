@@ -10,5 +10,8 @@
       "command": ["sh", "-c", "pnpm nx build @quantm.io/loop 1>&2 && exec node apps/loop/dist/main.js"],
       "enabled": true
     }
+  },
+  "experimental": {
+    "subagent_depth": 3
   }
 }

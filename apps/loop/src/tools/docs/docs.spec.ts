@@ -36,4 +36,11 @@ describe('docs', () => {
 
     expect(shown.content[0]?.text).toContain('20261210-01-alpha');
   });
+
+  it('returns the resolved roots', () => {
+    const roots = docs({ path: {} }, ctx) as unknown as { structuredContent: { adrs: string; okf: string } };
+
+    expect(roots.structuredContent.adrs).toBe(join(process.cwd(), 'docs'));
+    expect(roots.structuredContent.okf).toBe(join(process.cwd(), '.okfs'));
+  });
 });

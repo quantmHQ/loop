@@ -1,0 +1,106 @@
+# Compilation Log
+
+## 2026-12-15 compile | ADR-20261215-01
+
+- processed: 20261215-01-adr-src-path
+- created: none
+- updated: .okfs/domains/configuration.md, .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261214-02
+
+- processed: 20261214-02-loop-eval
+- created: none
+- updated: .okfs/domains/control-plane.md, .okfs/domains/workflows.md, .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261210-02
+
+- processed: 20261210-02-custom-config
+- created: .okfs/domains/configuration.md
+- updated: .okfs/domains/workflows.md, .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261214-01
+
+- processed: 20261214-01-lean-code-shortcoming
+- created: none
+- updated: .okfs/domains/workflows.md, .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261213-01
+
+- processed: 20261213-01-qtm-step-runs
+- created: .okfs/domains/control-plane.md
+- updated: .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261212-04
+
+- processed: 20261212-04-charter-shape
+- created: none
+- updated: .okfs/domains/workflows.md, .okfs/concepts/control-grammar.md, .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261212-03
+
+- processed: 20261212-03-bugfix-workflow
+- created: none
+- updated: .okfs/domains/workflows.md, .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261212-02
+
+- processed: 20261212-02-template-entries
+- created: none
+- updated: .okfs/domains/workflows.md, .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261212-01
+
+- processed: 20261212-01-opencode-sync
+- created: none
+- updated: .okfs/domains/install-experience.md, .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261211-03
+
+- processed: 20261211-03-loop-writer
+- created: none
+- updated: .okfs/domains/workflows.md, .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261211-02
+
+- processed: 20261211-02-template-formats
+- created: none
+- updated: .okfs/domains/workflows.md, .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261211-01
+
+- processed: 20261211-01-install-experience
+- created: .okfs/domains/install-experience.md
+- updated: .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261210-03
+
+- processed: 20261210-03-docs-tool
+- created: .okfs/domains/knowledge-graphs/index.md, .okfs/domains/knowledge-graphs/sources/index.md, .okfs/domains/knowledge-graphs/sources/filesystem.md
+- updated: .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261210-02
+
+- processed: 20261210-02-custom-config
+- created: .okfs/domains/workflows.md
+- updated: .okfs/index.md
+- contradictions: 0
+
+## 2026-12-15 compile | ADR-20261210-01
+
+- processed: 20261210-01-control-grammer
+- created: .okfs/concepts/control-grammar.md, .okfs/index.md
+- updated: none
+- contradictions: 0

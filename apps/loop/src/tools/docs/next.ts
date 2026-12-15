@@ -1,4 +1,4 @@
-import { readdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { ToolCallback } from '@modelcontextprotocol/server';
@@ -121,6 +121,9 @@ export const allocate = async (input: z.infer<typeof NEXT_SCHEMA>, config: Confi
     const date = day();
     const key = (n: number): string => (strategy === 'calendar' ? `${date}-${pad(n, record)}` : pad(n, record));
     const name = await take(dir, recordMax(files, strategy, date) + 1, key, n => `${key(n)}-${input.name}`);
+
+    // The returned name is the record folder: it must exist for the documented follow-up call to resolve.
+    await mkdir(join(dir, name), { recursive: true });
 
     return success(name);
   }

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -82,6 +82,20 @@ describe('next', () => {
     expect(result.isError).toBe(true);
     expect(result.content[0]?.text).toContain('not_found');
     expect(result.content[0]?.text).toContain('00009-nope');
+  });
+
+  it('creates the record home it returns', async () => {
+    const root = fresh('materialize');
+    const allocated = name(await allocate({ name: 'demo' }, config(root)));
+
+    expect(existsSync(join(root, allocated))).toBe(true);
+  });
+
+  it('takes a document right after allocating the record', async () => {
+    const root = fresh('follow-up');
+    const record = name(await allocate({ name: 'demo' }, config(root)));
+
+    expect(name(await allocate({ record, name: 'notes' }, config(root)))).toBe('01-notes');
   });
 
   it('never truncates a sequence wider than the width', async () => {
