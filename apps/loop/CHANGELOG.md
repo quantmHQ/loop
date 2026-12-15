@@ -1,3 +1,14 @@
+## 0.0.16 (2026-12-15)
+
+### 🚀 Features
+
+- **loop:** eval evaluates by checklist; lean/code exits on grounded claims ([8ac7b73](https://github.com/quantmHQ/loop/commit/8ac7b73))
+- **loop:** eval workflow reads a flight's cost ([7a373bc](https://github.com/quantmHQ/loop/commit/7a373bc))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.15 (2026-12-14)
 
 ### 🚀 Features
