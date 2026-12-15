@@ -88,6 +88,14 @@ describe('docs show', () => {
     expect(found.content[0]?.text).toBe('not_found: 20261210-09-nope');
   });
 
+  it('hints the valid sections on a section miss', () => {
+    const found = run({ page: '20261210-01-alpha/01-brief', section: 'Nope' });
+
+    expect(found.isError).toBe(true);
+    expect(found.content[0]?.text).toContain('not_found: 20261210-01-alpha/01-brief#Nope — sections:');
+    expect(found.content[0]?.text).toContain('Solution');
+  });
+
   it('rejects section and full together', () => {
     expect(() => SHOW_SCHEMA.parse({ page: '20261210-01-alpha', section: 'Problem', full: true })).toThrow();
   });

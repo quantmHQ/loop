@@ -4,21 +4,21 @@ import { z } from 'zod';
 import type { Document, Index, Record } from './idx.js';
 import { idx } from './idx.js';
 
-const isRecord = (entry: Record | Document): entry is Record => (entry as Record).documents !== undefined;
+const record = (entry: Record | Document): entry is Record => (entry as Record).documents !== undefined;
 
 const sections = (entry: Document | Record): string => {
-  const list = isRecord(entry) ? entry.documents.flatMap(d => d.sections) : entry.sections;
+  const list = record(entry) ? entry.documents.flatMap(d => d.sections) : entry.sections;
   const lines = list.map(s => `  ${s.name} (${s.text.split(/\r?\n/).length} lines)`);
 
   return ['Sections', ...(lines.length === 0 ? ['  (none)'] : lines)].join('\n');
 };
 
 const head = (entry: Record | Document): string =>
-  [`${entry.id}  [${isRecord(entry) ? 'Record' : 'Document'}]`, `${entry.title} — ${entry.desc}`].join('\n');
+  [`${entry.id}  [${record(entry) ? 'Record' : 'Document'}]`, `${entry.title} — ${entry.desc}`].join('\n');
 
 /** A record lists its documents; a document lists its headings. */
 const outline = (entry: Record | Document): string =>
-  isRecord(entry)
+  record(entry)
     ? [
         head(entry),
         ['Documents', ...entry.documents.map(d => `  ${d.id}`)].join('\n'),
@@ -27,7 +27,7 @@ const outline = (entry: Record | Document): string =>
     : [head(entry), sections(entry)].join('\n\n');
 
 const whole = (w: Index, entry: Record | Document): string =>
-  isRecord(entry)
+  record(entry)
     ? [head(entry), ...entry.documents.map(d => `${d.id}\n${d.body.trim()}`)].join('\n\n')
     : [head(entry), entry.body.trim()].join('\n\n');
 
@@ -53,10 +53,21 @@ export const show: ToolCallback<typeof SHOW_SCHEMA> = ({ page, section, full }) 
   if (found === undefined) return { content: [{ type: 'text', text: `not_found: ${page}` }], isError: true };
 
   if (section !== undefined) {
-    const list = isRecord(found) ? found.documents.flatMap(d => d.sections) : found.sections;
+    const list = record(found) ? found.documents.flatMap(d => d.sections) : found.sections;
     const hit = list.find(s => s.name.toLowerCase() === section.toLowerCase());
 
-    if (hit === undefined) return { content: [{ type: 'text', text: `not_found: ${page}#${section}` }], isError: true };
+    if (hit === undefined)
+      return {
+        content: [
+          {
+            type: 'text',
+            text: `not_found: ${page}#${section} — sections: ${
+              list.length === 0 ? '(none)' : list.map(s => s.name).join(', ')
+            }`,
+          },
+        ],
+        isError: true,
+      };
 
     return { content: [{ type: 'text', text: hit.text }] };
   }

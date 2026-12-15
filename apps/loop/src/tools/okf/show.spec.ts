@@ -47,6 +47,14 @@ describe('show', () => {
     expect(found.content[0]?.text).toBe('not_found: wiki/domains/nope');
   });
 
+  it('hints the valid sections on a section miss', () => {
+    const found = run({ page: 'wiki/domains/auth', section: 'Nope' });
+
+    expect(found.isError).toBe(true);
+    expect(found.content[0]?.text).toContain('not_found: wiki/domains/auth#Nope — sections:');
+    expect(found.content[0]?.text).toContain('Subsystems');
+  });
+
   it('rejects section and full together', () => {
     expect(() => SHOW_SCHEMA.parse({ page: 'wiki/domains/auth', section: 'Problem', full: true })).toThrow();
   });

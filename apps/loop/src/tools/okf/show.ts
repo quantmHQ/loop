@@ -64,7 +64,18 @@ export const show: ToolCallback<typeof SHOW_SCHEMA> = ({ page, section, full }) 
   if (section !== undefined) {
     const hit = found.sections.find(s => s.name.toLowerCase() === section.toLowerCase());
 
-    if (hit === undefined) return { content: [{ type: 'text', text: `not_found: ${page}#${section}` }], isError: true };
+    if (hit === undefined)
+      return {
+        content: [
+          {
+            type: 'text',
+            text: `not_found: ${page}#${section} — sections: ${
+              found.sections.length === 0 ? '(none)' : found.sections.map(s => s.name).join(', ')
+            }`,
+          },
+        ],
+        isError: true,
+      };
 
     return { content: [{ type: 'text', text: hit.text }] };
   }
