@@ -7,17 +7,28 @@ import { BUNDLE } from './entries.js';
 import { leap } from './leap.js';
 import { LEAP_SCHEMA, type Leap } from './schemas.js';
 
-const njk = renderer(BUNDLE);
-const values = { adrs: 'adrs/src', okf: 'adrs' };
-const load = leap(njk, [BUNDLE], values);
-const ctx = {} as Parameters<typeof load>[1];
-
 interface Rendered {
   content: { text: string }[];
   isError?: boolean;
 }
 
 describe('leap', () => {
+  const base = mkdtempSync(join(tmpdir(), 'quantm-leap-installed-'));
+  const home = join(base, 'installed');
+  const load = leap(renderer(home), [home], { adrs: 'adrs/src', okf: 'adrs' });
+  const ctx = {} as Parameters<typeof load>[1];
+
+  beforeAll(() => {
+    mkdirSync(join(home, 'workflows', 'lab', 'steps'), { recursive: true });
+    mkdirSync(join(home, 'workflows', 'okf', 'classify', 'steps'), { recursive: true });
+    writeFileSync(join(home, 'workflows', 'lab', 'charter.md'), 'lab');
+    writeFileSync(join(home, 'workflows', 'lab', 'steps', 'observe.md'), 'observe');
+    writeFileSync(join(home, 'workflows', 'okf', 'classify', 'charter.md'), 'classify');
+    writeFileSync(join(home, 'workflows', 'okf', 'classify', 'steps', 'catalog.md'), 'catalog');
+  });
+
+  afterAll(() => rmSync(base, { recursive: true, force: true }));
+
   const text = async (input: Leap): Promise<string> =>
     ((await load(LEAP_SCHEMA.parse(input), ctx)) as unknown as Rendered).content[0]?.text ?? '';
 
@@ -91,6 +102,7 @@ describe('leap', () => {
 describe('leap formats', () => {
   const root = mkdtempSync(join(tmpdir(), 'quantm-leap-'));
   const tool = leap(renderer(root), [root]);
+  const ctx = {} as Parameters<typeof tool>[1];
   const read = async (input: Leap): Promise<string> =>
     ((await tool(LEAP_SCHEMA.parse(input), ctx)) as unknown as Rendered).content[0]?.text ?? '';
 
@@ -120,6 +132,7 @@ describe('leap cmds', () => {
   const project = join(base, 'project');
   const machine = join(base, 'machine');
   const tool = leap(renderer(BUNDLE), [project, machine, BUNDLE]);
+  const ctx = {} as Parameters<typeof tool>[1];
   const read = async (input: Leap): Promise<Rendered> =>
     (await tool(LEAP_SCHEMA.parse(input), ctx)) as unknown as Rendered;
 
@@ -231,6 +244,17 @@ describe('leap cmds', () => {
 
     expect(rendered.content[0]?.text).toBe('pass: from toml');
   });
+
+  it('serves no commands from the bundled seed', async () => {
+    const bundled = leap(renderer(BUNDLE), [BUNDLE]);
+    const rendered = (await bundled(
+      LEAP_SCHEMA.parse({ cmds: { name: 'lean', routine: 'code', step: 'one-test' } }),
+      ctx,
+    )) as unknown as Rendered;
+
+    expect(rendered.isError).toBeUndefined();
+    expect(rendered.content[0]?.text).toBe('no_commands');
+  });
 });
 
 describe('leap probes', () => {
@@ -238,6 +262,7 @@ describe('leap probes', () => {
   const project = join(base, 'project');
   const machine = join(base, 'machine');
   const tool = leap(renderer(BUNDLE), [project, machine, BUNDLE]);
+  const ctx = {} as Parameters<typeof tool>[1];
   const read = async (input: Leap): Promise<Rendered> =>
     (await tool(LEAP_SCHEMA.parse(input), ctx)) as unknown as Rendered;
 
@@ -322,7 +347,7 @@ describe('leap probes', () => {
     expect(rendered.content[0]?.text).toBe('only: machine');
   });
 
-  it('serves the bundled seed', async () => {
+  it('serves nothing from the bundled seed', async () => {
     const bundled = leap(renderer(BUNDLE), [BUNDLE]);
     const rendered = (await bundled(
       LEAP_SCHEMA.parse({ probes: { name: 'lean', routine: 'code' } }),
@@ -330,8 +355,7 @@ describe('leap probes', () => {
     )) as unknown as Rendered;
 
     expect(rendered.isError).toBeUndefined();
-    expect(rendered.content[0]?.text).toContain('hello-world: write a hello world program');
-    expect(rendered.content[0]?.text).toContain('typo-fix: fix the typo in the readme');
+    expect(rendered.content[0]?.text).toBe('no_probes');
   });
 
   it('serves probes.toml where no yaml exists', async () => {

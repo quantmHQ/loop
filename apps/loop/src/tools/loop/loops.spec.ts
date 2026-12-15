@@ -2,17 +2,34 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BUNDLE } from './entries.js';
 import { loops } from './loops.js';
 import type { Matches } from './schemas.js';
 
-const tool = loops([BUNDLE]);
-const ctx = {} as Parameters<typeof tool>[1];
-
-const run = (text: string): Matches =>
-  (tool({ query: text }, ctx) as unknown as { structuredContent: { matches: Matches } }).structuredContent.matches;
-
 describe('loops', () => {
+  const base = mkdtempSync(join(tmpdir(), 'quantm-loops-installed-'));
+  const home = join(base, 'installed');
+
+  beforeAll(() => {
+    mkdirSync(join(home, 'workflows', 'lab'), { recursive: true });
+    mkdirSync(join(home, 'workflows', 'okf', 'classify'), { recursive: true });
+    writeFileSync(
+      join(home, 'workflows', 'lab', 'charter.md'),
+      '---\ntitle: lab\ndescription: handed a document path or a discussion summary\nkind: agent\n---\nobserve the work item',
+    );
+    writeFileSync(
+      join(home, 'workflows', 'okf', 'classify', 'charter.md'),
+      '---\ntitle: classify\ndescription: classifies one adr folder\n---\nclassify',
+    );
+  });
+
+  afterAll(() => rmSync(base, { recursive: true, force: true }));
+
+  const tool = loops([home]);
+  const ctx = {} as Parameters<typeof tool>[1];
+
+  const run = (text: string): Matches =>
+    (tool({ query: text }, ctx) as unknown as { structuredContent: { matches: Matches } }).structuredContent.matches;
+
   it('returns only calls that resolve', () => {
     for (const { leap } of run('charter')) {
       if ('name' in leap) {
@@ -90,6 +107,7 @@ describe('loops', () => {
 
 describe('loops descriptions', () => {
   const root = mkdtempSync(join(tmpdir(), 'quantm-loops-'));
+  const ctx = {} as Parameters<ReturnType<typeof loops>>[1];
 
   beforeAll(() => {
     mkdirSync(join(root, 'references'), { recursive: true });

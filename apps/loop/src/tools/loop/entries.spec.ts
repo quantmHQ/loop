@@ -8,18 +8,35 @@ import { BUNDLE, name, roots, scan } from './entries.js';
 import { leap } from './leap.js';
 import { LEAP_SCHEMA } from './schemas.js';
 
-const njk = renderer(BUNDLE);
-const values = { adrs: 'adrs/src', okf: 'adrs' };
-const load = leap(njk, undefined, values);
-const ctx = {} as Parameters<typeof load>[1];
-
 interface Rendered {
   content: { text: string }[];
   isError?: boolean;
 }
 
 describe('entries', () => {
-  const all = scan([BUNDLE]);
+  const base = mkdtempSync(join(tmpdir(), 'quantm-entries-'));
+  const home = join(base, 'installed');
+  const njk = renderer(home);
+  const values = { adrs: 'adrs/src', okf: 'adrs' };
+  const load = leap(njk, [home], values);
+  const ctx = {} as Parameters<typeof load>[1];
+
+  mkdirSync(join(home, 'workflows', 'lab', 'steps'), { recursive: true });
+  mkdirSync(join(home, 'workflows', 'okf', 'classify', 'steps'), { recursive: true });
+  mkdirSync(join(home, '_partials'), { recursive: true });
+  writeFileSync(join(home, 'workflows', 'lab', 'charter.md'), '---\ntitle: lab\n---\nlab');
+  writeFileSync(join(home, 'workflows', 'lab', 'steps', 'observe.md'), 'observe');
+  writeFileSync(join(home, 'workflows', 'okf', 'classify', 'charter.md'), 'classify');
+  writeFileSync(join(home, 'workflows', 'okf', 'classify', 'steps', 'catalog.md'), 'catalog');
+  writeFileSync(join(home, '_partials', 'hidden.md'), 'hidden');
+
+  afterAll(() => rmSync(base, { recursive: true, force: true }));
+
+  const all = scan([home]);
+
+  it('serves no workflow from the bundled seed', () => {
+    expect(scan([BUNDLE]).filter(({ at }) => at[0] === 'workflows')).toEqual([]);
+  });
 
   it('finds the authored charters', () => {
     const charters = all.filter(({ at }) => at[at.length - 1] === 'charter');
@@ -58,8 +75,8 @@ describe('entries', () => {
     expect(lab).toEqual({
       at: ['workflows', 'lab', 'charter'],
       leap: { name: 'lab' },
-      root: BUNDLE,
-      file: 'workflows/lab/charter.njk',
+      root: home,
+      file: 'workflows/lab/charter.md',
     });
   });
 
@@ -71,8 +88,8 @@ describe('entries', () => {
     expect(classify).toEqual({
       at: ['workflows', 'okf', 'classify', 'charter'],
       leap: { name: 'okf', routine: 'classify' },
-      root: BUNDLE,
-      file: 'workflows/okf/classify/charter.njk',
+      root: home,
+      file: 'workflows/okf/classify/charter.md',
     });
   });
 
@@ -82,8 +99,8 @@ describe('entries', () => {
     expect(observe).toEqual({
       at: ['workflows', 'lab', 'steps', 'observe'],
       leap: { name: 'lab', step: 'observe' },
-      root: BUNDLE,
-      file: 'workflows/lab/steps/observe.njk',
+      root: home,
+      file: 'workflows/lab/steps/observe.md',
     });
   });
 
@@ -93,17 +110,14 @@ describe('entries', () => {
     expect(catalog).toEqual({
       at: ['workflows', 'okf', 'classify', 'steps', 'catalog'],
       leap: { name: 'okf', routine: 'classify', step: 'catalog' },
-      root: BUNDLE,
-      file: 'workflows/okf/classify/steps/catalog.njk',
+      root: home,
+      file: 'workflows/okf/classify/steps/catalog.md',
     });
   });
 
   it('round-trips every entry: its params render exactly its own template', async () => {
     for (const { leap, file } of all) {
-      const expected =
-        file === 'workflows/lean/bugfix/format.njk'
-          ? meta(njk.render('workflows/lean/bugfix/charter.njk', values)).body
-          : meta(njk.render(file, values)).body;
+      const expected = meta(njk.render(file, values)).body;
       const rendered = (await load(LEAP_SCHEMA.parse(leap), ctx)) as unknown as Rendered;
 
       expect(rendered.isError).toBeUndefined();
@@ -119,6 +133,7 @@ describe('roots', () => {
   const cwd = join(project, 'nested');
   const local = join(project, '.agents', 'quantm');
   const global = join(home, '.agents', 'quantm');
+  const ctx = {} as Parameters<ReturnType<typeof leap>>[1];
 
   beforeAll(() => {
     mkdirSync(join(local, 'workflows', 'demo'), { recursive: true });

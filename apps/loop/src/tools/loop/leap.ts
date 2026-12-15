@@ -5,7 +5,7 @@ import type { Environment } from 'nunjucks';
 
 import { read } from '../../core/datafile.js';
 import { meta } from '../../core/markdown.js';
-import { type Entry, name, roots, scan } from './entries.js';
+import { type Entry, installed, name, roots, scan } from './entries.js';
 import { AT_SCHEMA, CMDS_SCHEMA, LEAP_SCHEMA, PROBES_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
 
 interface Cmds {
@@ -170,11 +170,11 @@ export const leap =
     const data = parsed.data;
 
     if ('cmds' in data) {
-      return { content: [{ type: 'text', text: cmds(data.cmds, dirs ?? roots()) }] };
+      return { content: [{ type: 'text', text: cmds(data.cmds, installed(dirs ?? roots())) }] };
     }
 
     if ('probes' in data) {
-      return { content: [{ type: 'text', text: probes(data.probes, dirs ?? roots()) }] };
+      return { content: [{ type: 'text', text: probes(data.probes, installed(dirs ?? roots())) }] };
     }
 
     const candidates = 'at' in data ? [data.at] : seek(data);

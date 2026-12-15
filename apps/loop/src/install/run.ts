@@ -99,7 +99,8 @@ const preview = (list: Action[], scope: Scope): string => {
   let name = '';
 
   for (const action of list) {
-    const next = action.harness === undefined ? 'Config' : `${TITLE[action.harness]} (${scope})`;
+    const next =
+      action.harness === undefined ? (action.kind === 'workflows' ? `Workflows (${scope})` : 'Config') : `${TITLE[action.harness]} (${scope})`;
 
     if (next !== name) {
       name = next;
@@ -116,6 +117,7 @@ const label = (kind: Action['kind']): string => {
   if (kind === 'server') return 'server added';
   if (kind === 'skill') return 'skill installed';
   if (kind === 'agent') return 'agent installed';
+  if (kind === 'workflows') return 'workflows installed';
 
   return 'config updated';
 };
@@ -131,6 +133,8 @@ const apply = (action: Action, ctx: Context): Mark => {
     for (const [name, text] of Object.entries(ctx.skill)) put(join(action.path, name), text);
   else if (action.kind === 'agent' && action.text !== undefined) put(action.path, action.text);
   else if (action.kind === 'config' && ctx.sources !== undefined) write(action.path, ctx.sources);
+  else if (action.kind === 'workflows' && action.files !== undefined)
+    for (const [name, text] of Object.entries(action.files)) put(join(action.path, name), text);
 
   return '✓';
 };

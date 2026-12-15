@@ -1,12 +1,14 @@
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 
 import { parse } from 'jsonc-parser';
 
 import type { Harness, Scope } from './args.js';
 import { type State, entry, read, same, state as check } from './edit.js';
 import { type Sources, diff } from './sources.js';
+import { BUNDLE } from '../tools/loop/entries.js';
 
-export type Kind = 'server' | 'skill' | 'agent' | 'config';
+export type Kind = 'server' | 'skill' | 'agent' | 'config' | 'workflows';
 
 export interface Action {
   harness?: Harness;
@@ -15,6 +17,7 @@ export interface Action {
   state: State;
   detail: string;
   text?: string;
+  files?: Record<string, string>;
 }
 
 export interface Spot {
@@ -138,6 +141,24 @@ const add = (list: Action[], action: Action): void => {
   if (hit.state === 'new') hit.state = 'shared';
 };
 
+/** The bundled workflow tree, as-is — the install source, never rendered. */
+export const workflows = (): Record<string, string> => {
+  const root = join(BUNDLE, 'workflows');
+  const files: Record<string, string> = {};
+
+  if (!existsSync(root)) return files;
+
+  for (const e of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (!e.isFile()) continue;
+
+    const path = join(e.parentPath, e.name);
+
+    files[relative(root, path).split(sep).join('/')] = readFileSync(path, 'utf8');
+  }
+
+  return files;
+};
+
 const configure = (intent: Intent, spot: Spot): Action | undefined => {
   if (intent.sources === undefined) return undefined;
 
@@ -151,6 +172,23 @@ const configure = (intent: Intent, spot: Spot): Action | undefined => {
     state: keys.length === 0 ? 'same' : 'new',
     detail: keys.length === 0 ? 'defaults, no file written' : keys.map(key => `${key} ${change[key]}`).join(' · '),
   };
+};
+
+/** The workflows copy — one action at the installed root; same only when every file matches, any difference is a conflict. */
+const workflowsCopy = (intent: Intent, spot: Spot): Action | undefined => {
+  const files = workflows();
+
+  if (Object.keys(files).length === 0) return undefined;
+
+  const path = join(base(intent, spot), '.agents', 'quantm', 'workflows');
+  const states = Object.entries(files).map(([name, text]) => check(join(path, name), text));
+  const state: State = states.every(s => s === 'same')
+    ? 'same'
+    : states.some(s => s === 'conflict')
+      ? 'conflict'
+      : 'new';
+
+  return { kind: 'workflows', path, state, detail: detail(state), files };
 };
 
 export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>): Action[] => {
@@ -168,6 +206,10 @@ export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>):
   const config = configure(intent, spot);
 
   if (config !== undefined) list.push(config);
+
+  const copy = workflowsCopy(intent, spot);
+
+  if (copy !== undefined) list.push(copy);
 
   return list;
 };

@@ -33,6 +33,11 @@ const run = (): void => {
       }
     } else if (action.kind === 'agent' && action.text !== undefined) {
       write(action.path, action.text);
+    } else if (action.kind === 'workflows' && action.files !== undefined) {
+      for (const [name, text] of Object.entries(action.files)) {
+        free(join(action.path, name));
+        write(join(action.path, name), text);
+      }
     }
   }
 };

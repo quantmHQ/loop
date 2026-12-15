@@ -46,6 +46,9 @@ export const roots = ({ cwd = process.cwd(), home = homedir() }: RootOptions = {
     (root): root is string => root !== undefined && stat(root)?.isDirectory() === true,
   );
 
+/** The bundled root is the install source, never a runtime root — workflows resolve from installed homes only. */
+export const installed = (dirs: string[]): string[] => dirs.filter(dir => dir !== BUNDLE);
+
 /** Inverts resolution — files under `workflows/` become workflow calls (routine files included), the rest is `{at}` content. */
 export const name = (at: string[]): Leap => {
   const [root, workflow, second, third, fourth] = at;
@@ -118,7 +121,7 @@ export const scan = (dirs: string[] = roots()): Entry[] => {
   const seen = new Set<string>();
   const entries: Entry[] = [];
 
-  for (const root of dirs) {
+  for (const root of installed(dirs)) {
     for (const entry of walk(root, root, [])) {
       const key = entry.at.join('/');
 

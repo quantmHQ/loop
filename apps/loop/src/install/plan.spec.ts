@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import type { Harness } from './args.js';
 import { type Spot, plan } from './plan.js';
@@ -33,7 +33,15 @@ describe('plan', () => {
       'qtm/SKILL.md': 'skill',
     });
 
-    expect(list.map(action => action.kind)).toEqual(['server', 'skill', 'agent', 'server', 'skill', 'agent']);
+    expect(list.map(action => action.kind)).toEqual([
+      'server',
+      'skill',
+      'agent',
+      'server',
+      'skill',
+      'agent',
+      'workflows',
+    ]);
     expect(list[0]?.path).toBe(join(spot.home, '.config', 'opencode', 'opencode.json'));
     expect(list[2]?.path).toBe(join(spot.home, '.config', 'opencode', 'agents', 'flywheel.md'));
   });
@@ -134,7 +142,7 @@ describe('plan', () => {
       'qtm/SKILL.md': 'skill',
     });
 
-    expect(list.map(action => action.kind)).toEqual(['config']);
+    expect(list.map(action => action.kind)).toEqual(['config', 'workflows']);
     expect(list[0]?.detail).toContain('okf wiki');
 
     const same = plan({ harnesses: [], scope: 'global', sources: { okf: '.okfs', adrs: 'docs' }, agents }, fresh(), {
@@ -143,6 +151,53 @@ describe('plan', () => {
 
     expect(same[0]?.state).toBe('same');
     expect(same[0]?.detail).toBe('defaults, no file written');
+  });
+
+  it('plans one workflows action at the installed root', () => {
+    const spot = fresh();
+    const list = plan({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+    const action = list.find(item => item.kind === 'workflows');
+
+    expect(action?.path).toBe(join(spot.home, '.agents', 'quantm', 'workflows'));
+    expect(action?.state).toBe('new');
+    expect(Object.keys(action?.files ?? {}).length).toBeGreaterThan(0);
+  });
+
+  it('plans project workflows at the project root', () => {
+    const spot = fresh();
+    const list = plan({ harnesses: ['opencode'], scope: 'project', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+
+    expect(list.find(item => item.kind === 'workflows')?.path).toBe(join(spot.cwd, '.agents', 'quantm', 'workflows'));
+  });
+
+  it('marks installed workflows same only when every file matches', () => {
+    const spot = fresh();
+    const action = plan({ harnesses: ['opencode'], scope: 'global', agents }, spot, {
+      'qtm/SKILL.md': 'skill',
+    }).find(item => item.kind === 'workflows');
+
+    for (const [name, text] of Object.entries(action?.files ?? {})) {
+      const path = join(action?.path ?? '', name);
+
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, text);
+    }
+
+    expect(
+      plan({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' }).find(
+        item => item.kind === 'workflows',
+      )?.state,
+    ).toBe('same');
+
+    const first = Object.keys(action?.files ?? {})[0];
+
+    writeFileSync(join(action?.path ?? '', first ?? ''), 'edited');
+
+    expect(
+      plan({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' }).find(
+        item => item.kind === 'workflows',
+      )?.state,
+    ).toBe('conflict');
   });
 
   it('carries the supplied agent text without rendering', () => {
