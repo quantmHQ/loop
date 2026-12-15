@@ -46,9 +46,9 @@ const pad = (n: number, width: number): string => String(n).padStart(width, '0')
 /** Local date, not UTC. */
 const day = (d = new Date()): string => `${d.getFullYear()}${pad(d.getMonth() + 1, 2)}${pad(d.getDate(), 2)}`;
 
-const isDir = async (dir: string): Promise<boolean> => {
+const dir = async (path: string): Promise<boolean> => {
   try {
-    return (await stat(dir)).isDirectory();
+    return (await stat(path)).isDirectory();
   } catch {
     return false;
   }
@@ -65,29 +65,31 @@ const entries = async (dir: string): Promise<string[]> => {
 const CALENDAR = /^(\d{8})-(\d+)-/;
 const SERIAL = /^(\d+)(?:-|\.)/;
 
-/** Highest record sequence for the day. A calendar-shaped name never counts as serial. */
-const recordMax = (files: string[], strategy: 'serial' | 'calendar', date: string): number =>
-  files.reduce((max, file) => {
-    const calendar = CALENDAR.exec(file);
+const peak = {
+  /** Highest record sequence for the day. A calendar-shaped name never counts as serial. */
+  record: (files: string[], strategy: 'serial' | 'calendar', date: string): number =>
+    files.reduce((max, file) => {
+      const calendar = CALENDAR.exec(file);
 
-    if (strategy === 'calendar') {
-      return calendar?.[1] === date ? Math.max(max, Number(calendar[2])) : max;
-    }
+      if (strategy === 'calendar') {
+        return calendar?.[1] === date ? Math.max(max, Number(calendar[2])) : max;
+      }
 
-    if (calendar !== null) return max;
+      if (calendar !== null) return max;
 
-    const serial = SERIAL.exec(file);
+      const serial = SERIAL.exec(file);
 
-    return serial?.[1] === undefined ? max : Math.max(max, Number(serial[1]));
-  }, 0);
+      return serial?.[1] === undefined ? max : Math.max(max, Number(serial[1]));
+    }, 0),
 
-/** Highest document sequence. Legacy `3.claim` files count. */
-const docMax = (files: string[]): number =>
-  files.reduce((max, file) => {
-    const serial = SERIAL.exec(file);
+  /** Highest document sequence. Legacy `3.claim` files count. */
+  doc: (files: string[]): number =>
+    files.reduce((max, file) => {
+      const serial = SERIAL.exec(file);
 
-    return serial?.[1] === undefined ? max : Math.max(max, Number(serial[1]));
-  }, 0);
+      return serial?.[1] === undefined ? max : Math.max(max, Number(serial[1]));
+    }, 0),
+};
 
 /** The claim file is the lock: `wx` lets one process win a sequence. */
 const take = async (
@@ -110,27 +112,27 @@ const take = async (
 };
 
 export const allocate = async (input: z.infer<typeof NEXT_SCHEMA>, config: Config): Promise<Result> => {
-  const dir = input.record === undefined ? config.adrs.path : join(config.adrs.path, input.record);
+  const home = input.record === undefined ? config.adrs.path : join(config.adrs.path, input.record);
 
-  if (!(await isDir(dir))) return failure(`not_found: ${dir}`);
+  if (!(await dir(home))) return failure(`not_found: ${home}`);
 
-  const files = await entries(dir);
+  const files = await entries(home);
   const { strategy, record, doc } = config.claim.padding;
 
   if (input.record === undefined) {
     const date = day();
     const key = (n: number): string => (strategy === 'calendar' ? `${date}-${pad(n, record)}` : pad(n, record));
-    const name = await take(dir, recordMax(files, strategy, date) + 1, key, n => `${key(n)}-${input.name}`);
+    const name = await take(home, peak.record(files, strategy, date) + 1, key, n => `${key(n)}-${input.name}`);
 
     // The returned name is the record folder: it must exist for the documented follow-up call to resolve.
-    await mkdir(join(dir, name), { recursive: true });
+    await mkdir(join(home, name), { recursive: true });
 
     return success(name);
   }
 
   const name = await take(
-    dir,
-    docMax(files) + 1,
+    home,
+    peak.doc(files) + 1,
     n => pad(n, doc),
     n => `${pad(n, doc)}-${input.name}`,
   );

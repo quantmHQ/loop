@@ -118,13 +118,13 @@ const find = (): string => loadConfig().adrs.path;
 
 let cache: { stamp: string; idx: Index } | undefined;
 
-const walkFiles = (dir: string): string[] =>
+const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap(e =>
-    e.isDirectory() ? walkFiles(join(dir, e.name)) : e.name.endsWith('.md') ? [join(dir, e.name)] : [],
+    e.isDirectory() ? files(join(dir, e.name)) : e.name.endsWith('.md') ? [join(dir, e.name)] : [],
   );
 
 const stamp = (root: string): string =>
-  walkFiles(root)
+  files(root)
     .map(f => `${f}:${statSync(f).mtimeMs}`)
     .join('|');
 
