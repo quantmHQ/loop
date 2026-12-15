@@ -148,6 +148,11 @@ describe('leap cmds', () => {
     writeFileSync(join(machine, 'workflows', 'broken', 'code', 'cmds.toml'), '[one-test]\nrescued = "yes"');
     writeFileSync(join(project, 'workflows', 'strict', 'cmds.toml'), '[one-test]\nworkflow = "yes"');
     writeFileSync(join(project, 'workflows', 'mixed', 'code', 'cmds.toml'), '[one-test]\ngood = "yes"\ncount = 3');
+    mkdirSync(join(project, 'workflows', 'yamlized', 'code'), { recursive: true });
+    writeFileSync(join(project, 'workflows', 'yamlized', 'code', 'cmds.yaml'), 'one-test:\n  pass: from yaml\n');
+    mkdirSync(join(project, 'workflows', 'dual', 'code'), { recursive: true });
+    writeFileSync(join(project, 'workflows', 'dual', 'code', 'cmds.toml'), '[one-test]\npass = "from toml"');
+    writeFileSync(join(project, 'workflows', 'dual', 'code', 'cmds.yaml'), 'one-test:\n  pass: from yaml\n');
   });
 
   afterAll(() => rmSync(base, { recursive: true, force: true }));
@@ -212,5 +217,133 @@ describe('leap cmds', () => {
 
     expect(error).toHaveBeenCalledWith(expect.stringContaining('count must be a string'));
     expect(rendered.content[0]?.text).toBe('good: yes');
+  });
+
+  it('serves cmds.yaml where no toml exists', async () => {
+    const rendered = await read({ cmds: { name: 'yamlized', routine: 'code', step: 'one-test' } });
+
+    expect(rendered.isError).toBeUndefined();
+    expect(rendered.content[0]?.text).toBe('pass: from yaml');
+  });
+
+  it('toml outranks yaml in the same root', async () => {
+    const rendered = await read({ cmds: { name: 'dual', routine: 'code', step: 'one-test' } });
+
+    expect(rendered.content[0]?.text).toBe('pass: from toml');
+  });
+});
+
+describe('leap probes', () => {
+  const base = mkdtempSync(join(tmpdir(), 'quantm-probes-'));
+  const project = join(base, 'project');
+  const machine = join(base, 'machine');
+  const tool = leap(renderer(BUNDLE), [project, machine, BUNDLE]);
+  const read = async (input: Leap): Promise<Rendered> =>
+    (await tool(LEAP_SCHEMA.parse(input), ctx)) as unknown as Rendered;
+
+  beforeAll(() => {
+    mkdirSync(join(project, 'workflows', 'lean', 'code'), { recursive: true });
+    mkdirSync(join(machine, 'workflows', 'lean', 'code'), { recursive: true });
+    mkdirSync(join(machine, 'workflows', 'lean'), { recursive: true });
+    mkdirSync(join(project, 'workflows', 'broken', 'code'), { recursive: true });
+    mkdirSync(join(machine, 'workflows', 'broken', 'code'), { recursive: true });
+    mkdirSync(join(project, 'workflows', 'strict'), { recursive: true });
+    mkdirSync(join(project, 'workflows', 'mixed', 'code'), { recursive: true });
+    mkdirSync(join(project, 'workflows', 'empty', 'code'), { recursive: true });
+    mkdirSync(join(machine, 'workflows', 'empty', 'code'), { recursive: true });
+    writeFileSync(
+      join(project, 'workflows', 'lean', 'code', 'probes.yaml'),
+      ['hello-world: write a hello world program', 'rate-limiter: build me a rate limiter', ''].join('\n'),
+    );
+    writeFileSync(join(machine, 'workflows', 'lean', 'code', 'probes.yaml'), 'hello-world: machine only\n');
+    writeFileSync(join(machine, 'workflows', 'lean', 'probes.yaml'), 'workflow-level: no\n');
+    writeFileSync(join(project, 'workflows', 'broken', 'code', 'probes.yaml'), 'broken: [');
+    writeFileSync(join(machine, 'workflows', 'broken', 'code', 'probes.yaml'), 'rescued: yes\n');
+    writeFileSync(join(project, 'workflows', 'strict', 'probes.yaml'), 'workflow: yes\n');
+    writeFileSync(join(project, 'workflows', 'mixed', 'code', 'probes.yaml'), 'good: yes\ncount: 3\n');
+    writeFileSync(join(project, 'workflows', 'empty', 'code', 'probes.yaml'), '');
+    writeFileSync(join(machine, 'workflows', 'empty', 'code', 'probes.yaml'), 'only: machine\n');
+    mkdirSync(join(project, 'workflows', 'tomlized', 'code'), { recursive: true });
+    writeFileSync(join(project, 'workflows', 'tomlized', 'code', 'probes.toml'), 'hello-world = "from toml"\n');
+    mkdirSync(join(project, 'workflows', 'pair', 'code'), { recursive: true });
+    writeFileSync(join(project, 'workflows', 'pair', 'code', 'probes.toml'), 'hello-world = "from toml"\n');
+    writeFileSync(join(project, 'workflows', 'pair', 'code', 'probes.yaml'), 'hello-world: from yaml\n');
+  });
+
+  afterAll(() => rmSync(base, { recursive: true, force: true }));
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('stops at the nearer root and never merges', async () => {
+    const rendered = await read({ probes: { name: 'lean', routine: 'code' } });
+
+    expect(rendered.isError).toBeUndefined();
+    expect(rendered.content[0]?.text).toBe(
+      'hello-world: write a hello world program\nrate-limiter: build me a rate limiter',
+    );
+  });
+
+  it('answers no_probes on a missing file', async () => {
+    const rendered = await read({ probes: { name: 'ghost', routine: 'code' } });
+
+    expect(rendered.isError).toBeUndefined();
+    expect(rendered.content[0]?.text).toBe('no_probes');
+  });
+
+  it('warns, skips a malformed root, and continues the chain', async () => {
+    const error = jest.spyOn(console, 'error').mockReturnValue(undefined);
+    const rendered = await read({ probes: { name: 'broken', routine: 'code' } });
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining(join('workflows', 'broken', 'code', 'probes.yaml')));
+    expect(rendered.content[0]?.text).toBe('rescued: yes');
+  });
+
+  it('seeks routine-strict with no workflow-level fallback', async () => {
+    const rendered = await read({ probes: { name: 'strict', routine: 'code' } });
+
+    expect(rendered.content[0]?.text).toBe('no_probes');
+
+    const workflow = await read({ probes: { name: 'strict' } });
+
+    expect(workflow.content[0]?.text).toBe('workflow: yes');
+  });
+
+  it('skips non-string probes with a warning', async () => {
+    const error = jest.spyOn(console, 'error').mockReturnValue(undefined);
+    const rendered = await read({ probes: { name: 'mixed', routine: 'code' } });
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('count must be a string'));
+    expect(rendered.content[0]?.text).toBe('good: yes');
+  });
+
+  it('an empty file defers to a deeper root', async () => {
+    const rendered = await read({ probes: { name: 'empty', routine: 'code' } });
+
+    expect(rendered.content[0]?.text).toBe('only: machine');
+  });
+
+  it('serves the bundled seed', async () => {
+    const bundled = leap(renderer(BUNDLE), [BUNDLE]);
+    const rendered = (await bundled(
+      LEAP_SCHEMA.parse({ probes: { name: 'lean', routine: 'code' } }),
+      ctx,
+    )) as unknown as Rendered;
+
+    expect(rendered.isError).toBeUndefined();
+    expect(rendered.content[0]?.text).toContain('hello-world: write a hello world program');
+    expect(rendered.content[0]?.text).toContain('typo-fix: fix the typo in the readme');
+  });
+
+  it('serves probes.toml where no yaml exists', async () => {
+    const rendered = await read({ probes: { name: 'tomlized', routine: 'code' } });
+
+    expect(rendered.isError).toBeUndefined();
+    expect(rendered.content[0]?.text).toBe('hello-world: from toml');
+  });
+
+  it('toml outranks yaml in the same root', async () => {
+    const rendered = await read({ probes: { name: 'pair', routine: 'code' } });
+
+    expect(rendered.content[0]?.text).toBe('hello-world: from toml');
   });
 });

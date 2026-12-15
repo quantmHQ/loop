@@ -1,8 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
-import { parse } from 'smol-toml';
+import { read } from './core/datafile.js';
 
 export interface Padding {
   strategy: 'serial' | 'calendar';
@@ -59,18 +59,6 @@ const locate = (cwd: string): string => {
   }
 };
 
-const read = (file: string, warn: Warn): Raw => {
-  if (!existsSync(file)) return {};
-
-  try {
-    return table(parse(readFileSync(file, 'utf8')));
-  } catch (err) {
-    warn(`${file}: ${(err as Error).message}`);
-
-    return {};
-  }
-};
-
 const resolvePath = (value: string, base: string, home: string): string => {
   const expanded = value === '~' ? home : value.startsWith('~/') ? join(home, value.slice(2)) : value;
 
@@ -87,16 +75,17 @@ const width = (value: unknown, key: string, file: string, warn: Warn): number | 
   return undefined;
 };
 
-const collect = (raw: Raw, file: string, base: string, home: string, warn: Warn): Part => {
+const collect = (raw: unknown, file: string, base: string, home: string, warn: Warn): Part => {
   const part: Part = {};
-  const okf = table(raw.okf).path;
+  const raw0 = table(raw);
+  const okf = table(raw0.okf).path;
 
   if (okf !== undefined) {
     if (typeof okf === 'string' && okf.trim() !== '') part.okf = resolvePath(okf.trim(), base, home);
     else warn(`${file}: okf.path must be a non-empty string`);
   }
 
-  const adrs = table(raw.adrs);
+  const adrs = table(raw0.adrs);
   const path = adrs.path;
 
   if (path !== undefined) {
@@ -135,11 +124,14 @@ export const resolveConfig = (options: Options = {}): Config => {
   const warn = options.warn ?? ((message: string) => console.error(`[config] ${message}`));
   const root = locate(cwd);
 
-  const userFile = join(home, AGENT, 'config.toml');
-  const projectFile = join(root, AGENT, 'config.toml');
-  const user = collect(read(userFile, warn), userFile, home, home, warn);
-  const project = collect(read(projectFile, warn), projectFile, root, home, warn);
-  const merged = { ...user, ...project };
+  const userDir = join(home, AGENT);
+  const projectDir = join(root, AGENT);
+  const user = read(userDir, 'config', warn);
+  const project = read(projectDir, 'config', warn);
+  const merged = {
+    ...(user === undefined ? {} : collect(user.data, user.file, home, home, warn)),
+    ...(project === undefined ? {} : collect(project.data, project.file, root, home, warn)),
+  };
 
   return {
     root,

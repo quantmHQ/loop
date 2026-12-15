@@ -9,29 +9,34 @@ import { roots, scan } from './entries.js';
 import { kind } from './kind.js';
 import { LOOPS_SCHEMA, type LoopsOutput } from './schemas.js';
 
-/** Frontmatter is the searchable surface: title and description weigh more, the rest still matches. */
-const source = (id: string, keys: Record<string, string>): Source => ({
+/** The searchable surface is the loop's full text: title and description weigh more, the body and the rest still match. */
+const source = (id: string, keys: Record<string, string>, body: string): Source => ({
   id,
   title: keys.title ?? '',
   desc: keys.description ?? '',
-  body: Object.entries(keys)
-    .filter(([key]) => key !== 'title' && key !== 'description')
-    .map(([, value]) => value)
-    .join(' '),
+  body: [
+    ...Object.entries(keys)
+      .filter(([key]) => key !== 'title' && key !== 'description')
+      .map(([, value]) => value),
+    body,
+  ].join(' '),
 });
 
-/** Finds loops by ranking their frontmatter with BM25; each match carries its description. */
+/** Finds loops by ranking their full text with BM25; each match carries its description. */
 export const loops =
   (dirs?: string[]): ToolCallback<typeof LOOPS_SCHEMA> =>
   ({ query }) => {
     const all = scan(dirs ?? roots());
-    const pages = all.map(entry => {
+    const pages = all.flatMap(entry => {
       const id = entry.at.join('/');
-      const { keys } = meta(readFileSync(join(entry.root, entry.file), 'utf8'));
+      const { keys, body } = meta(readFileSync(join(entry.root, entry.file), 'utf8'));
 
-      return { entry, id, keys };
+      // Frontmatter marks loop material — bare files (steps, notes) are never indexed.
+      if (Object.keys(keys).length === 0) return [];
+
+      return [{ entry, id, keys, body }];
     });
-    const docs = ranker.build(pages.map(({ id, keys }) => source(id, keys)));
+    const docs = ranker.build(pages.map(({ id, keys, body }) => source(id, keys, body)));
     const index = new Map(pages.map(({ entry }) => [entry.at.join('/'), entry]));
     const about = new Map(pages.map(({ id, keys }) => [id, keys.description ?? '']));
     const kinds = new Map(pages.map(({ id, keys }) => [id, kind(keys)]));

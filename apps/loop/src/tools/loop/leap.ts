@@ -1,18 +1,22 @@
-import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import type { Environment } from 'nunjucks';
-import { parse } from 'smol-toml';
 
+import { read } from '../../core/datafile.js';
 import { meta } from '../../core/markdown.js';
 import { type Entry, name, roots, scan } from './entries.js';
-import { AT_SCHEMA, CMDS_SCHEMA, LEAP_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
+import { AT_SCHEMA, CMDS_SCHEMA, LEAP_SCHEMA, PROBES_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
 
 interface Cmds {
   name: string;
   routine?: string;
   step: string;
+}
+
+interface Probes {
+  name: string;
+  routine?: string;
 }
 
 /** Leap call → candidate at arrays under `workflows/` — folder precedent: the routine's charter outranks its sibling file. */
@@ -32,32 +36,25 @@ const seek = ({ name: workflow, routine, step }: { name: string; routine?: strin
 
 /** The cmds resolver — the first root whose `[step]` table wins; no merge, no cross-level fallback. */
 const cmds = ({ name: workflow, routine, step }: Cmds, dirs: string[]): string => {
+  const warn = (message: string): void => console.error(`[cmds] ${message}`);
+
   for (const root of dirs) {
-    const file = join(root, 'workflows', workflow, ...(routine ? [routine] : []), 'cmds.toml');
+    const hit = read(join(root, 'workflows', workflow, ...(routine ? [routine] : [])), 'cmds', warn);
 
-    if (!existsSync(file)) continue;
+    if (hit === undefined) continue;
 
-    let raw: unknown;
-
-    try {
-      raw = parse(readFileSync(file, 'utf8'));
-    } catch (err) {
-      console.error(`[cmds] ${file}: ${(err as Error).message}`);
-
-      continue;
-    }
-
-    const table =
-      typeof raw === 'object' && raw !== null && !Array.isArray(raw)
-        ? (raw as Record<string, unknown>)[step]
+    const map =
+      typeof hit.data === 'object' && hit.data !== null && !Array.isArray(hit.data)
+        ? (hit.data as Record<string, unknown>)
         : undefined;
+    const table = map?.[step];
 
     if (typeof table !== 'object' || table === null || Array.isArray(table)) continue;
 
     const lines = Object.entries(table).flatMap(([cmd, command]) => {
       if (typeof command === 'string') return [`${cmd}: ${command}`];
 
-      console.error(`[cmds] ${file}: ${cmd} must be a string`);
+      console.error(`[cmds] ${hit.file}: ${cmd} must be a string`);
 
       return [];
     });
@@ -66,6 +63,31 @@ const cmds = ({ name: workflow, routine, step }: Cmds, dirs: string[]): string =
   }
 
   return 'no_commands';
+};
+
+/** The probes resolver — the first root with a probes map wins; no merge, no cross-level fallback. */
+const probes = ({ name: workflow, routine }: Probes, dirs: string[]): string => {
+  const warn = (message: string): void => console.error(`[probes] ${message}`);
+
+  for (const root of dirs) {
+    const hit = read(join(root, 'workflows', workflow, ...(routine ? [routine] : [])), 'probes', warn);
+
+    if (hit === undefined) continue;
+
+    if (typeof hit.data !== 'object' || hit.data === null || Array.isArray(hit.data)) continue;
+
+    const lines = Object.entries(hit.data).flatMap(([probe, request]) => {
+      if (typeof request === 'string') return [`${probe}: ${request}`];
+
+      console.error(`[probes] ${hit.file}: ${probe} must be a string`);
+
+      return [];
+    });
+
+    return lines.join('\n') || 'no_probes';
+  }
+
+  return 'no_probes';
 };
 
 /** Levenshtein edit distance — one rolling row. */
@@ -125,11 +147,13 @@ export const leap =
   (njk: Environment, dirs?: string[], context: Record<string, unknown> = {}): ToolCallback<typeof LEAP_SCHEMA> =>
   input => {
     const parsed =
-      'cmds' in input
-        ? CMDS_SCHEMA.safeParse(input)
-        : 'at' in input
-          ? AT_SCHEMA.safeParse(input)
-          : WORKFLOW_SCHEMA.safeParse(input);
+      'probes' in input
+        ? PROBES_SCHEMA.safeParse(input)
+        : 'cmds' in input
+          ? CMDS_SCHEMA.safeParse(input)
+          : 'at' in input
+            ? AT_SCHEMA.safeParse(input)
+            : WORKFLOW_SCHEMA.safeParse(input);
 
     if (!parsed.success) {
       return {
@@ -147,6 +171,10 @@ export const leap =
 
     if ('cmds' in data) {
       return { content: [{ type: 'text', text: cmds(data.cmds, dirs ?? roots()) }] };
+    }
+
+    if ('probes' in data) {
+      return { content: [{ type: 'text', text: probes(data.probes, dirs ?? roots()) }] };
     }
 
     const candidates = 'at' in data ? [data.at] : seek(data);

@@ -1,4 +1,4 @@
-import { CMDS_SCHEMA, LEAP_SCHEMA } from './schemas.js';
+import { CMDS_SCHEMA, LEAP_SCHEMA, PROBES_SCHEMA } from './schemas.js';
 
 describe('LEAP_SCHEMA', () => {
   it('parses the workflow form', () => {
@@ -31,11 +31,20 @@ describe('LEAP_SCHEMA', () => {
     expect(() => LEAP_SCHEMA.parse({ name: 'lab', at: ['references'] })).toThrow();
     expect(() => LEAP_SCHEMA.parse({ name: 'lab', cmds: { name: 'lab', step: 'plan' } })).toThrow();
     expect(() => LEAP_SCHEMA.parse({ at: ['references'], cmds: { name: 'lab', step: 'plan' } })).toThrow();
+    expect(() => LEAP_SCHEMA.parse({ name: 'lab', probes: { name: 'lab' } })).toThrow();
+    expect(() => LEAP_SCHEMA.parse({ cmds: { name: 'lab', step: 'plan' }, probes: { name: 'lab' } })).toThrow();
     expect(() => LEAP_SCHEMA.parse({ name: 'Bad Slug' })).toThrow();
     expect(() => LEAP_SCHEMA.parse({})).toThrow();
     expect(() => LEAP_SCHEMA.parse({ at: [] })).toThrow();
     expect(() => LEAP_SCHEMA.parse({ at: ['a', 'b', 'c', 'd', 'e'] })).toThrow();
     expect(() => LEAP_SCHEMA.parse(['references', 'glossary'])).toThrow();
+  });
+
+  it('parses the probes form', () => {
+    expect(LEAP_SCHEMA.parse({ probes: { name: 'lean' } })).toEqual({ probes: { name: 'lean' } });
+    expect(LEAP_SCHEMA.parse({ probes: { name: 'lean', routine: 'code' } })).toEqual({
+      probes: { name: 'lean', routine: 'code' },
+    });
   });
 });
 
@@ -56,5 +65,22 @@ describe('CMDS_SCHEMA', () => {
     expect(() => CMDS_SCHEMA.parse({ cmds: { name: 'lean', routine: 'code' } })).toThrow();
     expect(() => CMDS_SCHEMA.parse({ cmds: {} })).toThrow();
     expect(() => CMDS_SCHEMA.parse({ name: 'lean', step: 'one-test' })).toThrow();
+  });
+});
+
+describe('PROBES_SCHEMA', () => {
+  it('parses the probes form with and without a routine', () => {
+    expect(PROBES_SCHEMA.parse({ probes: { name: 'lean' } })).toEqual({ probes: { name: 'lean' } });
+    expect(PROBES_SCHEMA.parse({ probes: { name: 'lean', routine: 'code' } })).toEqual({
+      probes: { name: 'lean', routine: 'code' },
+    });
+  });
+
+  it('rejects bad slugs, extra keys, and a missing name', () => {
+    expect(() => PROBES_SCHEMA.parse({ probes: { name: 'Bad Slug' } })).toThrow();
+    expect(() => PROBES_SCHEMA.parse({ probes: { name: 'lean', step: 'one-test' } })).toThrow();
+    expect(() => PROBES_SCHEMA.parse({ probes: { name: 'lean', extra: true } })).toThrow();
+    expect(() => PROBES_SCHEMA.parse({ probes: {} })).toThrow();
+    expect(() => PROBES_SCHEMA.parse({ name: 'lean' })).toThrow();
   });
 });

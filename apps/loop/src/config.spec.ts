@@ -20,6 +20,11 @@ const write = (root: string, toml: string): void => {
   writeFileSync(join(root, '.agents', 'quantm', 'config.toml'), toml);
 };
 
+const writeYaml = (root: string, yaml: string): void => {
+  mkdirSync(join(root, '.agents', 'quantm'), { recursive: true });
+  writeFileSync(join(root, '.agents', 'quantm', 'config.yaml'), yaml);
+};
+
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 
 describe('resolveConfig', () => {
@@ -142,5 +147,24 @@ describe('resolveConfig', () => {
     write(cwd, `not toml [[[`);
 
     expect(() => resolveConfig({ cwd, home, warn: () => {} })).not.toThrow();
+  });
+
+  it('reads config.yaml where no toml exists', () => {
+    const cwd = fresh('yaml-only');
+    const home = fresh('yaml-only-home');
+
+    writeYaml(cwd, `okf:\n  path: from-yaml\n`);
+
+    expect(resolveConfig({ cwd, home, warn: () => {} }).okf.path).toBe(join(cwd, 'from-yaml'));
+  });
+
+  it('config.toml outranks config.yaml when both exist', () => {
+    const cwd = fresh('both');
+    const home = fresh('both-home');
+
+    writeYaml(cwd, `adrs:\n  path: from-yaml\n`);
+    write(cwd, `[adrs]\npath = "from-toml"\n`);
+
+    expect(resolveConfig({ cwd, home, warn: () => {} }).adrs.path).toBe(join(cwd, 'from-toml'));
   });
 });

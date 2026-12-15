@@ -17,7 +17,7 @@ describe('loops', () => {
     for (const { leap } of run('charter')) {
       if ('name' in leap) {
         expect(leap.name).toBeTruthy();
-      } else {
+      } else if ('at' in leap) {
         expect(leap.at.length).toBeGreaterThan(0);
       }
     }
@@ -33,32 +33,42 @@ describe('loops', () => {
     expect(workflows).toContainEqual({ name: 'okf', routine: 'classify' });
   });
 
-  it('finds a workflow step by name', () => {
-    expect(run('observe')).toContainEqual({
-      leap: { name: 'lab', step: 'observe' },
+  it('finds a loop by its full text', () => {
+    expect(run('handed a document path or a discussion summary')).toContainEqual({
+      leap: { name: 'lab' },
       about: expect.any(String),
       kind: 'agent',
     });
   });
 
-  it('finds content outside workflows by name', () => {
+  it('sends no steps back — a step hit lists its loop', () => {
+    const matches = run('observe');
+
+    expect(matches).toContainEqual({ leap: { name: 'lab' }, about: expect.any(String), kind: 'agent' });
+    expect(matches.every(({ leap }) => !('step' in leap))).toBe(true);
+  });
+
+  it('finds described content outside workflows by name, and never lists bare pages', () => {
     const root = mkdtempSync(join(tmpdir(), 'flywheel-loops-'));
     mkdirSync(join(root, 'references'));
-    writeFileSync(join(root, 'references', 'glossary.njk'), 'glossary');
+    writeFileSync(join(root, 'references', 'glossary.njk'), '---\ndescription: domain terms\n---\nglossary');
+    writeFileSync(join(root, 'references', 'bare.njk'), 'bare');
 
     try {
       const fixture = loops([root]);
-      const matches = (
-        fixture({ query: 'glossary' }, ctx) as unknown as {
-          structuredContent: { matches: Matches };
-        }
-      ).structuredContent.matches;
+      const matches = (fixture({ query: 'glossary' }, ctx) as unknown as { structuredContent: { matches: Matches } })
+        .structuredContent.matches;
 
       expect(matches).toContainEqual({
         leap: { at: ['references', 'glossary'] },
-        about: '',
+        about: 'domain terms',
         kind: 'agent',
       });
+      expect(matches.every(({ about }) => about !== '')).toBe(true);
+      expect(
+        (fixture({ query: 'bare' }, ctx) as unknown as { structuredContent: { matches: Matches } }).structuredContent
+          .matches,
+      ).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

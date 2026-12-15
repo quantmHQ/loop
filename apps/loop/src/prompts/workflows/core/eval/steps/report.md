@@ -20,4 +20,4 @@ Load doc-style and clarity skills and report as per their instrcutions
 
 **Baseline:** If no earlier record exists for this loop + harness + model combination, close the report with "baseline recorded."
 
-**Observations:** The report must include feedback on what you observed over the run +  how can the quality of workflow be improved (actionable, not opinion).
+**Observations:** The report must include feedback on what you observed over the run + how can the quality of workflow be improved (actionable, not opinion).

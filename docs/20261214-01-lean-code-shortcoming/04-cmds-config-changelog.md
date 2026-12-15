@@ -22,13 +22,13 @@ Forbidden reads "Never close a change that adds non-trivial logic without its ki
 
 ## Pages
 
-| Page | Change |
-| --- | --- |
-| `charter.md` | Test guard widened; `classify` inline step precedes `one-test` with `params.kind`; forbidden reads "its kind of test". |
-| `steps/ladder.md` | Rung 1: "A vague request: the smallest version that does the core job." |
-| `steps/one-test.md` | Jinja on `kind` — eval: the flight is the test; deterministic: commands via cmds; else: the original text, unchanged. |
-| `steps/write.md` | Shortcut step carries the form: `shortcut: <limit>, <when to upgrade>`. |
-| `steps/report.md` | The last line names what was built and left; a smaller or fuller build existed, what it would have contained; what was skipped and the risk. |
+| Page                | Change                                                                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `charter.md`        | Test guard widened; `classify` inline step precedes `one-test` with `params.kind`; forbidden reads "its kind of test".                       |
+| `steps/ladder.md`   | Rung 1: "A vague request: the smallest version that does the core job."                                                                      |
+| `steps/one-test.md` | Jinja on `kind` — eval: the flight is the test; deterministic: commands via cmds; else: the original text, unchanged.                        |
+| `steps/write.md`    | Shortcut step carries the form: `shortcut: <limit>, <when to upgrade>`.                                                                      |
+| `steps/report.md`   | The last line names what was built and left; a smaller or fuller build existed, what it would have contained; what was skipped and the risk. |
 
 ## cmds
 

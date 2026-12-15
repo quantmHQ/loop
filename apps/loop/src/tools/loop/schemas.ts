@@ -31,7 +31,18 @@ export const CMDS_SCHEMA = z
   })
   .strict();
 
-export const LEAP_SCHEMA = z.union([WORKFLOW_SCHEMA, AT_SCHEMA, CMDS_SCHEMA]);
+export const PROBES_SCHEMA = z
+  .object({
+    probes: z
+      .object({
+        name: SLUG_SCHEMA.describe('Workflow name'),
+        routine: SLUG_SCHEMA.optional().describe('Routine within the workflow'),
+      })
+      .strict(),
+  })
+  .strict();
+
+export const LEAP_SCHEMA = z.union([WORKFLOW_SCHEMA, AT_SCHEMA, CMDS_SCHEMA, PROBES_SCHEMA]);
 
 export type Leap = z.input<typeof LEAP_SCHEMA>;
 

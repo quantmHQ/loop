@@ -54,14 +54,14 @@ jq = "jq <args>"
 
 ## Pages
 
-| Page | Content |
-| --- | --- |
-| `core/eval/charter.md` | identity, forbidden, mission, workflow block |
+| Page                          | Content                                                        |
+| ----------------------------- | -------------------------------------------------------------- |
+| `core/eval/charter.md`        | identity, forbidden, mission, workflow block                   |
 | `core/eval/steps/validate.md` | loop confirmed, request in hand or probes carried, bill stated |
-| `core/eval/steps/fly.md` | subagent launch, session kept |
-| `core/eval/steps/evaluate.md` | checklist floor, method: gather → check → more |
-| `core/eval/steps/report.md` | answers beside step names, baseline close |
-| `core/eval/cmds.toml` | `[evaluate]` `ledger`, `jq` |
+| `core/eval/steps/fly.md`      | subagent launch, session kept                                  |
+| `core/eval/steps/evaluate.md` | checklist floor, method: gather → check → more                 |
+| `core/eval/steps/report.md`   | answers beside step names, baseline close                      |
+| `core/eval/cmds.toml`         | `[evaluate]` `ledger`, `jq`                                    |
 
 ## lean/code refine
 
