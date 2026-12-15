@@ -1,19 +1,23 @@
-## 0.0.17 (2026-12-15)
+## 0.0.16 (2026-12-16)
 
 ### 🚀 Features
 
+- **loop:** workflows resolve from installed homes only; install copies the seed tree as-is ([6b427fe](https://github.com/quantmHQ/loop/commit/6b427fe))
 - **loop:** loops lists loops only with full-text search; leap resolves saved probes ([af61f4e](https://github.com/quantmHQ/loop/commit/af61f4e))
-
-### ❤️ Thank You
-
-- Yousuf Jawwad
-
-## 0.0.16 (2026-12-15)
-
-### 🚀 Features
-
 - **loop:** eval evaluates by checklist; lean/code exits on grounded claims ([8ac7b73](https://github.com/quantmHQ/loop/commit/8ac7b73))
 - **loop:** eval workflow reads a flight's cost ([7a373bc](https://github.com/quantmHQ/loop/commit/7a373bc))
+
+### 🩹 Fixes
+
+- **loop:** serve valid sections on show section misses ([fbbaca7](https://github.com/quantmHQ/loop/commit/fbbaca7))
+
+### 💅 Refactors
+
+- **loop:** one-word names in docs tools ([a7f7dc4](https://github.com/quantmHQ/loop/commit/a7f7dc4))
+
+### 🏡 Chore
+
+- **loop:** locally available workflows ([bb86523](https://github.com/quantmHQ/loop/commit/bb86523))
 
 ### ❤️ Thank You
 
