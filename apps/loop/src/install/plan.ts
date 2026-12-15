@@ -3,10 +3,10 @@ import { join, relative, sep } from 'node:path';
 
 import { parse } from 'jsonc-parser';
 
+import { BUNDLE } from '../tools/loop/entries.js';
 import type { Harness, Scope } from './args.js';
 import { type State, entry, read, same, state as check } from './edit.js';
 import { type Sources, diff } from './sources.js';
-import { BUNDLE } from '../tools/loop/entries.js';
 
 export type Kind = 'server' | 'skill' | 'agent' | 'config' | 'workflows';
 

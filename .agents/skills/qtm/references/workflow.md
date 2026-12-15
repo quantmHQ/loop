@@ -64,9 +64,9 @@ Iterate draw and answer until they approve. Nothing is written until they say ye
 
 The writing loop cannot interview. Before the leap, settle six answers with the user, one at a time, and read each back:
 
-- **The scope**: "This project only, or every project on this machine?" Pass `project` or `machine`: `.agents/quantm/workflows/` or `~/.agents/quantm/workflows/`.
-- **The kind**: "Runs here in this conversation, or as its own helper?" Pass `inline` or `agent`.
-- **The routine**: "A new workflow, or a routine of an existing workflow?" Pass `new`, or the parent workflow's slug: `workflows/<name>/` or `workflows/<workflow>/<name>/`.
+- **The scope**: "This project only, or every project on this machine?" Use `project` or `machine`.
+- **The kind**: "Runs here in this conversation, or as its own helper?" Use `inline` or `agent`.
+- **The routine**: "A new workflow, or a routine of an existing workflow?" Use `new`, or the parent workflow's slug: `workflows/<name>/` or `workflows/<workflow>/<name>/`.
 - **The name**: the slug, confirmed. Name it from the job, not the picture: lowercase words joined by `-`, starting with a letter, e.g. `invoice-check`. It is the folder name and every part name.
 - **The description**: one line, in their words, confirmed: the charter's frontmatter.
 - **The step names**: each page name, confirmed one by one: `steps/<name>.md` and the matching `name` in the charter.

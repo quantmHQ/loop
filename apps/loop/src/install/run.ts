@@ -100,7 +100,11 @@ const preview = (list: Action[], scope: Scope): string => {
 
   for (const action of list) {
     const next =
-      action.harness === undefined ? (action.kind === 'workflows' ? `Workflows (${scope})` : 'Config') : `${TITLE[action.harness]} (${scope})`;
+      action.harness === undefined
+        ? action.kind === 'workflows'
+          ? `Workflows (${scope})`
+          : 'Config'
+        : `${TITLE[action.harness]} (${scope})`;
 
     if (next !== name) {
       name = next;
@@ -163,7 +167,21 @@ const results = (list: Action[], done: Mark[]): number => {
     if (mark === '✗') code = 1;
   }
 
-  if (list.some((action, i) => action.harness === undefined && done[i] === '✗')) code = 1;
+  const plain = list.flatMap((action, i) => (action.harness === undefined ? [{ action, mark: done[i] ?? '✗' }] : []));
+  const kinds = [...new Set(plain.map(r => r.action.kind))];
+
+  for (const kind of kinds) {
+    const rows = plain.filter(r => r.action.kind === kind);
+    const mark: Mark = rows.some(r => r.mark === '✗') ? '✗' : rows.every(r => r.mark === '=') ? '=' : '✓';
+    const text =
+      rows
+        .flatMap(r => (r.mark === '✓' ? [label(r.action.kind)] : r.mark === '✗' ? [hint(r.action)] : []))
+        .join(' · ') || 'already installed';
+
+    console.log(row(mark, kind === 'workflows' ? 'Workflows' : 'Config', text));
+
+    if (mark === '✗') code = 1;
+  }
 
   return code;
 };
