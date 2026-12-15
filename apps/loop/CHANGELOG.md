@@ -1,3 +1,13 @@
+## 0.0.17 (2026-12-15)
+
+### 🚀 Features
+
+- **loop:** loops lists loops only with full-text search; leap resolves saved probes ([af61f4e](https://github.com/quantmHQ/loop/commit/af61f4e))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.16 (2026-12-15)
 
 ### 🚀 Features
