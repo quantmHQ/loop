@@ -1,3 +1,13 @@
+## 0.0.19 (2026-12-16)
+
+### 🚀 Features
+
+- **loop:** cmds resolve config paths; mechanical lint ports to the bundle ([4d9a352](https://github.com/quantmHQ/loop/commit/4d9a352))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.18 (2026-12-16)
 
 This was a version bump only for @quantm.io/loop to align it with other projects, there were no code changes.
