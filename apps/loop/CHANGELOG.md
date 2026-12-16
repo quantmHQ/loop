@@ -1,3 +1,13 @@
+## 0.0.20 (2026-12-16)
+
+### 🩹 Fixes
+
+- **loop:** add node shebang to the published bin [#20261216-02] ([#2](https://github.com/quantmHQ/loop/pull/2), [#20261216](https://github.com/quantmHQ/loop/issues/20261216))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.19 (2026-12-16)
 
 ### 🚀 Features
