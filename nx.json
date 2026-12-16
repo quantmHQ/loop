@@ -56,12 +56,15 @@
       "preVersionCommand": "pnpm nx build @quantm.io/loop"
     },
     "changelog": {
-      "projectChangelogs": true,
+      "projectChangelogs": {
+        "createRelease": "github"
+      },
       "automaticFromRef": true
     },
     "git": {
       "commit": true,
-      "tag": true
+      "tag": true,
+      "push": true
     }
   }
 }

@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check for commits since last tag
+        id: check
+        run: |
+          LAST=$(git tag --sort=-v:refname --list "@quantm.io/loop@*" | head -1)
+          if [ -z "$LAST" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            N=$(git log "$LAST..HEAD" --oneline | wc -l | tr -d ' ')
+            echo "commits=$N since $LAST"
+            if [ "$N" -gt 0 ]; then
+              echo "release=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "release=false" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Nx Release
+        if: steps.check.outputs.release == 'true'
+        run: pnpm nx release patch --yes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
