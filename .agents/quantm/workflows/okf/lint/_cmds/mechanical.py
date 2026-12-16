@@ -235,7 +235,7 @@ def lint_page(rel, root, o):
             add('W', 'FM.DESC.CODE', 4, 'description names %d code identifiers or packages' % n_code)
 
     body = lines[off:]
-    h1 = next((i for i, j in enumerate(body) if j.strip().startswith('# ')), None)
+    h1 = next((i for i, l in enumerate(body) if l.strip().startswith('# ')), None)
     if h1 is not None:
         for j in range(h1 + 1, min(h1 + 4, len(body))):
             s = body[j].strip()
@@ -317,7 +317,8 @@ def lint_page(rel, root, o):
                     add('F', 'PATH.ARCH', line, 'raw source path %s' % m.group(0))
         nocode = CODESPAN_RE.sub(' ', plain)
         if name in SCOPE_SECTIONS and SCOPE_RE.search(nocode):
-            add('W', 'SCOPE', line, 'ownership pointer: %s' % SCOPE_RE.search(nocode).group(0))  # type: ignore
+            add('W', 'SCOPE', line, 'ownership pointer: %s' % SCOPE_RE.search(nocode).group(0))
+        if name in TENSE_SECTIONS:
             m = JOURNEY_RE.search(nocode)
             if m:
                 add('W', 'JOURNEY', line, 'journey phrase: %s' % m.group(0))
@@ -362,7 +363,7 @@ def lint_page(rel, root, o):
     def flush():
         nonlocal para, para_line
         if para:
-            check_prose(' '.join(j.strip() for j in para), para_line, state['section'])
+            check_prose(' '.join(l.strip() for l in para), para_line, state['section'])
         para, para_line = [], 0
 
     i = 0
