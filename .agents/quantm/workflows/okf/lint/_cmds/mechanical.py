@@ -4,11 +4,11 @@
 It checks the rules that need no judgment, so a lint session is left with what
 does: sibling and concept leakage, journey narrative, figurative wording.
 
-    python3 adrs/tools/lint_mechanical.py                  # every wiki page
-    python3 adrs/tools/lint_mechanical.py --changed        # pages changed vs HEAD
-    python3 adrs/tools/lint_mechanical.py adrs/wiki/domains/email.md
-    python3 adrs/tools/lint_mechanical.py --json --only S.LEN,EVO.CAP
-    python3 adrs/tools/lint_mechanical.py --list           # the checks
+    python 3 <path>/mechanical.py                  # every wiki page
+    python 3 <path>/mechanical.py --changed        # pages changed vs HEAD
+    python 3 <path>/mechanical.py adrs/wiki/domains/email.md
+    python 3 <path>/mechanical.py --json --only S.LEN,EVO.CAP
+    python 3 <path>/mechanical.py --list           # the checks
 
 Exit status is 1 when any page has a failure. Warnings never fail a page
 unless --strict is given.
