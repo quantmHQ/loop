@@ -3,6 +3,7 @@ type: Domain
 title: Install Experience
 description: the install experience of the harness — capability survey, install UX, and its implementation
 donts: Not about authored workflows, not about control-plane runtime semantics, not about knowledge graphs.
+parent: root
 timestamp: 2026-12-15
 ---
 
@@ -12,7 +13,7 @@ timestamp: 2026-12-15
 
 ## Problem
 
-Installing the loop package into an agent harness means placing three coupled artifacts: the MCP server entry, the caller's skill, the worker's agent. Each harness stores them in different files, with different schemas and different abilities to scope one to the other — and the three are one unit: a caller with no agent cannot send work anywhere. Hand placement drifts: an entry collides with content the harness manages itself, a plain JSON editor destroys a comment-bearing config, a partial install strands one half of the caller–agent pair. During development the repository's own harness needs the same artifacts; a raw copy delivers unrendered Nunjucks templates, and a write through a symlink lands in `dist`, corrupting build output.
+Installing the loop package into an agent harness means placing three coupled artifacts: the MCP server entry, the caller's skill, the worker's agent. Each harness stores them in different files, with different schemas and different abilities to scope one to the other. The three are one unit: a caller with no agent cannot send work anywhere, so a partial install strands half the caller–agent pair. Hand placement drifts: an entry collides with harness-managed content, and a plain JSON editor destroys a comment-bearing config file. The repository's harness needs them at development time; a raw copy delivers unrendered Nunjucks templates and a symlink write corrupts build output in `dist`.
 
 ## Architecture
 
@@ -20,13 +21,15 @@ Installing the loop package into an agent harness means placing three coupled ar
 
 `loop --install` installs one unit: the MCP server entry, the `qtm` skill for the caller, and the `flywheel` agent that runs the workflows. No subset is offered.
 
-| Harness     | Server entry                                                                                         | Skill                                                           | Agent                                                                                      |
-| ----------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| OpenCode    | `mcp.servers.quantm` in `~/.config/opencode/opencode.json(c)` (global), `opencode.json(c)` (project) | `~/.agents/skills/qtm` (global), `.agents/skills/qtm` (project) | `~/.config/opencode/agents/flywheel.md` (global), `.opencode/agents/flywheel.md` (project) |
-| Claude Code | none — inlined in the agent                                                                          | `~/.claude/skills/qtm` (global), `.claude/skills/qtm` (project) | `~/.claude/agents/flywheel.md`                                                             |
-| Cursor      | `mcpServers.quantm` in `~/.cursor/mcp.json`, `.cursor/mcp.json`                                      | `~/.agents/skills/qtm` — shared with OpenCode                   | `~/.cursor/agents/flywheel.md`                                                             |
+| Harness | Server entry | Skill | Agent |
+| --- | --- | --- | --- |
+| OpenCode | `mcp.servers.quantm` in its JSONC config, global and project | the shared skills folder, global and project | its agents folder, global and project |
+| Claude Code | none: inlined in the agent | its own skills folder, global and project | its agents folder, global |
+| Cursor | `mcpServers.quantm` in its MCP config, global and project | the shared skills folder | its agents folder, global |
 
-The skill folder is copied whole from the package (`src/prompts/skills/qtm`). One folder serves OpenCode and Cursor through `~/.agents/skills`, which both read; Claude Code keeps its own copy under `~/.claude/skills`. The agent body is shared; only the frontmatter differs per harness: OpenCode adds `mode: subagent` and `quantm_*` permissions, Claude Code adds `tools: mcp__quantm__*` and an inline server entry, Cursor declares the agent and inherits the parent's tools. Claude Code's server is inlined because `~/.claude.json` is managed by Claude Code — the installer never edits it.
+The skill folder is copied whole from the package's bundled prompts. One folder serves OpenCode and Cursor, which both read it; Claude Code keeps its own copy.
+
+The agent body is shared; only the frontmatter differs per harness. OpenCode adds `mode: subagent` and `quantm_*` permissions. Claude Code adds `tools: mcp__quantm__*` and an inline server entry. Cursor declares the agent and inherits the parent's tools. Claude Code's server is inlined because its global config file is managed by Claude Code; the installer never edits it.
 
 ### Detection
 
@@ -38,7 +41,7 @@ The skill folder is copied whole from the package (`src/prompts/skills/qtm`). On
 | Claude Code | `claude` on `PATH`, or `~/.claude` exists                 |
 | Cursor      | `~/.cursor` exists, or `.cursor` in the working directory |
 
-Detection decides what the harness prompt offers and gates named harnesses: a named harness that is not detected prints `not found: <names>` and exits 1 before anything is written. Detection is a permission check, never a silent install list — the harness question always asks, even with one harness found, so the choice stays explicit.
+Detection decides what the harness prompt offers and gates named harnesses. A named harness that is not detected prints `not found: <names>` and exits 1 before anything is written. Detection is a permission check, never a silent install list: the harness question always asks, even with one harness found, so the choice stays explicit.
 
 ### Interactive Journey
 
@@ -46,21 +49,21 @@ Interactive mode runs only when stdin and stdout are terminals. Four prompts, in
 
 - Harnesses: the answer selects found harnesses by number or name; `all` or an empty line takes every found harness. Invalid input re-asks.
 - Scope: `global` or `project`; an empty line takes global. `--project` selects project scope and skips the question.
-- Sources: the OKF bundle and records roots — the only place they are configured. Defaults come from the existing `config.toml` in the selected scope, else `.okfs` and `docs`; an empty line keeps the shown value.
-- Confirm: the preview names every target with its action — `new`, `+ MCP server "quantm"`, `already installed`, `shared`, `cannot edit (invalid JSON)`, `conflict (use --force)` — and a Config line listing only the keys that will be written, or `defaults, no file written`. An empty line or `y` proceeds; `n` prints `Cancelled. Nothing written.` and exits 0; Ctrl+C exits 130. Nothing is written in either case.
+- Sources: the OKF bundle and records roots, the only place they are configured. Defaults come from the existing configuration file in the selected scope, else `.okfs` and `docs`; an empty line keeps the shown value.
+- Confirm: the preview names every target with its action: `new`, `+ MCP server "quantm"`, `already installed`, `shared`, `cannot edit (invalid JSON)`, `conflict (use --force)`. A Config line lists only the keys to be written, or `defaults, no file written`. An empty line or `y` proceeds; `n` prints `Cancelled. Nothing written.` and exits 0; Ctrl+C exits 130. Nothing is written in either case.
 
-Results print one line per harness — `✓` written, `=` already installed, `✗` failed — and the next-steps line names only the harnesses that changed. A `✗` anywhere exits 1; the other harnesses continue. When every action is already in place, the installer prints `quantm is already installed for <names>.` and exits 0. `--dry-run` runs the full planning path, prints the preview plus `Dry run. Nothing written.` when a change is pending, and exits 0 without asking.
+Results print one line per harness: `✓` written, `=` already installed, `✗` failed. The next-steps line names only the harnesses that changed. A `✗` anywhere exits 1; the other harnesses continue. When every action is already in place, the installer prints `quantm is already installed for <names>.` and exits 0. `--dry-run` runs the full planning path, prints the preview plus `Dry run. Nothing written.` when a change is pending, and exits 0 without asking.
 
 ### Non-Interactive Mode
 
-Without a TTY the installer never prompts and never reads stdin. Named harnesses install; with none named, the installer prints the detected set and the usage line, exits 1, and writes nothing. No `config.toml` is written — the server defaults apply.
+Without a TTY the installer never prompts and never reads stdin. Named harnesses install; with none named, the installer prints the detected set and the usage line, exits 1, and writes nothing. No configuration file is written: the server defaults apply.
 
 ### Write Rules
 
 - An existing file is copied to `file.bak` before its first edit.
-- OpenCode JSONC is edited through `jsonc-parser`: comments and unrelated keys survive. A file that cannot be parsed is reported `cannot edit (invalid JSON)` and left untouched; the snippet is shown instead.
-- Identical content is `already installed` and skipped. Different content is a conflict, skipped unless `--force`. A skill folder is `same` only when every file matches — any differing file makes it a conflict.
-- `config.toml` is updated key by key: only changed keys are written; every other key, claim padding included, stays byte for byte. An existing file gets the same `.bak` backup. No file is written when both values are the default and none exists.
+- OpenCode JSONC is edited with a JSONC-aware parser: comments and unrelated keys survive. A file that cannot be parsed is reported `cannot edit (invalid JSON)` and left untouched; the snippet is shown instead.
+- Identical content is `already installed` and skipped. Different content is a conflict, skipped unless `--force`. A skill folder is `same` only when every file matches: any differing file makes it a conflict.
+- The configuration file is updated key by key: only changed keys are written; every other key, claim padding included, stays byte for byte. An existing file gets the same `.bak` backup. No file is written when both values are the default and none exists.
 - The installer edits configuration files directly; it never shells out to another tool.
 - Each harness is processed independently: one failure does not stop the others.
 
@@ -81,15 +84,15 @@ Without a TTY the installer never prompts and never reads stdin. Named harnesses
 
 ### Dev Sync Target
 
-The repository's own OpenCode harness is served by a development target — `pnpm nx opencode @quantm.io/loop` — not by `--install`. The shipped `--install` parser does not change, and no CLI framework is added. A `parts` filter (`--install --skill`, `--install --agent`) was rejected as the alternative; do not build both — one mechanism serves development. The target serves OpenCode only.
+The repository's own OpenCode harness is served by a development target (`pnpm nx opencode @quantm.io/loop`), not by `--install`. The shipped `--install` parser does not change, and no CLI framework is added. A `parts` filter (`--install --skill`, `--install --agent`) was rejected as the alternative; do not build both: one mechanism serves development. The target serves OpenCode only.
 
-The sync renders the repository's own templates, never whatever a global installation holds — a global install can supply stale templates. It writes to the installer's project-scope paths — the bundled skills (`qtm`, `instruct`) to `.agents/skills` and the flywheel agent to `.opencode/agents/flywheel.md` — so a path change cannot fork the installer and the sync.
+The sync renders the repository's own templates, never whatever a global installation holds: a global install can supply stale templates. It writes to the installer's project-scope paths, so a path change cannot fork the installer and the sync. The bundled skills (`qtm`, `instruct`) go to the harness's skill folder; the flywheel agent goes to the agent path.
 
-It never writes `opencode.json` or `.agents/quantm/config.toml`: this project must not change the harness's own config or its sources.
+It never writes the harness's own config or the sources file: this project must not change either.
 
-Its write semantics invert the installer's by design: it always overwrites — no `.bak`, no conflict check — because overwriting local edits is its purpose and git is the only undo. One guard stands: a symlink in a skill path is removed before the write, because a write through a link changes `dist`; only links are removed, normal directories holding other skills stay.
+Its write semantics invert the installer's by design: it always overwrites, with no `.bak` and no conflict check. Overwriting local edits is its purpose; git is the only undo. One guard stands: a symlink in a skill path is removed before the write, because a write through a link changes `dist`. Only links are removed; normal directories holding other skills stay.
 
-The target is not cached — a cached replay would silently skip writes into the repository — and runs at the workspace root, because a wrong working directory writes into another tree. There is no test file; verification is manual.
+The target is not cached: a cached replay would silently skip writes into the repository. It runs at the workspace root, because a wrong working directory writes into another tree. There is no test file; verification is manual.
 
 ## Anti-patterns
 
@@ -103,7 +106,7 @@ The target is not cached — a cached replay would silently skip writes into the
 | Regenerating `config.toml` wholesale                          | Claim padding and unrelated keys are lost                                            | Update only the keys whose value changed                                          | [ADR-20261211-01](../../docs/20261211-01-install-experience/index.md) |
 | Copying skill files raw into the harness                      | Nunjucks syntax reaches the agent unrendered                                         | Render through the prompt pipeline before writing                                 | [ADR-20261212-01](../../docs/20261212-01-opencode-sync/index.md)      |
 | Rendering the sync target from `homes()`                      | A global installation can supply stale templates over the repository's               | Render the repository's own templates only                                        | [ADR-20261212-01](../../docs/20261212-01-opencode-sync/index.md)      |
-| Writing through a symlink in a skill path                     | The write lands in the link's target — `dist` — corrupting build output              | Remove links only before the write; keep normal directories                       | [ADR-20261212-01](../../docs/20261212-01-opencode-sync/index.md)      |
+| Writing through a symlink in a skill path | The write lands in the link's target (`dist`), corrupting build output | Remove links only before the write; keep normal directories | [ADR-20261212-01](../../docs/20261212-01-opencode-sync/index.md) |
 | Letting the dev sync write `opencode.json`                    | This project must not change the harness's own config                                | Write only the skills and the agent                                               | [ADR-20261212-01](../../docs/20261212-01-opencode-sync/index.md)      |
 | Building a `--install` parts filter alongside the sync target | Two mechanisms for the same job, and the shipped parser grows                        | Serve development through the Nx target only                                      | [ADR-20261212-01](../../docs/20261212-01-opencode-sync/index.md)      |
 
@@ -120,8 +123,8 @@ None detected.
 
 | Date       | ADR                                                                   | Key Decision                                                                                                                                                                                                                                                                     | Change                 |
 | ---------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| 2026-12-11 | [ADR-20261211-01](../../docs/20261211-01-install-experience/index.md) | One-command install of the three-artifact unit: detect harnesses, preview every write, edit files directly with `.bak` backups; Claude Code's server inlined in its agent; sources recorded in `config.toml`, interactive only                                                   | Domain introduced      |
-| 2026-12-12 | [ADR-20261212-01](../../docs/20261212-01-opencode-sync/index.md)      | Dev sync target `opencode` on `@quantm.io/loop` over a `--install` parts filter: renders the repository's templates, writes the skills and flywheel agent to the installer's project paths, never touches `opencode.json`, overwrites with a symlink guard; git is the only undo | Dev serving path added |
+| 2026-12-11 | [ADR-20261211-01](../../docs/20261211-01-install-experience/index.md) | One-command install of the three-artifact unit: detect harnesses, preview every write, edit files directly with `.bak` backups. Claude Code's server inlined in its agent. Sources recorded in `config.toml`, interactive only | Domain introduced |
+| 2026-12-12 | [ADR-20261212-01](../../docs/20261212-01-opencode-sync/index.md) | Dev sync target `opencode` on `@quantm.io/loop` over a `--install` parts filter. Renders the repository's templates; writes the skills and flywheel agent to the installer's project paths. Never touches `opencode.json`; overwrites with a symlink guard; git is the only undo | Dev serving path added |
 
 ## Implementation References
 

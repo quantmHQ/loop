@@ -13,7 +13,7 @@ timestamp: 2026-12-15
 
 ## Problem
 
-Records live on the filesystem as claim-named folders of markdown documents, or as flat claim-named files at the records root. The knowledge-bundle tool dispatches four modes behind one entry. `search`, `show`, and `log` read the OKF bundle; allocation is the only records operation. An agent can reserve a record but cannot find or read one without shelling out. One dispatcher for two trees also leaves no home for records parsing and ranking distinct from the bundle's.
+Records on the filesystem are claim-named folders of markdown documents, or flat claim-named files, under the records root. The knowledge-bundle tool dispatches four modes behind one entry. `search`, `show`, and `log` read the OKF bundle; allocation is the only records operation. An agent can reserve a record but cannot find or read one without shelling out. One dispatcher for two trees also leaves no home for records parsing and ranking distinct from the bundle's.
 
 ## Architecture
 
@@ -26,11 +26,11 @@ One tool per tree, split by what a tool reads.
 | `okfs` | `search`, `show`, `log`  | OKF bundle at `okf.path`    |
 | `docs` | `next`, `search`, `show` | records root at `adrs.path` |
 
-Exactly one mode is accepted per call. `okfs.next` is removed, not aliased: callers use `docs.next`, which takes the same input and returns the same output. Nothing else in `okfs` changes.
+Exactly one mode is accepted per call. `okfs.next` is removed, not aliased: callers use `docs.next`, which takes the same input and returns the same output. `okfs` keeps its `search`, `show`, and `log` surface; its internals use the shared machinery.
 
 ### Records Index
 
-The records index covers the records root: a claim-named folder is a record with its `.md` documents; a claim-named file at the root is a record with one document. A record has no frontmatter of its own: the title comes from the first document title, the description from the first non-empty document description. Id dialects — record folder, document path, flat file — normalize once in the index, not per tool.
+The records index covers the records root: a claim-named folder is a record with its `.md` documents. A claim-named file at the root is a record with one document. A record has no frontmatter of its own: the title comes from the first document title, the description from the first non-empty document description. Id dialects (record folder, document path, flat file) normalize once in the index, not per tool.
 
 ### docs.next
 
@@ -76,7 +76,7 @@ None detected.
 
 | Date       | ADR                                                             | Key Decision                                                                                                                                                                   | Change            |
 | ---------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| 2026-12-10 | [ADR-20261210-03](../../../docs/20261210-03-docs-tool/index.md) | Records get their own tool: split by what a tool reads; a records index that derives record metadata from its documents; parsing and ranking factored into shared core modules | Domain introduced |
+| 2026-12-10 | [ADR-20261210-03](../../../docs/20261210-03-docs-tool/index.md) | Records get their own tool, split by what a tool reads; records metadata derives from documents; parsing and ranking factored into shared modules | Domain introduced |
 
 ## Implementation References
 
