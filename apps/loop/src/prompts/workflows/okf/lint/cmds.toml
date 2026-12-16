@@ -1,0 +1,3 @@
+[mechanical.lint]
+command = "python3"
+filename = "mechanical.py"

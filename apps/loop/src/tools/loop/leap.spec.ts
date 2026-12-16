@@ -161,6 +161,26 @@ describe('leap cmds', () => {
     writeFileSync(join(machine, 'workflows', 'broken', 'code', 'cmds.toml'), '[one-test]\nrescued = "yes"');
     writeFileSync(join(project, 'workflows', 'strict', 'cmds.toml'), '[one-test]\nworkflow = "yes"');
     writeFileSync(join(project, 'workflows', 'mixed', 'code', 'cmds.toml'), '[one-test]\ngood = "yes"\ncount = 3');
+    mkdirSync(join(project, 'workflows', 'tabled', 'code', '_cmds'), { recursive: true });
+    writeFileSync(join(project, 'workflows', 'tabled', 'code', '_cmds', 'mechanical.py'), '#!/usr/bin/env python3\n');
+    writeFileSync(
+      join(project, 'workflows', 'tabled', 'code', 'cmds.toml'),
+      [
+        '[one-test]',
+        'plain = "tsc -p . --noEmit"',
+        '',
+        '[one-test.tabled]',
+        'command = "python3 -O"',
+        'filename = "mechanical.py"',
+        'args = ["{page}", "--json"]',
+        '',
+        '[missing]',
+        '',
+        '[missing.broken]',
+        'command = "python3"',
+        'filename = "absent.py"',
+      ].join('\n'),
+    );
     mkdirSync(join(project, 'workflows', 'yamlized', 'code'), { recursive: true });
     writeFileSync(join(project, 'workflows', 'yamlized', 'code', 'cmds.yaml'), 'one-test:\n  pass: from yaml\n');
     mkdirSync(join(project, 'workflows', 'dual', 'code'), { recursive: true });
@@ -224,12 +244,34 @@ describe('leap cmds', () => {
     expect(workflow.content[0]?.text).toBe('workflow: yes');
   });
 
-  it('skips non-string commands with a warning', async () => {
+  it('resolves filename to the absolute _cmds path and joins both shapes in one step', async () => {
+    const rendered = await read({ cmds: { name: 'tabled', routine: 'code', step: 'one-test' } });
+
+    expect(rendered.isError).toBeUndefined();
+    expect(rendered.content[0]?.text).toBe(
+      [
+        'plain: tsc -p . --noEmit',
+        `tabled: python3 -O ${join(project, 'workflows', 'tabled', 'code', '_cmds', 'mechanical.py')} {page} --json`,
+      ].join('\n'),
+    );
+  });
+
+  it('warns a missing _cmds file and still returns the line', async () => {
+    const error = jest.spyOn(console, 'error').mockReturnValue(undefined);
+    const rendered = await read({ cmds: { name: 'tabled', routine: 'code', step: 'missing' } });
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('absent.py'));
+    expect(rendered.content[0]?.text).toBe(
+      `broken: python3 ${join(project, 'workflows', 'tabled', 'code', '_cmds', 'absent.py')}`,
+    );
+  });
+
+  it('warns a primitive and still returns the line', async () => {
     const error = jest.spyOn(console, 'error').mockReturnValue(undefined);
     const rendered = await read({ cmds: { name: 'mixed', routine: 'code', step: 'one-test' } });
 
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('count must be a string'));
-    expect(rendered.content[0]?.text).toBe('good: yes');
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('count must be a string or a command table'));
+    expect(rendered.content[0]?.text).toBe('good: yes\ncount: 3');
   });
 
   it('serves cmds.yaml where no toml exists', async () => {

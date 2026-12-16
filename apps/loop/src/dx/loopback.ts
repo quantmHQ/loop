@@ -1,5 +1,5 @@
-import { existsSync, lstatSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 
 // The reverse dev sync — installed workflows fold back into the package seed.
 // Always overwrites, no conflict check: git is the only undo. Runs at the workspace root.
@@ -12,6 +12,7 @@ const free = (path: string): void => {
 
 const write = (path: string, text: string): void => {
   free(path);
+  mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
   console.log(`wrote ${relative(process.cwd(), path).split(sep).join('/')}`);
 };

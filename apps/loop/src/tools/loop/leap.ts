@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { ToolCallback } from '@modelcontextprotocol/server';
@@ -39,7 +40,8 @@ const cmds = ({ name: workflow, routine, step }: Cmds, dirs: string[]): string =
   const warn = (message: string): void => console.error(`[cmds] ${message}`);
 
   for (const root of dirs) {
-    const hit = read(join(root, 'workflows', workflow, ...(routine ? [routine] : [])), 'cmds', warn);
+    const base = join(root, 'workflows', workflow, ...(routine ? [routine] : []));
+    const hit = read(base, 'cmds', warn);
 
     if (hit === undefined) continue;
 
@@ -54,9 +56,43 @@ const cmds = ({ name: workflow, routine, step }: Cmds, dirs: string[]): string =
     const lines = Object.entries(table).flatMap(([cmd, command]) => {
       if (typeof command === 'string') return [`${cmd}: ${command}`];
 
-      console.error(`[cmds] ${hit.file}: ${cmd} must be a string`);
+      if (command !== null && typeof command === 'object' && !Array.isArray(command)) {
+        const { command: lead, filename, args } = command as Record<string, unknown>;
+        const parts: string[] = [];
 
-      return [];
+        if (typeof lead === 'string' && lead !== '') parts.push(lead);
+        else warn(`${hit.file}: ${cmd} needs a string command`);
+
+        if (filename !== undefined) {
+          if (typeof filename === 'string' && filename !== '') {
+            const path = join(base, '_cmds', filename);
+
+            if (!existsSync(path)) warn(`${hit.file}: ${cmd}: _cmds/${filename} does not exist`);
+
+            parts.push(path);
+          } else {
+            warn(`${hit.file}: ${cmd} filename must be a string`);
+          }
+        }
+
+        if (args !== undefined) {
+          if (Array.isArray(args)) {
+            for (const arg of args) {
+              if (typeof arg !== 'string') warn(`${hit.file}: ${cmd} arg must be a string`);
+
+              parts.push(String(arg));
+            }
+          } else {
+            warn(`${hit.file}: ${cmd} args must be a list of strings`);
+          }
+        }
+
+        return [`${cmd}: ${parts.join(' ')}`.trimEnd()];
+      }
+
+      warn(`${hit.file}: ${cmd} must be a string or a command table`);
+
+      return [`${cmd}: ${JSON.stringify(command)}`];
     });
 
     return lines.join('\n') || 'no_commands';
