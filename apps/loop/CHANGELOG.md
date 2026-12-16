@@ -1,3 +1,14 @@
+## 0.0.17 (2026-12-16)
+
+### 🚀 Features
+
+- **okf/lint:** add mechanical ADR wiki lint as a _cmds/ script ([a91ad79](https://github.com/quantmHQ/loop/commit/a91ad79))
+- **loop:** add cmds table shape with _cmds/ file resolution ([84ea92e](https://github.com/quantmHQ/loop/commit/84ea92e))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.16 (2026-12-16)
 
 ### 🚀 Features
