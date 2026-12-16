@@ -1,3 +1,15 @@
+## 0.0.21 (2026-12-16)
+
+### 🚀 Features
+
+- **loop:** reverse the dev sync and record the retrospective [#20261215-02] ([#20261215](https://github.com/quantmHQ/loop/issues/20261215))
+- commit workflow ([066f134](https://github.com/quantmHQ/loop/commit/066f134))
+- **skills:** route qtm invocations through a named-reference index ([4e09ae7](https://github.com/quantmHQ/loop/commit/4e09ae7))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.20 (2026-12-16)
 
 ### 🩹 Fixes
