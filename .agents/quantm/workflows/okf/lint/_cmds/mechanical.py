@@ -20,7 +20,6 @@ import re
 import subprocess
 import sys
 
-WIKI = 'adrs/wiki'
 # Sections where sentences are not prose: link lists and catalog rows.
 LINK_SECTIONS = {'related', 'implementation references', 'used in'}
 SHORT_PARA_SECTIONS = {'architecture', 'pattern description'}
@@ -39,7 +38,7 @@ TREE_RE = re.compile(r'(?<![\w/.-])(?:apps|libs|lib|modules|src|cortex|shared|to
 LINK_RE = re.compile(r'\[([^\]]*)\]\(([^)]*)\)')
 CODESPAN_RE = re.compile(r'`[^`\n]*`')
 ADR_RE = re.compile(r'\bADR-\d{5}\b')
-ADR_LINK_RE = re.compile(r'src/[^/]+/index\.md$')
+ADR_LINK_RE = re.compile(r'(?:src|docs)/[^/]+/index\.md$')
 EVO_HEAD = ['date', 'adr', 'key decision', 'change']
 JOURNEY_RE = re.compile(
     r'\b(no longer|used to|previously|originally|formerly|was replaced|were replaced'
@@ -67,9 +66,9 @@ CHECKS = [
     ('P.LEN', 'F', 'no Architecture / Pattern Description paragraph exceeds the sentence limit'),
     ('EVO.HEAD', 'F', 'Evolution header is exactly Date | ADR | Key Decision | Change'),
     ('EVO.CAP', 'F', 'each Evolution Change cell holds at most N sentences'),
-    ('EVO.LINK', 'F', 'each Evolution ADR cell links to src/<slug>/index.md'),
+    ('EVO.LINK', 'F', 'each Evolution ADR cell links to an ADR index page'),
     ('TABLE.CELLS', 'W', 'every table row has as many cells as its header'),
-    ('ADR.BARE', 'F', 'every ADR-NNNNN is a link to src/<slug>/index.md'),
+    ('ADR.BARE', 'F', 'every ADR-NNNNN is a link to an ADR index page'),
     ('PATH.ARCH', 'F', 'Problem / Architecture / Pattern Description hold no raw source path'),
     ('DASH', 'F', 'no spaced em dash joins clauses in prose or table cells'),
     ('EG', 'F', 'no "e.g." in prose'),
@@ -223,7 +222,7 @@ def lint_page(rel, root, o):
     if fm.get('type') and fm['type'].lower() not in TYPES:
         add('W', 'FM.TYPE', 2, 'unknown page type %r' % fm['type'])
     is_flat = fm.get('type', '').lower() in ('concept', 'spec') or \
-        rel.startswith(WIKI + '/concepts/') or rel.startswith(WIKI + '/specs/')
+        rel.startswith(o['wiki'] + '/concepts/') or rel.startswith(o['wiki'] + '/specs/')
     if not is_hub and not is_flat and not fm.get('parent'):
         add('F', 'FM.PARENT', 2, 'no `parent` on a non-hub domain page')
     if fm.get('description') and count_words(fm['description']) > o['max_desc']:
@@ -231,7 +230,7 @@ def lint_page(rel, root, o):
             % (count_words(fm['description']), o['max_desc']))
     if fm.get('description'):
         # An agent reading the code already knows the packages; a description that lists them is not load-bearing.
-        n_code = len(CODESPAN_RE.findall(fm['description'])) + len(re.findall(r'@rexun/[\w-]+', fm['description']))
+        n_code = len(CODESPAN_RE.findall(fm['description'])) + len(re.findall(r'@[\w.-]+/[\w-]+', fm['description']))
         if n_code >= 2:
             add('W', 'FM.DESC.CODE', 4, 'description names %d code identifiers or packages' % n_code)
 
@@ -296,7 +295,7 @@ def lint_page(rel, root, o):
         for m in ADR_RE.finditer(text):
             ok = any(a <= m.start() < b and ADR_LINK_RE.search(u) for a, b, u in links)
             if not ok:
-                add('F', 'ADR.BARE', line, '%s is not a link to src/<slug>/index.md' % m.group(0))
+                add('F', 'ADR.BARE', line, '%s is not a link to an ADR index page' % m.group(0))
         if name == 'contradictions':
             return
         if ' — ' in plain:
@@ -314,7 +313,7 @@ def lint_page(rel, root, o):
                     continue
                 add('F', 'PATH.ARCH', line, 'raw source path %s' % tok)
             for m in TREE_RE.finditer(plain):
-                if not m.group(0).startswith('adrs/wiki'):
+                if not m.group(0).startswith(o['wiki']):
                     add('F', 'PATH.ARCH', line, 'raw source path %s' % m.group(0))
         nocode = CODESPAN_RE.sub(' ', plain)
         if name in SCOPE_SECTIONS and SCOPE_RE.search(nocode):
@@ -346,7 +345,7 @@ def lint_page(rel, root, o):
             if evo and adr_col >= 0 and adr_col < len(cells):
                 urls = [u for _t, u in LINK_RE.findall(cells[adr_col])]
                 if not any(ADR_LINK_RE.search(u) for u in urls):
-                    add('F', 'EVO.LINK', line, 'ADR cell is not a link to src/<slug>/index.md')
+                    add('F', 'EVO.LINK', line, 'ADR cell is not a link to an ADR index page')
             for ci, cell in enumerate(cells):
                 if not cell or not name or name in LINK_SECTIONS:
                     continue
@@ -439,17 +438,23 @@ def lint_page(rel, root, o):
 
 # ----------------------------------------------------------------------- entry
 
+def default_root():
+    """The repo root — placement-independent, anchored like --changed's git calls."""
+    out = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True)
+    return out.stdout.strip() or os.getcwd()
+
+
 def iter_pages(root, args):
     if args.pages:
-        return [p if p.startswith(WIKI) else os.path.join(WIKI, p) for p in args.pages]
+        return [p if p.startswith(args.wiki) else os.path.join(args.wiki, p) for p in args.pages]
     if args.changed:
-        out = subprocess.run(['git', 'status', '--porcelain', '--', WIKI + '/'],
+        out = subprocess.run(['git', 'status', '--porcelain', '--', args.wiki + '/'],
                              cwd=root, capture_output=True, text=True).stdout
         pages = [row[3:].strip() for row in out.splitlines()]
         return sorted({p for p in pages if p.endswith('.md') and not p.endswith('log.md')
                        and os.path.isfile(os.path.join(root, p))})
     pages = []
-    for dp, _dn, fn in os.walk(os.path.join(root, WIKI)):
+    for dp, _dn, fn in os.walk(os.path.join(root, args.wiki)):
         pages += [os.path.relpath(os.path.join(dp, f), root) for f in fn
                   if f.endswith('.md') and f != 'log.md']
     return sorted(pages)
@@ -459,7 +464,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='Mechanical lint for ADR wiki pages.')
     ap.add_argument('pages', nargs='*', help='page paths; default is every wiki page')
     ap.add_argument('--changed', action='store_true', help='only pages changed vs HEAD')
-    ap.add_argument('--root', default=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    ap.add_argument('--wiki', default='adrs/wiki', help='wiki dir under root (default adrs/wiki)')
+    ap.add_argument('--root', default=default_root(), help='repo root (default: git toplevel)')
     ap.add_argument('--max-words', type=int, default=25, help='words per sentence (default 25)')
     ap.add_argument('--max-sents', type=int, default=6, help='sentences per paragraph (default 6)')
     ap.add_argument('--max-change', type=int, default=2, help='sentences per Evolution Change cell (default 2)')
@@ -488,7 +494,7 @@ def main(argv=None):
 
     o = {'max_words': args.max_words, 'max_sents': args.max_sents, 'max_change': args.max_change,
          'max_desc': args.max_desc, 'max_code': args.max_code, 'min_problem': lo, 'max_problem': hi,
-         'want': want}
+         'wiki': args.wiki, 'want': want}
     pages = iter_pages(args.root, args)
     findings = []
     for rel in pages:

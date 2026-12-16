@@ -179,6 +179,11 @@ describe('leap cmds', () => {
         '[missing.broken]',
         'command = "python3"',
         'filename = "absent.py"',
+        '',
+        '[configured.tabled]',
+        'command = "python3"',
+        'filename = "mechanical.py"',
+        'args = ["{okf}/pages", "{adrs}/tools/lint.py", "{page}"]',
       ].join('\n'),
     );
     mkdirSync(join(project, 'workflows', 'yamlized', 'code'), { recursive: true });
@@ -253,6 +258,19 @@ describe('leap cmds', () => {
         'plain: tsc -p . --noEmit',
         `tabled: python3 -O ${join(project, 'workflows', 'tabled', 'code', '_cmds', 'mechanical.py')} {page} --json`,
       ].join('\n'),
+    );
+  });
+
+  it('resolves {okf} and {adrs} from the paths the pages get and leaves other braces as hints', async () => {
+    const tool = leap(renderer(BUNDLE), [project], { okf: '.okfs', adrs: 'docs' });
+    const rendered = (await tool(
+      LEAP_SCHEMA.parse({ cmds: { name: 'tabled', routine: 'code', step: 'configured' } }),
+      ctx,
+    )) as unknown as Rendered;
+
+    expect(rendered.isError).toBeUndefined();
+    expect(rendered.content[0]?.text).toBe(
+      `tabled: python3 ${join(project, 'workflows', 'tabled', 'code', '_cmds', 'mechanical.py')} .okfs/pages docs/tools/lint.py {page}`,
     );
   });
 

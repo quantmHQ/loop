@@ -1,3 +1,4 @@
-[mechanical.lint]
+[net-state.lint]
 command = "python3"
 filename = "mechanical.py"
+args = ["--wiki", "{okf}", "--changed"]

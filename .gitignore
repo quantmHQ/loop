@@ -49,3 +49,6 @@ test-output
 .nx/polygraph
 *.claim
 .env
+
+__pycache__/
+*.py[cod]

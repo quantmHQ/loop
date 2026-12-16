@@ -36,7 +36,11 @@ const seek = ({ name: workflow, routine, step }: { name: string; routine?: strin
 };
 
 /** The cmds resolver — the first root whose `[step]` table wins; no merge, no cross-level fallback. */
-const cmds = ({ name: workflow, routine, step }: Cmds, dirs: string[]): string => {
+const cmds = (
+  { name: workflow, routine, step }: Cmds,
+  dirs: string[],
+  context: Record<string, unknown> = {},
+): string => {
   const warn = (message: string): void => console.error(`[cmds] ${message}`);
 
   for (const root of dirs) {
@@ -80,7 +84,13 @@ const cmds = ({ name: workflow, routine, step }: Cmds, dirs: string[]): string =
             for (const arg of args) {
               if (typeof arg !== 'string') warn(`${hit.file}: ${cmd} arg must be a string`);
 
-              parts.push(String(arg));
+              let value = String(arg);
+
+              // {okf}/{adrs} are engine facts — the same source the pages receive; every other braced word is a hint.
+              if (typeof context.okf === 'string') value = value.replaceAll('{okf}', context.okf);
+              if (typeof context.adrs === 'string') value = value.replaceAll('{adrs}', context.adrs);
+
+              parts.push(value);
             }
           } else {
             warn(`${hit.file}: ${cmd} args must be a list of strings`);
@@ -206,7 +216,7 @@ export const leap =
     const data = parsed.data;
 
     if ('cmds' in data) {
-      return { content: [{ type: 'text', text: cmds(data.cmds, installed(dirs ?? roots())) }] };
+      return { content: [{ type: 'text', text: cmds(data.cmds, installed(dirs ?? roots()), context) }] };
     }
 
     if ('probes' in data) {
