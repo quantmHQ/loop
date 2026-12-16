@@ -1,23 +1,79 @@
-<!-- nx configuration start-->
-<!-- Leave the start & end comments to automatically receive updates. -->
+# Quantm
 
-# General Guidelines for working with Nx
+Quantm is a workflow engine in an MCP. It turns LLMs' recency bias into a control mechanism: agents drift in long sessions because instructions arrive all at once, so the engine hides future steps and feeds them one at a time. With the context blind to what comes next, every transition becomes a chance to reorient, filter, and reteach.
 
-- For navigating/exploring the workspace, invoke the `nx-workspace` skill first - it has patterns for querying projects, targets, and dependencies
-- When running tasks (for example build, lint, test, e2e, etc.), always prefer running the task through `nx` (i.e. `nx run`, `nx run-many`, `nx affected`) instead of using the underlying tooling directly
-- Prefix nx commands with the workspace's package manager (e.g., `pnpm nx build`, `npm exec nx test`) - avoids using globally installed CLI
-- You have access to the Nx MCP server and its tools, use them to help the user
-- For Nx plugin best practices, check `node_modules/@nx/<plugin>/PLUGIN.md`. Not all plugins have this file - proceed without it if unavailable.
-- NEVER guess CLI flags - always check nx_docs or `--help` first when unsure
+It targets five failure modes: cold starts, lossy compaction, context rot, context gravity, and prompt gaming.
 
-## Scaffolding & Generators
+This repository is that product's source, developed and dogfooded on flywheel. The control plane is `apps/loop/src/` — the MCP server, named `quantm`. The `flywheel` agent flies the loops, and local developer tools are configured to use the running server. Route loop and workflow work through `qtm`.
 
-- For scaffolding tasks (creating apps, libs, project structure, setup), ALWAYS invoke the `nx-generate` skill FIRST before exploring or calling MCP tools
+## Repository layout
 
-## When to use nx_docs
+- `apps/loop/` — `@quantm.io/loop`, the only project in the workspace
+  - `src/core/` — prompt compilation and the BM25-style ranker
+  - `src/tools/` — the MCP surfaces: `loop` (engine), `docs` (ADR records), `okf` (knowledge store)
+  - `src/install/`, `src/dx/` — installer and dev sync (`opencode.ts` syncs down, `loopback.ts` syncs up)
+  - `src/prompts/` — the bundle: `_os/` shared runtime fragments, `agents/` flywheel templates, `skills/`, `workflows/`
+- `.agents/skills/` — installed skills (`instruct`, `qtm`) and project-only skills (`standards`, `typescript`)
+- `.agents/quantm/workflows/` — installed workflows; the first template-resolution root
+- `.okfs/` — OKF knowledge store: `concepts/`, `domains/`, `curator.md`, `index.md`, `log.md`
+- `docs/` — ADR records, named `<date>-<sequence>-<slug>/`
 
-- USE for: advanced config options, unfamiliar flags, migration guides, plugin configuration, edge cases
-- DON'T USE for: basic generator syntax (`nx g @nx/react:app`), standard commands, things you already know
-- The `nx-generate` skill handles generator discovery internally - don't call nx_docs just to look up generator syntax
+## Development workflows
 
-<!-- nx configuration end-->
+The repo is built with its own product. Deterministic work flies `lean`; agentic work flies `core`.
+
+- `lean` — deterministic code changes. `code` keeps the surface area minimal; `bugfix` runs one diagnosis flow: record, trace, reproduce, diagnose, write, format.
+- `core` — the writing loop for agentic systems: `spec`, `charter`, `step`, `lint`, and `refine`. It interviews, redraws the picture after every answer, and writes the charter and one page per step.
+- `okf` — the knowledge graph: `classify`, `compiler`, `concepts`, `distill`, `domains`, `indexer`, `lint`, `specs`. It compiles ADR records into OKF; a human signs off and classifies.
+- `adrs` — product memory: `from-context` summarizes the context on a given lens.
+- `lab` — experiments: one worker flow — observe, transform, report.
+
+## Two disciplines
+
+The product works on two kinds of discipline: building deterministic systems and building agentic systems. Each has its own rules.
+
+### Deterministic systems
+
+Code is edited after loading the `standards` and `typescript` skills. The hat is `balls`, and it is imperative: every prompt written must qualify balls.
+
+#### Scope & Design (Strict YAGNI)
+
+- **Zero speculative code**: Write only what is strictly required for the immediate task. Never add code for hypothetical futures, symmetry, or "just in case."
+- **Traceable constructs (Valid consumers only)**: Every function, type, or schema change must terminate in an external consumer. A **valid consumer** is strictly:
+  1. Pre-existing code that requires this change to work, or
+  2. A behavior explicitly mandated by the driving task or upstream caller.
+
+  Imports, sibling helpers created in the same turn, speculative schema fields, and self-referential callers are scaffolding—not consumers.
+
+  _The Litmus Test_: If deleting your new construct only breaks other code you wrote in this same turn, you have built a self-justifying island. Delete it.
+
+- **Single Source of Truth**: Identify the authoritative owner of every piece of data. Never duplicate or cache state in data structures unless explicitly requested; compute at the point of use.
+- **Lightest construct wins**: Prefer a primitive over an object, an inline calculation over a helper, and a function over a class. Avoid adding boilerplate or layers of indirection.
+
+#### Constraints & Dependencies
+
+- **No unrequested tests or tooling**: Do not introduce tests, test runners, linters, or formatting scripts unless explicitly asked.
+- **Low dependency footprint**: Favor standard libraries and existing project utilities. Do not install new third-party dependencies without explicit approval and justification.
+- **Preserve public APIs**: Avoid breaking existing interfaces or signatures unless the user explicitly requested a breaking change.
+- **Single Responsibility**: Keep new functions small, focused on one task, and colocated near the code that uses them.
+
+### Agentic systems
+
+Prompts are edited after loading the `instruct` skill.
+
+Prompts are load-bearing and forward-looking. There is no room for defensive programming: do not teach reactive prompts or account for failure modes. Hard constraints and learned failures go into `forbidden`; otherwise teach what to do and show the larger picture.
+
+Never treat fellow agents as idiots. Never reiterate an instruction to add your own framing.
+
+## Working agreements
+
+Skills and workflows sync in opposite directions. Both installed surfaces are generated; never hand-edit them.
+
+```text
+apps/loop/src/prompts/skills  --pnpm nx opencode @quantm.io/loop-->  .agents/skills
+.agents/quantm/workflows      --pnpm nx loopback @quantm.io/loop-->  apps/loop/src/prompts/workflows
+```
+
+- Skills flow down. `apps/loop/src/prompts/skills/` is the source. Edit it, then run `pnpm nx opencode @quantm.io/loop` to sync; the installed `instruct` and `qtm` copies in `.agents/skills/` are overwritten on every sync.
+- Workflows flow up. Flywheel authors and refines the live workflows in `.agents/quantm/workflows/`. After a run, `pnpm nx loopback @quantm.io/loop` folds them back into the seed. Loopback overwrites without a conflict check; git is the only undo.
+- `standards` and `typescript` have no bundle source; they are edited in place at `.agents/skills/`.
