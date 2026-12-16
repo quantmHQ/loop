@@ -1,3 +1,13 @@
+## 0.0.22 (2026-12-16)
+
+### 🩹 Fixes
+
+- **workflows:** bind document claims to their governing record [#20261217-01] ([#20261217](https://github.com/quantmHQ/loop/issues/20261217))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.21 (2026-12-16)
 
 ### 🚀 Features
