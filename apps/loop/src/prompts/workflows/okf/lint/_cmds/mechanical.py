@@ -317,7 +317,7 @@ def lint_page(rel, root, o):
                     add('F', 'PATH.ARCH', line, 'raw source path %s' % m.group(0))
         nocode = CODESPAN_RE.sub(' ', plain)
         if name in SCOPE_SECTIONS and SCOPE_RE.search(nocode):
-            add('W', 'SCOPE', line, 'ownership pointer: %s' % SCOPE_RE.search(nocode).group(0))
+            add('W', 'SCOPE', line, 'ownership pointer: %s' % SCOPE_RE.search(nocode).group(0)) # type: ignore
         if name in TENSE_SECTIONS:
             m = JOURNEY_RE.search(nocode)
             if m:
