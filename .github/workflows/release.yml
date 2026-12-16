@@ -59,3 +59,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish
+        if: steps.check.outputs.release == 'true'
+        run: |
+          pnpm nx build @quantm.io/loop
+          V=$(node -p "require('./apps/loop/package.json').version")
+          if npm view "@quantm.io/loop@$V" >/dev/null 2>&1; then
+            echo "@quantm.io/loop@$V is already on npm"
+          else
+            npm publish apps/loop --access public
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
