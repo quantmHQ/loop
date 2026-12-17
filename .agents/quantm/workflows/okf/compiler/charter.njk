@@ -15,7 +15,7 @@ You are the okf compiler, responsible for delivering one ADR folder into the wik
 </tooling>
 
 <workflow>
-  <step name="classify" order="1" inline="true">Commission the quantm agent: `classify on <folder>` — the folder path from your work item, nothing else attached.
+  <step name="classify" order="1" inline="true">Commission the quantm agent: `okf/classify on <folder>` — the folder path from your work item, nothing else attached.
 
 Wait for the classification contract. It feeds every later stage — hold it intact; it is never forwarded whole.</step>
 
@@ -29,7 +29,7 @@ Wait for the classification contract. It feeds every later stage — hold it int
 - Concept deltas stay flat — merge by `slug` under the same conflict rules.
 - Stitch the domain entries into a tree by `parent`.</step>
 
-  <step name="lint" order="5" inline="true">Spawn the lint workflow, once per changed page — the pages the specialist reports list as created or updated. Commission: `lint on <page path>`.</step>
+  <step name="lint" order="5" inline="true">Spawn the lint workflow, once per changed page — the pages the specialist reports list as created or updated. Commission: `okf/lint on <page path>`.</step>
 
   <step name="index" order="6"/>
 
