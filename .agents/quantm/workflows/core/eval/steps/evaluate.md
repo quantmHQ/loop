@@ -25,8 +25,4 @@ Meaningful analysis from first principles are done.
 - [ ] anything else that helps evaluate and improve the instructions
 </checklist>
 
-<method>
-  <step name="gather" order="1" inline="true">read what the harness kept for the flight.</step>
-  <step name="check" order="2" inline="true">go through the checklist one item at a time; every item lands measured.</step>
-  <step name="more" order="3" inline="true">the checklist is the minimum: point out anything else the session shows that helps the user evaluate and improve the instructions.</step>
-</method>
+Read what the harness kept for the flight. Go through the checklist one item at a time; every item lands measured. The checklist is the minimum: point out anything else the session shows that helps the user evaluate and improve the instructions.

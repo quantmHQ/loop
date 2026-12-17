@@ -57,10 +57,10 @@ Every leap carries `params: { kind: 'create' | 'refine' }`.
   <step name="validate" order="1" inline="true">Confirm from this conversation: the picture as approved, the scope (`project` or `machine`), the kind (`inline` or `agent`), the routine (`new` or the parent workflow's slug), the name, the description, the step names, and the assumptions. Anything missing or unclear: settle it with the user, one question at a time, best guess attached. Nothing is written until every answer is confirmed.</step>
   <step name="spec" order="2"/>
   <step name="skill" order="3" inline="true">load the `instruct` skill.</step>
-  <step name="charter" order="3"/>
+  <step name="charter" order="4"/>
   <cycle
     name="steps"
-    order="4"
+    order="5"
     each="every step in the approved picture"
     carry="the pages written so far"
     limit="40"
@@ -68,17 +68,17 @@ Every leap carries `params: { kind: 'create' | 'refine' }`.
   >
     <step name="step" order="1"/>
   </cycle>
-  <step name="lint" order="5"/>
+  <step name="lint" order="6"/>
 </workflow>
 {% elif kind == 'refine' %}
 <workflow>
   <step name="validate" order="1" inline="true">Confirm from this conversation: the target loop, the refined picture, and the corrections — each one add, remove, or refine. Anything missing or unclear: settle it with the user, one question at a time, best guess attached. Nothing is written until every answer is confirmed.</step>
   <step name="spec" order="2"/>
   <step name="skill" order="3" inline="true">load the `instruct` skill.</step>
-  <step name="charter" order="3"/>
+  <step name="charter" order="4"/>
   <cycle
     name="steps"
-    order="4"
+    order="5"
     each="every step page the corrections touch"
     carry="the corrections"
     limit="40"
@@ -86,10 +86,10 @@ Every leap carries `params: { kind: 'create' | 'refine' }`.
   >
     <step name="step" order="1"/>
   </cycle>
-  <condition guard="a correction removes a step" order="5">
+  <condition guard="a correction removes a step" order="6">
     <step name="remove" order="1" inline="true">Delete the removed step's page; renumber `order` around the gap.</step>
   </condition>
-  <step name="lint" order="6"/>
+  <step name="lint" order="7"/>
 </workflow>
 {% else %}
 This loop flies two workflows. Re-leap with `params: { kind: 'create' }` to write a new loop's pages, or `params: { kind: 'refine' }` to apply corrections to an authored loop.

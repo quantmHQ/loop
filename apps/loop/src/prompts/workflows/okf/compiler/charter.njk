@@ -15,39 +15,27 @@ You are the okf compiler, responsible for delivering one ADR folder into the wik
 </tooling>
 
 <workflow>
-  <step name="classify" order="1">
-    spawn the classify workflow
-  </step>
+  <step name="classify" order="1" inline="true">Commission the quantm agent: `classify on <folder>` — the folder path from your work item, nothing else attached.
 
-  <step name="compile" order="2">
-    spawn distill with `lens: domain` per leaf path, `lens: concept` per concept, and the specs workflow — parallel across distinct parents, sequential within a shared parent; an invalid contract fails fast
-  </step>
+Wait for the classification contract. It feeds every later stage — hold it intact; it is never forwarded whole.</step>
 
-  <step name="reroute" order="3">
-    spawn the flagged targets — one per reroute flag in the specialist reports
-  </step>
+  <step name="compile" order="2"/>
 
-  <step name="aggregate" order="4">
-    merge the Index Deltas
-  </step>
+  <step name="reroute" order="3"/>
 
-  <step name="lint" order="5">
-    spawn the lint workflow, once per changed page
-  </step>
+  <step name="aggregate" order="4" inline="true">Merge every contract from the compile stage — the first fan-out, the removed routing, the discovery routing:
 
-  <step name="index" order="6">
-    merge the stitched tree into `{{ okf }}/index.md`
-  </step>
+- Domain deltas: dedupe by `path`; on conflict, last-write-wins per field and `adrs` unions; `delete` set-unions; a path both upserted and deleted → delete wins; the `discovered` key is routing-only and ignored here.
+- Concept deltas stay flat — merge by `slug` under the same conflict rules.
+- Stitch the domain entries into a tree by `parent`.</step>
 
-  <step name="curator" order="7">
-    add deferred arcs, delete resolved arcs in `{{ okf }}/curator.md`
-  </step>
+  <step name="lint" order="5" inline="true">Spawn the lint workflow, once per changed page — the pages the specialist reports list as created or updated. Commission: `lint on <page path>`.</step>
 
-  <step name="log" order="8">
-    prepend the entry to `{{ okf }}/log.md`
-  </step>
+  <step name="index" order="6"/>
 
-  <step name="report" order="9">
-    report the compilation result
-  </step>
+  <step name="curator" order="7"/>
+
+  <step name="log" order="8"/>
+
+  <step name="report" order="9"/>
 </workflow>

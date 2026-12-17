@@ -2,7 +2,7 @@
 A full breakdown that will help us evaluate the current flow + instructions.
 </objective>
 
-Load doc-style and clarity skills and report as per their instrcutions
+Load the `krisp` skill and report as per its instructions
 
 **Per-step metrics, reported in loop step order:**
 
