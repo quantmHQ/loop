@@ -124,10 +124,8 @@ export const resolveConfig = (options: Options = {}): Config => {
   const warn = options.warn ?? ((message: string) => console.error(`[config] ${message}`));
   const root = locate(cwd);
 
-  const userDir = join(home, AGENT);
-  const projectDir = join(root, AGENT);
-  const user = read(userDir, 'config', warn);
-  const project = read(projectDir, 'config', warn);
+  const user = read(join(home, '.config', 'quantm'), 'config', warn);
+  const project = read(root, 'quantm', warn);
   const merged = {
     ...(user === undefined ? {} : collect(user.data, user.file, home, home, warn)),
     ...(project === undefined ? {} : collect(project.data, project.file, root, home, warn)),

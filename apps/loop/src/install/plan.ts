@@ -6,7 +6,8 @@ import { parse } from 'jsonc-parser';
 import { BUNDLE } from '../tools/loop/entries.js';
 import type { Harness, Scope } from './args.js';
 import { type State, entry, read, same, state as check } from './edit.js';
-import { type Sources, diff } from './sources.js';
+import { type Sources, diff, marked, path } from './sources.js';
+import { version } from './version.js';
 
 export type Kind = 'server' | 'skill' | 'agent' | 'config' | 'workflows';
 
@@ -159,18 +160,18 @@ export const workflows = (): Record<string, string> => {
   return files;
 };
 
-const configure = (intent: Intent, spot: Spot): Action | undefined => {
-  if (intent.sources === undefined) return undefined;
-
-  const path = join(base(intent, spot), '.agents', 'quantm', 'config.toml');
-  const change = diff(path, intent.sources);
+const configure = (intent: Intent, spot: Spot): Action => {
+  const file = path(base(intent, spot), intent.scope);
+  const change = diff(file, intent.sources ?? {});
   const keys = Object.keys(change) as (keyof Sources)[];
+  const stamp = marked(file, version()) ? [] : [`install ${version()}`];
+  const lines = [...keys.map(key => `${key} ${change[key]}`), ...stamp];
 
   return {
     kind: 'config',
-    path,
-    state: keys.length === 0 ? 'same' : 'new',
-    detail: keys.length === 0 ? 'defaults, no file written' : keys.map(key => `${key} ${change[key]}`).join(' · '),
+    path: file,
+    state: lines.length === 0 ? 'same' : 'new',
+    detail: lines.join(' · ') || 'defaults, no file written',
   };
 };
 
@@ -203,9 +204,7 @@ export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>):
     add(list, item(harness, 'agent', target.agent, intent.agents[harness]));
   }
 
-  const config = configure(intent, spot);
-
-  if (config !== undefined) list.push(config);
+  list.push(configure(intent, spot));
 
   const copy = workflowsCopy(intent, spot);
 

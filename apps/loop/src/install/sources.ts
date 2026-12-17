@@ -1,7 +1,9 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { parse, stringify } from 'smol-toml';
+
+import type { Scope } from './args.js';
 
 export interface Sources {
   okf?: string;
@@ -16,6 +18,10 @@ const KEY = ['okf', 'adrs'] as const;
 
 const table = (value: unknown): Table =>
   typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Table) : {};
+
+/** The config file of a scope: user config under the home, project config at the root. */
+export const path = (base: string, scope: Scope): string =>
+  scope === 'global' ? join(base, '.config', 'quantm', 'config.toml') : join(base, 'quantm.toml');
 
 export const read = (path: string): Sources => {
   if (!existsSync(path)) return {};
@@ -47,10 +53,19 @@ export const diff = (path: string, next: Sources): Sources => {
   return out;
 };
 
-export const write = (path: string, next: Sources): boolean => {
+/** True when the file exists and carries this installer version in its `[install]` marker. */
+export const marked = (file: string, version: string): boolean => {
+  if (!existsSync(file)) return false;
+
+  const found = table(table(parse(readFileSync(file, 'utf8'))).install).version;
+
+  return typeof found === 'string' && found === version;
+};
+
+export const write = (path: string, next: Sources, version: string): boolean => {
   const change = diff(path, next);
 
-  if (Object.keys(change).length === 0) return false;
+  if (Object.keys(change).length === 0 && marked(path, version)) return false;
 
   const raw = existsSync(path) ? table(parse(readFileSync(path, 'utf8'))) : {};
   const merged: Table = { ...raw };
@@ -60,6 +75,8 @@ export const write = (path: string, next: Sources): boolean => {
 
     if (value !== undefined) merged[key] = { ...table(raw[key]), path: value };
   }
+
+  merged.install = { ...table(raw.install), version };
 
   if (existsSync(path)) copyFileSync(path, `${path}.bak`);
 

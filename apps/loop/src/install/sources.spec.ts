@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { diff, read, write } from './sources.js';
+import { diff, marked, read, write } from './sources.js';
 
 const base = mkdtempSync(join(tmpdir(), 'quantm-sources-'));
 
@@ -26,7 +26,7 @@ describe('sources', () => {
 
     writeFileSync(file, '[adrs.claim.filesystem.padding]\nstrategy = "calendar"\nrecord = 2\n');
 
-    expect(write(file, { okf: 'wiki' })).toBe(true);
+    expect(write(file, { okf: 'wiki' }, '0.0.26')).toBe(true);
 
     const text = readFileSync(file, 'utf8');
 
@@ -35,11 +35,23 @@ describe('sources', () => {
     expect(read(file).okf).toBe('wiki');
   });
 
-  it('writes nothing when unchanged', () => {
+  it('stamps the install marker when only it differs', () => {
     const file = join(base, 'same.toml');
 
     writeFileSync(file, '[okf]\npath = "wiki"\n');
 
-    expect(write(file, { okf: 'wiki' })).toBe(false);
+    expect(write(file, { okf: 'wiki' }, '0.0.26')).toBe(true);
+    expect(read(file)).toEqual({ okf: 'wiki' });
+    expect(write(file, { okf: 'wiki' }, '0.0.26')).toBe(false);
+  });
+
+  it('marks the stamped version', () => {
+    const file = join(base, 'mark.toml');
+
+    write(file, {}, '0.0.26');
+
+    expect(marked(file, '0.0.26')).toBe(true);
+    expect(marked(file, '0.0.27')).toBe(false);
+    expect(marked(join(base, 'none.toml'), '0.0.26')).toBe(false);
   });
 });
