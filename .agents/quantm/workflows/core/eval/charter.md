@@ -34,6 +34,8 @@ Fly the loop named in the request, once per request, and answer: how long it too
         order="1"
         each="every saved probe of the loop under evaluation"
         carry="the ledgers collected so far"
+        limit="20"
+        overflow="halt and report the probe that did not fly"
       >
         <step name="fly" order="1"/>
       </cycle>

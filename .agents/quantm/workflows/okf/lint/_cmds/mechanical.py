@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Mechanical lint for ADR wiki pages (adrs/wiki/**). Standard library only.
+"""Mechanical lint for knowledge store pages (.okfs/**). Standard library only.
 
 It checks the rules that need no judgment, so a lint session is left with what
 does: sibling and concept leakage, journey narrative, figurative wording.
 
-    python 3 <path>/mechanical.py                  # every wiki page
+    python 3 <path>/mechanical.py                  # every store page
     python 3 <path>/mechanical.py --changed        # pages changed vs HEAD
-    python 3 <path>/mechanical.py adrs/wiki/domains/email.md
+    python 3 <path>/mechanical.py .okfs/domains/email.md
     python 3 <path>/mechanical.py --json --only S.LEN,EVO.CAP
     python 3 <path>/mechanical.py --list           # the checks
 
@@ -461,10 +461,10 @@ def iter_pages(root, args):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description='Mechanical lint for ADR wiki pages.')
-    ap.add_argument('pages', nargs='*', help='page paths; default is every wiki page')
+    ap = argparse.ArgumentParser(description='Mechanical lint for knowledge store pages.')
+    ap.add_argument('pages', nargs='*', help='page paths; default is every store page')
     ap.add_argument('--changed', action='store_true', help='only pages changed vs HEAD')
-    ap.add_argument('--wiki', default='adrs/wiki', help='wiki dir under root (default adrs/wiki)')
+    ap.add_argument('--wiki', default='.okfs', help='store dir under root (default .okfs)')
     ap.add_argument('--root', default=default_root(), help='repo root (default: git toplevel)')
     ap.add_argument('--max-words', type=int, default=25, help='words per sentence (default 25)')
     ap.add_argument('--max-sents', type=int, default=6, help='sentences per paragraph (default 6)')

@@ -36,8 +36,8 @@ Change code the lean way: the smallest complete change that fully works — grou
     </default>
   </condition>
   <cycle name="ground" order="4" until="a grounding pass leaves the plan unchanged" carry="the plan" limit="5" overflow="halt and report what grounding keeps breaking">
-    <step name="enrich" order="1"/>
-    <step name="reach" order="2"/>
+    <step name="enrich" order="1" inline="true">Every assumption in the plan has a source in the docs or the code. Read the docs and the code around the plan, and ground through the quantm mcp server docs tooling: real signatures, existing helpers, house conventions, what the docs actually promise against what the plan assumes.</step>
+    <step name="reach" order="2" inline="true">The plan matches what the docs and the code actually say. Fix what grounding breaks. If the docs or the surrounding code contradict the plan — wrong API, a helper that already exists, a different house pattern — change the plan here, not the code later.</step>
   </cycle>
   <condition guard="the plan keeps what the codebase already has and that satisfies the request" order="5">
     <step name="verify" order="1" inline="true" halt="the request is already satisfied">Verify it the way its user would — run it, read it. Report what was already true and how it verified.</step>

@@ -3,7 +3,7 @@ Documentation exists to serve the product surface. Documents are not a narration
 </frame>
 
 <objective>
-The reds raised, carried to redraft.
+The reds carried to redraft.
 </objective>
 
 - [ ] as per the lens, no load-bearing fact was lost
