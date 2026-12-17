@@ -1,25 +1,30 @@
-# Workflow audit rulings applied
+# Workflow Audit: Rulings
 
-Rec 4's three product decisions, ruled and closed. The rulings, verbatim:
+Rec 4's product decisions, ruled. The rulings, verbatim:
 
 1. `okf/concepts` and `okf/domains` are two different things — no consolidation. Both stay; each is a distill way (the lens form).
 2. `lab` is just a quick tester to play with the engine — internal-only, no control-grammar migration.
 3. `okf/lint` is fine as-is — JIT is the required form; the latency finding closes as by-design.
 
-## What the rulings mean
+## Reading
 
-Ruling 1 speaks of the wiki's two page kinds, not of routines: concept pages and domain pages are two different things, and neither absorbs the other — both stay. Each kind is a distill way through the lens form: the one `okf/distill` workflow, whose charter, forbidden rules, and Index Delta contract load by `lens: domain` or `lens: concept`. One workflow that branches on params is the form; two near-duplicate routines that repeat the steps are the regression.
+Ruling 1 speaks of the wiki's page kinds, not of routines. Concept pages and domain pages are distinct artifacts; neither absorbs the other. Each kind is produced by a distill way: the lens form of `okf/distill`, one workflow whose charter, forbidden rules, and Index Delta contract load by the `lens` param — `domain` or `concept`.
 
-Rulings 2 and 3 change no files: `lab` stays a plain-prose internal loop, and `okf/lint` keeps its eight JIT checks — the audit's latency finding for that loop was already declined in the repair flight and now closes as by-design. The lens form is the pattern for page-kind-specific work; lint takes lens params when lint work next opens.
+Ruling 2 keeps `lab` internal-only: a quick tester for the engine, in plain prose, with no control-grammar migration.
 
-## What changed
+Ruling 3 keeps `okf/lint` just-in-time: each checklist loads per check, and the audit's latency finding closes as by-design. The lens form reaches lint when lint work next opens.
 
-The near-duplicate routines retire from the installed surface: `okf/concepts` (charter plus four step pages) and `okf/domains` (charter plus three step pages) are deleted — they repeated distill's read, draft, filter, and write steps and the domain audit, minus lint. `okf/distill` stays, whole: lens-guarded charter, seven steps, both contract shapes.
+## Surface
 
-The compiler spawns the lens form: `compile` fans out `distill on <folder> lens: domain` per leaf path and `distill on <folder> lens: concept` per concept; `reroute` spawns the distill workflow with the lens the target's index section names. No spawn site names the retired routines.
+| Routine | State |
+| --- | --- |
+| `okf/distill` | The one distill way — lens-guarded charter, steps `read`, `draft`, `filter`, `write`, `lint`, `audit`, `output`, both Index Delta shapes |
+| `okf/concepts`, `okf/domains` | Retired — they repeated distill's steps minus `lint` |
+| `okf/compiler` | `compile` fans out `distill on <folder> lens: domain` per leaf path and `lens: concept` per concept; `reroute` spawns the lens the target's index section names |
+| `okf/lint`, `lab` | Unchanged |
 
-Engine check after the change: `okf/distill` loads with a lens param and bounces a lensless leap to the reload instruction; both lenses serve; `okf/compiler` loads; `okf/concepts` and `okf/domains` return not_found.
+Engine state: `okf/distill` serves both lenses and bounces a lensless leap to the reload instruction; `okf/concepts` and `okf/domains` return not_found. The `okf` roster: `classify`, `compiler`, `distill`, `indexer`, `lint`, `specs`.
 
-## What it costs
+## Seed debt
 
-The src seed still carries all three routines: loopback is upsert-only — it cannot express deletions — and no fold ran this flight. Until a fold removes the retired folders there, a dev sync down from the seed can reinstall `okf/concepts` and `okf/domains` into `.agents`. The routine rosters in `AGENTS.md` and `apps/loop/README.md` still name the pre-ruling shape; they close with that same fold.
+The src seed carries `okf/distill`, `okf/concepts`, and `okf/domains`: loopback writes files and cannot remove them, and no fold ran under this record. A dev sync down from the seed can reinstall the retired routines into `.agents` until the fold removes their seed folders. The rosters in `AGENTS.md` and `apps/loop/README.md` close with that fold.
