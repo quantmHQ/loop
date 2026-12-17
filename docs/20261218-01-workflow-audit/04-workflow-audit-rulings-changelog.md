@@ -12,11 +12,12 @@ The rulings applied to the installed workflows, scoped to `.agents/quantm/workfl
 
 ## What it costs
 
-The seed carries all three routines until a fold: loopback cannot express deletions, so a dev sync down from the seed can reinstall `okf/concepts` and `okf/domains` into `.agents`. The rosters in `AGENTS.md` and `apps/loop/README.md` predate the rulings and close with the fold.
+The seed carries all three routines: folding is a release decision that rests with the product owner, and until it lands a dev sync down from the seed can reinstall `okf/concepts` and `okf/domains` into `.agents`. The rosters in `AGENTS.md` and `apps/loop/README.md` predate the rulings and close with that release.
 
 ## Decisions
 
 - One distill workflow with lens params replaces the two routines: they repeated `read`, `draft`, `filter`, `write`, and the domain audit, minus `lint`.
 - `okf/lint` keeps its eight just-in-time checks per ruling 3; the lens form reaches lint in a future lint flight.
 - `lab` keeps its plain-prose charter per ruling 2.
-- No seed fold under this record; the seed debt in `03` names what closes it.
+- Workflows change at repo local only: the engine serves the installed surface, so changed workflows mock run during testing and their behavior can later run through the eval workflow — which is not `lean/code`'s job.
+- The seed is a release decision and rests with the product owner.
