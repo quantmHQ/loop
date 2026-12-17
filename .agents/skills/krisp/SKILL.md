@@ -2,7 +2,6 @@
 name: krisp
 description: |-
   Markdown document formatting and writing conventions. Use when authoring engineering documents.
-disable-model-invocation: false
 ---
 
 # Document Formatting Standards

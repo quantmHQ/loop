@@ -18,12 +18,12 @@ The bugfix write step cannot load its own diagnosis format. `.agents/quantm/work
 
 - The suggestions prove the resolver knows the workflow and routine namespaces; the miss is the page, not the names.
 - `.agents/quantm/workflows/lean/bugfix/` — `format.njk` sits beside `charter.njk`, outside `steps/`.
-- `apps/loop/src/tools/loop/entries.ts:52-70` — the entry inversion maps workflow charters, routine charters, and `steps/` pages into leap calls; a routine-root sibling is never inverted, so the page enters no candidate list.
-- Origin: the entry model's address classes. `format.njk` is authored content outside every addressable class — reachable only by file read, never through the tool.
+- `apps/loop/src/tools/loop/entries.ts` — `walk` (`entries.ts:78-117`) enters every routine-root file, and the inversion's final branch (`entries.ts:69-71`) maps `format.njk` to `{ name: "lean", routine: "bugfix" }` — the same leap call the routine's charter carries.
+- Origin: folder precedent, not an address-class gap. `seek` resolves `{ name, routine }` charter-first (`apps/loop/src/tools/loop/leap.ts:29-33`; its own comment: "folder precedent: the routine's charter outranks its sibling file"), so the sibling page is indexed but never retrieved through the tool.
 
 ## Root cause
 
-The write step references a page the entry model cannot address, through a name the resolver rejects anyway. Two defects compose. First, the address names workflow `bugfix`; `seek` keys on the workflow name, and no workflow carries it. Second, and fatal even under the corrected name: `format.njk` lives at the routine root, which is not an addressable class — `seek` serves a routine root only at `charter`, and every other page only under `steps/`. The consequence lands on the pipeline itself: the bugfix charter forbids improvising the format render, so the write step — the step whose artifact is the diagnosis — terminates every bugfix flight that reaches it.
+The write step references a page no call retrieves, through a name the resolver rejects anyway. Two defects compose. First, the address names workflow `bugfix`; `seek` keys on the workflow name, and no workflow carries it. Second, and fatal even under the corrected name: `format.njk` inverts to the same leap call as its routine's charter — `{ name: "lean", routine: "bugfix" }` — and `seek` resolves that call charter-first, so the charter always wins and the sibling page is shadowed. The consequence lands on the pipeline itself: the bugfix charter forbids improvising the format render, so the write step — the step whose artifact is the diagnosis — terminates every bugfix flight that reaches it.
 
 ## Fix direction
 

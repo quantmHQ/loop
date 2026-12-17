@@ -1,6 +1,5 @@
 ---
 description: Code changes on minimal surface area.
-kind: inline
 ---
 
 # code
