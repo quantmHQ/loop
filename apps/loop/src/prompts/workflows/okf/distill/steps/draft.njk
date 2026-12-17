@@ -1,7 +1,7 @@
 {% if lens != 'domain' and lens != 'concept' %}
 This step requires the lens param. Reload with `params: { lens: 'domain' }` or `params: { lens: 'concept' }`.
 {% else %}
-Style: ASD-STE100; maximum density, every sentence new information; heading depth (`###`–`#####`), never bold groupings; inline identifiers backticked; 5+ parallel items with identical structure → table; no ADR citations in the active section — Evolution handles traceability; ADR references always links — `[ADR-NNNNN](<relative path from this page to the record folder under {{ adrs }}>/index.md)`; code blocks 3–5 lines; `donts` stay frontmatter-only, never discussed in the body.
+Load the `krisp` skill. Style: inline identifiers backticked; no ADR citations in the active section — Evolution handles traceability; ADR references always links — `[ADR-NNNNN](<relative path from this page to the record folder under {{ adrs }}>/index.md)`; code blocks 3–5 lines; `donts` stay frontmatter-only, never discussed in the body.
 
 {% if lens == 'domain' %}
 Draft the content for your target leaf. Grounding: every claim traces to a routed document; no extrapolation; uncertain → ask.
