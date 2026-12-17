@@ -1,15 +1,15 @@
 ---
 type: Subsystem
 title: Filesystem
-description: Records and documents on the filesystem, found and read through the `docs` tool.
+description: Records and documents on the filesystem: claim binding, search, and reads through the `docs` tool.
 donts: Not about claim naming strategies or configuration keys (Configuration); not about control plane or workflows.
 parent: knowledge-graphs/sources/
-timestamp: 2026-12-15
+timestamp: 2026-12-17
 ---
 
 # Filesystem
 
-> Records and documents on the filesystem, found and read through the `docs` tool.
+> Records and documents on the filesystem: claim binding, search, and reads through the `docs` tool.
 
 ## Problem
 
@@ -34,7 +34,9 @@ The records index covers the records root: a claim-named folder is a record with
 
 ### docs.next
 
-`docs.next` takes `{ record?, name }` and returns `{ name }`, the finished claim name. The allocator and its spec live in `docs`; allocation semantics and the naming strategy are unchanged.
+`docs.next` takes `{ record?, name }` and returns `{ name }`, the finished claim name. The allocator is two-branch: with `record`, the claim allocates inside that record. Record-less, the records root is the home, and the claim mints a new record folder as a side effect. The allocator and its spec live in `docs`; allocation semantics and the naming strategy are unchanged.
+
+The lean workflows bind every claim to its governing record; a changelog claims inside the record the work flew against. Bugfix resolves its record preceding-document-first: the commission's named document verbatim, ranked search second, a new record last.
 
 ### docs.search
 
@@ -57,12 +59,14 @@ Both trees' indexes parse and rank through one shared machinery, so records sear
 
 ## Anti-patterns
 
-| Anti-pattern                               | Why it fails                                                                           | Correct approach                                                                                                 | Source                                                          |
-| ------------------------------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Id dialects normalized per tool            | Record folder, document path, and flat file drift apart when every tool parses its own | Normalize once in the records index                                                                              | [ADR-20261210-03](../../../docs/20261210-03-docs-tool/index.md) |
-| Frontmatter expected on a record           | A record has no frontmatter of its own, so nothing is there to parse                   | Derive the title from the first document title and the description from the first non-empty document description | [ADR-20261210-03](../../../docs/20261210-03-docs-tool/index.md) |
-| A second index copies the bundle's parsing | Duplicated frontmatter and section parsing diverges from the bundle index              | Factor parsing into one shared module before the second index exists                                             | [ADR-20261210-03](../../../docs/20261210-03-docs-tool/index.md) |
-| `okfs.next` kept as an alias               | An alias keeps the mixed dispatcher alive and callers on it                            | Remove `okfs.next`; callers move to `docs.next` with the same input and output shape                             | [ADR-20261210-03](../../../docs/20261210-03-docs-tool/index.md) |
+| Anti-pattern                               | Why it fails                                                                                                  | Correct approach                                                                                               | Source                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Id dialects normalized per tool            | Record folder, document path, and flat file drift apart when every tool parses its own                        | Normalize once in the records index                                                                            | [ADR-20261210-03](../../../../docs/20261210-03-docs-tool/index.md)              |
+| Frontmatter expected on a record           | A record has no frontmatter of its own, so nothing is there to parse                                          | Derive the title from the first document title and the description from the first non-empty document description | [ADR-20261210-03](../../../../docs/20261210-03-docs-tool/index.md)            |
+| A second index copies the bundle's parsing | Duplicated frontmatter and section parsing diverges from the bundle index                                     | Factor parsing into one shared module before the second index exists                                           | [ADR-20261210-03](../../../../docs/20261210-03-docs-tool/index.md)              |
+| `okfs.next` kept as an alias               | An alias keeps the mixed dispatcher alive and callers on it                                                   | Remove `okfs.next`; callers move to `docs.next` with the same input and output shape                           | [ADR-20261210-03](../../../../docs/20261210-03-docs-tool/index.md)              |
+| A record-less document claim               | The claim mints a new record home as a side effect and lands the document off the record the work flew against | Claim inside the governing record; a changelog claims where the work flew                                      | [ADR-20261217-01](../../../../docs/20261217-01-record-doc-claiming/index.md)    |
+| Search-first record resolution             | Ranked search returns relevance, never identity; a wrong-subject record wins by accident of vocabulary        | Resolve preceding-document-first: named document verbatim, ranked search second, a new record last             | [ADR-20261217-01](../../../../docs/20261217-01-record-doc-claiming/index.md)    |
 
 ## Contradictions
 
@@ -74,9 +78,10 @@ None detected.
 
 ## Evolution
 
-| Date       | ADR                                                             | Key Decision                                                                                                                                                                   | Change            |
-| ---------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| 2026-12-10 | [ADR-20261210-03](../../../docs/20261210-03-docs-tool/index.md) | Records get their own tool, split by what a tool reads; records metadata derives from documents; parsing and ranking factored into shared modules | Domain introduced |
+| Date       | ADR                                                                   | Key Decision                                                                                                                                      | Change            |
+| ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| 2026-12-10 | [ADR-20261210-03](../../../../docs/20261210-03-docs-tool/index.md)    | Records get their own tool, split by what a tool reads; records metadata derives from documents; parsing and ranking factored into shared modules | Domain introduced |
+| 2026-12-17 | [ADR-20261217-01](../../../../docs/20261217-01-record-doc-claiming/index.md) | Document claims bind to their governing record; pre-fix records keep their old-style names, no migration                                  | Binding protocol  |
 
 ## Implementation References
 
@@ -89,3 +94,5 @@ None detected.
 - `src/core/ranker.ts`: the BM25 ranker over a minimal `Source` shape, shared by `docs`, `loops`, and the OKF index
 - `src/tools/okf/okfs.ts`: the bundle dispatcher, `next` removed
 - `src/main.ts`: registers the `docs` tool next to `okfs`
+- `.agents/quantm/workflows/lean/code/steps/changelog.md`: the changelog claims inside the record the work flew against
+- `.agents/quantm/workflows/lean/bugfix/steps/record.njk`: the record resolves preceding-document-first — named document, ranked search, new record

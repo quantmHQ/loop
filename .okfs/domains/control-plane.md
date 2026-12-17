@@ -1,15 +1,15 @@
 ---
 type: Domain
 title: Control Plane
-description: The control plane — the runtime authority that loads dynamic step instructions, owns cycle cursors and closure checks, and terminates flows on halt.
+description: The control plane — the runtime authority that loads dynamic step instructions, resolves their commands to real paths at read time, owns cycle cursors and closure checks, and terminates flows on halt.
 donts: Not about the authored workflows themselves, and not about the vocabulary they are written in.
 parent: root
-timestamp: 2026-12-15
+timestamp: 2026-12-17
 ---
 
 # Control Plane
 
-> The control plane — the runtime authority that loads dynamic step instructions, owns cycle cursors and closure checks, and terminates flows on halt.
+> The control plane — the runtime authority that loads dynamic step instructions, resolves their commands to real paths at read time, owns cycle cursors and closure checks, and terminates flows on halt.
 
 ## Problem
 
@@ -76,6 +76,23 @@ Probes are flight-invisible by extension: the entry walk admits only `.qtm`, `.m
 
 One reader serves the data files: cmds, config, and probes each read `.toml` then `.yaml`, toml outranking yaml and shadowing it malformed or not. The ship/modify contract spans both serializations. The bundled seed ships as yaml. An adopting repo pins either format at its own root and wins by root precedence: the next eval flies theirs, no page edited.
 
+### Command Resolution
+
+A cmds step table accepts two entry shapes, resolved at read time in `cmds()`. The string shape is trusted text, returned untouched. The table shape assembles `command`, the resolved `filename`, and `args` with single spaces; absent parts leave the line. `command` is the leading fragment: a binary, or a binary with flags; alone, the assembled line is the whole shell line. `filename` resolves to the absolute path of `_cmds/<filename>` beside the winning cmds file: the winning root owns it, no cross-root search. The delivered contract is unchanged: the step still exposes flat `alias: command` lines.
+
+The engine states the facts it already holds; judgment stays with the flight. `{okf}` and `{adrs}` resolve to the bundle and records paths from the same `paths(config)` source the pages receive: the `filename` class of fact. Every other `{braced}` word travels verbatim: a hint the flying LLM resolves with the repo, the config, and the task.
+
+Resolution happens when the command is read, never when the tree is installed: baked paths go stale when a tree moves; read-time paths self-heal. The cost is one join per entry per call. The resolver never drops an entry. A missing `_cmds/` file or a primitive where a command was meant warns loudly on stderr, and the assembled line still returns, miss visible. The flight agent holds intent and signal together and judges. `no_commands` answers only an empty table.
+
+The landed binding:
+
+```toml
+[net-state.lint]
+command = "python3"
+filename = "mechanical.py"
+args = ["--wiki", "{okf}", "--changed"]
+```
+
 ### One Prompt Root
 
 Every prompt surface lives under one root: `workflows/`, `skills/`, `agents/`, and the shared fragment directory `_os/`. The tree ships verbatim: nothing renders at build time, and the framework home is the same tree under the build and the test run. The home order stays project, user, framework. The entry walk skips top-level `agents` and `skills` in every root, plus every `_`-prefixed entry at any depth. Entries keep the `workflows` prefix; extension priority and the workflow call forms are untouched.
@@ -120,6 +137,9 @@ The server implements no skill transport of its own. It builds one record of eve
 | Launching a partial match                 | A step page ranks first and runs as a mission with no charter                                                                   | Whole-loop matches only; `not_found` stops; never leap another loop in place                            | [ADR-20261211-03](../../docs/20261211-03-loop-writer/index.md)      |
 | Text-shaped miss response                 | A slash-joined key the agent must split before calling `leap` fails the agent at the moment it most needs the call form         | `not_found` and `did you mean` return call objects the agent hands back unchanged                        | [ADR-20261212-02](../../docs/20261212-02-template-entries/index.md) |
 | Probes visible to flights                 | A flight that can read the test optimizes for it: gamification at the loop level, the exact failure the engine exists to stop  | Flight-invisible by extension: the extension list enforces it, not politeness; no `_` prefix needed     | [ADR-20261214-02](../../docs/20261214-02-loop-eval/index.md)        |
+| Command paths baked at install | Baked absolute paths go stale when a tree moves; the miss surfaces far from the cause | Resolve at read time: the engine joins the real `_cmds/` path per call | [ADR-20261215-02](../../docs/20261215-02-cmds-tools-dir/index.md) |
+| Dropping a malformed command entry | A dropped line hides the miss: the flight agent loses intent and signal together and cannot judge what it never sees | Warn loudly on stderr and return the assembled line anyway, miss visible; `no_commands` answers only an empty table | [ADR-20261215-02](../../docs/20261215-02-cmds-tools-dir/index.md) |
+| Engine-held paths left to the flight's guess | Bundle and records paths are not judgment: a hardcoded `--wiki` is cwd-fragile, a guess misses | Resolve `{okf}` and `{adrs}` from the config paths the engine already passes the pages | [ADR-20261215-02](../../docs/20261215-02-cmds-tools-dir/index.md) |
 
 ## Contradictions
 
@@ -140,6 +160,7 @@ None detected.
 | 2026-12-12 | [ADR-20261212-02](../../docs/20261212-02-template-entries/index.md) | A miss answers in call objects, never text: `not_found` echoes the received call, and `did you mean` carries the nearest entry's `leap`. Both go back to `leap` unchanged: the agent needs the call form most when the lookup fails                                                                                               | Miss-response contract added                                          |
 | 2026-12-13 | [ADR-20261213-01](../../docs/20261213-01-qtm-step-runs/index.md)    | Step requests load charter-then-step: a step never loads alone. Loop requests fork on `kind`: `inline` flies in-session, otherwise dispatch to the flywheel with the loop and the request. `bootstrap` is retired for the address `core / workflow`, a path move, engine-silent                                                   | Domain introduced                                                     |
 | 2026-12-14 | [ADR-20261214-02](../../docs/20261214-02-loop-eval/index.md)        | `leap({probes})` resolves a loop's saved probe requests: flight-invisible by extension, `no_probes` on absence, toml over yaml across the data files. `lean / code` ships the bundled probes.yaml seed                                                                                                                       | Probe resolution added; the saved-probe cycle awaits its first flight |
+| 2026-12-15 | [ADR-20261215-02](../../docs/20261215-02-cmds-tools-dir/index.md) | Cmds step tables accept a table shape beside the string: `command`, engine-resolved `filename`, `args` hints; `{okf}`/`{adrs}` resolve from the config paths the pages receive. Read-time resolution, never install-baked; the resolver warns and never drops; `no_commands` answers only an empty table | Command resolution added |
 
 ## Implementation References
 
@@ -148,4 +169,5 @@ None detected.
 - `inline.md`
 - `entries.ts`
 - `leap.ts`
+- `main.ts`
 - `datafile.ts`
