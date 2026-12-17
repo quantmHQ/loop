@@ -7,6 +7,7 @@ The rulings applied to the installed workflows, scoped to `.agents/quantm/workfl
 - `okf/distill` is the one distill way: lens-guarded charter, steps `read`, `draft`, `filter`, `write`, `lint`, `audit`, `output`, both Index Delta shapes, loaded by `lens: domain` or `lens: concept`.
 - `okf/concepts` and `okf/domains` are retired from the installed surface.
 - `okf/compiler` spawns `distill` with the lens in `compile` and `reroute`; no spawn site names the retired routines.
+- `okf/compiler` commissions every spawn by full name — `okf/classify on <folder>`, `okf/distill on <folder>`, `okf/specs on <folder>`, `okf/lint on <page path>` — no bare routine names.
 - The `okf` roster drops to `classify`, `compiler`, `distill`, `indexer`, `lint`, `specs`.
 - The rulings and their reading land in `03-workflow-audit-rulings.md`, with the record index updated.
 
