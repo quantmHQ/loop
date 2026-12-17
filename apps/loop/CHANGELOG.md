@@ -1,3 +1,19 @@
+## 0.0.27 (2026-12-17)
+
+### 🚀 Features
+
+- **loop:** move authored config to quantm.toml and stamp the install marker [#20261217-05] ([#20261217](https://github.com/quantmHQ/loop/issues/20261217))
+- **skill:** add krisp document formatting skill ([756a6a2](https://github.com/quantmHQ/loop/commit/756a6a2))
+
+### 🩹 Fixes
+
+- **loop:** serve the bugfix write step's format leap [#20261217-01] ([#20261217](https://github.com/quantmHQ/loop/issues/20261217))
+- **workflows:** restore lean code closing steps [#20261217-07] ([#20261217](https://github.com/quantmHQ/loop/issues/20261217))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.26 (2026-12-16)
 
 This was a version bump only for @quantm.io/loop to align it with other projects, there were no code changes.
