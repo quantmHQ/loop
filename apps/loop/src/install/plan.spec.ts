@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 
 import type { Harness } from './args.js';
 import { type Spot, plan } from './plan.js';
+import { version } from './version.js';
 
 const dirs: string[] = [];
 
@@ -40,6 +41,7 @@ describe('plan', () => {
       'server',
       'skill',
       'agent',
+      'config',
       'workflows',
     ]);
     expect(list[0]?.path).toBe(join(spot.home, '.config', 'opencode', 'opencode.json'));
@@ -137,20 +139,48 @@ describe('plan', () => {
     ).toBe('conflict');
   });
 
-  it('plans a config action only for changed sources', () => {
-    const list = plan({ harnesses: [], scope: 'global', sources: { okf: 'wiki' }, agents }, fresh(), {
+  it('plans a config action for changed sources', () => {
+    const spot = fresh();
+    const list = plan({ harnesses: [], scope: 'global', sources: { okf: 'wiki' }, agents }, spot, {
       'qtm/SKILL.md': 'skill',
     });
 
     expect(list.map(action => action.kind)).toEqual(['config', 'workflows']);
+    expect(list[0]?.path).toBe(join(spot.home, '.config', 'quantm', 'config.toml'));
     expect(list[0]?.detail).toContain('okf wiki');
+  });
 
-    const same = plan({ harnesses: [], scope: 'global', sources: { okf: '.okfs', adrs: 'docs' }, agents }, fresh(), {
+  it('plans the project config at quantm.toml', () => {
+    const spot = fresh();
+    const list = plan({ harnesses: [], scope: 'project', sources: { adrs: 'records' }, agents }, spot, {
       'qtm/SKILL.md': 'skill',
     });
 
-    expect(same[0]?.state).toBe('same');
-    expect(same[0]?.detail).toBe('defaults, no file written');
+    expect(list.find(action => action.kind === 'config')?.path).toBe(join(spot.cwd, 'quantm.toml'));
+  });
+
+  it('plans the install marker on a fresh install', () => {
+    const spot = fresh();
+    const list = plan({ harnesses: [], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+    const action = list.find(item => item.kind === 'config');
+
+    expect(action?.state).toBe('new');
+    expect(action?.detail).toBe(`install ${version()}`);
+  });
+
+  it('marks the config same when sources match and the marker is current', () => {
+    const spot = fresh();
+    const file = join(spot.home, '.config', 'quantm', 'config.toml');
+
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `[install]\nversion = "${version()}"\n`);
+
+    const action = plan({ harnesses: [], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' }).find(
+      item => item.kind === 'config',
+    );
+
+    expect(action?.state).toBe('same');
+    expect(action?.detail).toBe('defaults, no file written');
   });
 
   it('plans one workflows action at the installed root', () => {

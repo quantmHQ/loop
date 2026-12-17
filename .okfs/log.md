@@ -1,5 +1,12 @@
 # Compilation Log
 
+## 2026-12-17 compile | ADR-2026 (docs/adr-2026)
+
+- processed: 20261215-02-cmds-tools-dir, 20261216-01-okfs-show-section-miss, 20261216-02-loop-bin-shebang, 20261217-01-record-doc-claiming, 20261217-02-lean-pr-route
+- created: none
+- updated: .okfs/domains/workflows.md, .okfs/domains/control-plane.md, .okfs/domains/install-experience.md, .okfs/domains/knowledge-graphs/sources/index.md, .okfs/domains/knowledge-graphs/sources/filesystem.md, .okfs/index.md, .okfs/curator.md
+- contradictions: 0
+
 ## 2026-12-15 compile | ADR-20261215-01
 
 - processed: 20261215-01-adr-src-path

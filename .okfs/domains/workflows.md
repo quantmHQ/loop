@@ -4,7 +4,7 @@ title: Workflows
 description: writing, authoring and configuring workflows
 donts: Not about how workflows are served or consumed.
 parent: root
-timestamp: 2026-12-15
+timestamp: 2026-12-17
 ---
 
 # Workflows
@@ -30,6 +30,12 @@ A template root indexes `.qtm`, `.md`, and `.njk`, in that priority order. `.qtm
 The lookup's record carries an ordered `at`, the call it answers, and the resolved file. The renderer receives it whole, never reassembled with an appended `.njk`. One call, one form: a workflow is named, `{ name, routine?, step?, params? }`; a free-form template is located, `{ at: string[] }`. No call carries both: a `workflows/**` entry always has `name` in its `leap`, any other entry always has `at` and no `name`. A workflow keeps its call form; the free-form wire form is `{ at }`, on the `leap` input and the `loops` output alike. No dual acceptance: one form is the contract everywhere, and two forms for one concept make the interface less clear.
 
 The verbs read in the direction of their result. One returns every entry. One turns a location into its call. One turns a call into its candidate locations. The first root that lists an `at` owns it, and one resolver serves every root lookup.
+
+### Installed Homes
+
+Workflows resolve from two installed homes only: `{project}/.agents/quantm/workflows` and `~/.agents/quantm/workflows`, project winning. The package's bundled `workflows/` tree is the install source, never a runtime root. `--install {harness}` copies it as-is, global scope by default and `--project` for the project root. Until it runs there are no workflows: `loops` returns nothing and `leap` answers `not_found`. Commands, probes, and `_cmds/` ship beside the workflows that need them, so cmds and probes resolve from the installed homes too. Updates are re-install: no `--update`, no versioning, no override policy.
+
+The seed keeps one runtime job: rendering. The nunjucks environment renders from the seed, which is what lets an installed `.njk` page reach `_os` partials. Rendering and scanning are different pipes: only scanning is install-first.
 
 ### Frontmatter
 
@@ -106,21 +112,31 @@ The tree is asserted, not trusted. Declared steps must match the served pages. O
 - **Decline and offer.** `stop-skip` stays a halt. The report's last line names what was built and left, and the smaller or fuller build that existed with what it would have contained. The user holds the decision at zero cost to the single intensity. One report line, not a mode: no levels, no intensity settings.
 - **The grounded exit.** When the plan keeps what the codebase already has, and that satisfies the request, the loop verifies it the way its user would. It runs it, reads it, reports what was already true and how it verified, and halts. The branch flies after the ground cycle; the guard is a grounded claim, not a survey's guess.
 
+### Pull Request Route
+
+`lean` flies a `pr` route: completed work lands as an open pull request. On `main` unpushed it cuts the pr branch off the last pushed position of `main`, and `main` falls back to it. In a worktree it cuts a fresh pr branch from the worktree's head. With neither it stops: nothing pushed. It pushes the branch and opens the pull request: title from the commit subject, body from the record's changelog, a `Refs: ADR-…` footer. It stops at the open pr; merging stays a separate word.
+
+The route reads its own state, so it flies the same whether `lean/code` just closed or a hand typed it. Every step is inline: the charter flies with no step page open. The worktree cut stands as a labeled assumption until a real flight confirms it; the worktree's own branch stays untouched. The route is live-only in `.agents/quantm/workflows/` until the owner orders the seed fold.
+
 ### Step Commands
 
 A shipped step that runs anything cannot name the commands. The test command here is not the test command there, and the shipped page is replaced on every upgrade.
 
 The ship/modify contract splits them. The page ships the how and the when in its text. The commands belong to the repo that adopts it, in a commands file beside the routine's charter. A workflow with no routine keeps the file beside its own charter. The file's shape is step name → named commands. The shape is the design; toml ships, yaml stays unshipped until asked.
 
-`leap({ cmds: { name, routine?, step } })` answers one query: get me this step's commands. The walk reuses the root precedence every served file resolves through: `project ?? machine ?? bundled`. The first root that declares the step wins, with no merge and no cross-level fallback. A shipped default is overridden machine- or project-wise.
+`leap({ cmds: { name, routine?, step } })` answers one query: get me this step's commands. The walk runs over the installed homes only, the same installed filter that retires the seed from scan: `project ?? machine`. The first root that declares the step wins, with no merge and no cross-level fallback. The winning root owns the command's `_cmds/` file, with no cross-root search. A shipped default is overridden machine- or project-wise.
 
-The return is the step's table flattened to `command-name: command` lines, only that step's. The worker holds nothing about other steps. An empty result is a legal state: `no_commands`, success, not error. A malformed root warns and is skipped, and the chain continues.
+A step table takes two entry shapes. The string stays as shipped: trusted text, returned untouched. The table binds a file the workflow carries: `command` is the leading fragment, and `args` travel verbatim as hints the flying LLM resolves. `filename` resolves to the absolute path of `_cmds/<filename>` beside the winning commands file; the winning root owns it. `{okf}` and `{adrs}` resolve from the config paths the engine already passes to pages: the `filename` class of fact, engine-held, not judgment. Every other `{braced}` word stays a hint.
+
+Assembly joins the parts with single spaces; absent parts leave the line. The delivered contract is unchanged: flat `command-name: command` lines, only that step's. The worker holds nothing about other steps.
+
+The resolver never drops an entry. A missing `_cmds/` file or a primitive where a command was meant warns loudly on stderr, and the line still returns, miss visible. The flight holds intent and signal together and judges. An empty result is a legal state: `no_commands`, success, not error; a malformed root warns and is skipped, and the chain continues.
 
 The resolver carries no purpose vocabulary: the surface is commands-available, not lint, not test. A `serve` command works identically to a `pass`.
 
 Usage is the step's text: one page says run every command, each must pass; another starts the one named `serve` and keeps it running. The shipped text reads the same in every repo; the commands differ per repo. `lean/code` ships its default beside its charter. An adopting repo overrides it with its own file beside the charter, and the next flight runs theirs, no page edited.
 
-Delivery goes through the engine's tools, not the filesystem. The prompts-only alternative fails for shipped workflows: a worker reads the file at a path. The shipped file sits where a worker cannot be prompted to look. The OS carries purpose and signal only. The call's schema carries the form.
+Delivery goes through the engine's tools, not the filesystem. A prompts-only walk fails for shipped workflows: a worker reading the file raw carries no `_cmds/` resolution and no `{okf}`/`{adrs}` facts. The engine states the facts it holds; the flying LLM resolves the hints. The OS carries purpose and signal only. The call's schema carries the form.
 
 Fences: not runtime, not sandboxing, not a compiler. Not global config: the override sits next to the thing it overrides. Not a permission system: the binding reading, a step may run only what is bound to it, is deferred to its own pass. Known limit: an empty result hides a misspelled step name, accepted while the call is cheap to re-check.
 
@@ -190,6 +206,11 @@ Template formats reuse the page parser and the page ranker: no YAML parser and n
 | Intensity settings to carry an offer         | The offer is one report line of information; a mode around it multiplies the loop's intensities                                                                                                    | One report line: what was built, what a smaller build would have been; `stop-skip` stays a halt                                                         | [ADR-20261214-01](../../docs/20261214-01-lean-code-shortcoming/index.md) |
 | Probes the flight can reach                  | A flight that can read its probes works for the evaluator instead of the user                                                                                                                      | Invisibility by extension: the probe file is never an entry, never searchable, never leapable; the charter forbids the flight seeing its probes          | [ADR-20261214-02](../../docs/20261214-02-loop-eval/index.md)             |
 | Engine vocabulary in probe requests          | A request that names steps, probes, or evaluation teaches the worker the machinery, not the job                                                                                                    | User-voiced, imperative requests: verbatim what a user would type                                                                                       | [ADR-20261214-02](../../docs/20261214-02-loop-eval/index.md)             |
+| The bundled root as a runtime root           | Pages served from an npm cache carry hashed absolute paths, sandbox distrust, and no permission story: uneditable, unowned, release-gated                                                          | Lookup is the two installed homes only; `--install` copies the tree as-is as owned, editable artifacts; packaged paths never resolve at runtime           | [ADR-20261215-02](../../docs/20261215-02-cmds-tools-dir/index.md) |
+| A resolver that drops anomalies              | A dropped entry hides the miss, and the flight loses intent and signal together                                                                                                                    | Warn loudly on stderr and return the assembled line, miss visible; `no_commands` answers only an empty table                                             | [ADR-20261215-02](../../docs/20261215-02-cmds-tools-dir/index.md) |
+| Baked absolute paths                         | Paths baked at install time go stale when a tree moves                                                                                                                                             | Resolve at read time, when the resolver holds the winning root; the as-is copy stays untouched                                                            | [ADR-20261215-02](../../docs/20261215-02-cmds-tools-dir/index.md) |
+| Judgment left for engine-held facts          | A hardcoded relative `--wiki` is cwd-fragile, and leaving a config path to a hint makes the flight guess a fact the engine holds                                                                   | The engine resolves `filename` and `{okf}`/`{adrs}` from what it already holds; every other `{braced}` word stays a hint                                  | [ADR-20261215-02](../../docs/20261215-02-cmds-tools-dir/index.md) |
+| A seed fold without the owner's order | The fold happens only on the owner's order; a seed copy written without one was removed | The route stays live-only in `.agents/quantm/workflows/`; fold into the seed on the owner's order | [ADR-20261217-02](../../docs/20261217-02-lean-pr-route/index.md) |
 
 ## Contradictions
 
@@ -213,6 +234,8 @@ None documented.
 | 2026-12-12 | [ADR-20261212-04](../../docs/20261212-04-charter-shape/index.md)         | Authored pages take the shape contract the Control Grammar concept owns, linted binary on presence and order. Authored-tree discipline: no frontmatter on step pages, self-closing dynamic steps, kebab-case names. The writing loop forks on `kind` into `create` and `refine`, with a dedicated refine interview                                                                                       | Authored-page shape and the create/refine fork added                                                                |
 | 2026-12-14 | [ADR-20261214-01](../../docs/20261214-01-lean-code-shortcoming/index.md) | lean/code's four contracts stated in its own pages: the vague-request default, the widened test gate with `classify` routing one-test by kind. The `shortcut:` contract form. The report's build disclosure, with `stop-skip` still a halt. Commands beside the charter: `cmds.toml` resolved `project ?? machine ?? bundled`, usage staying the step's prompt                                          | Lean authoring rules refined; the step-command surface added                                                        |
 | 2026-12-14 | [ADR-20261214-02](../../docs/20261214-02-loop-eval/index.md)             | Probes land as saved user-voiced requests beside the charter: engine-invisible by extension, no `_` prefix, ship/modify contract across toml and yaml. `core/eval` lands as the eval loop: subagent flights entered with the request verbatim, measurement commands in `cmds.toml`, checklist floor with open ceiling. lean/code gains the grounded already-satisfied exit and a plan-time test guard | Three design runs converged on the landing: the probe surface and the eval loop added, lean authoring rules refined |
+| 2026-12-15 | [ADR-20261215-02](../../docs/20261215-02-cmds-tools-dir/index.md)        | Workflows resolve from the two installed homes only; the package becomes the install seed, never a runtime root. `--install` copies the tree as-is, and commands, probes, and `_cmds/` ship beside the workflows that need them. Step tables gain the table shape: `command`, engine-resolved `filename` and `{okf}`/`{adrs}`, args as hints; the resolver never drops      | Install-first resolution and the table-shaped command surface added                                                 |
+| 2026-12-17 | [ADR-20261217-02](../../docs/20261217-02-lean-pr-route/index.md) | `lean` flies a `pr` route that reads where the work sits. `main` unpushed cuts from the last pushed position with the `main` fallback; a worktree cuts fresh from its head. With neither it stops: nothing pushed. The route pushes the branch and opens the pr: title from the commit subject, body from the record's changelog, `Refs: ADR-…` footer. It stops at the open pr; merging stays a separate word. All steps are inline, no step page open. The worktree cut stands as a labeled assumption. The route stays live-only until the owner orders the seed fold | The `pr` route added |
 
 ## Implementation References
 

@@ -17,12 +17,17 @@ const fresh = (name: string): string => {
 
 const write = (root: string, toml: string): void => {
   mkdirSync(join(root, '.agents', 'quantm'), { recursive: true });
-  writeFileSync(join(root, '.agents', 'quantm', 'config.toml'), toml);
+  writeFileSync(join(root, 'quantm.toml'), toml);
 };
 
 const writeYaml = (root: string, yaml: string): void => {
   mkdirSync(join(root, '.agents', 'quantm'), { recursive: true });
-  writeFileSync(join(root, '.agents', 'quantm', 'config.yaml'), yaml);
+  writeFileSync(join(root, 'quantm.yaml'), yaml);
+};
+
+const writeUser = (home: string, toml: string): void => {
+  mkdirSync(join(home, '.config', 'quantm'), { recursive: true });
+  writeFileSync(join(home, '.config', 'quantm', 'config.toml'), toml);
 };
 
 afterAll(() => rmSync(base, { recursive: true, force: true }));
@@ -68,7 +73,7 @@ describe('resolveConfig', () => {
     const cwd = fresh('user-only');
     const home = fresh('user-home');
 
-    write(home, `[adrs]\npath = "records"\n`);
+    writeUser(home, `[adrs]\npath = "records"\n`);
 
     expect(resolveConfig({ cwd, home, warn: () => {} }).adrs.path).toBe(join(home, 'records'));
   });
@@ -77,7 +82,7 @@ describe('resolveConfig', () => {
     const cwd = fresh('merge');
     const home = fresh('merge-home');
 
-    write(home, `[okf]\npath = "user-okf"\n\n[adrs]\npath = "user-adrs"\n`);
+    writeUser(home, `[okf]\npath = "user-okf"\n\n[adrs]\npath = "user-adrs"\n`);
     write(cwd, `[adrs]\npath = "project-adrs"\n`);
 
     const config = resolveConfig({ cwd, home, warn: () => {} });
@@ -100,14 +105,14 @@ describe('resolveConfig', () => {
     const home = fresh('malformed-home');
     const warned: string[] = [];
 
-    write(home, `[adrs]\npath = "from-user"\n`);
+    writeUser(home, `[adrs]\npath = "from-user"\n`);
     write(cwd, `[adrs\npath = "broken"\n`);
 
     const config = resolveConfig({ cwd, home, warn: m => warned.push(m) });
 
     expect(config.adrs.path).toBe(join(home, 'from-user'));
     expect(warned).toHaveLength(1);
-    expect(warned[0]).toContain('config.toml');
+    expect(warned[0]).toContain('quantm.toml');
   });
 
   it('warns and falls back on an invalid field', () => {
@@ -149,7 +154,7 @@ describe('resolveConfig', () => {
     expect(() => resolveConfig({ cwd, home, warn: () => {} })).not.toThrow();
   });
 
-  it('reads config.yaml where no toml exists', () => {
+  it('reads quantm.yaml where no toml exists', () => {
     const cwd = fresh('yaml-only');
     const home = fresh('yaml-only-home');
 
@@ -158,7 +163,7 @@ describe('resolveConfig', () => {
     expect(resolveConfig({ cwd, home, warn: () => {} }).okf.path).toBe(join(cwd, 'from-yaml'));
   });
 
-  it('config.toml outranks config.yaml when both exist', () => {
+  it('quantm.toml outranks quantm.yaml when both exist', () => {
     const cwd = fresh('both');
     const home = fresh('both-home');
 

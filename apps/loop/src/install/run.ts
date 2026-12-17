@@ -10,7 +10,8 @@ import { patch, put } from './edit.js';
 import { type Action, type Intent, KEYS, VALUES, plan } from './plan.js';
 import { ask, tty } from './prompt.js';
 import { type Mark, row } from './report.js';
-import { type Sources, read as load, write } from './sources.js';
+import { type Sources, path, read as load, write } from './sources.js';
+import { version } from './version.js';
 
 const TITLE: Record<Harness, string> = {
   opencode: 'OpenCode',
@@ -76,9 +77,8 @@ const pickScope = async (fallback: Scope): Promise<Scope> => {
   }
 };
 
-const pickSources = async (root: string): Promise<Sources> => {
-  const path = join(root, '.agents', 'quantm', 'config.toml');
-  const old = load(path);
+const pickSources = async (base: string, scope: Scope): Promise<Sources> => {
+  const old = load(path(base, scope));
   const okf = await ask(`  OKF bundle [${old.okf ?? '.okfs'}]: `);
   const adrs = await ask(`  Records    [${old.adrs ?? 'docs'}]: `);
 
@@ -136,7 +136,7 @@ const apply = (action: Action, ctx: Context): Mark => {
   else if (action.kind === 'skill')
     for (const [name, text] of Object.entries(ctx.skill)) put(join(action.path, name), text);
   else if (action.kind === 'agent' && action.text !== undefined) put(action.path, action.text);
-  else if (action.kind === 'config' && ctx.sources !== undefined) write(action.path, ctx.sources);
+  else if (action.kind === 'config') write(action.path, ctx.sources ?? {}, version());
   else if (action.kind === 'workflows' && action.files !== undefined)
     for (const [name, text] of Object.entries(action.files)) put(join(action.path, name), text);
 
@@ -221,7 +221,7 @@ export const run = async (cmd: Install, spot: Spot): Promise<number> => {
   }
 
   const scope = live && cmd.scope !== 'project' ? await pickScope(cmd.scope) : cmd.scope;
-  const sources = live ? await pickSources(scope === 'global' ? spot.home : spot.cwd) : undefined;
+  const sources = live ? await pickSources(scope === 'global' ? spot.home : spot.cwd, scope) : undefined;
   const dirs = roots();
   const nunjucks = env(dirs);
   const files = record(nunjucks, dirs);
