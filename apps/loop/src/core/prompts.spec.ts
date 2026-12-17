@@ -215,7 +215,7 @@ describe('bugfix workflow', () => {
   });
 
   it('carries frontmatter on the charter and the format, so loops can find them', () => {
-    for (const file of ['workflows/lean/bugfix/charter.njk', 'workflows/lean/bugfix/format.njk']) {
+    for (const file of ['workflows/lean/bugfix/charter.njk', 'workflows/lean/bugfix/steps/format.njk']) {
       const text = readFileSync(join(BUNDLE, file), 'utf8');
 
       expect(text.startsWith('---\n')).toBe(true);
