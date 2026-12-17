@@ -12,7 +12,7 @@ The rulings applied to the installed workflows, scoped to `.agents/quantm/workfl
 
 ## What it costs
 
-The seed keeps `okf/concepts` and `okf/domains`: loopback is never run by agents, and the fold is a release decision that rests with the product owner. A dev sync down from the seed can reinstall the retired routines into `.agents`. The `AGENTS.md` and `apps/loop/README.md` rosters still name the retired routines.
+Loopback is never run by agents, and the fold is a release decision that rests with the product owner: the seed keeps `okf/concepts` and `okf/domains`.
 
 ## Decisions
 

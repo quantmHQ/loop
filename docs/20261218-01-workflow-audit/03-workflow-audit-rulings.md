@@ -34,4 +34,4 @@ Engine state: `okf/distill` serves both lenses and bounces a lensless leap to th
 
 ## Seed
 
-The src seed carries `okf/distill`, `okf/concepts`, and `okf/domains`: loopback writes files and cannot remove them. Folding the seed is a release decision and rests with the product owner. Until released, a dev sync down from the seed can reinstall the retired routines into `.agents`. The `AGENTS.md` and `apps/loop/README.md` rosters still name the retired routines.
+The src seed still carries `okf/distill`, `okf/concepts`, and `okf/domains`. Loopback is never run by agents; folding the seed is a release decision and rests with the product owner.
