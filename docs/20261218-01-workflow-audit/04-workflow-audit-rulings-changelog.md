@@ -12,7 +12,7 @@ The rulings applied to the installed workflows, scoped to `.agents/quantm/workfl
 
 ## What it costs
 
-Loopback is never run by agents, and the fold is a release decision that rests with the product owner: the seed keeps `okf/concepts` and `okf/domains`.
+The seed keeps `okf/concepts` and `okf/domains`.
 
 ## Decisions
 
