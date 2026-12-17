@@ -1,3 +1,4 @@
+{% if lens == 'domain' %}
 Read what this compile owns, in full:
 
 - The routed documents from your commission — every role is read: changelog, proposal, plan, discovery, diagnosis. The ADR's `index.md` gives orientation.
@@ -5,3 +6,10 @@ Read what this compile owns, in full:
 - The relevant concept pages, `{{ okf }}/curator.md`, and `{{ okf }}/index.md`.
 
 Unrouted documents are out of scope — if a needed document was missed, ask rather than reading the folder.
+{% elseif lens == 'concept' %}
+Read the routed documents from your commission in full — every role is read: changelog, proposal, plan, discovery, diagnosis.
+
+Conflict resolves by authority: changelog (net-state) > proposal (committed decision) > plan (execution) > discovery (exploration); a changelog-confirmed discovery is decision record for the confirmed parts.
+{% else %}
+This step requires the lens param. Reload with `params: { lens: 'domain' }` or `params: { lens: 'concept' }`.
+{% endif %}

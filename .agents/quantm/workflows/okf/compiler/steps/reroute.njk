@@ -4,10 +4,10 @@ A flag is `{ "target": "<slug>", "from": "<source page>", "content": "<what belo
 
 Resolve each target against `{{ okf }}/index.md`:
 
-- a slug under `## Concepts` → spawn the concepts workflow
-- a slug under a domain heading → spawn the domains workflow, with the target leaf path
+- a slug under `## Concepts` → spawn the distill workflow with `lens: concept`
+- a slug under a domain heading → spawn the distill workflow with `lens: domain`, with the target leaf path
 
-Commission: `concepts on <folder>` or `domains on <folder>`, carrying the target, the source page, and the flags for that target verbatim.
+Commission: `distill on <folder> lens: concept` or `distill on <folder> lens: domain`, carrying the target, the source page, and the flags for that target verbatim.
 
 Parallel across distinct parents; sequential within a shared parent. Same validation as the first fan-out — an invalid or missing Index Delta fails fast.
 
