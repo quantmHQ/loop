@@ -19,7 +19,7 @@ Ruling 4 keeps seed changes out of workflow flights: folding the seed is a relea
 
 ## Workflow changes are repo-local
 
-Workflows change at repo local — the installed surface under `.agents/quantm/workflows/` — never in the seed. The engine serves repo local, so a changed workflow mock runs during testing, and its behavior can later run through the eval workflow. Running the eval workflow is not `lean/code`'s job; its verification stops at the engine load check.
+Workflows change at repo local — the installed surface under `.agents/quantm/workflows/` — never in the seed. The engine serves repo local, so a changed workflow mock runs during testing, and its behavior can later run through the eval workflow. Running the eval workflow is not `lean/code`'s job; its verification stops at the engine load check. Loopback is never run by agents.
 
 ## Surface
 
@@ -34,4 +34,4 @@ Engine state: `okf/distill` serves both lenses and bounces a lensless leap to th
 
 ## Seed
 
-The src seed carries `okf/distill`, `okf/concepts`, and `okf/domains`: loopback writes files and cannot remove them. Folding the seed is a release decision and rests with the product owner. Until released, a dev sync down from the seed can reinstall the retired routines into `.agents`. The rosters in `AGENTS.md` and `apps/loop/README.md` close with that release.
+The src seed carries `okf/distill`, `okf/concepts`, and `okf/domains`: loopback writes files and cannot remove them. Folding the seed is a release decision and rests with the product owner. Until released, a dev sync down from the seed can reinstall the retired routines into `.agents`. The `AGENTS.md` and `apps/loop/README.md` rosters still name the retired routines.
