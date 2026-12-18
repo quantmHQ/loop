@@ -16,7 +16,7 @@ Open per the record: the update command's name; skills on update — "Skills are
 
 ## Cost
 
-The repo-level law has no delivery vehicle. At rexun the repo guide carried the facts (folders, wiki) and the law (pre-read, phase gates) — see `09-rexun-repo-wiring-discovery.md`. The port moved the facts into the tools and left the law: read records through the tools, records are append-only, lazy work, no coercion, route work through qtm. An install without a repo-level guide still functions — the skills relay, the charters carry their own boundaries. What it loses is routing: no instruction sends loop-shaped work to the installed loops, and nothing stops an everyday agent from bypassing them.
+The repo-level rules have no delivery vehicle. At rexun the repo guide carried the facts (folders, wiki) and the rules (pre-read, phase gates) — see `09-rexun-repo-wiring-discovery.md`. The port moved the facts into the tools and left the rules: read records through the tools, records are append-only, lazy work, no coercion, route work through qtm. An install without a repo-level guide still functions — the skills relay, the charters carry their own boundaries. What it loses is routing: no instruction sends loop-shaped work to the installed loops, and nothing stops an everyday agent from bypassing them.
 
 ## Root cause
 
@@ -24,4 +24,4 @@ The record scoped itself to the marker by design — "This record designs the ma
 
 ## Direction
 
-Open, for the owner: does the setup skill write the repo-level guide — the five laws — into the target repository's `agents.md` or `claude.md` as part of project setup? The marker already assumes an agent acts next; writing the guide is within that agent's reach. The internal counterpart is the fold gate: agent-side judgment at both boundaries, nothing deterministic on either side.
+Open, for the owner: does the setup skill write the repo-level guide — the five discipline rules — into the target repository's `agents.md` or `claude.md` as part of project setup? The marker already assumes an agent acts next; writing the guide is within that agent's reach. The internal counterpart is the fold gate: agent-side judgment at both boundaries, nothing deterministic on either side.
