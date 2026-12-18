@@ -35,3 +35,4 @@ Index:
 - `step` → `references/step.md` — run one step
 - `inline` → `references/inline.md` — fly a loop here
 - `agent` → `references/agent.md` — launch a flywheel
+- `setup` → `references/setup.md` — wire an installed repository
