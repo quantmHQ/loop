@@ -1,3 +1,13 @@
+## 0.0.32 (2026-12-18)
+
+### 🚀 Features
+
+- **loop:** land saner configs and the install marker's three-way read [#20261217-05] ([#20261217](https://github.com/quantmHQ/loop/issues/20261217))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.31 (2026-12-17)
 
 This was a version bump only for @quantm.io/loop to align it with other projects, there were no code changes.
