@@ -175,15 +175,7 @@ const results = (list: Action[], done: Mark[]): number => {
     const mark: Mark = rows.some(r => r.mark === '✗') ? '✗' : rows.every(r => r.mark === '=') ? '=' : '✓';
     const text =
       rows
-        .flatMap(r =>
-          r.mark === '✓'
-            ? [label(r.action.kind)]
-            : r.mark === '✗'
-              ? [hint(r.action)]
-              : r.action.kind === 'workflows' && r.action.detail !== 'already installed'
-                ? [r.action.detail]
-                : [],
-        )
+        .flatMap(r => (r.mark === '✓' ? [label(r.action.kind)] : r.mark === '✗' ? [hint(r.action)] : []))
         .join(' · ') || 'already installed';
 
     console.log(row(mark, kind === 'workflows' ? 'Workflows' : 'Config', text));
@@ -234,7 +226,7 @@ export const run = async (cmd: Install, spot: Spot): Promise<number> => {
   const nunjucks = env(dirs);
   const files = record(nunjucks, dirs);
   const agents = Object.fromEntries(HARNESS.map(name => [name, agent(nunjucks, name)])) as Record<Harness, string>;
-  const intent: Intent = { harnesses: list, scope, sources, agents, force: cmd.force };
+  const intent: Intent = { harnesses: list, scope, sources, agents };
   const actions = plan(intent, spot, files);
 
   if (live || cmd.dry) console.log(preview(actions, scope));
