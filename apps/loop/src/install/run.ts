@@ -194,6 +194,7 @@ const next = (list: Action[], done: Mark[]): void => {
   ];
 
   if (names.length > 0) console.log(`Restart ${names.join(', ')} to load quantm.`);
+  console.log('next: qtm setup');
 };
 
 export const run = async (cmd: Install, spot: Spot): Promise<number> => {
