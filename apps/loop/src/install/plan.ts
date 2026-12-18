@@ -6,13 +6,10 @@ import { parse } from 'jsonc-parser';
 import { BUNDLE } from '../tools/loop/entries.js';
 import type { Harness, Scope } from './args.js';
 import { type State, entry, read, same, state as check } from './edit.js';
-import { type Sources, diff, marked, path, stamped } from './sources.js';
-import { tree } from './tree.js';
+import { type Sources, diff, marked, path } from './sources.js';
 import { version } from './version.js';
 
 export type Kind = 'server' | 'skill' | 'agent' | 'config' | 'workflows';
-
-type Resolve = (version: string) => Record<string, string> | undefined;
 
 export interface Action {
   harness?: Harness;
@@ -34,7 +31,6 @@ export interface Intent {
   scope: Scope;
   sources?: Sources;
   agents: Record<Harness, string>;
-  force: boolean;
 }
 
 export const OPENCODE = { type: 'local', command: ['npx', '-y', '@quantm.io/loop'] };
@@ -179,56 +175,24 @@ const configure = (intent: Intent, spot: Spot): Action => {
   };
 };
 
-/** The workflows copy — one action at the installed root. Per file: absent installs, the marked
-    version's content pulls forward, anything else is a user override kept and reported. */
-const workflowsCopy = (intent: Intent, spot: Spot, resolve: Resolve): Action | undefined => {
+/** The workflows copy — one action at the installed root; same only when every file matches, any difference is a conflict. */
+const workflowsCopy = (intent: Intent, spot: Spot): Action | undefined => {
   const files = workflows();
 
   if (Object.keys(files).length === 0) return undefined;
 
-  const root = base(intent, spot);
-  const file = path(root, intent.scope);
-  const dir = join(root, '.agents', 'quantm', 'workflows');
-  const at = stamped(file);
-  const marked = at === version() ? files : at === undefined ? undefined : resolve(at);
-  const writes: Record<string, string> = {};
-  const kept: string[] = [];
-  const count = { pull: 0, install: 0 };
+  const path = join(base(intent, spot), '.agents', 'quantm', 'workflows');
+  const states = Object.entries(files).map(([name, text]) => check(join(path, name), text));
+  const state: State = states.every(s => s === 'same')
+    ? 'same'
+    : states.some(s => s === 'conflict')
+      ? 'conflict'
+      : 'new';
 
-  for (const [name, text] of Object.entries(files)) {
-    const disk = read(join(dir, name));
-
-    if (disk === undefined) {
-      writes[name] = text;
-      count.install += 1;
-    } else if (disk === text) continue;
-    else if (marked?.[name] !== undefined && disk === marked[name]) {
-      writes[name] = text;
-      count.pull += 1;
-    } else if (intent.force) {
-      writes[name] = text;
-      count.pull += 1;
-    } else kept.push(name);
-  }
-
-  const parts: string[] = [];
-
-  if (count.pull > 0) parts.push(`update ${count.pull}`);
-  if (count.install > 0) parts.push(`new ${count.install}`);
-  if (kept.length > 0) parts.push(`kept ${kept.length}`);
-
-  const state: State = Object.keys(writes).length === 0 ? 'same' : 'new';
-
-  return {
-    kind: 'workflows',
-    path: dir,
-    state,
-    detail: parts.join(' · ') || detail(state),
-    files: Object.keys(writes).length > 0 ? writes : undefined,
-  };
+  return { kind: 'workflows', path, state, detail: detail(state), files };
 };
 
-export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>, resolve: Resolve = tree): Action[] => {
+export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>): Action[] => {
   const list: Action[] = [];
 
   for (const harness of intent.harnesses) {
@@ -242,7 +206,7 @@ export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>, 
 
   list.push(configure(intent, spot));
 
-  const copy = workflowsCopy(intent, spot, resolve);
+  const copy = workflowsCopy(intent, spot);
 
   if (copy !== undefined) list.push(copy);
 
