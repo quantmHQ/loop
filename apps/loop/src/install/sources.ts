@@ -53,14 +53,17 @@ export const diff = (path: string, next: Sources): Sources => {
   return out;
 };
 
-/** True when the file exists and carries this installer version in its `[install]` marker. */
-export const marked = (file: string, version: string): boolean => {
-  if (!existsSync(file)) return false;
+/** The `[install]` version a config file carries, if any. */
+export const stamped = (file: string): string | undefined => {
+  if (!existsSync(file)) return undefined;
 
   const found = table(table(parse(readFileSync(file, 'utf8'))).install).version;
 
-  return typeof found === 'string' && found === version;
+  return typeof found === 'string' ? found : undefined;
 };
+
+/** True when the file exists and carries this installer version in its `[install]` marker. */
+export const marked = (file: string, version: string): boolean => stamped(file) === version;
 
 export const write = (path: string, next: Sources, version: string): boolean => {
   const change = diff(path, next);

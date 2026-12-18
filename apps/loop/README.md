@@ -168,7 +168,7 @@ The record name is `<date>-<sequence>-<slug>` under the calendar strategy, or `<
 
 ## Configuration
 
-The engine reads `config.toml` from `.agents/quantm/` in the nearest project ancestor, then from `~/.agents/quantm/`. Project keys win over user keys. Relative paths resolve from the project root (the parent of `.agents`) or from `$HOME` for the user file.
+The engine reads `quantm.toml` from the project root — the nearest ancestor carrying `.agents/quantm/`, or the working directory when none exists — then `config.toml` from `~/.config/quantm/`. Project keys win over user keys. Relative paths resolve from the project root or from `$HOME` for the user file.
 
 ```toml
 [okf]
