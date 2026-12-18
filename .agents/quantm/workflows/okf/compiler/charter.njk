@@ -29,7 +29,7 @@ Wait for the classification contract. It feeds every later stage — hold it int
 - Concept deltas stay flat — merge by `slug` under the same conflict rules.
 - Stitch the domain entries into a tree by `parent`.</step>
 
-  <step name="lint" order="5" inline="true">Spawn the lint workflow, once per changed page — the pages the specialist reports list as created or updated. Commission: `okf/lint on <page path>`.</step>
+  <step name="lint" order="5" inline="true">Spawn the lint workflow, once per changed page — the pages the specialist reports list as created or updated. Every domain or concept page gets one lint session; a re-lint resumes it — never a fresh agent. Commission: `okf/lint on <page path>`.</step>
 
   <step name="index" order="6"/>
 

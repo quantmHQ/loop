@@ -1,5 +1,33 @@
 # Compilation Log
 
+## 2026-12-18 compile | ADR-workflows/lean (workflows/lean)
+
+- processed: workflows/lean; content grounding 20261217-07-worktree-check-regression, 20261218-01-workflow-audit
+- created: .okfs/domains/workflows/index.md, .okfs/domains/workflows/authoring.md, .okfs/domains/workflows/recipes.md, .okfs/concepts/okf.md
+- updated: .okfs/index.md, .okfs/curator.md
+- contradictions: 0
+
+## 2026-12-18 compile | ADR-20261217-01
+
+- processed: 20261217-01-record-doc-claiming
+- created: none
+- updated: .okfs/domains/workflows.md, .okfs/domains/knowledge-graphs/sources/filesystem.md, .okfs/curator.md
+- contradictions: 0
+
+## 2026-12-18 compile | ADR-20261216-02
+
+- processed: 20261216-02-loop-bin-shebang
+- created: none
+- updated: none
+- contradictions: 0
+
+## 2026-12-18 compile | ADR-20261216-01
+
+- processed: 20261216-01-okfs-show-section-miss
+- created: .okfs/domains/knowledge-graphs/bundle.md
+- updated: .okfs/domains/knowledge-graphs/index.md, .okfs/domains/knowledge-graphs/sources/index.md, .okfs/index.md
+- contradictions: 0
+
 ## 2026-12-17 compile | ADR-2026 (docs/adr-2026)
 
 - processed: 20261215-02-cmds-tools-dir, 20261216-01-okfs-show-section-miss, 20261216-02-loop-bin-shebang, 20261217-01-record-doc-claiming, 20261217-02-lean-pr-route

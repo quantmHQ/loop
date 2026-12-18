@@ -1,19 +1,20 @@
 ---
 type: Domain
 title: Knowledge Graphs
-description: all about knowledge graphs
+description: The knowledge graph itself: the OKF bundle `okfs` serves, fed by records on disk.
 donts: not about control plane or workflows
-timestamp: 2026-12-15
+timestamp: 2026-12-18
 ---
 
 # Knowledge Graphs
 
-> all about knowledge graphs
+> The knowledge graph itself: the OKF bundle `okfs` serves, fed by records on disk.
 
 ## Problem
 
-Agents work from knowledge the code cannot give them: what to do, what not to do and why, and what is retired or never chosen. That knowledge serves only in bite-sized pieces, properly interlinked into a graph of relationships; the sources are records and documents under the records root. Two things make it: docs feeds your workflow, and your workflow fills okf with distilled pages that embed just in time where the work runs. The knowledge graph is the OKF bundle, the open knowledge format `okfs` serves as the wiki agents' main surface. A tree with no reader of its own cannot be queried, and one dispatcher behind two trees mixes what the modes read.
+Agents work from knowledge the code cannot give them: what to do, what not to do and why, and what is retired or never chosen. That knowledge lives scattered across records and documents, serving only in bite-sized pieces. Unlinked, it never compounds: an agent re-derives the same lesson instead of reading the one page that holds it. A tree of such knowledge with no reader of its own cannot be queried: no outline, no exact section, no search.
 
 ## Subsystems
 
-- [Sources](sources/index.md) (sub-domain): the sources of knowledge graphs, trees on disk, each with its index and serving tool.
+- [Bundle](bundle.md) (subsystem): the OKF bundle, the knowledge graph itself, read through the `okfs` tool.
+- [Sources](sources/index.md) (sub-domain): the sources of knowledge graphs, records and documents on disk, with their index and serving tool.

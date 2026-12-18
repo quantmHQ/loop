@@ -2,7 +2,7 @@ Merge the stitched tree, concept deltas and spec results into `{{ okf }}/index.m
 
 No valid delta → fail: `Index update failed: missing or invalid delta payload. Run explicit full rebuild.` Touch nothing.
 
-Read the existing file, apply the deltas, write it whole:
+Read the existing file, apply the deltas, write it whole. Byte-compare the result against the current `{{ okf }}/index.md` first: identical → skip the write.
 
 ```markdown
 ---

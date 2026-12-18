@@ -79,7 +79,7 @@ None detected.
 
 ## Related
 
-- [Workflows](workflows.md): the engine configuration adapts to any repository, and the templates that read the roots as variables.
+- [Workflows](workflows/index.md): the engine configuration adapts to any repository, and the templates that read the roots as variables.
 - [Knowledge Graphs](knowledge-graphs/index.md): the bundle and records trees the two roots select.
 - [Install Experience](install-experience.md): the installer that reads and writes `config.toml`'s root keys.
 
