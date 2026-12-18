@@ -25,7 +25,7 @@ const run = (): void => {
   const files = record(nunjucks, roots);
   const agents = { opencode: agent(nunjucks, 'opencode') } as Record<Harness, string>;
 
-  for (const action of plan({ harnesses: ['opencode'], scope: 'project', agents }, spot(), files)) {
+  for (const action of plan({ harnesses: ['opencode'], scope: 'project', agents, force: false }, spot(), files)) {
     if (action.kind === 'skill') {
       for (const [name, text] of Object.entries(files)) {
         free(join(action.path, name.split('/')[0] ?? ''));

@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { diff, marked, read, write } from './sources.js';
+import { diff, marked, read, stamped, write } from './sources.js';
 
 const base = mkdtempSync(join(tmpdir(), 'quantm-sources-'));
 
@@ -53,5 +53,19 @@ describe('sources', () => {
     expect(marked(file, '0.0.26')).toBe(true);
     expect(marked(file, '0.0.27')).toBe(false);
     expect(marked(join(base, 'none.toml'), '0.0.26')).toBe(false);
+  });
+
+  it('reads the stamped version, undefined when absent or not a string', () => {
+    const file = join(base, 'stamp.toml');
+
+    expect(stamped(file)).toBeUndefined();
+
+    write(file, {}, '0.0.26');
+
+    expect(stamped(file)).toBe('0.0.26');
+
+    writeFileSync(file, '[install]\nversion = 1\n');
+
+    expect(stamped(file)).toBeUndefined();
   });
 });
