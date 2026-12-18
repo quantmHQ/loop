@@ -12,15 +12,15 @@ Three surfaces, each carrying different content:
 
 | Surface | Content | Evidence |
 | --- | --- | --- |
-| Repo guide (`R/AGENTS.md`, `R/CLAUDE.md`) | Facts and standing law: record folders, wiki pre-read, input immutability, YAGNI | "Never propose a plan or code change without first reading the relevant wiki pages" (`R/AGENTS.md:99`); "Raw ADR sources in `adrs/src/` are immutable — they are pipeline sources, never edited directly" (`R/AGENTS.md:100`) |
+| Repo guide (`R/AGENTS.md`, `R/CLAUDE.md`) | Facts and standing rules: record folders, wiki pre-read, input immutability, YAGNI | "Never propose a plan or code change without first reading the relevant wiki pages" (`R/AGENTS.md:99`); "Raw ADR sources in `adrs/src/` are immutable — they are pipeline sources, never edited directly" (`R/AGENTS.md:100`) |
 | Routing skill (`R/.agents/skills/workflow/SKILL.md`) | Transport only; zero domain rules | "Send the request to the `flywheel` agent exactly as written… Never look up what the workflow name means. Never check the task first. Never run any steps yourself" (`R/.agents/skills/workflow/SKILL.md:8-13`) |
-| Charters | Role law: forbidden lists, provisions, tripwires | 38 `forbidden` occurrences in the templates tree; 102 lines containing `Never` across 20 charters |
+| Charters | Role rules: forbidden lists, provisions, tripwires | 38 `forbidden` occurrences in the templates tree; 102 lines containing `Never` across 20 charters |
 
-Facts, not discipline, sit at repo level. The charters cite the conventions without re-teaching them: bugfix's record step writes `adrs/src/<nnnnn>-<slug>/` blind because `R/CLAUDE.md:255` owns the folder convention. Routing happens before work and by domain — "Before producing any deliverable, agents must load the required skills based on the domain" (`R/AGENTS.md:13`).
+Facts, not rules, sit at repo level in the sense that matters to the port: the charters cite the conventions without re-teaching them. bugfix's record step writes `adrs/src/<nnnnn>-<slug>/` blind because `R/CLAUDE.md:255` owns the folder convention. Routing happens before work and by domain — "Before producing any deliverable, agents must load the required skills based on the domain" (`R/AGENTS.md:13`).
 
-A second population is bound by `CLAUDE.md`: agents not flying workflows. The phase law applies to them — "Discovery … Reading or generating code is forbidden" / "Planning … Code generation is still forbidden" (`R/CLAUDE.md:259-263`). Repo-level law polices the agents around the loops; charter law polices the loops.
+A second population is bound by `CLAUDE.md`: agents not flying workflows. The phase rules apply to them — "Discovery … Reading or generating code is forbidden" / "Planning … Code generation is still forbidden" (`R/CLAUDE.md:259-263`). Repo-level rules police the agents around the loops; charter rules police the loops.
 
-Structural placement of the forbidden craft: a dedicated `<forbidden>` block between identity and `<workflow>` in the charter; bench judges extend a base via `{% block forbidden %}` (`bench/_base.njk:17`); exactly one step-level forbidden block exists in the origin (`adrs/indexer/steps/compose.njk:1-5`). Provisions lift a charter ban for one named step and restore it after: "The charter forbids reading code. This step grants a temporary provision over that ban… The provision ends when this step ends" (`recon/steps/enrich.njk:12`); "Only the `finalize` provision lifts this ban, and only for the `finalize` step" (`foreman/charter.njk:23`).
+Structural placement of the forbidden blocks: a dedicated `<forbidden>` block between identity and `<workflow>` in the charter; bench judges extend a base via `{% block forbidden %}` (`bench/_base.njk:17`); exactly one step-level forbidden block exists in the origin (`adrs/indexer/steps/compose.njk:1-5`). Provisions lift a charter ban for one named step and restore it after: "The charter forbids reading code. This step grants a temporary provision over that ban… The provision ends when this step ends" (`recon/steps/enrich.njk:12`); "Only the `finalize` provision lifts this ban, and only for the `finalize` step" (`foreman/charter.njk:23`).
 
 ## Port map for the boundary pairs
 
@@ -42,8 +42,8 @@ Inside this repository the charters' citations still resolve — `docs next` all
 
 ## Root cause
 
-The port reproduced the charter surface and moved the facts into the product's tools, but did not name a surface for the law half of rexun's repo guide.
+The port reproduced the charter surface and moved the facts into the product's tools, but did not name a surface for the rules half of rexun's repo guide.
 
 ## Direction
 
-The facts half of the repo guide is now product-owned. The law half — pre-read, routing, immutability backstop — has no equivalent surface outside this repository; where it lands for an installing repository is the question `10-setup-skill-continuation-discovery.md` carries.
+The facts half of the repo guide is now product-owned. The rules half — pre-read, routing, immutability backstop — has no equivalent surface outside this repository; where it lands for an installing repository is the question `10-setup-skill-continuation-discovery.md` carries.

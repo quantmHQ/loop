@@ -38,18 +38,18 @@ The okf pipeline is the faithful port: identical forbidden block (`okf/compiler/
 The charters cited repo-level settings their text never re-taught:
 
 - Charters cite what the globals own. bugfix's record step writes `adrs/src/<nnnnn>-<slug>/` blind (`bugfix/steps/record.njk`, claim step); `R/CLAUDE.md:255` owns the convention. recon's ground step reads "The wiki through the flywheel `okfs` tool. Never grep, never read files" (`recon/steps/ground.njk:1`); the wiki mandate is global (`R/AGENTS.md:84,99`). The compiler treats `adrs/src/` as immutable pipeline sources (`R/AGENTS.md:100`).
-- One law is echoed rather than cited: architect restates YAGNI verbatim in its forbidden list (`architect/charter.njk:15`; source `R/AGENTS.md:63,70`).
-- Globals bind the agents not flying workflows. The phase law applies to everyday agents: "Discovery … Reading or generating code is forbidden" / "Planning … Code generation is still forbidden" (`R/CLAUDE.md:259-263`). Charters never restate phases; the layers do not overlap.
+- One rule is echoed rather than cited: architect restates YAGNI verbatim in its forbidden list (`architect/charter.njk:15`; source `R/AGENTS.md:63,70`).
+- Globals bind the agents not flying workflows. The phase rules apply to everyday agents: "Discovery … Reading or generating code is forbidden" / "Planning … Code generation is still forbidden" (`R/CLAUDE.md:259-263`). Charters never restate phases; the layers do not overlap.
 - Globals supply preconditions. "Run `sh .agents/prepare` until it is green" (`bench/_base.njk:27`); foreman's steering implements the repo's verbatim-relay convention (`R/.agents/skills/steering/SKILL.md:16-17`); routing loads skills by domain before any deliverable (`R/AGENTS.md:13,31-47`).
-- The globals were the permission story. Phase law for the agents around the loops, forbidden blocks for the roles inside them — two layers, no third.
+- The globals were the permission story. Phase rules for the agents around the loops, forbidden blocks for the roles inside them — two layers, no third.
 
 ## How ours play with settings
 
 The facts half moved into the product: `docs next` allocates the record folder, `path` resolves roots, `okf` indexes the store. Our charters call tools rather than cite repo conventions, which is why their citations resolve in any repository.
 
-Two echoes of the rexun pattern survive at repo level here: the deterministic discipline ("Zero speculative code … self-justifying island. Delete it.", root `AGENTS.md`) appears as `lean/code`'s charter bans (`lean/code/charter.md:13-19`); the generated-surfaces law appears as the sync agreements in root `AGENTS.md` and as "Skills are never user-edited by contract" (`04-install-version-design.md:30-34`).
+Two echoes of the rexun pattern survive at repo level here: the deterministic discipline ("Zero speculative code … self-justifying island. Delete it.", root `AGENTS.md`) appears as `lean/code`'s charter bans (`lean/code/charter.md:13-19`); the generated-surfaces rule appears as the sync agreements in root `AGENTS.md` and as "Skills are never user-edited by contract" (`04-install-version-design.md:30-34`).
 
-Missing: an equivalent of the phase law for agents that are not flying workflows. Root `AGENTS.md` carries the routing line once; nothing else binds that population.
+Missing: an equivalent of the phase rules for agents that are not flying workflows. Root `AGENTS.md` carries the routing line once; nothing else binds that population.
 
 ## Cost
 
@@ -57,8 +57,8 @@ The single-agent charter carries no tripwires and no delta recipient — when pl
 
 ## Root cause
 
-The port traded rexun's roster for lean's speed — the techniques that depend on a second recipient (delta channels, issued closure) went with the roster. The facts half of the globals became product tools, so the settings dependency looked satisfied on inspection; the law half had no product surface, so its absence left nothing to inspect.
+The port traded rexun's roster for lean's speed — the techniques that depend on a second recipient (delta channels, issued closure) went with the roster. The facts half of the globals became product tools, so the settings dependency looked satisfied on inspection; the rules half had no product surface, so its absence left nothing to inspect.
 
 ## Direction
 
-Open, for the owner: which of the five techniques translate into a single-agent charter — owner-named bans, the operational read definition, and the named human slot translate without a roster; the tripwire form needs a recipient a single agent does not have. And the five laws are this repository's counterpart of rexun's phase law — they bind the agents around the loops, have a surface here once written into root `AGENTS.md`, and no delivery vehicle to an installing repository (`10-setup-skill-continuation-discovery.md`).
+Open, for the owner: which of the five techniques translate into a single-agent charter — owner-named bans, the operational read definition, and the named human slot translate without a roster; the tripwire form needs a recipient a single agent does not have. And the five discipline rules are this repository's counterpart of rexun's phase rules — they bind the agents around the loops, have a surface here once written into root `AGENTS.md`, and no delivery vehicle to an installing repository (`10-setup-skill-continuation-discovery.md`).
