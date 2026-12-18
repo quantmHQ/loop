@@ -1,3 +1,7 @@
+## 0.0.33 (2026-12-18)
+
+This was a version bump only for @quantm.io/loop to align it with other projects, there were no code changes.
+
 ## 0.0.32 (2026-12-18)
 
 ### 🚀 Features
