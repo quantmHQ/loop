@@ -1,3 +1,13 @@
+## 0.0.36 (2026-12-19)
+
+### 🚀 Features
+
+- **loop:** rewrite the setup block for breadth ([f9aae08](https://github.com/quantmHQ/loop/commit/f9aae08))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.35 (2026-12-19)
 
 ### 🚀 Features
