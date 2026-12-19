@@ -75,5 +75,5 @@ apps/loop/src/prompts/skills  --pnpm nx opencode @quantm.io/loop-->  .agents/ski
 ```
 
 - Skills flow down. `apps/loop/src/prompts/skills/` is the source. Edit it, then run `pnpm nx opencode @quantm.io/loop` to sync; the installed `instruct` and `qtm` copies in `.agents/skills/` are overwritten on every sync.
-- Workflows flow up. Flywheel authors and refines the live workflows in `.agents/quantm/workflows/`. After a run, `pnpm nx loopback @quantm.io/loop` folds them back into the seed. Loopback overwrites without a conflict check; git is the only undo.
+- Workflows flow up. Flywheel authors and refines the live workflows in `.agents/quantm/workflows/`; the seed at `apps/loop/src/prompts/workflows/` is never hand-edited. Loopback never runs before an eval, and an eval is only sanctioned by a human — it is long and expensive. Loopback overwrites without a conflict check; git is the only undo.
 - `standards` and `typescript` have no bundle source; they are edited in place at `.agents/skills/`.
