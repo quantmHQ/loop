@@ -22,10 +22,10 @@ Produce one valid Conventional Commit carrying only the completed change and its
 </forbidden>
 
 <record-resolution>
-The header carries `[#N]` when a governing record exists, where `N` is the record ID (`YYYYMMDD-NN`) assigned by the `docs` tool.
+The header carries `[#N]` when a governing record exists, where `N` is the record ID (`YYMMDD-NN`) assigned by the `docs` tool.
 
-1. If the invoking task names an ADR, plan, or record ID, use that `YYYYMMDD-NN` number.
-2. Otherwise, match the change to an existing record directory under `docs/` (`docs/YYYYMMDD-NN-slug/`) and use its `YYYYMMDD-NN` number.
+1. If the invoking task names an ADR, plan, or record ID, use that `YYMMDD-NN` number.
+2. Otherwise, match the change to an existing record directory under `docs/` (`docs/YYMMDD-NN-slug/`) and use its `YYMMDD-NN` number.
 3. If no record governs the change (e.g., dependency bumps, tooling, infra chores), omit `[#N]` completely.
 </record-resolution>
 
@@ -50,17 +50,17 @@ Body (optional; preferred for anything non-trivial):
 
 Footer (optional):
   - `BREAKING CHANGE: <what changed and how to migrate>`
-  - `Refs: ADR-YYYYMMDD-NN` (or relevant record reference)
+  - `Refs: ADR-YYMMDD-NN` (or relevant record reference)
 </message-format>
 
 <examples>
   <example label="feature with body and record reference">
-    feat(loop): seal lean code with worktree, record, and commit [#20261214-01]
+    feat(loop): seal lean code with worktree, record, and commit [#261214-01]
 
     Code changes now land in their own worktree, write a record-home
     changelog, and close as exactly one commit through lean/commit.
 
-    Refs: ADR-20261214-01
+    Refs: ADR-261214-01
   </example>
 
   <example label="single-line commits">
@@ -89,9 +89,9 @@ Verify before committing:
 Create one commit using repeated `-m` flags — each `-m` becomes a blank-line-separated paragraph:
 
     git commit \
-      -m "feat(loop): seal lean code with worktree, record, and commit [#20261214-01]" \
+      -m "feat(loop): seal lean code with worktree, record, and commit [#261214-01]" \
       -m "Code changes now land in their own worktree, write a record-home changelog, and close as exactly one commit through lean/commit." \
-      -m "Refs: ADR-20261214-01"
+      -m "Refs: ADR-261214-01"
 
 - Omit the second or third `-m` when there is no body or footer.
 - If unrelated files are already staged in the index, preserve them and commit only the relevant paths: `git commit --only -m ... -- <paths>`.

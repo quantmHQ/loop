@@ -31,11 +31,11 @@ The OKF bundle reserves a small set of filenames for its own artifacts. A page i
 
 ### Claim Naming
 
-`docs.next` takes `{ record?, name }` and returns `{ name }`, the finished name. `00003-auth-redesign` names a serial record; `20261210-03-auth-redesign` a calendar record; `02-rollout-notes` a document inside a record. The caller applies no formatting.
+`docs.next` takes `{ record?, name }` and returns `{ name }`, the finished name. `00003-auth-redesign` names a serial record; `261210-03-auth-redesign` a calendar record; `02-rollout-notes` a document inside a record. The caller applies no formatting.
 
 One owner for the name: the server holds the config, the clock, and the atomic claim. It therefore also holds the date bucket and the widths. Splitting that between agent and server produces disagreement the moment a request straddles midnight or a repository changes `record`.
 
-Serial allocation scans the leading integer of every entry and takes the next number; legacy bare claim files count. Calendar allocation scans `<yyyymmdd>-<seq>` entries for the server's local date and takes the next sequence of that day. A calendar-shaped name never counts as serial. The bucket is assigned together with the sequence, so a straddled midnight cannot disagree by construction. Document allocation scans the leading integer inside the record and pads to the document width. Padding never truncates: a number wider than its width keeps all its digits.
+Serial allocation scans the leading integer of every entry and takes the next number; legacy bare claim files count. Calendar allocation scans `<yymmdd>-<seq>` entries for the server's local date and takes the next sequence of that day. A calendar-shaped name never counts as serial. The bucket is assigned together with the sequence, so a straddled midnight cannot disagree by construction. Document allocation scans the leading integer inside the record and pads to the document width. Padding never truncates: a number wider than its width keeps all its digits.
 
 The claim file is the atomic lock: allocation creates it exclusively and retries on a collision, giving up after a thousand tries. Two processes can win the same number only if the filesystem breaks the exclusive create. Without `record` the claim lands at the records root; with `record`, inside that record. A missing record directory is a tool error; a `record` value carrying a separator or traversal is rejected, and names are lowercase slugs.
 
@@ -68,10 +68,10 @@ The configuration surface is deliberately closed: no plugin system and no keys b
 
 | Anti-pattern                     | Why it fails                                                                                                            | Correct approach                                                      | Source                                                           |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Agent-formatted claim names      | Callers left-padding from remembered convention disagree under concurrency and drift when a repository changes `record` | The server returns the finished name; the agent applies no formatting | [ADR-20261210-02](../../docs/20261210-02-custom-config/index.md) |
-| Formatting split across the wire | Returning claim components moves formatting back to the agent, the wrong split                                          | Return one complete name string                                       | [ADR-20261210-02](../../docs/20261210-02-custom-config/index.md) |
-| Fail-fast on bad configuration   | An agent-facing server that dies on one typo is worse than one that runs with defaults and says so                      | Warn on stderr and fall back per field                                | [ADR-20261210-02](../../docs/20261210-02-custom-config/index.md) |
-| `wiki/` as a format requirement  | Nesting kept for a prefix with no spec standing                                                                         | Page id is the path minus `.md` within the configured bundle root     | [ADR-20261210-02](../../docs/20261210-02-custom-config/index.md) |
+| Agent-formatted claim names      | Callers left-padding from remembered convention disagree under concurrency and drift when a repository changes `record` | The server returns the finished name; the agent applies no formatting | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) |
+| Formatting split across the wire | Returning claim components moves formatting back to the agent, the wrong split                                          | Return one complete name string                                       | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) |
+| Fail-fast on bad configuration   | An agent-facing server that dies on one typo is worse than one that runs with defaults and says so                      | Warn on stderr and fall back per field                                | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) |
+| `wiki/` as a format requirement  | Nesting kept for a prefix with no spec standing                                                                         | Page id is the path minus `.md` within the configured bundle root     | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) |
 
 ## Contradictions
 
@@ -87,7 +87,7 @@ None detected.
 
 | Date       | ADR                                                              | Key Decision                                                                                                                                                                | Change                                                                                          |
 | ---------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 2026-12-10 | [ADR-20261210-02](../../docs/20261210-02-custom-config/index.md) | Repository-independent configuration: `config.toml` discovered project-over-user, server-owned claim naming, configurable bundle and records roots, template path variables | Domain introduced; defaults landed repository-fitted, and the repository commits no config file |
+| 2026-12-10 | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) | Repository-independent configuration: `config.toml` discovered project-over-user, server-owned claim naming, configurable bundle and records roots, template path variables | Domain introduced; defaults landed repository-fitted, and the repository commits no config file |
 
 ## Research
 
@@ -97,7 +97,7 @@ None detected.
 
 The direction: record homes materialize at allocation; the roots become caller-visible through a `docs` path mode; template ADR references derive from configuration. This ends the `not_found` follow-up and the hardcoded `src/` links. Narrowing the field documentation to "the record folder must already exist" is rejected: it contradicts the tool's purpose.
 
-Source: [ADR-20261215-01](../../docs/20261215-01-adr-src-path/index.md)
+Source: [ADR-261215-01](../../docs/261215-01-adr-src-path/index.md)
 
 ## Implementation References
 

@@ -37,9 +37,9 @@ A page owns the narration about its node. Narration whose owning page does not e
 
 ## Anti-patterns
 
-- **Second distill path**: a dedicated routine per page kind forks authoring, minting the same node two ways until the roster stops saying which surface is current. All minting goes through `okf/distill` with a lens. ([ADR-20261218-01](../../docs/20261218-01-workflow-audit/index.md))
-- **Neighbor-leaf custody**: placing a node's narration under a leaf that owns no such entity scatters facts across pages that cannot keep them current. Mint the owning node, then restore. ([ADR-20261218-01](../../docs/20261218-01-workflow-audit/index.md))
-- **Stale-surface routing**: memory and older documents outlive retirement; routing to `okf/concepts` or `okf/domains` fails at call time. Resolve the installed surface by listing it, never from recall. ([ADR-20261218-01](../../docs/20261218-01-workflow-audit/index.md))
+- **Second distill path**: a dedicated routine per page kind forks authoring, minting the same node two ways until the roster stops saying which surface is current. All minting goes through `okf/distill` with a lens. ([ADR-261218-01](../../docs/261218-01-workflow-audit/index.md))
+- **Neighbor-leaf custody**: placing a node's narration under a leaf that owns no such entity scatters facts across pages that cannot keep them current. Mint the owning node, then restore. ([ADR-261218-01](../../docs/261218-01-workflow-audit/index.md))
+- **Stale-surface routing**: memory and older documents outlive retirement; routing to `okf/concepts` or `okf/domains` fails at call time. Resolve the installed surface by listing it, never from recall. ([ADR-261218-01](../../docs/261218-01-workflow-audit/index.md))
 
 ## Variations
 
@@ -47,12 +47,12 @@ No cross-domain variations yet.
 
 ## Used In
 
-- [workflows](../domains/workflows/index.md) ([ADR-20261218-01](../../docs/20261218-01-workflow-audit/index.md)) — its recipes leaf carried the roster rulings until this page existed to own them.
+- [workflows](../domains/workflows/index.md) ([ADR-261218-01](../../docs/261218-01-workflow-audit/index.md)) — its recipes leaf carried the roster rulings until this page existed to own them.
 
 ## Evolution
 
 | Date       | ADR                                                                | Key Decision                                                                                                            | Change                                                                          |
 | ---------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| 2026-12-18 | [ADR-20261218-01](../../docs/20261218-01-workflow-audit/index.md) | Roster rulings: `okf/distill` is the one distill way; `okf/concepts` and `okf/domains` retire from the installed surface | Concept minted fresh. Roster-ruling narration restored from the removed ledger. |
+| 2026-12-18 | [ADR-261218-01](../../docs/261218-01-workflow-audit/index.md) | Roster rulings: `okf/distill` is the one distill way; `okf/concepts` and `okf/domains` retire from the installed surface | Concept minted fresh. Roster-ruling narration restored from the removed ledger. |
 
 ## Related

@@ -47,10 +47,10 @@ describe('next', () => {
   it('allocates a calendar record with the record width', async () => {
     jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) });
 
-    const root = fresh('calendar', ['20261210-01-alpha', '20261210-02-beta', '20251231-09-old']);
+    const root = fresh('calendar', ['261210-01-alpha', '261210-02-beta', '251231-09-old']);
     const result = await allocate({ name: 'auth-redesign' }, config(root, { strategy: 'calendar', record: 2 }));
 
-    expect(name(result)).toBe('20261210-03-auth-redesign');
+    expect(name(result)).toBe('261210-03-auth-redesign');
   });
 
   it('allocates a document inside a record with the doc width', async () => {

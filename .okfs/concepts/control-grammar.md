@@ -65,11 +65,11 @@ The lint is binary on presence and order: sections present and ordered, extras s
 
 ## Anti-patterns
 
-- **Nested cycles**: a `cycle` inside another `cycle` (directly or through a `condition`) leaves rounds with two owners and no single closure rule. Keep one repetition arc per workflow. ([ADR-20261210-01](../../docs/20261210-01-control-grammer/index.md))
-- **Worker-declared closure**: a cycle worker deciding it is done exits early and unaccountably; closure is not the worker's to declare. ([ADR-20261210-01](../../docs/20261210-01-control-grammer/index.md))
-- **Mixed condition forms**: `<when>`/`<default>` inside a guarding condition, or bare `step`/`cycle` directly inside a selecting condition, mixes two behaviors the grammar holds apart. ([ADR-20261210-01](../../docs/20261210-01-control-grammer/index.md))
-- **Body fallback**: counting on a `<step>` body when dynamic instructions fail. Set `inline="true"` when the body is the instruction. ([ADR-20261210-01](../../docs/20261210-01-control-grammer/index.md))
-- **Templated shape**: the shape is named, not templated. Pasting one skeleton into every page manufactures sections that serve nothing. A step whose completion is obvious from one sentence carries no `objectives`. ([ADR-20261212-04](../../docs/20261212-04-charter-shape/index.md))
+- **Nested cycles**: a `cycle` inside another `cycle` (directly or through a `condition`) leaves rounds with two owners and no single closure rule. Keep one repetition arc per workflow. ([ADR-261210-01](../../docs/261210-01-control-grammer/index.md))
+- **Worker-declared closure**: a cycle worker deciding it is done exits early and unaccountably; closure is not the worker's to declare. ([ADR-261210-01](../../docs/261210-01-control-grammer/index.md))
+- **Mixed condition forms**: `<when>`/`<default>` inside a guarding condition, or bare `step`/`cycle` directly inside a selecting condition, mixes two behaviors the grammar holds apart. ([ADR-261210-01](../../docs/261210-01-control-grammer/index.md))
+- **Body fallback**: counting on a `<step>` body when dynamic instructions fail. Set `inline="true"` when the body is the instruction. ([ADR-261210-01](../../docs/261210-01-control-grammer/index.md))
+- **Templated shape**: the shape is named, not templated. Pasting one skeleton into every page manufactures sections that serve nothing. A step whose completion is obvious from one sentence carries no `objectives`. ([ADR-261212-04](../../docs/261212-04-charter-shape/index.md))
 
 ## Variations
 
@@ -83,7 +83,7 @@ No cross-domain variations yet.
 
 | Date       | ADR                                                                | Key Decision                                                                                                                                                                                                                            | Change              |
 | ---------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| 2026-12-10 | [ADR-20261210-01](../../docs/20261210-01-control-grammer/index.md) | Introduced the charter control-flow vocabulary (`step` sequence, `cycle` guarded repetition, `condition` selection) with checkable guard statements and cycle nesting capped at one level                                               | Concept introduced  |
-| 2026-12-12 | [ADR-20261212-04](../../docs/20261212-04-charter-shape/index.md)   | Authored charters take a named shape: `identity`, `forbidden`, `mission`, execution extras, then the `<workflow>` block; step pages state done and write prose or steps. The lint stays binary on presence and order, grammar optional | Charter shape added |
+| 2026-12-10 | [ADR-261210-01](../../docs/261210-01-control-grammer/index.md) | Introduced the charter control-flow vocabulary (`step` sequence, `cycle` guarded repetition, `condition` selection) with checkable guard statements and cycle nesting capped at one level                                               | Concept introduced  |
+| 2026-12-12 | [ADR-261212-04](../../docs/261212-04-charter-shape/index.md)   | Authored charters take a named shape: `identity`, `forbidden`, `mission`, execution extras, then the `<workflow>` block; step pages state done and write prose or steps. The lint stays binary on presence and order, grammar optional | Charter shape added |
 
 ## Related

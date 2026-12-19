@@ -15,11 +15,11 @@ const file = (path: string, text: string): void => {
 };
 
 file(
-  '20261210-01-alpha/01-brief.md',
+  '261210-01-alpha/01-brief.md',
   '---\ntitle: Invite Pipeline\ndescription: Resend the invite email\n---\n\n# Invite\n\n## Implementation References\n\n- `apps/api/src/invite.ts:12`\n',
 );
 file(
-  '20261210-02-beta/01-brief.md',
+  '261210-02-beta/01-brief.md',
   '---\ntitle: Prisma Standards\ndescription: Migration naming\n---\n\n# Prisma\n\n## Implementation References\n\n- `libs/db/missing.sql`\n',
 );
 process.chdir(base);
@@ -42,8 +42,8 @@ describe('docs search', () => {
   });
 
   it('ranks keywords', () => {
-    expect(hits(run({ query: 'invite email resend' }))[0]).toBe('20261210-01-alpha');
-    expect(hits(run({ query: 'prisma migration naming' }))[0]).toBe('20261210-02-beta');
+    expect(hits(run({ query: 'invite email resend' }))[0]).toBe('261210-01-alpha');
+    expect(hits(run({ query: 'prisma migration naming' }))[0]).toBe('261210-02-beta');
   });
 
   it('honours the limit', () => {
@@ -53,7 +53,7 @@ describe('docs search', () => {
   it('maps a repo path to the record that cites it', () => {
     const found = run({ path: 'apps/api/src/invite.ts' });
 
-    expect(found).toContain('20261210-01-alpha');
+    expect(found).toContain('261210-01-alpha');
     expect(found).toContain('`apps/api/src/invite.ts`');
   });
 
