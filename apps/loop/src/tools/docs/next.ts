@@ -62,7 +62,7 @@ const entries = async (dir: string): Promise<string[]> => {
   }
 };
 
-const CALENDAR = /^(\d{6})-(\d+)-/;
+const CALENDAR = /^(\d{6}|\d{8})-(\d+)-/;
 const SERIAL = /^(\d+)(?:-|\.)/;
 
 const peak = {

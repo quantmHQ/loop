@@ -53,6 +53,12 @@ describe('next', () => {
     expect(name(result)).toBe('261210-03-auth-redesign');
   });
 
+  it('keeps a legacy eight-digit calendar name out of the serial count', async () => {
+    const root = fresh('legacy-calendar', ['20261219-01-old']);
+
+    expect(name(await allocate({ name: 'demo' }, config(root)))).toBe('00001-demo');
+  });
+
   it('allocates a document inside a record with the doc width', async () => {
     const root = fresh('document');
 
