@@ -1,3 +1,13 @@
+## 0.0.35 (2026-12-19)
+
+### 🚀 Features
+
+- **loop:** add the setup skill [#20261217-05] ([#20261217](https://github.com/quantmHQ/loop/issues/20261217))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.34 (2026-12-18)
 
 This was a version bump only for @quantm.io/loop to align it with other projects, there were no code changes.
