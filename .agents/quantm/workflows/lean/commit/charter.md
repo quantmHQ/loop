@@ -39,18 +39,20 @@ Full shape:
     [footer]
 
 Header (required):
-  - type: one of `feat | fix | docs | style | refactor | perf | test | build | ci | chore | revert`
-  - (scope): optional domain or package (e.g., `loop`, `docs`, `workflows`, `skills`). Lowercase, no spaces. Omit when no single scope fits.
-  - !: optional breaking-change marker placed immediately before `:`.
-  - summary: short, imperative, present tense, no trailing period ("add", not "added" or "adds").
-  - [#N]: optional record reference resolved per `<record-resolution>`.
+
+- type: one of `feat | fix | docs | style | refactor | perf | test | build | ci | chore | revert`
+- (scope): optional domain or package (e.g., `loop`, `docs`, `workflows`, `skills`). Lowercase, no spaces. Omit when no single scope fits.
+- !: optional breaking-change marker placed immediately before `:`.
+- summary: short, imperative, present tense, no trailing period ("add", not "added" or "adds").
+- [#N]: optional record reference resolved per `<record-resolution>`.
 
 Body (optional; preferred for anything non-trivial):
-  1–5 lines wrapped near 72 characters. Explain WHY the change exists or what it affects — never narrate the diff.
+1–5 lines wrapped near 72 characters. Explain WHY the change exists or what it affects — never narrate the diff.
 
 Footer (optional):
-  - `BREAKING CHANGE: <what changed and how to migrate>`
-  - `Refs: ADR-<ID>` (or relevant record reference)
+
+- `BREAKING CHANGE: <what changed and how to migrate>`
+- `Refs: ADR-<ID>` (or relevant record reference)
 </message-format>
 
 <examples>
@@ -61,6 +63,7 @@ Footer (optional):
     changelog, and close as exactly one commit through lean/commit.
 
     Refs: ADR-<ID>
+
   </example>
 
   <example label="single-line commits">
@@ -73,6 +76,7 @@ Footer (optional):
     feat!: require the docs tool on every flight
 
     BREAKING CHANGE: flights now resolve records through docs { next }.
+
   </example>
 </examples>
 

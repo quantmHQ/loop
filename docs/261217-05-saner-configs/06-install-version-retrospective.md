@@ -26,13 +26,13 @@ The read side described in [05-install-version-design-changelog.md](05-install-v
 
 ## Disposition
 
-| Artifact | Verdict | Reason |
-| --- | --- | --- |
-| `tree.ts` | cut | In-process materialization of what two shell lines produce; no consumer outside the landed change |
-| `plan.ts` three-way resolver | cut | The update judgment belongs to the agent-side flow; the installer returns to plain copying |
-| `tree.ts`/`plan.ts` specs | cut with their code | Specs do not outlive the behavior they pin |
-| `sources.ts` `stamped`/`marked` | keep, minimal | The write side stays installer-owned until setup supersedes it |
-| `[install]` stamp, config relocation | keep | The starting direction: a pointer the next agent reads, a config at the root where it looks |
+| Artifact                             | Verdict             | Reason                                                                                            |
+| ------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------- |
+| `tree.ts`                            | cut                 | In-process materialization of what two shell lines produce; no consumer outside the landed change |
+| `plan.ts` three-way resolver         | cut                 | The update judgment belongs to the agent-side flow; the installer returns to plain copying        |
+| `tree.ts`/`plan.ts` specs            | cut with their code | Specs do not outlive the behavior they pin                                                        |
+| `sources.ts` `stamped`/`marked`      | keep, minimal       | The write side stays installer-owned until setup supersedes it                                    |
+| `[install]` stamp, config relocation | keep                | The starting direction: a pointer the next agent reads, a config at the root where it looks       |
 
 ## Rule
 

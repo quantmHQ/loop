@@ -28,11 +28,11 @@ The block text ships inside the reference; `same` and `conflict` match the repos
 
 Agent-side, ask-before-write. One home file: `AGENTS.md` if present, else `CLAUDE.md`, else create `AGENTS.md`. Both present: one question, the user picks. Never write both — two files is a drift engine maintained forever.
 
-| State | Detection | Action |
-| --- | --- | --- |
-| `new` | no block between the markers | append the block |
-| `same` | block matches the shipped text exactly | say so, stop |
-| `conflict` | block differs | show both, one question: keep the repository's text or replace with the shipped text |
+| State      | Detection                              | Action                                                                               |
+| ---------- | -------------------------------------- | ------------------------------------------------------------------------------------ |
+| `new`      | no block between the markers           | append the block                                                                     |
+| `same`     | block matches the shipped text exactly | say so, stop                                                                         |
+| `conflict` | block differs                          | show both, one question: keep the repository's text or replace with the shipped text |
 
 The guide file is user property: on `conflict` the repository's text stands unless the owner chooses the shipped one. Either answer ends the flow; no second question. The states reuse the installer's vocabulary, so the report reads uniform next to what `plan.ts` already prints.
 

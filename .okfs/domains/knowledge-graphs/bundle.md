@@ -38,10 +38,10 @@ The hint is the only engine-side change. The primary fix stays caller protocol: 
 
 ## Anti-patterns
 
-| Anti-pattern                                  | Why it fails                                                                                                                                | Correct approach                                                       | Source                                                                       |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Naming a section from the records vocabulary  | A record document's description is not a wiki section; the shared `install-experience` slug made one look like a heading the outline offered | Read the outline first, then request an exposed `## ` heading verbatim | [ADR-261216-01](../../../docs/261216-01-okfs-show-section-miss/index.md) |
-| Requesting a `###` subsection through `section` | Only `## ` headings are sections; the exact match finds nothing                                                                            | Pass `full: true` for content below the outline rungs                  | [ADR-261216-01](../../../docs/261216-01-okfs-show-section-miss/index.md) |
+| Anti-pattern                                    | Why it fails                                                                                                                                 | Correct approach                                                       | Source                                                                   |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Naming a section from the records vocabulary    | A record document's description is not a wiki section; the shared `install-experience` slug made one look like a heading the outline offered | Read the outline first, then request an exposed `## ` heading verbatim | [ADR-261216-01](../../../docs/261216-01-okfs-show-section-miss/index.md) |
+| Requesting a `###` subsection through `section` | Only `## ` headings are sections; the exact match finds nothing                                                                              | Pass `full: true` for content below the outline rungs                  | [ADR-261216-01](../../../docs/261216-01-okfs-show-section-miss/index.md) |
 
 ## Contradictions
 
@@ -53,8 +53,8 @@ None detected.
 
 ## Evolution
 
-| Date       | ADR                                                                        | Key Decision                                                                                                                                        | Change            |
-| ---------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Date       | ADR                                                                      | Key Decision                                                                                                                                         | Change            |
+| ---------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
 | 2026-12-16 | [ADR-261216-01](../../../docs/261216-01-okfs-show-section-miss/index.md) | Section misses on `show` name the page's valid sections in the `not_found` payload; outline-first caller protocol and H2-only section indexing stand | Serving semantics |
 
 ## Implementation References

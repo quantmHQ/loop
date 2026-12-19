@@ -10,11 +10,11 @@ The bugfix write step cannot load its own diagnosis format. `.agents/quantm/work
 - `apps/loop/src/tools/loop/leap.ts:24-32` (`seek`) — mints exactly three candidate shapes: `{step, routine}` → `workflows/{wf}/{routine}/steps/{step}`, `{routine}` → `workflows/{wf}/{routine}/charter`, `{step}` → `workflows/{wf}/steps/{step}`. No shape produces a path to a routine-root non-charter page.
 - Live reproduction on this machine, one probe per `seek` shape:
 
-| Call | Result | Engine suggestion |
-| --- | --- | --- |
-| `leap({ name: "bugfix", routine: "format" })` | `not_found` | `{"name":"lean","routine":"bugfix"}` |
+| Call                                                        | Result      | Engine suggestion                                      |
+| ----------------------------------------------------------- | ----------- | ------------------------------------------------------ |
+| `leap({ name: "bugfix", routine: "format" })`               | `not_found` | `{"name":"lean","routine":"bugfix"}`                   |
 | `leap({ name: "lean", routine: "bugfix", step: "format" })` | `not_found` | `{"name":"lean","routine":"bugfix","step":"diagnose"}` |
-| `leap({ name: "lean", routine: "format" })` | `not_found` | `{"name":"lean","routine":"commit"}` |
+| `leap({ name: "lean", routine: "format" })`                 | `not_found` | `{"name":"lean","routine":"commit"}`                   |
 
 - The suggestions prove the resolver knows the workflow and routine namespaces; the miss is the page, not the names.
 - `.agents/quantm/workflows/lean/bugfix/` — `format.njk` sits beside `charter.njk`, outside `steps/`.

@@ -39,7 +39,6 @@ describe('plan', () => {
       'skill',
       'agent',
       'server',
-      'skill',
       'agent',
       'config',
       'workflows',
@@ -256,9 +255,15 @@ describe('plan', () => {
     const skills = list.filter(action => action.kind === 'skill');
     const paths = skills.map(action => action.path);
 
+    expect(skills).toHaveLength(1);
     expect(paths).toContain(join(spot.home, '.agents', 'skills'));
-    expect(paths).toContain(join(spot.home, '.claude', 'skills'));
+    expect(paths).not.toContain(join(spot.home, '.claude', 'skills'));
     expect(paths).not.toContain(join(spot.home, '.agents', 'skills', 'qtm'));
-    expect(paths).not.toContain(join(spot.home, '.claude', 'skills', 'qtm'));
+  });
+
+  it('plans no skill copy for claude', () => {
+    const list = plan({ harnesses: ['claude'], scope: 'global', agents }, fresh(), { 'qtm/SKILL.md': 'skill' });
+
+    expect(list.map(action => action.kind)).toEqual(['server', 'agent', 'config', 'workflows']);
   });
 });

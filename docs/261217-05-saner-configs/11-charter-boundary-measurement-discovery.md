@@ -8,11 +8,11 @@ The port's discipline loss was to be measured, not assumed: what do quantm's liv
 
 ## Measurement
 
-| Metric | rexun | quantm |
-| --- | --- | --- |
-| `forbidden` occurrences in the workflows tree | 38 | 31 |
+| Metric                                        | rexun             | quantm           |
+| --------------------------------------------- | ----------------- | ---------------- |
+| `forbidden` occurrences in the workflows tree | 38                | 31               |
 | Lines containing `Never` in `charter.*` files | 102 (20 charters) | 65 (14 charters) |
-| Charters with a dedicated forbidden block | all | 13 of 14 |
+| Charters with a dedicated forbidden block     | all               | 13 of 14         |
 
 The one charter without a block is `lab/charter.njk` — a single conduct line: "Never carry work across a step boundary" (`lab/charter.njk:7`).
 

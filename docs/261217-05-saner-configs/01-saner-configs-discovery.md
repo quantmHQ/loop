@@ -10,13 +10,13 @@ The config file participates in neither sync. Authored state sits inside the dir
 
 ## Evidence
 
-| Anchor | Observation |
-| --- | --- |
-| `apps/loop/src/config.ts:46` | `AGENT = join('.agents', 'quantm')` serves two roles: discovery marker (`locate`, `config.ts:53-60`) and the config file's directory (`config.ts:127-130`). |
-| `apps/loop/src/install/run.ts:80`, `apps/loop/src/install/plan.ts:165` | The installer writes `config.toml` at the same path. |
-| `.okfs/domains/configuration.md:61` | This repository commits no config file; the defaults fit it. The cost falls entirely on the next adopter. |
-| Adopter ergonomics | Comparators put authored config at the repo root: `nx.json`, `turbo.json`, `biome.json`. Nothing at a quantm adopter's root says quantm is present or where its knobs are. |
-| `apps/loop/src/config.ts:127` | `userDir = join(home, AGENT)` gives the user-scope file the same defect: `~/.agents` is generated territory too. |
+| Anchor                                                                 | Observation                                                                                                                                                                |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/loop/src/config.ts:46`                                           | `AGENT = join('.agents', 'quantm')` serves two roles: discovery marker (`locate`, `config.ts:53-60`) and the config file's directory (`config.ts:127-130`).                |
+| `apps/loop/src/install/run.ts:80`, `apps/loop/src/install/plan.ts:165` | The installer writes `config.toml` at the same path.                                                                                                                       |
+| `.okfs/domains/configuration.md:61`                                    | This repository commits no config file; the defaults fit it. The cost falls entirely on the next adopter.                                                                  |
+| Adopter ergonomics                                                     | Comparators put authored config at the repo root: `nx.json`, `turbo.json`, `biome.json`. Nothing at a quantm adopter's root says quantm is present or where its knobs are. |
+| `apps/loop/src/config.ts:127`                                          | `userDir = join(home, AGENT)` gives the user-scope file the same defect: `~/.agents` is generated territory too.                                                           |
 
 ## Cost
 
