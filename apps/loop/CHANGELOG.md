@@ -1,3 +1,13 @@
+## 0.0.39 (2026-12-19)
+
+### 🚀 Features
+
+- **loop:** serve claude skills over mcp and drop the install copy [#261219-02] ([#261219](https://github.com/quantmHQ/loop/issues/261219))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.38 (2026-12-19)
 
 ### 🩹 Fixes
