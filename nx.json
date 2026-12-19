@@ -64,7 +64,8 @@
     "git": {
       "commit": true,
       "tag": true,
-      "push": true
+      "push": true,
+      "commitMessage": "chore(release): publish v{version}"
     }
   }
 }
