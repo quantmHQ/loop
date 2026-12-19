@@ -2,8 +2,9 @@
 The draft clean on every check; a red folds in memory.
 </objective>
 
-<chekclist>
+<checklist>
 
+- [ ] The lens role are invisible to the document.
 - [ ] No neighbouring documents read for house style.
 - [ ] No process machinery
   - [ ] no drafting ceremony
