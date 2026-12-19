@@ -15,10 +15,10 @@ const file = (path: string, text: string): void => {
 };
 
 file(
-  '20261210-01-alpha/01-brief.md',
+  '261210-01-alpha/01-brief.md',
   '---\ntitle: Alpha Brief\ndescription: The pitch\n---\n\n# Alpha\n\n## Problem\n\nThe problem.\n\n## Solution\n\nThe fix.\n',
 );
-file('20261210-01-alpha/02-plan.md', '---\ntitle: Alpha Plan\n---\n\n# Plan\n\n## Steps\n\nOne step.\n');
+file('261210-01-alpha/02-plan.md', '---\ntitle: Alpha Plan\n---\n\n# Plan\n\n## Steps\n\nOne step.\n');
 file('00002-beta.md', '---\ntitle: Beta Note\n---\n\n# Beta\n\n## Notes\n\nFlat record.\n');
 process.chdir(base);
 
@@ -40,17 +40,17 @@ describe('docs show', () => {
   });
 
   it('outlines a record with its documents', () => {
-    const found = text({ page: '20261210-01-alpha' });
+    const found = text({ page: '261210-01-alpha' });
 
     expect(found).toContain('[Record]');
-    expect(found).toContain('20261210-01-alpha/01-brief');
-    expect(found).toContain('20261210-01-alpha/02-plan');
+    expect(found).toContain('261210-01-alpha/01-brief');
+    expect(found).toContain('261210-01-alpha/02-plan');
     expect(found).toContain('Problem');
     expect(found).not.toContain('The problem.');
   });
 
   it('outlines a document', () => {
-    const found = text({ page: '20261210-01-alpha/02-plan' });
+    const found = text({ page: '261210-01-alpha/02-plan' });
 
     expect(found).toContain('[Document]');
     expect(found).toContain('Steps');
@@ -58,20 +58,20 @@ describe('docs show', () => {
   });
 
   it('tolerates .md and a trailing slash', () => {
-    expect(text({ page: '20261210-01-alpha/02-plan.md' })).toContain('Alpha Plan');
-    expect(text({ page: '20261210-01-alpha/' })).toContain('[Record]');
+    expect(text({ page: '261210-01-alpha/02-plan.md' })).toContain('Alpha Plan');
+    expect(text({ page: '261210-01-alpha/' })).toContain('[Record]');
   });
 
   it('returns one section verbatim', () => {
-    const found = text({ page: '20261210-01-alpha/01-brief', section: 'Solution' });
+    const found = text({ page: '261210-01-alpha/01-brief', section: 'Solution' });
 
     expect(found).toContain('## Solution');
     expect(found).not.toContain('## Problem');
   });
 
   it('returns the whole body only with full', () => {
-    const outline = text({ page: '20261210-01-alpha/01-brief' });
-    const full = text({ page: '20261210-01-alpha/01-brief', full: true });
+    const outline = text({ page: '261210-01-alpha/01-brief' });
+    const full = text({ page: '261210-01-alpha/01-brief', full: true });
 
     expect(outline.length).toBeLessThan(full.length);
     expect(full).toContain('The problem.');
@@ -82,21 +82,21 @@ describe('docs show', () => {
   });
 
   it('reports an unknown page as not_found', () => {
-    const found = run({ page: '20261210-09-nope' });
+    const found = run({ page: '261210-09-nope' });
 
     expect(found.isError).toBe(true);
-    expect(found.content[0]?.text).toBe('not_found: 20261210-09-nope');
+    expect(found.content[0]?.text).toBe('not_found: 261210-09-nope');
   });
 
   it('hints the valid sections on a section miss', () => {
-    const found = run({ page: '20261210-01-alpha/01-brief', section: 'Nope' });
+    const found = run({ page: '261210-01-alpha/01-brief', section: 'Nope' });
 
     expect(found.isError).toBe(true);
-    expect(found.content[0]?.text).toContain('not_found: 20261210-01-alpha/01-brief#Nope — sections:');
+    expect(found.content[0]?.text).toContain('not_found: 261210-01-alpha/01-brief#Nope — sections:');
     expect(found.content[0]?.text).toContain('Solution');
   });
 
   it('rejects section and full together', () => {
-    expect(() => SHOW_SCHEMA.parse({ page: '20261210-01-alpha', section: 'Problem', full: true })).toThrow();
+    expect(() => SHOW_SCHEMA.parse({ page: '261210-01-alpha', section: 'Problem', full: true })).toThrow();
   });
 });

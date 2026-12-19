@@ -157,10 +157,10 @@ Claim-named folders and documents:
 
 ```text
 docs/
-├── 20261210-01-control-grammar/
+├── 261210-01-control-grammar/
 │   ├── 01-spec.md
 │   └── 02-plan.md
-└── 20261210-02-custom-config/
+└── 261210-02-custom-config/
     └── 01-brief.md
 ```
 

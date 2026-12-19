@@ -33,7 +33,7 @@ export interface Index {
   at: Map<string, Record | Document>;
 }
 
-/** Claim-named folder or file: `20261210-02-custom-config`, `00003-alpha`. */
+/** Claim-named folder or file: `261210-02-custom-config`, `00003-alpha`. */
 const CLAIM = /^(\d+(?:-\d+)?|[0-9]{8}-\d+)-(.+)$/;
 
 const slug = (name: string): string => CLAIM.exec(name)?.[2] ?? name;
