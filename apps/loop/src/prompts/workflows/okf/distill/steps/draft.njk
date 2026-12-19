@@ -1,6 +1,15 @@
 {% if lens != 'domain' and lens != 'concept' %}
 This step requires the lens param. Reload with `params: { lens: 'domain' }` or `params: { lens: 'concept' }`.
 {% else %}
+Load, in this order: (1) the ADR's changelog — the net-state delta this compile exists to record; (2) the target page's current body, if it exists; (3) your classification slice. Then draft in this session — no separate read leap.
+
+Branch on the target page:
+
+- Missing → derive net-state from the full record and write fresh.
+- Exists → draft the delta only. The changelog names what changed since the page's last-compiled stamp; touch only the sections the delta names; carry every other section verbatim — no re-derivation, no re-reading their sources. The Index Delta reports upserts for touched sections only.
+
+Diff mode trusts last-compiled + changelog as the completeness pair; the full-page lint after write stays the safety net.
+
 Load the `krisp` skill. Style: inline identifiers backticked; no ADR citations in the active section — Evolution handles traceability; ADR references always links — `[ADR-NNNNN](<relative path from this page to the record folder under {{ adrs }}>/index.md)`; code blocks 3–5 lines; `donts` stay frontmatter-only, never discussed in the body.
 
 {% if lens == 'domain' %}

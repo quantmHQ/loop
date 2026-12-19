@@ -4,9 +4,9 @@ Flatten `domains` to leaf paths: a bare `<root-slug>` is a leaf; `{ "<root-slug>
 
 Spawn, in one fan-out:
 
-- the domains workflow once per leaf path — `domains on <folder>`, carrying that leaf's routed documents, the target leaf path, and the projected classification: only that leaf's `domains` entry, only specs routed to it, only notes mentioning it
-- the concepts workflow once per concept — `concepts on <folder>`, carrying the concept slug, its routed documents, and the projected classification with `domains` reduced to the slugs classified for that concept
-- the specs workflow once — `specs on <folder>`, carrying the spec actions from the classification
+- the distill workflow once per leaf path, `lens: domain` — `okf/distill on <folder> lens: domain`, carrying that leaf's routed documents, the target leaf path, and the projected classification: only that leaf's `domains` entry, only specs routed to it, only notes mentioning it
+- the distill workflow once per concept, `lens: concept` — `okf/distill on <folder> lens: concept`, carrying the concept slug, its routed documents, and the projected classification with `domains` reduced to the slugs classified for that concept
+- the specs workflow once, only when the classification carries spec actions — `okf/specs on <folder>`, carrying the spec actions from the classification; zero actions → no spawn, carry a vacuous contract
 
 Parallel across distinct parents; sequential within a shared parent — two compilations editing one parent hub's catalog must not race. Every report must carry its contract; an invalid or missing Index Delta fails fast: `Delegation failed: missing or invalid Index Delta.`
 
