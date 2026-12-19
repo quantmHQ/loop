@@ -1,3 +1,13 @@
+## 0.0.38 (2026-12-19)
+
+### 🩹 Fixes
+
+- **loop:** guard the serial count and strip the record-id shape from the charter [#261219-01] ([#261219](https://github.com/quantmHQ/loop/issues/261219))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.37 (2026-12-19)
 
 ### 🚀 Features
