@@ -66,8 +66,8 @@ The configuration surface is deliberately closed: no plugin system and no keys b
 
 ## Anti-patterns
 
-| Anti-pattern                     | Why it fails                                                                                                            | Correct approach                                                      | Source                                                           |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Anti-pattern                     | Why it fails                                                                                                            | Correct approach                                                      | Source                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------ |
 | Agent-formatted claim names      | Callers left-padding from remembered convention disagree under concurrency and drift when a repository changes `record` | The server returns the finished name; the agent applies no formatting | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) |
 | Formatting split across the wire | Returning claim components moves formatting back to the agent, the wrong split                                          | Return one complete name string                                       | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) |
 | Fail-fast on bad configuration   | An agent-facing server that dies on one typo is worse than one that runs with defaults and says so                      | Warn on stderr and fall back per field                                | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) |
@@ -85,8 +85,8 @@ None detected.
 
 ## Evolution
 
-| Date       | ADR                                                              | Key Decision                                                                                                                                                                | Change                                                                                          |
-| ---------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Date       | ADR                                                          | Key Decision                                                                                                                                                                | Change                                                                                          |
+| ---------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | 2026-12-10 | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) | Repository-independent configuration: `config.toml` discovered project-over-user, server-owned claim naming, configurable bundle and records roots, template path variables | Domain introduced; defaults landed repository-fitted, and the repository commits no config file |
 
 ## Research

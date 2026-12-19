@@ -9,18 +9,18 @@
 
 ## domain: workflows
 
-| Arc | Introduced by | Status | Notes |
-| --- | --- | --- | --- |
+| Arc                                                                                                                                                                                                                      | Introduced by | Status   | Notes                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | -------- | ------------------------------------------------------- |
 | `.okfs/domains/workflows/authoring.md` was filled by verbatim redistribution from the deleted flat page; the authoring sibling's own classified distill pass supersedes the redistribution when its classification flies | ADR-261218-01 | deferred | Reported by the restructure pass, not silently absorbed |
 
 ## concept: control-grammar
 
-| Arc | Introduced by | Status | Notes |
-| --- | --- | --- | --- |
+| Arc                                                                                                                                                                                                                            | Introduced by | Status   | Notes                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | -------- | ------------------------------------------- |
 | `concepts/control-grammar.md` line 80 still links `../domains/workflows.md`, dead since the flat page's deletion; the distill fixed it once and reverted — the file is outside `.okfs/domains/**`, which distill may not write | ADR-261218-01 | deferred | Needs a concept-lens pass or a compiler fix |
 
 ## domain: knowledge-graphs/sources/filesystem
 
-| Arc | Introduced by | Status | Notes |
-| --- | --- | --- | --- |
+| Arc                                                                                                                 | Introduced by | Status   | Notes                                                                          |
+| ------------------------------------------------------------------------------------------------------------------- | ------------- | -------- | ------------------------------------------------------------------------------ |
 | Pre-existing lint warning CODE.ID on the Tool Split table of `.okfs/domains/knowledge-graphs/sources/filesystem.md` | ADR-261217-01 | deferred | Table was untouched by this compile; its subject is the identifiers themselves |

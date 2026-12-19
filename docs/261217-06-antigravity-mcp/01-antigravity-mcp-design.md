@@ -43,11 +43,11 @@ Use absolute paths in `~/.gemini/config/mcp_config.json` so the server builds an
 
 ## Change surface
 
-| Site | Change |
-| --- | --- |
-| `~/.gemini/config/mcp_config.json` | Add `mcpServers.quantm` entry (manual setup or written by installer). |
-| `apps/loop/src/install/args.ts:1,19,21` | Add `'antigravity'` to `Harness`, `HARNESS`, and `USAGE`. |
-| `apps/loop/src/install/detect.ts:17-27` | Detect `agy` binary on `PATH` or `~/.gemini/config` directory. |
+| Site                                        | Change                                                                                                                                                                                                                                                        |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `~/.gemini/config/mcp_config.json`          | Add `mcpServers.quantm` entry (manual setup or written by installer).                                                                                                                                                                                         |
+| `apps/loop/src/install/args.ts:1,19,21`     | Add `'antigravity'` to `Harness`, `HARNESS`, and `USAGE`.                                                                                                                                                                                                     |
+| `apps/loop/src/install/detect.ts:17-27`     | Detect `agy` binary on `PATH` or `~/.gemini/config` directory.                                                                                                                                                                                                |
 | `apps/loop/src/install/plan.ts:41-47,67-92` | Add `ANTIGRAVITY` value (`{ command: 'npx', args: ['-y', '@quantm.io/loop'] }`), `KEYS` (`['mcpServers', 'quantm']`), and `paths()` branch targeting `~/.gemini/config/mcp_config.json` and `.agents/skills` (project) or `~/.gemini/config/skills` (global). |
 
 ## Hypotheses and trade-offs

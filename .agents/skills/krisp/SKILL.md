@@ -41,8 +41,8 @@ Humility is intellectual honesty about unknowns and trade-offs; hedging is fille
 
 Do not trade technical accuracy or plain clarity for cadence, aphorisms, or rhetorical closure.
 
-- Maintain literal accuracy for system state: never declare a component *"untouched"*, *"zero-change"*, or *"retained verbatim"* if callers, schemas, or downstream wrappers must change.
-- Use literal system names instead of metaphor or abstract labels: refer to components, paths, and packages by their actual identifiers or architectural roles rather than nicknames (*"the gatekeeper"*, *"the engine"*) or vague nouns (*"the generated surface"*, *"the machinery"*).
+- Maintain literal accuracy for system state: never declare a component _"untouched"_, _"zero-change"_, or _"retained verbatim"_ if callers, schemas, or downstream wrappers must change.
+- Use literal system names instead of metaphor or abstract labels: refer to components, paths, and packages by their actual identifiers or architectural roles rather than nicknames (_"the gatekeeper"_, _"the engine"_) or vague nouns (_"the generated surface"_, _"the machinery"_).
 - Enforce cross-section consistency: invariants declared in one section must hold in all sections, and rejected mechanisms must not reappear in migration or execution plans.
 
 ## Content Filter

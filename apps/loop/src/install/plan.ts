@@ -61,7 +61,7 @@ const config = (dir: string): string => {
 
 interface Paths {
   server?: string;
-  skill: string;
+  skill?: string; // undefined when the harness reads skills over the wire
   agent: string;
 }
 
@@ -79,9 +79,11 @@ const paths = (harness: Harness, intent: Intent, spot: Spot): Paths => {
     };
 
   if (harness === 'claude')
+    // Skills are served by the quantm server itself (main.ts, extensions: [skills]),
+    // and claude's client reads them over MCP. A .claude/skills copy only duplicates
+    // the served catalog — it was never intentional. Do not reintroduce it.
     return {
       server: join(root, global ? '.claude.json' : '.mcp.json'),
-      skill: join(root, '.claude', 'skills'),
       agent: join(root, '.claude', 'agents', 'flywheel.md'),
     };
 
@@ -200,7 +202,7 @@ export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>):
 
     if (target.server !== undefined) list.push(server(harness, target.server, KEYS[harness], VALUES[harness]));
 
-    add(list, folder(harness, target.skill, skill));
+    if (target.skill !== undefined) add(list, folder(harness, target.skill, skill));
     add(list, item(harness, 'agent', target.agent, intent.agents[harness]));
   }
 

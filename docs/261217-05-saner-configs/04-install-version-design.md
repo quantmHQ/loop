@@ -14,11 +14,11 @@ The install experience this record serves splits the work: `npx -y --install` pl
 
 An npm version is immutable: the marked version stands in for the whole tree the installer wrote. Update reads three sides per workflow file — the disk, the marked bundle, the new bundle.
 
-| Disk vs marked bundle | Verdict | Action |
-| --- | --- | --- |
-| equal | installer content | pull forward to the new bundle |
-| differs | user override | keep, and report |
-| absent on disk | new upstream | install |
+| Disk vs marked bundle | Verdict           | Action                         |
+| --------------------- | ----------------- | ------------------------------ |
+| equal                 | installer content | pull forward to the new bundle |
+| differs               | user override     | keep, and report               |
+| absent on disk        | new upstream      | install                        |
 
 Without the marker the middle side is unknown, and "keep the user's changes" is indistinguishable from "keep a stale install". The marker retires the all-or-nothing conflict: one edited file lives beside updated neighbors.
 

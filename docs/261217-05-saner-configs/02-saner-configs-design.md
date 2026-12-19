@@ -15,13 +15,13 @@
 
 ## Change surface
 
-| Site | Change |
-| --- | --- |
-| `apps/loop/src/config.ts:127-130` | Read call sites become `read(root, 'quantm', warn)` for the project and `read(join(home, '.config', 'quantm'), 'config', warn)` for the user. `AGENT` keeps its marker role inside `locate` only. |
-| `apps/loop/src/install/run.ts:80` | Write target becomes `<root>/quantm.toml`. |
-| `apps/loop/src/install/plan.ts:165` | Write target becomes `<root>/quantm.toml`. |
-| `apps/loop/src/config.spec.ts` | Fixtures write the new locations; the outranking case (spec line 161) moves with them. |
-| `.okfs/domains/configuration.md`, `.okfs/domains/install-experience.md` | Domain rows updated through the okf workflow after signoff. |
+| Site                                                                    | Change                                                                                                                                                                                            |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/loop/src/config.ts:127-130`                                       | Read call sites become `read(root, 'quantm', warn)` for the project and `read(join(home, '.config', 'quantm'), 'config', warn)` for the user. `AGENT` keeps its marker role inside `locate` only. |
+| `apps/loop/src/install/run.ts:80`                                       | Write target becomes `<root>/quantm.toml`.                                                                                                                                                        |
+| `apps/loop/src/install/plan.ts:165`                                     | Write target becomes `<root>/quantm.toml`.                                                                                                                                                        |
+| `apps/loop/src/config.spec.ts`                                          | Fixtures write the new locations; the outranking case (spec line 161) moves with them.                                                                                                            |
+| `.okfs/domains/configuration.md`, `.okfs/domains/install-experience.md` | Domain rows updated through the okf workflow after signoff.                                                                                                                                       |
 
 ## Hypotheses and trade-offs
 

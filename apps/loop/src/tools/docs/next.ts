@@ -44,7 +44,8 @@ const failure = (text: string): Result => ({ content: [{ type: 'text', text }], 
 const pad = (n: number, width: number): string => String(n).padStart(width, '0');
 
 /** Local date, not UTC. */
-const day = (d = new Date()): string => `${String(d.getFullYear()).slice(-2)}${pad(d.getMonth() + 1, 2)}${pad(d.getDate(), 2)}`;
+const day = (d = new Date()): string =>
+  `${String(d.getFullYear()).slice(-2)}${pad(d.getMonth() + 1, 2)}${pad(d.getDate(), 2)}`;
 
 const dir = async (path: string): Promise<boolean> => {
   try {

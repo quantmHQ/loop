@@ -4,6 +4,6 @@ Antigravity (Gemini) reads MCP server definitions from `~/.gemini/config/mcp_con
 
 Stages: design — `01-antigravity-mcp-design.md`; discovery, changelogs — none.
 
-| Document | Summary |
-| --- | --- |
+| Document                                                     | Summary                                                                                                                                                                                                                |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [01-antigravity-mcp-design.md](01-antigravity-mcp-design.md) | Design: register `quantm` in `~/.gemini/config/mcp_config.json` (stdio `command` + `args`), or add an `antigravity` harness to `apps/loop/src/install/` with project skills in `.agents/skills` and global MCP config. |

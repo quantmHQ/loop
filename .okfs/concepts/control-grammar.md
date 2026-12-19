@@ -81,9 +81,9 @@ No cross-domain variations yet.
 
 ## Evolution
 
-| Date       | ADR                                                                | Key Decision                                                                                                                                                                                                                            | Change              |
-| ---------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| 2026-12-10 | [ADR-261210-01](../../docs/261210-01-control-grammer/index.md) | Introduced the charter control-flow vocabulary (`step` sequence, `cycle` guarded repetition, `condition` selection) with checkable guard statements and cycle nesting capped at one level                                               | Concept introduced  |
+| Date       | ADR                                                            | Key Decision                                                                                                                                                                                                                           | Change              |
+| ---------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| 2026-12-10 | [ADR-261210-01](../../docs/261210-01-control-grammer/index.md) | Introduced the charter control-flow vocabulary (`step` sequence, `cycle` guarded repetition, `condition` selection) with checkable guard statements and cycle nesting capped at one level                                              | Concept introduced  |
 | 2026-12-12 | [ADR-261212-04](../../docs/261212-04-charter-shape/index.md)   | Authored charters take a named shape: `identity`, `forbidden`, `mission`, execution extras, then the `<workflow>` block; step pages state done and write prose or steps. The lint stays binary on presence and order, grammar optional | Charter shape added |
 
 ## Related

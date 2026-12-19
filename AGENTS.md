@@ -1,5 +1,27 @@
 # Quantm
 
+<!-- quantm:begin -->
+
+This project uses QuantmLoops, an AI workflow engine backed by Quantm's MCP server.
+
+- workflow (check `loops` before starting multi-step tasks)
+  - `loops`: search available workflows
+  - `leap`: enter a workflow or jump steps
+- skills
+  - `qtm`: engine helper (usually human-invoked; only run if requested)
+  - `instruct`: load when delegating tasks or writing prompts
+  - `krisp`: load when writing or reviewing engineering docs (tone & fidelity filter)
+- knowledge base (BM25-indexed: query with keywords, not full sentences)
+  - explore (check before assuming domain rules or architecture)
+    - `okf`: distilled product/domain facts (read-only; query via `okf.search`)
+    - `docs`: ADRs, design docs, SDLC specs (query via `docs.search`)
+  - authoring (`docs` only)
+    - load `krisp` first, then claim an ID via `docs.next()` before writing
+    - immutable once finalized; supersede with a new doc instead of editing
+    - never use `docs` as task trackers or workflow state
+
+<!-- quantm:end -->
+
 Quantm is a workflow engine in an MCP. It turns LLMs' recency bias into a control mechanism: agents drift in long sessions because instructions arrive all at once, so the engine hides future steps and feeds them one at a time. With the context blind to what comes next, every transition becomes a chance to reorient, filter, and reteach.
 
 It targets five failure modes: cold starts, lossy compaction, context rot, context gravity, and prompt gaming.

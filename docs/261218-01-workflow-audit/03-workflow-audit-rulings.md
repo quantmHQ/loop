@@ -23,12 +23,12 @@ Workflows change at repo local — the installed surface under `.agents/quantm/w
 
 ## Surface
 
-| Routine | State |
-| --- | --- |
-| `okf/distill` | The one distill way — lens-guarded charter, steps `read`, `draft`, `filter`, `write`, `lint`, `audit`, `output`, both Index Delta shapes |
-| `okf/concepts`, `okf/domains` | Retired — they repeated distill's steps minus `lint` |
-| `okf/compiler` | `compile` fans out `distill on <folder> lens: domain` per leaf path and `lens: concept` per concept; `reroute` spawns the lens the target's index section names |
-| `okf/lint`, `lab` | Unchanged |
+| Routine                       | State                                                                                                                                                           |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `okf/distill`                 | The one distill way — lens-guarded charter, steps `read`, `draft`, `filter`, `write`, `lint`, `audit`, `output`, both Index Delta shapes                        |
+| `okf/concepts`, `okf/domains` | Retired — they repeated distill's steps minus `lint`                                                                                                            |
+| `okf/compiler`                | `compile` fans out `distill on <folder> lens: domain` per leaf path and `lens: concept` per concept; `reroute` spawns the lens the target's index section names |
+| `okf/lint`, `lab`             | Unchanged                                                                                                                                                       |
 
 Engine state: `okf/distill` serves both lenses and bounces a lensless leap to the reload instruction; `okf/concepts` and `okf/domains` return not_found. The `okf` roster: `classify`, `compiler`, `distill`, `indexer`, `lint`, `specs`.
 
