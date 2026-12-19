@@ -3,7 +3,7 @@
 Records get their own `docs` MCP tool — next, search, show over the records root — while `okfs` keeps only the OKF bundle.
 Stages: next relocation → records index → show → search
 
-| Document                           | Summary                                                                                                                                                    |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [01-brief.md](01-brief.md)         | Splits records into their own `docs` tool — relocated `next`, a records index, then `show` and `search` — bounded: no `okfs` rename, no allocation change. |
-| [02-changelog.md](02-changelog.md) | Records served by `docs` — allocation, search, show — with the old bundle allocator removed, not aliased, and parsing plus ranking shared.                 |
+| Document                           | Summary                                                                                                                                                                           |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01-brief.md](01-brief.md)         | Move record serving into a dedicated `docs` tool — `next` relocated, then a records index, `show`, and `search` — with `okfs` keeping only the OKF bundle.                        |
+| [02-changelog.md](02-changelog.md) | The `docs` tool serves records — allocation, search, `show` — the old bundle allocator is removed rather than aliased, and parsing and ranking are shared with `okfs`.            |
