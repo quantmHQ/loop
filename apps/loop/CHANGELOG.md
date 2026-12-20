@@ -1,3 +1,13 @@
+## 0.0.42 (2026-12-20)
+
+### 🚀 Features
+
+- **workflows:** replace from-context with the lean handoff workflow ([1dc5cc0](https://github.com/quantmHQ/loop/commit/1dc5cc0))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.41 (2026-12-20)
 
 This was a version bump only for @quantm.io/loop to align it with other projects, there were no code changes.
