@@ -1,3 +1,7 @@
+## 0.0.41 (2026-12-20)
+
+This was a version bump only for @quantm.io/loop to align it with other projects, there were no code changes.
+
 ## 0.0.40 (2026-12-19)
 
 This was a version bump only for @quantm.io/loop to align it with other projects, there were no code changes.
