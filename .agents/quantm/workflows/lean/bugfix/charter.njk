@@ -13,11 +13,11 @@ The work item is the evidence: a stacktrace, an error, or a bug report.
 </forbidden>
 
 <workflow>
-  <step name="record" order="1">claim the record home</step>
-  <step name="trace" order="2">walk the evidence and the archive</step>
+  <step name="record" order="1"/>
+  <step name="trace" order="2"/>
   <condition guard="the evidence reproduces on this machine" order="3">
-    <step name="reproduce" order="1">attempt the reproduction</step>
+    <step name="reproduce" order="1"/>
   </condition>
-  <step name="diagnose" order="4">name the root cause and the fix direction</step>
-  <step name="write" order="5">load the format, write the diagnosis, return the contract</step>
+  <step name="diagnose" order="4"/>
+  <step name="handoff" order="5"/>
 </workflow>

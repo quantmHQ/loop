@@ -36,7 +36,10 @@ The request satisfied with the least amount of code that fully works — least, 
     </default>
   </condition>
   <cycle name="ground" order="4" until="a grounding pass leaves the plan unchanged" carry="the plan" limit="5" overflow="halt and report what grounding keeps breaking">
-    <step name="enrich" order="1" inline="true">Every assumption in the plan has a source in the docs or the code. Read the docs and the code around the plan, and ground through the quantm mcp server docs tooling: real signatures, existing helpers, house conventions, what the docs actually promise against what the plan assumes.</step>
+    <step name="enrich" order="1" inline="true">
+      Every assumption in the plan has a source in the docs or the code. 
+      Read the docs and the code around the plan, and ground through the quantm mcp server docs tooling: real signatures, existing helpers, house conventions, what the docs actually promise against what the plan assumes.
+    </step>
     <step name="reach" order="2" inline="true">The plan matches what the docs and the code actually say. Fix what grounding breaks. If the docs or the surrounding code contradict the plan — wrong API, a helper that already exists, a different house pattern — change the plan here, not the code later.</step>
   </cycle>
   <condition guard="the plan keeps what the codebase already has and that satisfies the request" order="5">
@@ -51,7 +54,7 @@ The request satisfied with the least amount of code that fully works — least, 
     <step name="classify" order="1" inline="true">Classify the change: a deterministic system or an eval flight. Load one-test with `params: { kind: 'deterministic' | 'eval' }`.</step>
     <step name="one-test" order="2"/>
   </condition>
-  <step name="changelog" order="9"/>
+  <step name="handoff" order="9"/>
   <step name="commit" order="10"/>
   <step name="report" order="11"/>
 </workflow>
