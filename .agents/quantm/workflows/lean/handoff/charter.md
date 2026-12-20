@@ -41,6 +41,7 @@ A document exists to quickly appraise the next reader on what was decided. A doc
 <workflow>
   <step name="draft" order="1" inline="true">Draft the document in memory, full: the forbidden acts as prevents, the frame as teachings. Nothing partial.</step>
   <step name="lens" order="2"/>
-  <step name="checklist" order="3"/>
-  <step name="finalize" order="4" halt="the document is handed back"/>
+  <step name="presets" order="3"/>
+  <step name="checklist" order="4"/>
+  <step name="finalize" order="5" halt="the document is handed back"/>
 </workflow>
