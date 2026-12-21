@@ -1,3 +1,22 @@
+## 0.0.43 (2026-12-21)
+
+### 🚀 Features
+
+- **handoff:** ground claims and pin includes to the bundle root ([b4a2216](https://github.com/quantmHQ/loop/commit/b4a2216))
+- ⚠️  **loop:** turn --install into the interactive wizard [#261219-03] ([#261219](https://github.com/quantmHQ/loop/issues/261219))
+
+### 🩹 Fixes
+
+- **workflows:** resolve handoff includes from the bundle root ([d4f89eb](https://github.com/quantmHQ/loop/commit/d4f89eb))
+
+### ⚠️  Breaking Changes
+
+- **loop:** turn --install into the interactive wizard [#261219-03]  ([#261219](https://github.com/quantmHQ/loop/issues/261219))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.42 (2026-12-20)
 
 ### 🚀 Features
