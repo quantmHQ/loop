@@ -1,3 +1,14 @@
+## 0.0.44 (2026-12-21)
+
+### 🚀 Features
+
+- **loop:** promote the live workflows to the stamped seed [#261219-03] ([#261219](https://github.com/quantmHQ/loop/issues/261219))
+- **loop:** fold the dev syncs into one stamped dx surface [#261219-03] ([#261219](https://github.com/quantmHQ/loop/issues/261219))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.43 (2026-12-21)
 
 ### 🚀 Features
