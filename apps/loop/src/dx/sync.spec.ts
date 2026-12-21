@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -102,6 +102,8 @@ describe('assemble', () => {
     };
 
     expect(manifest.version).toBe(version());
+    expect(manifest.$schema).toBe('https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
+    expect(existsSync(join(root, 'apps', 'loop', 'plugin', 'assets', 'icon.png'))).toBe(true);
 
     const rules = readFileSync(join(root, 'apps', 'loop', 'plugin', 'rules', 'AGENTS.md'), 'utf8');
 

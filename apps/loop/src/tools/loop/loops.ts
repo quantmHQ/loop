@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { ToolCallback } from '@modelcontextprotocol/server';
+import type { ServerContext, ToolCallback } from '@modelcontextprotocol/server';
 
 import { meta } from '../../core/markdown.js';
 import { type Source, ranker } from '../../core/ranker.js';
-import { roots, scan } from './entries.js';
+import { scan } from './entries.js';
 import { kind } from './kind.js';
 import { LOOPS_SCHEMA, type LoopsOutput } from './schemas.js';
 
@@ -24,9 +24,9 @@ const source = (id: string, keys: Record<string, string>, body: string): Source 
 
 /** Finds loops by ranking their full text with BM25; each match carries its description. */
 export const loops =
-  (dirs?: string[]): ToolCallback<typeof LOOPS_SCHEMA> =>
-  ({ query }) => {
-    const all = scan(dirs ?? roots());
+  (space: (ctx: ServerContext) => Promise<{ dirs: string[] }>): ToolCallback<typeof LOOPS_SCHEMA> =>
+  async ({ query }, ctx) => {
+    const all = scan((await space(ctx)).dirs);
     const pages = all.flatMap(entry => {
       const id = entry.at.join('/');
       const { keys, body } = meta(readFileSync(join(entry.root, entry.file), 'utf8'));

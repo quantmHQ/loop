@@ -1,18 +1,23 @@
 #!/usr/bin/env node
-import { McpServer } from "@modelcontextprotocol/server";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  McpServer,
+  type ServerContext,
+} from "@modelcontextprotocol/server";
 import {
   SkillsExtension,
   memorySkillFiles,
 } from "@modelcontextprotocol/server/ext/skills";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 
-import { loadConfig, paths } from "./config.js";
+import { paths, resolveConfig } from "./config.js";
 import { env, record } from "./core/prompts.js";
 import { type Command, USAGE, parse } from "./install/args.js";
 import { run, spot } from "./install/run.js";
 import { DOCS_SCHEMA, docs } from "./tools/docs/docs.js";
-import { roots } from "./tools/loop/entries.js";
-import { leap } from "./tools/loop/leap.js";
+import { locate, roots } from "./tools/loop/entries.js";
+import { type Space, leap } from "./tools/loop/leap.js";
 import { loops } from "./tools/loop/loops.js";
 import {
   LEAP_SCHEMA,
@@ -23,9 +28,9 @@ import { OKFS_SCHEMA, okfs } from "./tools/okf/okfs.js";
 
 const create = async () => {
   const dirs = roots();
-  const config = loadConfig();
   const nunjucks = env(dirs);
   const files = record(nunjucks, dirs);
+  // the skills catalog loads once at boot — bundle content is the seed-rendered set every channel carries
   const skills = await SkillsExtension.load(memorySkillFiles(files), {
     prefix: "quantm",
   });
@@ -41,6 +46,38 @@ const create = async () => {
     },
   );
 
+  let pending: Promise<Space> | undefined;
+
+  const ask = async (ctx: ServerContext): Promise<string[]> => {
+    try {
+      const { roots: client } = await ctx.mcpReq.send({ method: "roots/list" });
+
+      return client.map((root) => fileURLToPath(root.uri));
+    } catch {
+      // the client provides no roots (capability absent, or the era rejects push requests) — the cwd walk and the fail-loud gate remain
+      return [];
+    }
+  };
+
+  const resolve = (ctx: ServerContext): Promise<Space> =>
+    (pending ??= (async () => {
+      const client = await ask(ctx);
+      const found = locate([...client, process.cwd()]);
+
+      if (found === undefined)
+        throw new Error(
+          "no project found — run qtm setup in the workspace to wire .agents/quantm",
+        );
+
+      const config = resolveConfig({ cwd: dirname(found) });
+      const served = roots({ protocol: client });
+
+      return { njk: env(served), dirs: served, facts: paths(config) };
+    })().catch((err) => {
+      pending = undefined;
+      throw err;
+    }));
+
   server.registerTool(
     "leap",
     {
@@ -48,7 +85,7 @@ const create = async () => {
         "Leap to one page of a loop only when ready to work it (after independent work per your charter, or on entering the step) — reading ahead biases the work. Never read template files or run commands to discover pages. not_found means the page is not authored: report and stop; never improvise.",
       inputSchema: LEAP_SCHEMA,
     },
-    leap(nunjucks, dirs, paths(config)),
+    leap(resolve),
   );
 
   server.registerTool(
@@ -59,7 +96,7 @@ const create = async () => {
       inputSchema: LOOPS_SCHEMA,
       outputSchema: LOOPS_OUTPUT_SCHEMA,
     },
-    loops(),
+    loops(resolve),
   );
 
   server.registerTool(

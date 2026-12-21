@@ -12,10 +12,14 @@ interface Rendered {
   isError?: boolean;
 }
 
+/** A space resolver over fixed roots — the spec stands in for the server's per-connection resolution. */
+const fixed = (njk: ReturnType<typeof renderer>, dirs: string[], facts?: { adrs: string; okf: string }) =>
+  async () => ({ njk, dirs, facts: facts ?? { adrs: '', okf: '' } });
+
 describe('leap', () => {
   const base = mkdtempSync(join(tmpdir(), 'quantm-leap-installed-'));
   const home = join(base, 'installed');
-  const load = leap(renderer(home), [home], { adrs: 'adrs/src', okf: 'adrs' });
+  const load = leap(fixed(renderer(home), [home], { adrs: 'adrs/src', okf: 'adrs' }));
   const ctx = {} as Parameters<typeof load>[1];
 
   beforeAll(() => {
@@ -57,7 +61,10 @@ describe('leap', () => {
     writeFileSync(join(root, 'references', 'glossary.njk'), 'glossary');
 
     try {
-      const rendered = await leap(renderer(root), [root])(LEAP_SCHEMA.parse({ at: ['references', 'glossary'] }), ctx);
+      const rendered = await leap(fixed(renderer(root), [root]))(
+        LEAP_SCHEMA.parse({ at: ['references', 'glossary'] }),
+        ctx,
+      );
 
       expect((rendered as unknown as Rendered).content[0]?.text).toBe('glossary');
     } finally {
@@ -79,7 +86,7 @@ describe('leap', () => {
     writeFileSync(join(root, 'references', 'glossary.njk'), 'glossary');
 
     try {
-      const rendered = (await leap(renderer(root), [root])(
+      const rendered = (await leap(fixed(renderer(root), [root]))(
         LEAP_SCHEMA.parse({ at: ['references', 'glossry'] }),
         ctx,
       )) as unknown as Rendered;
@@ -101,7 +108,7 @@ describe('leap', () => {
 
 describe('leap formats', () => {
   const root = mkdtempSync(join(tmpdir(), 'quantm-leap-'));
-  const tool = leap(renderer(root), [root]);
+  const tool = leap(fixed(renderer(root), [root]));
   const ctx = {} as Parameters<typeof tool>[1];
   const read = async (input: Leap): Promise<string> =>
     ((await tool(LEAP_SCHEMA.parse(input), ctx)) as unknown as Rendered).content[0]?.text ?? '';
@@ -131,7 +138,7 @@ describe('leap cmds', () => {
   const base = mkdtempSync(join(tmpdir(), 'quantm-cmds-'));
   const project = join(base, 'project');
   const machine = join(base, 'machine');
-  const tool = leap(renderer(BUNDLE), [project, machine, BUNDLE]);
+  const tool = leap(fixed(renderer(BUNDLE), [project, machine, BUNDLE]));
   const ctx = {} as Parameters<typeof tool>[1];
   const read = async (input: Leap): Promise<Rendered> =>
     (await tool(LEAP_SCHEMA.parse(input), ctx)) as unknown as Rendered;
@@ -262,7 +269,7 @@ describe('leap cmds', () => {
   });
 
   it('resolves {okf} and {adrs} from the paths the pages get and leaves other braces as hints', async () => {
-    const tool = leap(renderer(BUNDLE), [project], { okf: '.okfs', adrs: 'docs' });
+    const tool = leap(fixed(renderer(BUNDLE), [project], { okf: '.okfs', adrs: 'docs' }));
     const rendered = (await tool(
       LEAP_SCHEMA.parse({ cmds: { name: 'tabled', routine: 'code', step: 'configured' } }),
       ctx,
@@ -306,7 +313,7 @@ describe('leap cmds', () => {
   });
 
   it('serves no commands from the bundled seed', async () => {
-    const bundled = leap(renderer(BUNDLE), [BUNDLE]);
+    const bundled = leap(fixed(renderer(BUNDLE), [BUNDLE]));
     const rendered = (await bundled(
       LEAP_SCHEMA.parse({ cmds: { name: 'lean', routine: 'code', step: 'one-test' } }),
       ctx,
@@ -321,7 +328,7 @@ describe('leap probes', () => {
   const base = mkdtempSync(join(tmpdir(), 'quantm-probes-'));
   const project = join(base, 'project');
   const machine = join(base, 'machine');
-  const tool = leap(renderer(BUNDLE), [project, machine, BUNDLE]);
+  const tool = leap(fixed(renderer(BUNDLE), [project, machine, BUNDLE]));
   const ctx = {} as Parameters<typeof tool>[1];
   const read = async (input: Leap): Promise<Rendered> =>
     (await tool(LEAP_SCHEMA.parse(input), ctx)) as unknown as Rendered;
@@ -408,7 +415,7 @@ describe('leap probes', () => {
   });
 
   it('serves nothing from the bundled seed', async () => {
-    const bundled = leap(renderer(BUNDLE), [BUNDLE]);
+    const bundled = leap(fixed(renderer(BUNDLE), [BUNDLE]));
     const rendered = (await bundled(
       LEAP_SCHEMA.parse({ probes: { name: 'lean', routine: 'code' } }),
       ctx,

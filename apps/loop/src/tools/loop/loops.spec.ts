@@ -24,14 +24,14 @@ describe('loops', () => {
 
   afterAll(() => rmSync(base, { recursive: true, force: true }));
 
-  const tool = loops([home]);
+  const tool = loops(async () => ({ dirs: [home] }));
   const ctx = {} as Parameters<typeof tool>[1];
 
-  const run = (text: string): Matches =>
-    (tool({ query: text }, ctx) as unknown as { structuredContent: { matches: Matches } }).structuredContent.matches;
+  const run = async (text: string): Promise<Matches> =>
+    (await tool({ query: text }, ctx) as unknown as { structuredContent: { matches: Matches } }).structuredContent.matches;
 
-  it('returns only calls that resolve', () => {
-    for (const { leap } of run('charter')) {
+  it('returns only calls that resolve', async () => {
+    for (const { leap } of await run('charter')) {
       if ('name' in leap) {
         expect(leap.name).toBeTruthy();
       } else if ('at' in leap) {
@@ -40,8 +40,8 @@ describe('loops', () => {
     }
   });
 
-  it('finds every workflow by charter', () => {
-    const workflows = run('charter')
+  it('finds every workflow by charter', async () => {
+    const workflows = (await run('charter'))
       .map(({ leap }) => leap)
       .filter(i => 'name' in i);
 
@@ -50,31 +50,32 @@ describe('loops', () => {
     expect(workflows).toContainEqual({ name: 'okf', routine: 'classify' });
   });
 
-  it('finds a loop by its full text', () => {
-    expect(run('handed a document path or a discussion summary')).toContainEqual({
+  it('finds a loop by its full text', async () => {
+    expect(await run('handed a document path or a discussion summary')).toContainEqual({
       leap: { name: 'lab' },
       about: expect.any(String),
       kind: 'agent',
     });
   });
 
-  it('sends no steps back — a step hit lists its loop', () => {
-    const matches = run('observe');
+  it('sends no steps back — a step hit lists its loop', async () => {
+    const matches = await run('observe');
 
     expect(matches).toContainEqual({ leap: { name: 'lab' }, about: expect.any(String), kind: 'agent' });
     expect(matches.every(({ leap }) => !('step' in leap))).toBe(true);
   });
 
-  it('finds described content outside workflows by name, and never lists bare pages', () => {
+  it('finds described content outside workflows by name, and never lists bare pages', async () => {
     const root = mkdtempSync(join(tmpdir(), 'flywheel-loops-'));
     mkdirSync(join(root, 'references'));
     writeFileSync(join(root, 'references', 'glossary.njk'), '---\ndescription: domain terms\n---\nglossary');
     writeFileSync(join(root, 'references', 'bare.njk'), 'bare');
 
     try {
-      const fixture = loops([root]);
-      const matches = (fixture({ query: 'glossary' }, ctx) as unknown as { structuredContent: { matches: Matches } })
-        .structuredContent.matches;
+      const fixture = loops(async () => ({ dirs: [root] }));
+      const matches = ((await fixture({ query: 'glossary' }, ctx)) as unknown as {
+        structuredContent: { matches: Matches };
+      }).structuredContent.matches;
 
       expect(matches).toContainEqual({
         leap: { at: ['references', 'glossary'] },
@@ -83,20 +84,20 @@ describe('loops', () => {
       });
       expect(matches.every(({ about }) => about !== '')).toBe(true);
       expect(
-        (fixture({ query: 'bare' }, ctx) as unknown as { structuredContent: { matches: Matches } }).structuredContent
-          .matches,
+        ((await fixture({ query: 'bare' }, ctx)) as unknown as { structuredContent: { matches: Matches } })
+          .structuredContent.matches,
       ).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
   });
 
-  it('returns an empty array on no match', () => {
-    expect(run('zzzznope')).toEqual([]);
+  it('returns an empty array on no match', async () => {
+    expect(await run('zzzznope')).toEqual([]);
   });
 
-  it('returns no agent or skill page', () => {
-    const roots = run('qtm instruct flywheel bootstrap agents skills')
+  it('returns no agent or skill page', async () => {
+    const roots = (await run('qtm instruct flywheel bootstrap agents skills'))
       .map(({ leap }) => ('at' in leap ? leap.at[0] : undefined))
       .filter(first => first !== undefined);
 
@@ -118,22 +119,22 @@ describe('loops descriptions', () => {
 
   afterAll(() => rmSync(root, { recursive: true, force: true }));
 
-  const search = (text: string): Matches =>
+  const search = async (text: string): Promise<Matches> =>
     (
-      loops([root])({ query: text }, ctx) as unknown as {
+      (await loops(async () => ({ dirs: [root] }))({ query: text }, ctx)) as unknown as {
         structuredContent: { matches: Matches };
       }
     ).structuredContent.matches;
 
-  it('finds a loop by its description and returns its kind', () => {
-    expect(search('jwt')).toContainEqual({
+  it('finds a loop by its description and returns its kind', async () => {
+    expect(await search('jwt')).toContainEqual({
       leap: { at: ['references', 'alpha'] },
       about: 'jwt authentication',
       kind: 'inline',
     });
   });
 
-  it('ranks a description match above an entry match', () => {
-    expect(search('auth')[0]?.leap).toEqual({ at: ['references', 'alpha'] });
+  it('ranks a description match above an entry match', async () => {
+    expect((await search('auth'))[0]?.leap).toEqual({ at: ['references', 'alpha'] });
   });
 });

@@ -41,13 +41,13 @@ export interface Audit {
 
 export const posix = (path: string): string => path.split(sep).join('/');
 
-export const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
+export const sha = (text: string | Buffer): string => createHash('sha256').update(text).digest('hex');
 
 // bytecode is copied as-is by the up sync but git-ignored — never named as pending promotion.
 export const skip = (rel: string): boolean => rel.split('/').includes('__pycache__') || /\.py[cod]$/.test(rel);
 
-export const walk = (dir: string): Map<string, string> => {
-  const files = new Map<string, string>();
+export const walk = (dir: string): Map<string, Buffer> => {
+  const files = new Map<string, Buffer>();
 
   if (!existsSync(dir)) return files;
 
@@ -56,7 +56,7 @@ export const walk = (dir: string): Map<string, string> => {
 
     const path = join(e.parentPath, e.name);
 
-    files.set(posix(relative(dir, path)), readFileSync(path, 'utf8'));
+    files.set(posix(relative(dir, path)), readFileSync(path));
   }
 
   return files;
@@ -85,7 +85,7 @@ const free = (path: string): void => {
   if (existsSync(path) && lstatSync(path).isSymbolicLink()) unlinkSync(path);
 };
 
-const write = (path: string, text: string): void => {
+const write = (path: string, text: string | Buffer): void => {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
   console.log(`wrote ${posix(relative(ROOT, path))}`);
@@ -93,8 +93,8 @@ const write = (path: string, text: string): void => {
 
 interface Seed {
   source: string;
-  raw: string;
-  text: string;
+  raw: Buffer;
+  text: Buffer;
 }
 
 const block = (setup: string): string => {
@@ -109,42 +109,38 @@ const block = (setup: string): string => {
 const compose = (): Record<string, Seed> => {
   const nunjucks = env([BUNDLE]);
   const files = record(nunjucks, [BUNDLE]);
-  const plugin = join(BUNDLE, 'plugin');
   const mirror: Record<string, Seed> = {};
 
   for (const [name, text] of Object.entries(files))
     mirror[`skills/${name}`] = {
       source: posix(relative(ROOT, join(BUNDLE, 'skills', name))),
-      raw: readFileSync(join(BUNDLE, 'skills', name), 'utf8'),
-      text,
+      raw: readFileSync(join(BUNDLE, 'skills', name)),
+      text: Buffer.from(text),
     };
 
   mirror['agents/flywheel.md'] = {
     source: posix(relative(ROOT, join(BUNDLE, 'agents', 'flywheel', 'antigravity.njk'))),
-    raw: readFileSync(join(BUNDLE, 'agents', 'flywheel', 'antigravity.njk'), 'utf8'),
-    text: agent(nunjucks, 'antigravity'),
+    raw: readFileSync(join(BUNDLE, 'agents', 'flywheel', 'antigravity.njk')),
+    text: Buffer.from(agent(nunjucks, 'antigravity')),
   };
 
   mirror['rules/AGENTS.md'] = {
     source: posix(relative(ROOT, join(BUNDLE, 'skills', 'qtm', 'references', 'setup.md'))),
-    raw: readFileSync(join(BUNDLE, 'skills', 'qtm', 'references', 'setup.md'), 'utf8'),
-    text: block(files['qtm/references/setup.md'] ?? ''),
+    raw: readFileSync(join(BUNDLE, 'skills', 'qtm', 'references', 'setup.md')),
+    text: Buffer.from(block(files['qtm/references/setup.md'] ?? '')),
   };
 
-  const copy = (rel: string): Seed => {
-    const raw = readFileSync(join(plugin, rel), 'utf8');
-
-    return { source: posix(relative(ROOT, join(plugin, rel))), raw, text: raw };
-  };
-
-  const manifest = JSON.parse(readFileSync(join(plugin, 'plugin.json'), 'utf8')) as Record<string, unknown>;
+  const origin = join(BUNDLE, 'plugin');
+  const manifest = JSON.parse(readFileSync(join(origin, 'plugin.json'), 'utf8')) as Record<string, unknown>;
 
   manifest.version = version();
 
-  mirror['mcp.json'] = copy('mcp.json');
-  mirror['README.md'] = copy('README.md');
-  mirror['assets/icon.svg'] = copy('assets/icon.svg');
-  mirror['plugin.json'] = { ...copy('plugin.json'), text: `${JSON.stringify(manifest, null, 2)}\n` };
+  for (const [rel, raw] of walk(origin))
+    mirror[rel] = {
+      source: posix(relative(ROOT, join(origin, rel))),
+      raw,
+      text: rel === 'plugin.json' ? Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`) : raw,
+    };
 
   return mirror;
 };
@@ -227,7 +223,7 @@ export const promotion = (root: string = ROOT): Drift => {
     const old = seed.get(rel);
 
     if (old === undefined) drift.added.push(rel);
-    else if (old !== text) drift.changed.push(rel);
+    else if (!old.equals(text)) drift.changed.push(rel);
   }
 
   for (const rel of seed.keys()) if (!skip(rel) && !live.has(rel)) drift.gone.push(rel);
@@ -262,7 +258,7 @@ export const assembled = (root: string = ROOT): Audit => {
     const old = present.get(rel);
 
     if (old === undefined) audit.missing.push(rel);
-    else if (old !== seed.text) audit.stale.push(rel);
+    else if (!old.equals(seed.text)) audit.stale.push(rel);
   }
 
   return audit;
