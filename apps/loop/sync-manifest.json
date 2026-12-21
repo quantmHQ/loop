@@ -1,0 +1,52 @@
+{
+  ".agents/skills/instruct/SKILL.md": {
+    "source": "apps/loop/src/prompts/skills/instruct/SKILL.md",
+    "source_hash": "5f4c8ca0982200034e0b8d248232af1194b50731d950c3a560ffc9d0bc0970a3",
+    "hash": "5f4c8ca0982200034e0b8d248232af1194b50731d950c3a560ffc9d0bc0970a3"
+  },
+  ".agents/skills/krisp/SKILL.md": {
+    "source": "apps/loop/src/prompts/skills/krisp/SKILL.md",
+    "source_hash": "e317461ef6a3cefb337af515d9a4180028e174d7176d81a864c864ff6acf3d3e",
+    "hash": "e317461ef6a3cefb337af515d9a4180028e174d7176d81a864c864ff6acf3d3e"
+  },
+  ".agents/skills/qtm/SKILL.md": {
+    "source": "apps/loop/src/prompts/skills/qtm/SKILL.md",
+    "source_hash": "847d75d586aa9a275698f31ce8fdda5718271362e78221ade0760851c65b9f89",
+    "hash": "847d75d586aa9a275698f31ce8fdda5718271362e78221ade0760851c65b9f89"
+  },
+  ".agents/skills/qtm/references/agent.md": {
+    "source": "apps/loop/src/prompts/skills/qtm/references/agent.md",
+    "source_hash": "2a42849cf4b99a30c7487c169a9dcb5cdf2fc05d9f03bf31fa2338632dc21727",
+    "hash": "2a42849cf4b99a30c7487c169a9dcb5cdf2fc05d9f03bf31fa2338632dc21727"
+  },
+  ".agents/skills/qtm/references/inline.md": {
+    "source": "apps/loop/src/prompts/skills/qtm/references/inline.md",
+    "source_hash": "f984ca9b5ffec301a06ce6c6cd177585ab5de46718187ab56dd70b1d70990537",
+    "hash": "3c3775e2f737f189924ee9cb921184a039b26f8c50209b1a4e4a812c31fd9491"
+  },
+  ".agents/skills/qtm/references/refine.md": {
+    "source": "apps/loop/src/prompts/skills/qtm/references/refine.md",
+    "source_hash": "c2a3e455a925b086b6c3c37061838182673278b4b9be5b9d906ba22750310b2c",
+    "hash": "c2a3e455a925b086b6c3c37061838182673278b4b9be5b9d906ba22750310b2c"
+  },
+  ".agents/skills/qtm/references/setup.md": {
+    "source": "apps/loop/src/prompts/skills/qtm/references/setup.md",
+    "source_hash": "81e06f08ba3ea7bd44ae2a2aba90174ea3a543c54667fb197e4423c8c6f9b6e6",
+    "hash": "81e06f08ba3ea7bd44ae2a2aba90174ea3a543c54667fb197e4423c8c6f9b6e6"
+  },
+  ".agents/skills/qtm/references/step.md": {
+    "source": "apps/loop/src/prompts/skills/qtm/references/step.md",
+    "source_hash": "9a57d35b5ec3b4b7f67e9b7e389da78f67e1ece21cc66024c01bd469a3943b43",
+    "hash": "9a57d35b5ec3b4b7f67e9b7e389da78f67e1ece21cc66024c01bd469a3943b43"
+  },
+  ".agents/skills/qtm/references/workflow.md": {
+    "source": "apps/loop/src/prompts/skills/qtm/references/workflow.md",
+    "source_hash": "c29864acfe161e8088501380534df80564caf3a818fb96460f9fc662f215c88a",
+    "hash": "c29864acfe161e8088501380534df80564caf3a818fb96460f9fc662f215c88a"
+  },
+  ".opencode/agents/flywheel.md": {
+    "source": "apps/loop/src/prompts/agents/flywheel/opencode.njk",
+    "source_hash": "b3d247b759035e4ae4c9f7aff261b2b5401ed8b56ab608de621cb676d56a3e5a",
+    "hash": "f2664e8c4f12eb69faca369bfedd104a98f3532ab81f2a4c026f5f70052307db"
+  }
+}

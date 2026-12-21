@@ -70,7 +70,7 @@
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
-        "command": "tsx apps/loop/src/dx/opencode.ts",
+        "command": "tsx apps/loop/src/dx/sync.ts opencode",
         "cwd": "{workspaceRoot}"
       }
     },
@@ -78,7 +78,15 @@
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
-        "command": "tsx apps/loop/src/dx/loopback.ts",
+        "command": "tsx apps/loop/src/dx/sync.ts loopback",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "sync-status": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "tsx apps/loop/src/dx/sync.ts status",
         "cwd": "{workspaceRoot}"
       }
     },
