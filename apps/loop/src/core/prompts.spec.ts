@@ -201,7 +201,7 @@ describe('bugfix workflow', () => {
 
     expect(charter).toContain('</condition>');
 
-    for (const name of ['record', 'trace', 'reproduce', 'diagnose', 'write']) {
+    for (const name of ['record', 'trace', 'reproduce', 'diagnose', 'handoff']) {
       expect(charter).toContain(`name="${name}"`);
       expect(njk.render(`workflows/lean/bugfix/steps/${name}.njk`).length).toBeGreaterThan(0);
     }
@@ -211,11 +211,11 @@ describe('bugfix workflow', () => {
     const charter = njk.render('workflows/lean/bugfix/charter.njk');
 
     expect(charter).toContain('<condition guard="the evidence reproduces on this machine" order="3">');
-    expect(charter).toContain('<step name="reproduce" order="1">');
+    expect(charter).toContain('<step name="reproduce" order="1"/>');
   });
 
-  it('carries frontmatter on the charter and the format, so loops can find them', () => {
-    for (const file of ['workflows/lean/bugfix/charter.njk', 'workflows/lean/bugfix/steps/format.njk']) {
+  it('carries frontmatter on the charter and the handoff page, so loops can find them', () => {
+    for (const file of ['workflows/lean/bugfix/charter.njk', 'workflows/lean/handoff/charter.md']) {
       const text = readFileSync(join(BUNDLE, file), 'utf8');
 
       expect(text.startsWith('---\n')).toBe(true);
