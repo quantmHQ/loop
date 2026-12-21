@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { assemble, assembled, load, promotion, skip, stamp, uncovered } from './sync.js';
+import { assemble, assembled, audit, links, load, promotion, skip, stamp, uncovered } from './sync.js';
 import { version } from '../install/version.js';
 
 const dirs: string[] = [];
@@ -101,6 +101,7 @@ describe('assemble', () => {
     expect(manifest.$schema).toBe('https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
     expect(manifest.version).toBe(version());
     expect(existsSync(join(root, 'apps', 'loop', 'dist', 'plugin', 'assets', 'icon.png'))).toBe(true);
+    expect(existsSync(join(root, 'apps', 'loop', 'dist', 'skills', 'qtm', 'SKILL.md'))).toBe(true);
 
     const rules = readFileSync(join(root, 'apps', 'loop', 'dist', 'plugin', 'rules', 'AGENTS.md'), 'utf8');
 
@@ -121,5 +122,37 @@ describe('assemble', () => {
     writeFileSync(join(root, 'apps', 'loop', 'dist', 'plugin', 'README.md'), 'edited');
 
     expect(assembled(root)).toEqual({ stale: ['README.md'], missing: [] });
+  });
+});
+
+describe('audit and links', () => {
+  it('reads the render fresh after assemble and stale after an edit', () => {
+    const root = fresh();
+
+    assemble(root);
+
+    expect(audit(root)).toEqual({ stale: [], missing: [] });
+    writeFileSync(join(root, 'apps', 'loop', 'dist', 'skills', 'qtm', 'SKILL.md'), 'edited');
+
+    expect(audit(root)).toEqual({ stale: ['skills/qtm/SKILL.md'], missing: [] });
+  });
+
+  it('names absent, real-copy, and dangling links', () => {
+    const root = fresh();
+
+    expect(links(root)).toEqual([
+      '.agents/skills/instruct',
+      '.agents/skills/krisp',
+      '.agents/skills/qtm',
+      '.opencode/agents/flywheel.md',
+    ]);
+
+    assemble(root);
+    mkdirSync(join(root, '.agents', 'skills', 'qtm'), { recursive: true });
+    symlinkSync(join(root, 'apps', 'loop', 'dist', 'skills', 'krisp'), join(root, '.agents', 'skills', 'krisp'));
+    mkdirSync(join(root, '.opencode', 'agents'), { recursive: true });
+    symlinkSync('nowhere', join(root, '.opencode', 'agents', 'flywheel.md'));
+
+    expect(links(root)).toEqual(['.agents/skills/instruct', '.agents/skills/qtm', '.opencode/agents/flywheel.md']);
   });
 });

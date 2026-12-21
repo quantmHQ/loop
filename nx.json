@@ -53,7 +53,7 @@
     "version": {
       "conventionalCommits": true,
       "fallbackCurrentVersionResolver": "disk",
-      "preVersionCommand": "pnpm nx build @quantm.io/loop"
+      "preVersionCommand": "pnpm nx build @quantm.io/loop && pnpm nx sync-status @quantm.io/loop"
     },
     "changelog": {
       "projectChangelogs": {

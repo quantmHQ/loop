@@ -1,24 +1,26 @@
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 
 import { agent, env, record } from '../core/prompts.js';
-import type { Harness } from '../install/args.js';
 import { read } from '../install/edit.js';
-import { plan } from '../install/plan.js';
 import { version } from '../install/version.js';
 import { BUNDLE } from '../tools/loop/entries.js';
 
 const ROOT = process.cwd();
 const LIVE = join('.agents', 'quantm', 'workflows');
 const SEED = join('apps', 'loop', 'src', 'prompts', 'workflows');
-const SKILLS = join('.agents', 'skills');
-const AGENT = join('.opencode', 'agents', 'flywheel.md');
-const PLUGIN = join('apps', 'loop', 'dist', 'plugin');
+const DIST = join('apps', 'loop', 'dist');
+const PLUGIN = join(DIST, 'plugin');
 const MANIFEST = join('apps', 'loop', 'sync-manifest.json');
 const BEGIN = '<!-- quantm:begin -->';
 const END = '<!-- quantm:end -->';
+const LINKS = [
+  join('.agents', 'skills', 'instruct'),
+  join('.agents', 'skills', 'krisp'),
+  join('.agents', 'skills', 'qtm'),
+  join('.opencode', 'agents', 'flywheel.md'),
+];
 
 export interface Mark {
   source: string;
@@ -105,16 +107,31 @@ const block = (setup: string): string => {
   return `${setup.slice(begin + BEGIN.length, end).trimStart()}\n`;
 };
 
-const compose = (): Record<string, Seed> => {
+const rendered = (): Record<string, Seed> => {
   const nunjucks = env([BUNDLE]);
   const files = record(nunjucks, [BUNDLE]);
-  const mirror: Record<string, Seed> = {};
+  const out: Record<string, Seed> = {};
 
   for (const [name, text] of Object.entries(files))
-    mirror[`skills/${name}`] = {
+    out[`skills/${name}`] = {
       raw: readFileSync(join(BUNDLE, 'skills', name)),
       text: Buffer.from(text),
     };
+
+  out['agents/flywheel.md'] = {
+    raw: readFileSync(join(BUNDLE, 'agents', 'flywheel', 'opencode.njk')),
+    text: Buffer.from(agent(nunjucks, 'opencode')),
+  };
+
+  return out;
+};
+
+const compose = (files: Record<string, Seed>): Record<string, Seed> => {
+  const nunjucks = env([BUNDLE]);
+  const mirror: Record<string, Seed> = {};
+
+  for (const [rel, seed] of Object.entries(files))
+    if (rel.startsWith('skills/')) mirror[rel] = seed;
 
   mirror['agents/flywheel.md'] = {
     raw: readFileSync(join(BUNDLE, 'agents', 'flywheel', 'antigravity.njk')),
@@ -123,7 +140,7 @@ const compose = (): Record<string, Seed> => {
 
   mirror['rules/AGENTS.md'] = {
     raw: readFileSync(join(BUNDLE, 'skills', 'qtm', 'references', 'setup.md')),
-    text: Buffer.from(block(files['qtm/references/setup.md'] ?? '')),
+    text: Buffer.from(block(readFileSync(join(BUNDLE, 'skills', 'qtm', 'references', 'setup.md'), 'utf8'))),
   };
 
   const origin = join(BUNDLE, 'plugin');
@@ -138,36 +155,6 @@ const compose = (): Record<string, Seed> => {
     };
 
   return mirror;
-};
-
-export const down = (): void => {
-  const nunjucks = env([BUNDLE]);
-  const files = record(nunjucks, [BUNDLE]);
-  const agents = { opencode: agent(nunjucks, 'opencode') } as Record<Harness, string>;
-  const marks: Record<string, Mark> = {};
-
-  for (const action of plan({ harnesses: ['opencode'], scope: 'project', agents }, { home: homedir(), cwd: ROOT }, files)) {
-    if (action.kind === 'skill') {
-      for (const [name, text] of Object.entries(files)) {
-        free(join(action.path, name.split('/')[0] ?? ''));
-        write(join(action.path, name), text);
-        marks[`${posix(SKILLS)}/${name}`] = {
-          source: posix(relative(ROOT, join(BUNDLE, 'skills', name))),
-          source_hash: sha(readFileSync(join(BUNDLE, 'skills', name), 'utf8')),
-          hash: sha(text),
-        };
-      }
-    } else if (action.kind === 'agent' && action.text !== undefined) {
-      write(action.path, action.text);
-      marks[posix(AGENT)] = {
-        source: posix(relative(ROOT, join(BUNDLE, 'agents', 'flywheel', 'opencode.njk'))),
-        source_hash: sha(readFileSync(join(BUNDLE, 'agents', 'flywheel', 'opencode.njk'), 'utf8')),
-        hash: sha(action.text),
-      };
-    }
-  }
-
-  stamp(join(ROOT, MANIFEST), marks);
 };
 
 export const up = (): void => {
@@ -194,14 +181,23 @@ export const up = (): void => {
 };
 
 export const assemble = (root: string = ROOT): void => {
-  const mirror = compose();
+  const files = rendered();
+  const mirror = compose(files);
+  let count = 0;
+
+  for (const [rel, seed] of Object.entries(files)) {
+    free(join(root, DIST, rel));
+    write(join(root, DIST, rel), seed.text);
+    count++;
+  }
 
   for (const [rel, seed] of Object.entries(mirror)) {
     free(join(root, PLUGIN, rel));
     write(join(root, PLUGIN, rel), seed.text);
+    count++;
   }
 
-  console.log(`${Object.keys(mirror).length} files assembled to ${posix(PLUGIN)}.`);
+  console.log(`${count} files assembled into ${posix(DIST)}.`);
 };
 
 export const promotion = (root: string = ROOT): Drift => {
@@ -224,29 +220,34 @@ export const promotion = (root: string = ROOT): Drift => {
 };
 
 export const audit = (root: string = ROOT): Audit => {
-  const nunjucks = env([BUNDLE]);
   const audit: Audit = { stale: [], missing: [] };
+  const present = walk(join(root, DIST));
 
-  for (const [rel, text] of Object.entries(record(nunjucks, [BUNDLE]))) {
-    const old = read(join(root, SKILLS, rel));
+  for (const [rel, seed] of Object.entries(rendered())) {
+    const old = present.get(rel);
 
     if (old === undefined) audit.missing.push(rel);
-    else if (old !== text) audit.stale.push(rel);
+    else if (!old.equals(seed.text)) audit.stale.push(rel);
   }
-
-  const flywheel = read(join(root, AGENT));
-
-  if (flywheel === undefined) audit.missing.push(posix(AGENT));
-  else if (flywheel !== agent(nunjucks, 'opencode')) audit.stale.push(posix(AGENT));
 
   return audit;
 };
+
+export const links = (root: string = ROOT): string[] =>
+  LINKS.filter(rel => {
+    const path = join(root, rel);
+    const link = lstatSync(path, { throwIfNoEntry: false });
+
+    if (!link?.isSymbolicLink()) return true;
+
+    return !existsSync(path);
+  });
 
 export const assembled = (root: string = ROOT): Audit => {
   const audit: Audit = { stale: [], missing: [] };
   const present = walk(join(root, PLUGIN));
 
-  for (const [rel, seed] of Object.entries(compose())) {
+  for (const [rel, seed] of Object.entries(compose(rendered()))) {
     const old = present.get(rel);
 
     if (old === undefined) audit.missing.push(rel);
@@ -264,7 +265,8 @@ export const uncovered = (root: string = ROOT): string[] => {
 
 export const status = (): void => {
   const drift = promotion();
-  const rendered = audit();
+  const state = audit();
+  const broken = links();
   const unstamped = uncovered();
 
   console.log('pending promotion (live → seed):');
@@ -273,10 +275,14 @@ export const status = (): void => {
   for (const rel of drift.added) console.log(`  added   ${posix(join(LIVE, rel))}`);
   for (const rel of drift.gone) console.log(`  gone    ${posix(join(SEED, rel))}`);
 
-  console.log('rendered skills (seed → .agents):');
-  if (rendered.stale.length + rendered.missing.length === 0) console.log('  fresh');
-  for (const rel of rendered.stale) console.log(`  stale   ${rel}`);
-  for (const rel of rendered.missing) console.log(`  missing ${rel}`);
+  console.log(`rendered skills (seed → ${posix(DIST)}):`);
+  if (state.stale.length + state.missing.length === 0) console.log('  fresh');
+  for (const rel of state.stale) console.log(`  stale   ${rel}`);
+  for (const rel of state.missing) console.log(`  missing ${rel}`);
+
+  console.log('links (.agents → dist):');
+  if (broken.length === 0) console.log('  resolved');
+  for (const rel of broken) console.log(`  broken  ${posix(rel)}`);
 
   console.log('manifest coverage:');
   if (unstamped.length === 0) console.log('  stamped');
@@ -285,21 +291,20 @@ export const status = (): void => {
   console.log(`plugin (seed → ${posix(PLUGIN)}):`);
   if (!existsSync(join(ROOT, PLUGIN))) console.log('  absent — assembles with the build');
   else {
-    const state = assembled();
+    const mirror = assembled();
 
-    if (state.stale.length + state.missing.length === 0) console.log('  fresh');
-    for (const rel of state.stale) console.log(`  stale   ${rel}`);
-    for (const rel of state.missing) console.log(`  missing ${rel}`);
+    if (mirror.stale.length + mirror.missing.length === 0) console.log('  fresh');
+    for (const rel of mirror.stale) console.log(`  stale   ${rel}`);
+    for (const rel of mirror.missing) console.log(`  missing ${rel}`);
   }
 };
 
 const run = (action: string | undefined): void => {
-  if (action === 'opencode') down();
-  else if (action === 'loopback') up();
+  if (action === 'loopback') up();
   else if (action === 'assemble') assemble();
   else if (action === 'status') status();
   else {
-    console.error('usage: tsx apps/loop/src/dx/sync.ts <opencode|loopback|assemble|status>');
+    console.error('usage: tsx apps/loop/src/dx/sync.ts <loopback|assemble|status>');
     process.exit(1);
   }
 };
