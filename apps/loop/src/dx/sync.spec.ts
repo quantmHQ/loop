@@ -86,26 +86,23 @@ describe('uncovered', () => {
 });
 
 describe('assemble', () => {
-  it('mirrors the seed, stamps the manifest, and re-runs clean', () => {
+  it('builds the mirror and leaves the manifest to committed surfaces', () => {
     const root = fresh();
 
     assemble(root);
 
-    const stamped = load(join(root, 'apps', 'loop', 'sync-manifest.json'));
-    const marks = Object.keys(stamped).filter(key => key.startsWith('apps/loop/plugin/'));
+    expect(existsSync(join(root, 'apps', 'loop', 'sync-manifest.json'))).toBe(false);
 
-    expect(marks.length).toBeGreaterThan(0);
-    expect(stamped['apps/loop/plugin/plugin.json']).toBeDefined();
-
-    const manifest = JSON.parse(readFileSync(join(root, 'apps', 'loop', 'plugin', 'plugin.json'), 'utf8')) as {
+    const manifest = JSON.parse(readFileSync(join(root, 'apps', 'loop', 'dist', 'plugin', 'plugin.json'), 'utf8')) as {
+      $schema: string;
       version: string;
     };
 
-    expect(manifest.version).toBe(version());
     expect(manifest.$schema).toBe('https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
-    expect(existsSync(join(root, 'apps', 'loop', 'plugin', 'assets', 'icon.png'))).toBe(true);
+    expect(manifest.version).toBe(version());
+    expect(existsSync(join(root, 'apps', 'loop', 'dist', 'plugin', 'assets', 'icon.png'))).toBe(true);
 
-    const rules = readFileSync(join(root, 'apps', 'loop', 'plugin', 'rules', 'AGENTS.md'), 'utf8');
+    const rules = readFileSync(join(root, 'apps', 'loop', 'dist', 'plugin', 'rules', 'AGENTS.md'), 'utf8');
 
     expect(rules).toContain('This project is governed by');
     expect(rules).not.toContain('quantm:begin');
@@ -121,7 +118,7 @@ describe('assemble', () => {
     const root = fresh();
 
     assemble(root);
-    writeFileSync(join(root, 'apps', 'loop', 'plugin', 'README.md'), 'edited');
+    writeFileSync(join(root, 'apps', 'loop', 'dist', 'plugin', 'README.md'), 'edited');
 
     expect(assembled(root)).toEqual({ stale: ['README.md'], missing: [] });
   });

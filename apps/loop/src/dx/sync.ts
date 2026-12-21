@@ -15,7 +15,7 @@ const LIVE = join('.agents', 'quantm', 'workflows');
 const SEED = join('apps', 'loop', 'src', 'prompts', 'workflows');
 const SKILLS = join('.agents', 'skills');
 const AGENT = join('.opencode', 'agents', 'flywheel.md');
-const PLUGIN = join('apps', 'loop', 'plugin');
+const PLUGIN = join('apps', 'loop', 'dist', 'plugin');
 const MANIFEST = join('apps', 'loop', 'sync-manifest.json');
 const BEGIN = '<!-- quantm:begin -->';
 const END = '<!-- quantm:end -->';
@@ -92,7 +92,6 @@ const write = (path: string, text: string | Buffer): void => {
 };
 
 interface Seed {
-  source: string;
   raw: Buffer;
   text: Buffer;
 }
@@ -113,19 +112,16 @@ const compose = (): Record<string, Seed> => {
 
   for (const [name, text] of Object.entries(files))
     mirror[`skills/${name}`] = {
-      source: posix(relative(ROOT, join(BUNDLE, 'skills', name))),
       raw: readFileSync(join(BUNDLE, 'skills', name)),
       text: Buffer.from(text),
     };
 
   mirror['agents/flywheel.md'] = {
-    source: posix(relative(ROOT, join(BUNDLE, 'agents', 'flywheel', 'antigravity.njk'))),
     raw: readFileSync(join(BUNDLE, 'agents', 'flywheel', 'antigravity.njk')),
     text: Buffer.from(agent(nunjucks, 'antigravity')),
   };
 
   mirror['rules/AGENTS.md'] = {
-    source: posix(relative(ROOT, join(BUNDLE, 'skills', 'qtm', 'references', 'setup.md'))),
     raw: readFileSync(join(BUNDLE, 'skills', 'qtm', 'references', 'setup.md')),
     text: Buffer.from(block(files['qtm/references/setup.md'] ?? '')),
   };
@@ -137,7 +133,6 @@ const compose = (): Record<string, Seed> => {
 
   for (const [rel, raw] of walk(origin))
     mirror[rel] = {
-      source: posix(relative(ROOT, join(origin, rel))),
       raw,
       text: rel === 'plugin.json' ? Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`) : raw,
     };
@@ -200,15 +195,12 @@ export const up = (): void => {
 
 export const assemble = (root: string = ROOT): void => {
   const mirror = compose();
-  const marks: Record<string, Mark> = {};
 
   for (const [rel, seed] of Object.entries(mirror)) {
     free(join(root, PLUGIN, rel));
     write(join(root, PLUGIN, rel), seed.text);
-    marks[`${posix(PLUGIN)}/${rel}`] = { source: seed.source, source_hash: sha(seed.raw), hash: sha(seed.text) };
   }
 
-  stamp(join(root, MANIFEST), marks);
   console.log(`${Object.keys(mirror).length} files assembled to ${posix(PLUGIN)}.`);
 };
 
@@ -291,7 +283,7 @@ export const status = (): void => {
   for (const rel of unstamped) console.log(`  unstamped ${rel}`);
 
   console.log(`plugin (seed → ${posix(PLUGIN)}):`);
-  if (!existsSync(join(ROOT, PLUGIN))) console.log('  absent — assembles from the seed at release');
+  if (!existsSync(join(ROOT, PLUGIN))) console.log('  absent — assembles with the build');
   else {
     const state = assembled();
 

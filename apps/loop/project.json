@@ -5,10 +5,10 @@
   "projectType": "application",
   "tags": [],
   "targets": {
-    "build": {
+    "compile": {
+      "dependsOn": ["^build"],
       "executor": "@nx/js:swc",
       "cache": true,
-      "dependsOn": ["^build"],
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "apps/loop/dist",
@@ -23,6 +23,14 @@
             "glob": "**/*"
           }
         ]
+      }
+    },
+    "build": {
+      "dependsOn": ["compile"],
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsx apps/loop/src/dx/sync.ts assemble",
+        "cwd": "{workspaceRoot}"
       }
     },
     "prune-lockfile": {
@@ -46,16 +54,16 @@
         "{workspaceRoot}/apps/loop/dist/local_path_modules"
       ],
       "options": {
-        "buildTarget": "build"
+        "buildTarget": "compile"
       }
     },
     "copy-workspace-modules": {
-      "dependsOn": ["build"],
+      "dependsOn": ["prune-lockfile"],
       "cache": true,
       "outputs": ["{workspaceRoot}/apps/loop/dist/workspace_modules"],
       "executor": "@nx/js:copy-workspace-modules",
       "options": {
-        "buildTarget": "build"
+        "buildTarget": "compile"
       }
     },
     "prune": {
@@ -79,14 +87,6 @@
       "cache": false,
       "options": {
         "command": "tsx apps/loop/src/dx/sync.ts loopback",
-        "cwd": "{workspaceRoot}"
-      }
-    },
-    "assemble": {
-      "executor": "nx:run-commands",
-      "cache": false,
-      "options": {
-        "command": "tsx apps/loop/src/dx/sync.ts assemble",
         "cwd": "{workspaceRoot}"
       }
     },
