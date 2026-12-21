@@ -181,13 +181,13 @@
   },
   "apps/loop/src/prompts/workflows/lean/handoff/charter.md": {
     "source": ".agents/quantm/workflows/lean/handoff/charter.md",
-    "source_hash": "1399a9db041d9c3a748b9f4822d7b8205ba48b8d9e1074221daf25455a201234",
-    "hash": "1399a9db041d9c3a748b9f4822d7b8205ba48b8d9e1074221daf25455a201234"
+    "source_hash": "fdf16bf002bafd554014b84fdf6bafbd1e2ffee7abe0088d0d34fc71b1038b47",
+    "hash": "fdf16bf002bafd554014b84fdf6bafbd1e2ffee7abe0088d0d34fc71b1038b47"
   },
   "apps/loop/src/prompts/workflows/lean/handoff/presets/changelog.njk": {
     "source": ".agents/quantm/workflows/lean/handoff/presets/changelog.njk",
-    "source_hash": "4e0e966bd8e85fb040f68b1d0606a4a7db1e8fc61b73b4d478f0d930aaf612f4",
-    "hash": "4e0e966bd8e85fb040f68b1d0606a4a7db1e8fc61b73b4d478f0d930aaf612f4"
+    "source_hash": "96dce168300dea1968c08c31ef582e394df973666d0d2351e800f8b9bf468c7b",
+    "hash": "96dce168300dea1968c08c31ef582e394df973666d0d2351e800f8b9bf468c7b"
   },
   "apps/loop/src/prompts/workflows/lean/handoff/presets/diagnosis.njk": {
     "source": ".agents/quantm/workflows/lean/handoff/presets/diagnosis.njk",
@@ -206,13 +206,13 @@
   },
   "apps/loop/src/prompts/workflows/lean/handoff/steps/lens.md": {
     "source": ".agents/quantm/workflows/lean/handoff/steps/lens.md",
-    "source_hash": "f2fda840107e41762647545e1df09b7b760bd0e9efad693d8bffb774a5fc20f1",
-    "hash": "f2fda840107e41762647545e1df09b7b760bd0e9efad693d8bffb774a5fc20f1"
+    "source_hash": "804b3d319dd6f836cc4029ec8c9afe39e5f3d7e59021108faf7da38f6a8be07b",
+    "hash": "804b3d319dd6f836cc4029ec8c9afe39e5f3d7e59021108faf7da38f6a8be07b"
   },
   "apps/loop/src/prompts/workflows/lean/handoff/steps/presets.njk": {
     "source": ".agents/quantm/workflows/lean/handoff/steps/presets.njk",
-    "source_hash": "c37fe4a350b89e4e702991cadeb36da5e3de0b3b0fa1477b970cdd1418a93cd6",
-    "hash": "c37fe4a350b89e4e702991cadeb36da5e3de0b3b0fa1477b970cdd1418a93cd6"
+    "source_hash": "2c48cf53673f77bd39be72c1fb8fd6279503fb044c59ebae9851cc582cacca19",
+    "hash": "2c48cf53673f77bd39be72c1fb8fd6279503fb044c59ebae9851cc582cacca19"
   },
   "apps/loop/src/prompts/workflows/lean/handoff/steps/references.md": {
     "source": ".agents/quantm/workflows/lean/handoff/steps/references.md",
@@ -246,18 +246,18 @@
   },
   "apps/loop/src/prompts/workflows/okf/compiler/charter.njk": {
     "source": ".agents/quantm/workflows/okf/compiler/charter.njk",
-    "source_hash": "e77826e8e4e932e412783f413c1505fbdc5200e31dc747ca612adf08cf5d85dc",
-    "hash": "e77826e8e4e932e412783f413c1505fbdc5200e31dc747ca612adf08cf5d85dc"
+    "source_hash": "295cec3aefd087a2d23f083e22abe14ee9f754648884dc448fe91d94b0f5dd67",
+    "hash": "295cec3aefd087a2d23f083e22abe14ee9f754648884dc448fe91d94b0f5dd67"
   },
   "apps/loop/src/prompts/workflows/okf/compiler/steps/compile.njk": {
     "source": ".agents/quantm/workflows/okf/compiler/steps/compile.njk",
-    "source_hash": "9e1464246019651dbad93b39137036305f70df0b24befad91443b27ff333d378",
-    "hash": "9e1464246019651dbad93b39137036305f70df0b24befad91443b27ff333d378"
+    "source_hash": "ef219c93a48fe23840935c3c170beaf59d65c5d1c024fa784c87e64f09749816",
+    "hash": "ef219c93a48fe23840935c3c170beaf59d65c5d1c024fa784c87e64f09749816"
   },
   "apps/loop/src/prompts/workflows/okf/compiler/steps/curator.njk": {
     "source": ".agents/quantm/workflows/okf/compiler/steps/curator.njk",
-    "source_hash": "f52d33081fc57b835b7cf3bc36f62c13a549094a88c9b259f910bc139e0b0d30",
-    "hash": "f52d33081fc57b835b7cf3bc36f62c13a549094a88c9b259f910bc139e0b0d30"
+    "source_hash": "d96885f3f052b57c3a93415c5ee15a3ec4361546f2755abcc121ab1dc0156db5",
+    "hash": "d96885f3f052b57c3a93415c5ee15a3ec4361546f2755abcc121ab1dc0156db5"
   },
   "apps/loop/src/prompts/workflows/okf/compiler/steps/index.njk": {
     "source": ".agents/quantm/workflows/okf/compiler/steps/index.njk",
@@ -271,8 +271,8 @@
   },
   "apps/loop/src/prompts/workflows/okf/compiler/steps/report.njk": {
     "source": ".agents/quantm/workflows/okf/compiler/steps/report.njk",
-    "source_hash": "8e9330fba930ce6166f4ba9123dfc626f118e4573e6ad2d4e74934ed2268c6fe",
-    "hash": "8e9330fba930ce6166f4ba9123dfc626f118e4573e6ad2d4e74934ed2268c6fe"
+    "source_hash": "e2b5e61ab886d085382939faaa4e26612a3d0e888dd0a145d5ab7df91dbcc685",
+    "hash": "e2b5e61ab886d085382939faaa4e26612a3d0e888dd0a145d5ab7df91dbcc685"
   },
   "apps/loop/src/prompts/workflows/okf/compiler/steps/reroute.njk": {
     "source": ".agents/quantm/workflows/okf/compiler/steps/reroute.njk",
@@ -281,8 +281,8 @@
   },
   "apps/loop/src/prompts/workflows/okf/distill/charter.njk": {
     "source": ".agents/quantm/workflows/okf/distill/charter.njk",
-    "source_hash": "fe1c449d906475b6f82913b6e9b9d080203d8422d90bf3f18a6c5d5ba086de39",
-    "hash": "fe1c449d906475b6f82913b6e9b9d080203d8422d90bf3f18a6c5d5ba086de39"
+    "source_hash": "2e79d328d53adb2f8ec423e03c5864e3ff168469e7be78616cad1ceec3104efe",
+    "hash": "2e79d328d53adb2f8ec423e03c5864e3ff168469e7be78616cad1ceec3104efe"
   },
   "apps/loop/src/prompts/workflows/okf/distill/steps/audit.njk": {
     "source": ".agents/quantm/workflows/okf/distill/steps/audit.njk",
@@ -291,8 +291,8 @@
   },
   "apps/loop/src/prompts/workflows/okf/distill/steps/draft.njk": {
     "source": ".agents/quantm/workflows/okf/distill/steps/draft.njk",
-    "source_hash": "1fe8f7aa6d0a5afd01db3a47282ec1212b7b90ff19597f89d647d8603dcc8a32",
-    "hash": "1fe8f7aa6d0a5afd01db3a47282ec1212b7b90ff19597f89d647d8603dcc8a32"
+    "source_hash": "fc3838d969425fd9837ff1c8968f80a4ffa680c4d5953a33e5a8b7dd64bd7882",
+    "hash": "fc3838d969425fd9837ff1c8968f80a4ffa680c4d5953a33e5a8b7dd64bd7882"
   },
   "apps/loop/src/prompts/workflows/okf/distill/steps/filter.njk": {
     "source": ".agents/quantm/workflows/okf/distill/steps/filter.njk",
@@ -306,8 +306,8 @@
   },
   "apps/loop/src/prompts/workflows/okf/distill/steps/output.njk": {
     "source": ".agents/quantm/workflows/okf/distill/steps/output.njk",
-    "source_hash": "6ad20e9cecf5ec214d0f0b808c7f620dabe1b74b09405c59124bbeac53932f9b",
-    "hash": "6ad20e9cecf5ec214d0f0b808c7f620dabe1b74b09405c59124bbeac53932f9b"
+    "source_hash": "1a6a911394243361860936fa1120ae6011fe4ddff13b307780cd4c7b0dae3745",
+    "hash": "1a6a911394243361860936fa1120ae6011fe4ddff13b307780cd4c7b0dae3745"
   },
   "apps/loop/src/prompts/workflows/okf/distill/steps/write.njk": {
     "source": ".agents/quantm/workflows/okf/distill/steps/write.njk",
@@ -343,6 +343,11 @@
     "source": ".agents/quantm/workflows/okf/indexer/steps/read.njk",
     "source_hash": "4bcdea766e5ddeb27e618ee19431643ca93848fb27b2d44726f98945b214ff52",
     "hash": "4bcdea766e5ddeb27e618ee19431643ca93848fb27b2d44726f98945b214ff52"
+  },
+  "apps/loop/src/prompts/workflows/okf/lint/_cmds/__pycache__/mechanical.cpython-313.pyc": {
+    "source": ".agents/quantm/workflows/okf/lint/_cmds/__pycache__/mechanical.cpython-313.pyc",
+    "source_hash": "9ce0c6aff44f475ebc318b0e2725ef4aeb0ca0120e22647028344f207daa093e",
+    "hash": "9ce0c6aff44f475ebc318b0e2725ef4aeb0ca0120e22647028344f207daa093e"
   },
   "apps/loop/src/prompts/workflows/okf/lint/_cmds/mechanical.py": {
     "source": ".agents/quantm/workflows/okf/lint/_cmds/mechanical.py",

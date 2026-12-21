@@ -1,4 +1,22 @@
-{% if lens != 'domain' and lens != 'concept' %}
+{% if mode == 'fix' %}
+Report — outcome: the page repaired. Blockers: findings you could not fix, verbatim. Artifacts — the Index Delta contract, exactly:
+
+```json
+{
+  "domains": {
+    "upsert": [{ "path": "<root>/<child>", "parent": "<root>", "kind": "root | subdomain | subsystem", "slug": "<slug>", "link": "domains/<path>.md | /index.md", "summary": "one-line from frontmatter description", "not_about": "donts from frontmatter", "adrs": ["00001"] }],
+    "delete": ["<full path>"]
+  },
+  "concepts": {
+    "upsert": [{ "slug": "<slug>", "page_link": "concepts/<slug>.md", "summary": "one-line from frontmatter description", "not_about": "donts from frontmatter", "used_in": ["domains/<domain>.md"] }],
+    "delete": ["<slug>"]
+  },
+  "discovered": { "domains": [], "concepts": [] }
+}
+```
+
+Fill the object the repaired page belongs to — the other stays empty. One upsert entry per touched node: the repaired page and any hub the repair created or updated. A structural repair emits every node it touched and lists the superseded flat page under `delete`. The compiler merges it as a fix re-emission — invalid fails fast.
+{% elif lens != 'domain' and lens != 'concept' %}
 This step requires the lens param. Reload with `params: { lens: 'domain' }` or `params: { lens: 'concept' }`.
 {% else %}
 Report — outcome: pages compiled. Blockers: unresolved audit failures, open questions. Artifacts — the Index Delta contract, exactly:
