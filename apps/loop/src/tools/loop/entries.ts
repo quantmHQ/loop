@@ -16,6 +16,8 @@ export interface Entry {
 export interface RootOptions {
   cwd?: string;
   home?: string;
+  /** The client's declared workspace roots — the highest-precedence project source. */
+  protocol?: string[];
 }
 
 const EXT = ['.qtm', '.md', '.njk'];
@@ -29,20 +31,23 @@ const stat = (path: string) => {
   }
 };
 
-/** Nearest ancestor carrying a project `.agents/quantm`. */
-const locate = (cwd: string): string | undefined => {
-  for (let dir = cwd; ; dir = dirname(dir)) {
-    const path = join(dir, '.agents', 'quantm');
+/** Nearest ancestor carrying a project `.agents/quantm` — candidates walked in order, so protocol roots outrank the cwd walk. */
+export const locate = (candidates: string[]): string | undefined => {
+  for (const candidate of candidates)
+    for (let dir = candidate; ; dir = dirname(dir)) {
+      const path = join(dir, '.agents', 'quantm');
 
-    if (stat(path)?.isDirectory()) return path;
+      if (stat(path)?.isDirectory()) return path;
 
-    if (dirname(dir) === dir) return undefined;
-  }
+      if (dirname(dir) === dir) break;
+    }
+
+  return undefined;
 };
 
-/** Project, then global, then bundled — the first root wins an entry. */
-export const roots = ({ cwd = process.cwd(), home = homedir() }: RootOptions = {}): string[] =>
-  [...new Set([locate(cwd), join(home, '.agents', 'quantm'), BUNDLE])].filter(
+/** Project, then global, then bundled — the first root wins an entry; the protocol's roots are the highest-precedence project source. */
+export const roots = ({ cwd = process.cwd(), home = homedir(), protocol = [] }: RootOptions = {}): string[] =>
+  [...new Set([locate([...protocol, cwd]), join(home, '.agents', 'quantm'), BUNDLE])].filter(
     (root): root is string => root !== undefined && stat(root)?.isDirectory() === true,
   );
 

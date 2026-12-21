@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { meta } from '../../core/markdown.js';
 import { renderer } from '../../core/renderer.js';
-import { BUNDLE, name, roots, scan } from './entries.js';
+import { BUNDLE, locate, name, roots, scan } from './entries.js';
 import { leap } from './leap.js';
 import { LEAP_SCHEMA } from './schemas.js';
 
@@ -18,7 +18,7 @@ describe('entries', () => {
   const home = join(base, 'installed');
   const njk = renderer(home);
   const values = { adrs: 'adrs/src', okf: 'adrs' };
-  const load = leap(njk, [home], values);
+  const load = leap(async () => ({ njk, dirs: [home], facts: values }));
   const ctx = {} as Parameters<typeof load>[1];
 
   mkdirSync(join(home, 'workflows', 'lab', 'steps'), { recursive: true });
@@ -151,6 +151,22 @@ describe('roots', () => {
     expect(roots({ cwd, home })).toEqual([local, global, BUNDLE]);
   });
 
+  it('places the protocol roots above the cwd walk', () => {
+    const other = join(base, 'other');
+    const remote = join(other, '.agents', 'quantm');
+
+    mkdirSync(remote, { recursive: true });
+
+    expect(roots({ cwd, home, protocol: [other] })).toEqual([remote, global, BUNDLE]);
+    expect(locate([other, cwd])).toBe(remote);
+  });
+
+  it('walks candidates in order — the first carrying the marker wins', () => {
+    expect(locate([cwd, join(base, 'absent')])).toBe(local);
+    expect(locate([join(base, 'absent')])).toBeUndefined();
+    expect(locate([])).toBeUndefined();
+  });
+
   it('keeps the first root for a duplicated entry', () => {
     const demo = scan(roots({ cwd, home })).filter(({ at }) => at.join('/') === 'workflows/demo/charter');
 
@@ -170,7 +186,11 @@ describe('roots', () => {
 
   it('renders the first root for a duplicated entry', async () => {
     const merged = roots({ cwd, home });
-    const rendered = (await leap(renderer(merged), merged)(
+    const rendered = (await leap(async () => ({
+      njk: renderer(merged),
+      dirs: merged,
+      facts: { adrs: '', okf: '' },
+    }))(
       LEAP_SCHEMA.parse({ name: 'demo' }),
       ctx,
     )) as unknown as Rendered;

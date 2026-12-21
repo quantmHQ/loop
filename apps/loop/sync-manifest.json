@@ -59,20 +59,25 @@
     "source_hash": "5d52f7f0b4fe7881de5a8c46fe6afa8db95f13f53c96e4bcfec1238fae424497",
     "hash": "028c907091506f44eaef3c51467718f45f06c59808bc69e05a33d70a30ab4a5d"
   },
+  "apps/loop/plugin/assets/icon.png": {
+    "source": "apps/loop/src/prompts/plugin/assets/icon.png",
+    "source_hash": "974fd390dece772eb0b3e61086377e0b0123387924a62d04155e604e48de0abf",
+    "hash": "974fd390dece772eb0b3e61086377e0b0123387924a62d04155e604e48de0abf"
+  },
   "apps/loop/plugin/assets/icon.svg": {
     "source": "apps/loop/src/prompts/plugin/assets/icon.svg",
-    "source_hash": "505b015f0a422e3a2d3edeab5e6f0a1277f5958787ded98d51155b877c7bd1f4",
-    "hash": "505b015f0a422e3a2d3edeab5e6f0a1277f5958787ded98d51155b877c7bd1f4"
+    "source_hash": "6640ad28398521e9d12a4071b859d2770eb61259f0a8deab4c5356ed7643fa77",
+    "hash": "6640ad28398521e9d12a4071b859d2770eb61259f0a8deab4c5356ed7643fa77"
   },
   "apps/loop/plugin/mcp.json": {
     "source": "apps/loop/src/prompts/plugin/mcp.json",
-    "source_hash": "df880c81a3522328c208c634830765c20a0d6715db594bbb18c897c4bce86990",
-    "hash": "df880c81a3522328c208c634830765c20a0d6715db594bbb18c897c4bce86990"
+    "source_hash": "65a7ebc253be485780eefe28dc858f8d6044eef8c36cef016a72720b039a4aff",
+    "hash": "65a7ebc253be485780eefe28dc858f8d6044eef8c36cef016a72720b039a4aff"
   },
   "apps/loop/plugin/plugin.json": {
     "source": "apps/loop/src/prompts/plugin/plugin.json",
-    "source_hash": "5f6f92a9741e4e5fc1724579825fb30e889510f920c16c6862020985ac385bb8",
-    "hash": "bb8ff7c2c6b78f03768f74ab6bec40fcc4303c5d490af2e5e8a4c9db22eff900"
+    "source_hash": "a6abe977079479033302ccb6dfc8e826c3fcc3d52b390d81e399fa6e7e3a3940",
+    "hash": "a0f44cf122a516fee279d77a2610f9ad978fe0da00d0aa57d62d12ef6460c596"
   },
   "apps/loop/plugin/rules/AGENTS.md": {
     "source": "apps/loop/src/prompts/skills/qtm/references/setup.md",

@@ -1,13 +1,20 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { ToolCallback } from '@modelcontextprotocol/server';
+import type { ServerContext, ToolCallback } from '@modelcontextprotocol/server';
 import type { Environment } from 'nunjucks';
 
 import { read } from '../../core/datafile.js';
 import { meta } from '../../core/markdown.js';
-import { type Entry, installed, name, roots, scan } from './entries.js';
+import { type Entry, installed, name, scan } from './entries.js';
 import { AT_SCHEMA, CMDS_SCHEMA, LEAP_SCHEMA, PROBES_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
+
+/** The server's render space — templates and roots resolved per connection, the cmds facts with them. */
+export interface Space {
+  njk: Environment;
+  dirs: string[];
+  facts: { adrs: string; okf: string };
+}
 
 interface Cmds {
   name: string;
@@ -190,8 +197,9 @@ const missing = (err: unknown): boolean => err instanceof Error && err.message.i
  * semantic the tool description teaches (report and stop, never improvise).
  */
 export const leap =
-  (njk: Environment, dirs?: string[], context: Record<string, unknown> = {}): ToolCallback<typeof LEAP_SCHEMA> =>
-  input => {
+  (space: (ctx: ServerContext) => Promise<Space>): ToolCallback<typeof LEAP_SCHEMA> =>
+  async (input, ctx) => {
+    const { njk, dirs, facts } = await space(ctx);
     const parsed =
       'probes' in input
         ? PROBES_SCHEMA.safeParse(input)
@@ -216,16 +224,16 @@ export const leap =
     const data = parsed.data;
 
     if ('cmds' in data) {
-      return { content: [{ type: 'text', text: cmds(data.cmds, installed(dirs ?? roots()), context) }] };
+      return { content: [{ type: 'text', text: cmds(data.cmds, installed(dirs), facts) }] };
     }
 
     if ('probes' in data) {
-      return { content: [{ type: 'text', text: probes(data.probes, installed(dirs ?? roots())) }] };
+      return { content: [{ type: 'text', text: probes(data.probes, installed(dirs)) }] };
     }
 
     const candidates = 'at' in data ? [data.at] : seek(data);
     const params = 'params' in data ? data.params : undefined;
-    const all = scan(dirs ?? roots());
+    const all = scan(dirs);
     const index = new Map(all.map(entry => [entry.at.join('/'), entry]));
 
     for (const at of candidates) {
@@ -234,7 +242,7 @@ export const leap =
       if (hit === undefined) continue;
 
       try {
-        const text = njk.render(hit.file, { ...context, ...params });
+        const text = njk.render(hit.file, { ...facts, ...params });
 
         return { content: [{ type: 'text', text: meta(text).body }] };
       } catch (err) {
@@ -253,7 +261,7 @@ export const leap =
     }
 
     const miss = JSON.stringify(name(preferred));
-    const hint = nearest(preferred, dirs ?? roots());
+    const hint = nearest(preferred, dirs);
 
     return {
       content: [
