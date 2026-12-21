@@ -1,3 +1,16 @@
+## 0.0.47 (2026-12-21)
+
+### 🚀 Features
+
+- **dx:** link the runtime to the build render [#261219-03] ([#261219](https://github.com/quantmHQ/loop/issues/261219))
+- **dx:** make the plugin assembly a build act [#261219-03] ([#261219](https://github.com/quantmHQ/loop/issues/261219))
+- **loop:** resolve the workspace from the protocol before the cwd walk [#261219-03] ([#261219](https://github.com/quantmHQ/loop/issues/261219))
+- **loop:** assemble the antigravity plugin and point the installer at it [#261219-03] ([#261219](https://github.com/quantmHQ/loop/issues/261219))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.46 (2026-12-21)
 
 This was a version bump only for @quantm.io/loop to align it with other projects, there were no code changes.
