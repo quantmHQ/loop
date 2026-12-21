@@ -34,7 +34,6 @@ A document exists to quickly appraise the next reader on what was decided. A doc
 - Requirements and contents of the document shape the structure of the document.
 - Requirements and contents of the document shape the size of the document.
 - The contents of the discovery shape the document.
-- Before composing, name what the request demands.
 - State the load-bearing fact once.
 </frame>
 
@@ -42,6 +41,7 @@ A document exists to quickly appraise the next reader on what was decided. A doc
   <step name="draft" order="1" inline="true">Draft the document in memory, full: the forbidden acts as prevents, the frame as teachings. Nothing partial.</step>
   <step name="lens" order="2"/>
   <step name="presets" order="3"/>
-  <step name="checklist" order="4"/>
-  <step name="finalize" order="5" halt="the document is handed back"/>
+  <step name="references" order="4"/>
+  <step name="checklist" order="5"/>
+  <step name="finalize" order="6" halt="the document is handed back"/>
 </workflow>
