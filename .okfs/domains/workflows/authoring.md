@@ -33,7 +33,7 @@ The verbs read in the direction of their result. One returns every entry. One tu
 
 ### Installed Homes
 
-Workflows resolve from two installed homes only: `.agents/quantm/workflows` under the project root or the user home, project winning. The package's bundled workflows tree is the install source, never a runtime root. `--install {harness}` copies it as-is, global scope by default and `--project` for the project root. Until it runs there are no workflows: `loops` returns nothing and `leap` answers `not_found`. Commands, probes, and `_cmds/` ship beside the workflows that need them, so cmds and probes resolve from the installed homes too. Updates are re-install: no `--update`, no versioning, no override policy.
+Workflows resolve from two installed homes only: `.agents/quantm/workflows` under the project root or the user home, project winning. The package's bundled workflows tree is the install source, never a runtime root. Until install runs there are no workflows: `loops` returns nothing and `leap` answers `not_found`. Commands, probes, and `_cmds/` ship beside the workflows that need them, so cmds and probes resolve from the installed homes too. The install command's surface and the update policy live on [Install Experience](../install-experience/index.md).
 
 The seed keeps one runtime job: rendering. The nunjucks environment renders from the seed, which is what lets an installed `.njk` page reach `_os` partials. Rendering and scanning are different pipes: only scanning is install-first.
 
@@ -146,7 +146,7 @@ None documented.
 
 - [Control Grammar](../../concepts/control-grammar.md): the control-flow vocabulary workflows are authored in.
 - [Recipes](recipes.md): the deterministic recipes the writing path can author against.
-- [Install Experience](../install-experience.md): the install surfaces that receive the rendered record and agent texts.
+- [Install Experience](../install-experience/index.md): the install surfaces that receive the rendered record and agent texts.
 - [Configuration](../configuration.md): the configuration surface workflows resolve through.
 - [Control Plane](../control-plane.md): the server machinery that serves and flies the workflows this domain authors.
 

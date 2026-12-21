@@ -148,7 +148,7 @@ None detected.
 ## Related
 
 - [Workflows](workflows/index.md) — the authored loops, their shape, and the writer path: what the control plane serves.
-- [Install Experience](install-experience.md) — the install surfaces that receive the rendered record and agent texts.
+- [Install Experience](install-experience/index.md) — the install surfaces that receive the rendered record and agent texts.
 - [Control Grammar](../concepts/control-grammar.md) — the vocabulary the served instructions are written in.
 
 ## Evolution

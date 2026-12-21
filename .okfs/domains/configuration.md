@@ -27,7 +27,7 @@ The user file is read first and the project file merges over it, so per key the 
 
 ### Two Roots
 
-`adrs.path` is the records root: the parent of claim-named records and documents. `okf.path` is the OKF bundle root. A concept id is the file path within the bundle minus `.md`, nothing else; the same rule covers any bundle. `wiki/` becomes what it is: a subdirectory of one bundle, not a format requirement.
+`adrs.path` is the records root: the parent of claim-named records and documents. `okf.path` is the OKF bundle root. A concept id is the file path within the bundle minus `.md`, nothing else; the same rule covers any bundle.
 
 The OKF bundle reserves a small set of filenames for its own artifacts. A page is a concept only when its frontmatter carries `type`. The reserved root index carries frontmatter and supplies the one-line summaries behind Spec pages. A link that stays inside the bundle is a page link; one that resolves outside into the records root becomes a cited record id.
 
@@ -88,7 +88,7 @@ None detected.
 
 - [Workflows](workflows/index.md): the engine configuration adapts to any repository, and the templates that read the roots as variables.
 - [Knowledge Graphs](knowledge-graphs/index.md): the bundle and records trees the two roots select.
-- [Install Experience](install-experience.md): the installer that reads and writes `quantm.toml`'s root keys, and can remove a stale file it wrote.
+- [Install Experience](install-experience/index.md): the installer that reads and writes `quantm.toml`'s root keys, and can remove a stale file it wrote.
 
 ## Evolution
 
