@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { type Spot, detect } from './detect.js';
+import { type Spot, antigravity, detect } from './detect.js';
 
 const dirs: string[] = [];
 
@@ -41,5 +41,29 @@ describe('detect', () => {
     writeFileSync(join(bin, 'opencode'), '');
 
     expect(detect({ ...spot, path: bin })).toEqual(['opencode']);
+  });
+});
+
+describe('antigravity', () => {
+  it('finds nothing in an empty spot', () => {
+    expect(antigravity(fresh())).toBe(false);
+  });
+
+  it('detects the agy binary on PATH', () => {
+    const spot = fresh();
+    const bin = join(spot.home, 'bin');
+
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'agy'), '');
+
+    expect(antigravity({ ...spot, path: bin })).toBe(true);
+  });
+
+  it('detects the gemini config directory', () => {
+    const spot = fresh();
+
+    mkdirSync(join(spot.home, '.gemini', 'config'), { recursive: true });
+
+    expect(antigravity(spot)).toBe(true);
   });
 });

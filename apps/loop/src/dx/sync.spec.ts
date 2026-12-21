@@ -1,8 +1,9 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { load, promotion, skip, stamp, uncovered } from './sync.js';
+import { assemble, assembled, load, promotion, skip, stamp, uncovered } from './sync.js';
+import { version } from '../install/version.js';
 
 const dirs: string[] = [];
 
@@ -81,5 +82,45 @@ describe('uncovered', () => {
     });
 
     expect(uncovered(root)).toEqual(['lab/observe.njk']);
+  });
+});
+
+describe('assemble', () => {
+  it('mirrors the seed, stamps the manifest, and re-runs clean', () => {
+    const root = fresh();
+
+    assemble(root);
+
+    const stamped = load(join(root, 'apps', 'loop', 'sync-manifest.json'));
+    const marks = Object.keys(stamped).filter(key => key.startsWith('apps/loop/plugin/'));
+
+    expect(marks.length).toBeGreaterThan(0);
+    expect(stamped['apps/loop/plugin/plugin.json']).toBeDefined();
+
+    const manifest = JSON.parse(readFileSync(join(root, 'apps', 'loop', 'plugin', 'plugin.json'), 'utf8')) as {
+      version: string;
+    };
+
+    expect(manifest.version).toBe(version());
+
+    const rules = readFileSync(join(root, 'apps', 'loop', 'plugin', 'rules', 'AGENTS.md'), 'utf8');
+
+    expect(rules).toContain('This project is governed by');
+    expect(rules).not.toContain('quantm:begin');
+
+    expect(assembled(root)).toEqual({ stale: [], missing: [] });
+
+    assemble(root);
+
+    expect(assembled(root)).toEqual({ stale: [], missing: [] });
+  });
+
+  it('names drift after the mirror is edited', () => {
+    const root = fresh();
+
+    assemble(root);
+    writeFileSync(join(root, 'apps', 'loop', 'plugin', 'README.md'), 'edited');
+
+    expect(assembled(root)).toEqual({ stale: ['README.md'], missing: [] });
   });
 });

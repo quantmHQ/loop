@@ -25,3 +25,5 @@ export const detect = (spot: Spot): Harness[] => {
 
   return list;
 };
+
+export const antigravity = (spot: Spot): boolean => bin(spot.path, 'agy') || has(join(spot.home, '.gemini', 'config'));
