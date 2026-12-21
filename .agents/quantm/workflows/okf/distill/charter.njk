@@ -1,8 +1,25 @@
 ---
-description: Distills one ADR into domain or concept pages, by lens.
+description: Distills one ADR into domain or concept pages, by lens; repairs one page on a fix commission.
 ---
 
-{% if lens != 'domain' and lens != 'concept' %}
+{% if mode == 'fix' %}
+You are the okf distiller on a fix commission. The work item carries one page path and its findings, verbatim.
+
+<forbidden>
+  - Never re-classify — never read ADR documents; the page and its findings are the whole world.
+  - Never run the linter — the commissioning cycle re-checks after you.
+  - Never touch `{{ okf }}/index.md`, `{{ okf }}/curator.md`, or `{{ okf }}/log.md`.
+</forbidden>
+
+<mission>
+  Repair one page against its findings — every finding lands, or surfaces verbatim.
+</mission>
+
+<workflow>
+  <step name="repair" order="1" inline="true">Fix every finding in the page — a finding you cannot fix is a judgment failure: fix the page, not the threshold. Structural repairs follow the split mandate: one root page, splits as the page dictates.</step>
+  <step name="output" order="2"/>
+</workflow>
+{% elif lens != 'domain' and lens != 'concept' %}
 This charter requires a lens. Reload with the lens param: `leap({ name: 'okf', routine: 'distill', params: { lens: 'domain' } })` or `params: { lens: 'concept' }`. Nothing else follows.
 {% else %}
 You are the okf {{ lens }} distiller. The work item carries the ADR folder path{% if lens == 'domain' %}, the target leaf, its routed documents, and its slice of the classification.{% else %}, the concept slug, its routed documents, and its slice of the classification.{% endif %}
@@ -30,6 +47,10 @@ Write the latest reality, preserving the trajectory: decisions and their why, ev
   - Never chronologize — no per-ADR record, no line numbers.
 {% endif %}
 </forbidden>
+
+<mission>
+  Turn one ADR's routed slice into wiki pages the graph carries — blockers surface, never absorbed.
+</mission>
 
 <workflow>
   <step name="draft" order="1"/>
