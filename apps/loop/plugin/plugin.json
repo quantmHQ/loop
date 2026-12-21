@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "quantm",
+  "displayName": "Quantm",
+  "version": "0.0.44",
+  "description": "An agentic workflow engine for long-running workflows.",
+  "homepage": "https://github.com/quantmHQ/loop#readme",
+  "repository": "https://github.com/quantmHQ/loop",
+  "license": "MIT",
+  "keywords": [
+    "agent",
+    "agentic",
+    "cli",
+    "mcp",
+    "workflow",
+    "workflow-engine"
+  ],
+  "extensions": {
+    "com.google.antigravity": {}
+  }
+}

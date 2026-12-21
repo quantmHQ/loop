@@ -32,4 +32,6 @@ export const record = (env: Environment, dirs: string[] = roots()): Record<strin
   return files;
 };
 
-export const agent = (env: Environment, harness: Harness): string => env.render(`agents/flywheel/${harness}.njk`);
+export type Client = Harness | 'antigravity';
+
+export const agent = (env: Environment, client: Client): string => env.render(`agents/flywheel/${client}.njk`);

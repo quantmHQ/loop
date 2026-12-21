@@ -6,7 +6,7 @@ import { styleText } from 'node:util';
 import { agent, env, record } from '../core/prompts.js';
 import { roots } from '../tools/loop/entries.js';
 import { type Harness, type Scope, HARNESS } from './args.js';
-import { detect, type Spot } from './detect.js';
+import { antigravity, detect, type Spot } from './detect.js';
 import { patch, put } from './edit.js';
 import { type Action, KEYS, plan, VALUES } from './plan.js';
 import { type Mark, panel, TITLE } from './report.js';
@@ -36,12 +36,16 @@ const apply = (action: Action, skill: Record<string, string>): Mark => {
 
 const HINT = 'space toggle · a all · enter confirm';
 
+const POINTER = 'Antigravity detected — quantm ships as a plugin: agy plugin install';
+
 export const run = async (spot: Spot): Promise<number> => {
   const found = detect(spot);
+  const agy = antigravity(spot);
 
   if (found.length === 0) {
     console.log('No supported harness detected.');
     console.log('quantm installs into OpenCode, Claude Code, and Cursor.');
+    if (agy) console.log(styleText('dim', POINTER));
     return 1;
   }
 
@@ -54,6 +58,7 @@ export const run = async (spot: Spot): Promise<number> => {
 
   p.intro(`quantm installer — v${version()}`);
   p.log.info(`Detected: ${found.map(name => TITLE[name]).join(', ')}`);
+  if (agy) console.log(styleText('dim', POINTER));
 
   let chosen = found;
 
