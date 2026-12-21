@@ -35,7 +35,7 @@ Call a workflow with `leap({ name: "core", routine: "workflow", step: "lint" })`
 
 ## Requirements
 
-- Node.js 20 or later.
+- Node.js 20.19 or later.
 
 ## Quick start
 
@@ -43,9 +43,7 @@ Call a workflow with `leap({ name: "core", routine: "workflow", step: "lint" })`
 npx -y @quantm.io/loop@latest --install
 ```
 
-Installs the MCP server, the `qtm` skill, and the `flywheel` agent for the agents it finds.
-
-`--project` configures the current repository instead of your user directory. `--dry-run` prints the plan without writing. `--force` overwrites a conflicting file.
+The installer asks which agents to install for and whether it serves every project or only this one, then writes. Files you changed yourself are skipped and reported; `qtm setup` owns updates and conflict resolution. It needs a terminal — piped or containerized runs exit with a message instead of installing.
 
 ## Create a workflow
 
@@ -93,7 +91,7 @@ The same rules ship as the `instruct` skill and apply to every loop the engine f
 
 Supported agents: OpenCode, Claude Code, Cursor.
 
-`--install` writes the right file for each. These are the manual equivalents.
+The installer is interactive. These are the manual equivalents.
 
 ### OpenCode
 

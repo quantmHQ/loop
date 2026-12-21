@@ -146,7 +146,7 @@ describe('plan', () => {
 
     expect(list.map(action => action.kind)).toEqual(['config', 'workflows']);
     expect(list[0]?.path).toBe(join(spot.home, '.config', 'quantm', 'config.toml'));
-    expect(list[0]?.detail).toContain('okf wiki');
+    expect(list[0]?.state).toBe('new');
   });
 
   it('plans the project config at quantm.toml', () => {
@@ -164,7 +164,6 @@ describe('plan', () => {
     const action = list.find(item => item.kind === 'config');
 
     expect(action?.state).toBe('new');
-    expect(action?.detail).toBe(`install ${version()}`);
   });
 
   it('marks the config same when sources match and the marker is current', () => {
@@ -179,7 +178,6 @@ describe('plan', () => {
     );
 
     expect(action?.state).toBe('same');
-    expect(action?.detail).toBe('defaults, no file written');
   });
 
   it('plans one workflows action at the installed root', () => {

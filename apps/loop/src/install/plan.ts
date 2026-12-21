@@ -16,7 +16,6 @@ export interface Action {
   kind: Kind;
   path: string;
   state: State;
-  detail: string;
   text?: string;
   files?: Record<string, string>;
 }
@@ -94,15 +93,6 @@ const paths = (harness: Harness, intent: Intent, spot: Spot): Paths => {
   };
 };
 
-const detail = (state: State, name?: string): string => {
-  if (state === 'new') return name === undefined ? 'new' : `+ ${name}`;
-  if (state === 'same') return 'already installed';
-  if (state === 'shared') return 'shared';
-  if (state === 'unreadable') return 'cannot edit (invalid JSON)';
-
-  return 'conflict (use --force)';
-};
-
 const server = (harness: Harness, path: string, keys: string[], value: unknown): Action => {
   const text = read(path);
   const now = entry(text, keys);
@@ -113,13 +103,13 @@ const server = (harness: Harness, path: string, keys: string[], value: unknown):
     else if (parse(text) === undefined) state = 'unreadable';
   }
 
-  return { harness, kind: 'server', path, state, detail: detail(state, 'MCP server "quantm"') };
+  return { harness, kind: 'server', path, state };
 };
 
 const item = (harness: Harness, kind: Kind, path: string, text: string): Action => {
   const state = check(path, text);
 
-  return { harness, kind, path, state, detail: detail(state), text };
+  return { harness, kind, path, state, text };
 };
 
 const folder = (harness: Harness, directory: string, files: Record<string, string>): Action => {
@@ -130,7 +120,7 @@ const folder = (harness: Harness, directory: string, files: Record<string, strin
       ? 'conflict'
       : 'new';
 
-  return { harness, kind: 'skill', path: directory, state, detail: detail(state) };
+  return { harness, kind: 'skill', path: directory, state };
 };
 
 const add = (list: Action[], action: Action): void => {
@@ -173,7 +163,6 @@ const configure = (intent: Intent, spot: Spot): Action => {
     kind: 'config',
     path: file,
     state: lines.length === 0 ? 'same' : 'new',
-    detail: lines.join(' · ') || 'defaults, no file written',
   };
 };
 
@@ -191,7 +180,7 @@ const workflowsCopy = (intent: Intent, spot: Spot): Action | undefined => {
       ? 'conflict'
       : 'new';
 
-  return { kind: 'workflows', path, state, detail: detail(state), files };
+  return { kind: 'workflows', path, state, files };
 };
 
 export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>): Action[] => {
