@@ -1,3 +1,13 @@
+## 0.0.48 (2026-12-21)
+
+### 🚀 Features
+
+- **workflows:** bound the distiller to its records ([35db666](https://github.com/quantmHQ/loop/commit/35db666))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.47 (2026-12-21)
 
 ### 🚀 Features
