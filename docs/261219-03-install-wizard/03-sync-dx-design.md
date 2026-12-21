@@ -1,58 +1,59 @@
-# Design: the sync dx surface
+# Design: the sync dx
 
-The dev-sync contract becomes mechanism: one dx module declares every surface and direction, a committed manifest carries write provenance, and a status command reports drift. The two-plane design, the loopback promotion, and the eval gate hold unchanged.
+## Context
 
-## Problem
+The repository runs two planes: the control plane (`apps/loop/src/*.ts`) and the prompt plane (`apps/loop/src/prompts/` — skills, agents, workflows). The sync contract between them and the installed surfaces is settled:
 
-Three failures share one cause — the contract lives in prose, and nothing verifies it.
+- Skills and the flywheel agent sync **down**, rendered, always overwrite — the installed copy must be the rendered whole because skills embed the OS runtime ([261212-01](../261212-01-opencode-sync/01-brief.md), [06-dev-sync-retrospective](../261215-02-cmds-tools-dir/06-dev-sync-retrospective.md)).
+- Workflows live in the installed tree (`.agents/quantm/workflows`) — the same surface users author in — and ship back to the seed (`src/prompts/workflows`) only through `loopback`, gated by a human-sanctioned eval ([06-dev-sync-retrospective](../261215-02-cmds-tools-dir/06-dev-sync-retrospective.md), [07-dev-sync-reversal-changelog](../261215-02-cmds-tools-dir/07-dev-sync-reversal-changelog.md)).
 
-| Failure | What happened | Ground |
-| --- | --- | --- |
-| Forward-sync overwrite | The skills sync gained a workflows branch and overwrote live workflow edits on every run; the reversal restored the contract by hand | [06-dev-sync-retrospective](../261215-02-cmds-tools-dir/06-dev-sync-retrospective.md), [07-dev-sync-reversal-changelog](../261215-02-cmds-tools-dir/07-dev-sync-reversal-changelog.md) |
-| Seed hand-sync | [fa9dd80](https://github.com/quantmHQ/loop/commit/fa9dd80) wrote the seed outside `loopback` and broke include resolution in both workflow surfaces; the breakage surfaced only when the install-wizard merge [59cb420](https://github.com/quantmHQ/loop/commit/59cb420) united branches that had diverged underneath it, and the repair landed as [bcd7b99](https://github.com/quantmHQ/loop/commit/bcd7b99) | [dx/loopback.ts](../../apps/loop/src/dx/loopback.ts) is the contract's named writer; the commit bypassed it |
-| Invisible lag | Nothing reports live-tree versus seed drift; the eval gate guards a border nobody can see | [project.json](../../apps/loop/project.json) has no status target — `opencode` and `loopback` write, nothing reads |
+The pain is not the contract; it is that the contract is prose. Three incidents name the cost:
 
-## What holds
+- The forward sync grew a workflows branch and overwrote live workflow edits on every skills sync — the direction the design never named, recorded and reversed in [06](../261215-02-cmds-tools-dir/06-dev-sync-retrospective.md) and [07](../261215-02-cmds-tools-dir/07-dev-sync-reversal-changelog.md).
+- [fa9dd80](https://github.com/quantmHQ/loop/commit/fa9dd80) wrote the seed directly and shipped broken include paths into both workflow surfaces; [bcd7b99](https://github.com/quantmHQ/loop/commit/bcd7b99) repaired them. A test run caught it — no mechanism did.
+- The seed's lag behind the live tree between promotions is unobservable: nothing reports what is pending promotion, so drift surfaces only as breakage.
 
-The direction contract encodes who authors what, and it is correct:
+A third surface is about to join: the Antigravity plugin ([261217-06](../261217-06-antigravity-mcp/index.md)), with no declared writer and the same content the seed already holds.
 
-| Content | Truth | Flow | Because |
+## Decision
+
+- Decision: the contract stands — directions, truths, and the eval gate are unchanged. What changes is enforcement: every sync act becomes mechanical, stamped, and reportable.
+- Decision: one dx surface. `apps/loop/src/dx/sync.ts` declares the surfaces and directions as data; `opencode.ts` and `loopback.ts` fold into it. The nx targets remain the interface, `cache: false` and `cwd: {workspaceRoot}` ([261212-01](../261212-01-opencode-sync/02-plan.md)).
+- Decision: a committed sync manifest. Every sync act stamps source→destination content hashes into the manifest; provenance becomes checkable. A commit touching `src/prompts/workflows/**` whose files carry no manifest entry is a violation CI can name.
+- Decision: a status report answers "what's where" in one command: files pending promotion (live ≠ seed), rendered-skill freshness, plugin assembly state.
+- Decision: the Antigravity plugin is a release-channel mirror. It assembles from the seed at release — `mcp.json` pointing at the published npm package, version from the release flow — never from the live tree ([261217-06](../261217-06-antigravity-mcp/index.md)).
+
+## The pipeline
+
+```
+.agents/quantm/workflows   live tree — users and flywheel author here
+        │  promote (eval-gated)
+        ▼
+src/prompts/               seed — the release artifact, written only by promotion
+        │  sync (manifest-stamped)
+        ├── dist/                 npm package — npx -y @quantm.io/loop
+        ├── .agents/skills/       rendered copy — the repo's runtime
+        └── apps/loop/plugin/     Antigravity plugin → 261217-06
+```
+
+One truth per artifact, one writer per edge, and the manifest as the record of every edge traversal.
+
+## Surfaces
+
+| Surface | Direction | Source | Gate |
 | --- | --- | --- | --- |
-| Skills, flywheel agent | Seed ([src/prompts](../../apps/loop/src/prompts/skills/qtm/SKILL.md)) | Down, rendered, overwrite ([dx/opencode.ts](../../apps/loop/src/dx/opencode.ts)) | Product content; skills embed the OS, so the installed copy must be the rendered whole |
-| Workflows | Live tree ([.agents/quantm/workflows](../../.agents/quantm/workflows/lean/handoff/charter.md)) | Up, promoted by [dx/loopback.ts](../../apps/loop/src/dx/loopback.ts), eval-gated | The installed tree is the user-authoring surface; the repository dogfoods it at parity |
-
-Nunjucks stays. It is the workflow authoring language users write against — charters, steps, fragments, and config interpolation in their own `.agents/quantm/workflows`. Quantm's own templates exercise a small slice of it (three variables, thirty-three includes across [fifty-four templates](../../apps/loop/src/prompts/workflows/)), which measures our usage, not the language contract. The [resolution semantics](../../apps/loop/src/core/renderer.ts) are product surface, not incidental machinery. [261212-01](../261212-01-opencode-sync/01-brief.md) fixed the render-from-repository-templates rule that keeps the seed authoritative over stale global installs.
-
-## The mechanism
-
-### One dx module
-
-[Surfaces and directions become data](../../AGENTS.md): each entry names a source root, a destination, and a transform (`render` for skills and agents, `copy` for workflows, `assemble` for mirrors like the plugin). `dx/opencode.ts` and `dx/loopback.ts` become declared invocations of it. A writer cannot exist for a direction the table does not name — the class of failure in the forward-sync incident becomes unwritable. [261212-01](../261212-01-opencode-sync/02-plan.md) already anticipated the rename to `sync.ts`.
-
-### The sync manifest
-
-A committed file stamps every promotion and render as source-to-destination content hashes. Seed provenance becomes checkable: a commit touching `src/prompts/workflows/**` without matching manifest entries is a contract violation a repository check can name at commit time, instead of an incident named after the next merge. The manifest also answers the question git cannot — whether a seed change was a promotion or a hand edit.
-
-### The status command
-
-One command reads the manifest and the working tree and prints: files pending promotion (live tree differing from seed), rendered-copy freshness against the seed, and mirror assembly state. Drift becomes a printed line instead of a discovery.
-
-## Failure to guard
-
-| Failure | Guard |
-| --- | --- |
-| A writer for an undeclared direction | The dx table — no writer exists outside it |
-| A hand edit of the seed | Manifest provenance — seed changes without manifest entries fail the check |
-| Silent promotion lag | The status command — the promotion gap prints |
-| Mirror drift (skills, plugin) | The same manifest stamps every render and assembly |
-
-## The Antigravity plugin's place
-
-The plugin is a release-channel mirror assembled from the seed, beside `dist/` — the same provenance chain as the npm package. Its skills render from the seed the package ships, `mcp.json` points at the published package, and its version comes from the release flow; the manifest carries its assembly like every other write. The grounding record is [261217-06-antigravity-mcp](../261217-06-antigravity-mcp/01-antigravity-mcp-design.md); its pending plugin design supersedes the harness proposal there and inherits its sync place from this design.
+| `.agents/skills/`, `.opencode/agents/flywheel.md` | down, rendered | seed | none — mechanical |
+| `src/prompts/workflows/` | up, as-is | live tree | eval, human-sanctioned |
+| `apps/loop/plugin/` | assemble | seed | release |
+| `dist/` | build | seed | release |
 
 ## Boundaries
 
-- The eval gate stays at promotion. The mechanism adds visibility and provenance, not a second gate.
-- Runtime resolution precedence (project, then global, then bundle) is untouched — installed users' override semantics are a product feature, out of scope here.
-- No workflow content and no installer behavior change.
-- Unvalidated until the mechanism survives the retrospective's two failures as acceptance cases: the undeclared-direction write, and the overwrite of live edits by a forward sync.
+- No engine change. Nunjucks stays the workflow authoring language; reducing it changes what users can author, which is a product decision this design does not make.
+- No truth flip. The installed tree remains the workflows' authoring home; dogfood parity with the user surface holds ([06-dev-sync-retrospective](../261215-02-cmds-tools-dir/06-dev-sync-retrospective.md)).
+- The eval gate stays at promotion, where shipping quality is decided.
+- The manifest records hashes only. It never mediates conflicts — git remains the only undo ([261212-01](../261212-01-opencode-sync/03-changelog.md)).
+
+## Open questions
+
+- The manifest check's enforcement point — commit hook versus CI — is unsettled. CI names violations to the author; a hook prevents them. Decides with the repository's CI shape.
