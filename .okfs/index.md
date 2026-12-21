@@ -4,8 +4,8 @@ okf_version: '0.1'
 
 # ADR Wiki Index
 
-_Last compiled: 2026-12-18_
-_Total ADRs processed: 21_
+_Last compiled: 2026-12-21_
+_Total ADRs processed: 26_
 _Total wiki pages: 12_
 
 ## [Configuration](domains/configuration.md)
@@ -20,7 +20,7 @@ _Not about: the authored workflows themselves, and not about the vocabulary they
 
 ## [Install Experience](domains/install-experience.md)
 
-the install experience of the harness — capability survey, install UX, installed workflows, the dev sync, and the published bin
+the install experience of the harness — capability survey, install UX, installed workflows, the install marker, the setup handoff, the dev sync, and the published bin
 _Not about: authored workflows, not about control-plane runtime semantics, not about knowledge graphs._
 
 ## [Knowledge Graphs](domains/knowledge-graphs/index.md)

@@ -4,7 +4,7 @@ title: Configuration
 description: how a repository adopts the workflow engine without editing it — one config file deciding where knowledge lives and how records are named
 donts: Not about the authored workflows themselves, not about the runtime that loads and flies them, not about the installer that materializes the configuration.
 parent: root
-timestamp: 2026-12-15
+timestamp: 2026-12-21
 ---
 
 # Configuration
@@ -19,7 +19,9 @@ The engine shipped fitted to one repository: its records root, its bundle root, 
 
 ### The Config File
 
-The config file lives in the agent directory: `<project root>/.agents/quantm/config.toml`, or `~/.agents/quantm/config.toml` for the user. Discovery starts at the working directory and walks up to the nearest ancestor containing `.agents/quantm/`. That ancestor is the project root; with no ancestor, the working directory is it. No project file means the user file alone; no file at all means the defaults.
+The authored config file is `<project root>/quantm.toml` for the project and `~/.config/quantm/config.toml` for the user. `.agents/quantm/` remains the only discovery marker and the artifact home; the project file is not a second marker. Discovery starts at the working directory and walks up to the nearest ancestor containing `.agents/quantm/`. That ancestor is the project root; with no ancestor, the working directory is it and the project file is `<cwd>/quantm.toml`.
+
+No project file means the user file alone; no file at all means the defaults. The TOML file outranks and shadows its YAML twin at the same location. The old agent-directory locations have no read fallback.
 
 The user file is read first and the project file merges over it, so per key the project wins and a user-only value survives. Paths resolve per file before the merge. A relative path in the project file resolves against the project root; one in the user file against `$HOME`. A leading `~` expands; an absolute path stays.
 
@@ -35,7 +37,9 @@ The OKF bundle reserves a small set of filenames for its own artifacts. A page i
 
 One owner for the name: the server holds the config, the clock, and the atomic claim. It therefore also holds the date bucket and the widths. Splitting that between agent and server produces disagreement the moment a request straddles midnight or a repository changes `record`.
 
-Serial allocation scans the leading integer of every entry and takes the next number; legacy bare claim files count. Calendar allocation scans `<yymmdd>-<seq>` entries for the server's local date and takes the next sequence of that day. A calendar-shaped name never counts as serial. The bucket is assigned together with the sequence, so a straddled midnight cannot disagree by construction. Document allocation scans the leading integer inside the record and pads to the document width. Padding never truncates: a number wider than its width keeps all its digits.
+Serial allocation scans the leading integer of every entry and takes the next number; legacy bare claim files count. Calendar allocation scans `<yymmdd>-<seq>` entries for the server's local date and takes the next sequence of that day. A calendar-shaped name never counts as serial. Recognition is wider than minting: the calendar pattern `^(\d{6}|\d{8})-(\d+)-` matches both the minted six-digit `yymmdd` shape and the legacy eight-digit `yyyymmdd` shape. Legacy eight-digit names therefore skip the serial count and contribute nothing to new calendar sequences.
+
+The bucket is assigned together with the sequence, so a straddled midnight cannot disagree by construction. Document allocation scans the leading integer inside the record and pads to the document width. Padding never truncates: a number wider than its width keeps all its digits.
 
 The claim file is the atomic lock: allocation creates it exclusively and retries on a collision, giving up after a thousand tries. Two processes can win the same number only if the filesystem breaks the exclusive create. Without `record` the claim lands at the records root; with `record`, inside that record. A missing record directory is a tool error; a `record` value carrying a separator or traversal is rejected, and names are lowercase slugs.
 
@@ -62,7 +66,7 @@ The defaults are fitted to this repository: records in `docs`, the bundle in `.o
 
 ### Scope Boundaries
 
-The configuration surface is deliberately closed: no plugin system and no keys beyond the table, because new keys arrive only when a repository needs them. No remote claim source: `source` reserves the table shape, only `filesystem` is implemented, and any other value warns and falls back. No migration of existing record or document names: `serial` with `record = 5` reproduces the old `00001-folder` shape exactly. No change to the workflows' addressing rules; only the roots they read.
+The configuration surface is deliberately closed: no plugin system and no keys beyond the table, because new keys arrive only when a repository needs them. No remote claim source: `source` reserves the table shape, only `filesystem` is implemented, and any other value warns and falls back. No migration of existing record or document names: `serial` with `record = 5` reproduces the old `00001-folder` shape exactly. No change to the workflows' addressing rules; only the roots they read. No key renames, no config API, no environment layering, and no formats beyond the toml-over-yaml pair.
 
 ## Anti-patterns
 
@@ -72,6 +76,9 @@ The configuration surface is deliberately closed: no plugin system and no keys b
 | Formatting split across the wire | Returning claim components moves formatting back to the agent, the wrong split                                          | Return one complete name string                                       | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) |
 | Fail-fast on bad configuration   | An agent-facing server that dies on one typo is worse than one that runs with defaults and says so                      | Warn on stderr and fall back per field                                | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) |
 | `wiki/` as a format requirement  | Nesting kept for a prefix with no spec standing                                                                         | Page id is the path minus `.md` within the configured bundle root     | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) |
+| Authored config inside generated territory | `.agents/` is ruled never hand-edited, yet the one authored file lived inside it; adoption and debugging start at the repo root and find nothing | Authored config sits at the repository root: `quantm.toml`; user scope at `~/.config/quantm/` | [ADR-261217-05](../../docs/261217-05-saner-configs/index.md) |
+| Recognition narrowed to the mint width | Recognition missed legacy `yyyymmdd` names after the century drop; they counted as serial integers near twenty million, jumping the next serial to eight digits | Calendar recognition matches both widths, `^(\d{6}\|\d{8})-(\d+)-`; minting stays six-digit | [ADR-261219-01](../../docs/261219-01-calver-yymmdd/index.md) |
+| Prompts carrying the record-ID shape | The shape is owned by the claim configuration: strategy, widths, date. Prompts stating it go stale and imply agents may construct IDs | Prompts carry trailer structure and placeholders only (`[#N]`, `ADR-<ID>`); the record ID arrives verbatim and is copied into the trailer | [ADR-261219-01](../../docs/261219-01-calver-yymmdd/index.md) |
 
 ## Contradictions
 
@@ -81,13 +88,15 @@ None detected.
 
 - [Workflows](workflows/index.md): the engine configuration adapts to any repository, and the templates that read the roots as variables.
 - [Knowledge Graphs](knowledge-graphs/index.md): the bundle and records trees the two roots select.
-- [Install Experience](install-experience.md): the installer that reads and writes `config.toml`'s root keys.
+- [Install Experience](install-experience.md): the installer that reads and writes `quantm.toml`'s root keys, and can remove a stale file it wrote.
 
 ## Evolution
 
 | Date       | ADR                                                          | Key Decision                                                                                                                                                                | Change                                                                                          |
 | ---------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | 2026-12-10 | [ADR-261210-02](../../docs/261210-02-custom-config/index.md) | Repository-independent configuration: `config.toml` discovered project-over-user, server-owned claim naming, configurable bundle and records roots, template path variables | Domain introduced; defaults landed repository-fitted, and the repository commits no config file |
+| 2026-12-17 | [ADR-261217-05](../../docs/261217-05-saner-configs/index.md) | Authored config leaves generated territory: project `quantm.toml` at the root, user config under `~/.config/quantm/`, `.agents/quantm/` keeps the marker role, old locations get no read fallback | File locations amended; merge order, keys, path resolution, and error policy unchanged |
+| 2026-12-19 | [ADR-261219-01](../../docs/261219-01-calver-yymmdd/index.md) | Calver drops the century: `yymmdd-<seq>`, serial recognition matches both widths, prompts carry no record-ID shape | Mint stays six-digit while recognition covers legacy `yyyymmdd`, keeping the serial guard intact; the repository's 23 record folders were renamed and references swept |
 
 ## Research
 
@@ -104,5 +113,6 @@ Source: [ADR-261215-01](../../docs/261215-01-adr-src-path/index.md)
 - `apps/loop/src/config.ts`
 - `apps/loop/src/tools/okf/idx.ts`
 - `apps/loop/src/tools/docs/next.ts`
+- `apps/loop/src/tools/docs/next.spec.ts`
 - `apps/loop/src/main.ts`
 - Reserved bundle filenames: `index.md` and `log.md` reserved at every level of the bundle; `curator.md` and `removed.md` as data files at the bundle root; the root `index.md` may carry frontmatter and supplies the one-line summaries behind Spec pages

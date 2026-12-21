@@ -1,5 +1,40 @@
 # Compilation Log
 
+## 2026-12-21 compile | ADR-261219-03
+
+- processed: 261219-03-install-wizard
+- created: none
+- updated: .okfs/domains/install-experience.md, .okfs/index.md, .okfs/curator.md
+- contradictions: 0
+
+## 2026-12-21 compile | ADR-261219-02
+
+- processed: 261219-02-claude-skills-served
+- created: none
+- updated: .okfs/domains/install-experience.md, .okfs/index.md, .okfs/curator.md
+- contradictions: 0
+
+## 2026-12-21 compile | ADR-261219-01
+
+- processed: 261219-01-calver-yymmdd
+- created: none
+- updated: .okfs/domains/configuration.md, .okfs/index.md
+- contradictions: 0
+
+## 2026-12-21 compile | ADR-261217-06
+
+- processed: 261217-06-antigravity-mcp
+- created: none
+- updated: .okfs/domains/install-experience.md, .okfs/index.md, .okfs/curator.md
+- contradictions: 0
+
+## 2026-12-21 compile | ADR-261217-05
+
+- processed: 261217-05-saner-configs
+- created: none
+- updated: .okfs/domains/configuration.md, .okfs/domains/install-experience.md, .okfs/index.md, .okfs/curator.md
+- contradictions: 0
+
 ## 2026-12-18 compile | ADR-workflows/lean (workflows/lean)
 
 - processed: workflows/lean; content grounding 261217-07-worktree-check-regression, 261218-01-workflow-audit
