@@ -5,6 +5,9 @@ The draft clean on every check; a red folds in memory.
 <checklist>
 
 - [ ] The lens role are invisible to the document.
+- [ ] The document answers the pain named at lens.
+  - [ ] The heading for the pain is as per the document shape, not lens.
+- [ ] Every external reference  carries its grounding link.
 - [ ] No neighbouring documents read for house style.
 - [ ] No process machinery
   - [ ] no drafting ceremony
