@@ -33,7 +33,7 @@ This repository is that product's source, developed and dogfooded on flywheel. T
 - `apps/loop/` — `@quantm.io/loop`, the only project in the workspace
   - `src/core/` — prompt compilation and the BM25-style ranker
   - `src/tools/` — the MCP surfaces: `loop` (engine), `docs` (ADR records), `okf` (knowledge store)
-  - `src/install/`, `src/dx/` — installer and dev sync (`opencode.ts` syncs down, `loopback.ts` syncs up)
+  - `src/install/`, `src/dx/` — installer; `src/dx/sync.ts` is the one dx surface: dev sync down, loopback up, `status`
   - `src/prompts/` — the bundle: `_os/` shared runtime fragments, `agents/` flywheel templates, `skills/`, `workflows/`
 - `.agents/skills/` — installed skills (`instruct`, `qtm`) and project-only skills (`standards`, `typescript`)
 - `.agents/quantm/workflows/` — installed workflows; the first template-resolution root
@@ -89,7 +89,7 @@ Never treat fellow agents as idiots. Never reiterate an instruction to add your 
 
 ## Working agreements
 
-Skills and workflows sync in opposite directions. Both installed surfaces are generated; never hand-edit them.
+Skills and workflows sync in opposite directions. Both installed surfaces are generated; never hand-edit them. Both writers live in `apps/loop/src/dx/sync.ts`.
 
 ```text
 apps/loop/src/prompts/skills  --pnpm nx opencode @quantm.io/loop-->  .agents/skills
@@ -98,4 +98,7 @@ apps/loop/src/prompts/skills  --pnpm nx opencode @quantm.io/loop-->  .agents/ski
 
 - Skills flow down. `apps/loop/src/prompts/skills/` is the source. Edit it, then run `pnpm nx opencode @quantm.io/loop` to sync; the installed `instruct` and `qtm` copies in `.agents/skills/` are overwritten on every sync.
 - Workflows flow up. Flywheel authors and refines the live workflows in `.agents/quantm/workflows/`; the seed at `apps/loop/src/prompts/workflows/` is never hand-edited. Loopback never runs before an eval, and an eval is only sanctioned by a human — it is long and expensive. Loopback overwrites without a conflict check; git is the only undo.
+- Sync acts are stamped. Every `nx opencode` and `nx loopback` run merges its file hashes into the committed manifest `apps/loop/sync-manifest.json`; commit it with the sync. A commit touching `apps/loop/src/prompts/workflows/**` must carry manifest entries for the files it changes.
+- `pnpm nx sync-status @quantm.io/loop` answers what's where: files pending promotion (live ≠ seed), rendered-skill freshness, manifest coverage, plugin presence. Seed workflow files read `unstamped` until the next sanctioned promotion stamps them — the pre-manifest backlog, not a defect.
+- The manifest records hashes only; it never mediates conflicts — git remains the only undo.
 - `standards` and `typescript` have no bundle source; they are edited in place at `.agents/skills/`.
