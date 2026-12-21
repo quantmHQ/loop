@@ -6,6 +6,7 @@
 - Distill/lint step templates name `docs/tools/lint_mechanical.py`; no such file exists — the linter ships at `.agents/quantm/workflows/okf/lint/_cmds/mechanical.py` and requires `--wiki .okfs` (observed 2026-12-17; re-confirmed 2026-12-18 by four lint sessions and the okf concept mint).
 - Record `docs/261217-03-build-failure/` holds only `01.claim` — in flight, unclassifiable; classify once documents land (observed 2026-12-17).
 - A concurrent process restored `.okfs` pages to HEAD mid-campaign (bulk rewrite 07:24:15, second wipe 07:26:34); all five compile passes were re-flown and verified. Commit `.okfs` promptly after compilations (observed 2026-12-17).
+- CODE.ID identifier-density threshold (5) vs subject-is-identifier sections: after the steered fix rounds the residual is structural, not page debt — configuration Architecture floors at 13 single-source identifiers (its keys table and claim grammar are the page's subject), and the same class shows on control-plane (13) and the okf concept (8); needs a lint-workflow sanction decision — skip, higher budget, or split-mandate interplay (raised 2026-12-21).
 
 ## domain: workflows
 
@@ -24,18 +25,3 @@
 | Arc                                                                                                                 | Introduced by | Status   | Notes                                                                          |
 | ------------------------------------------------------------------------------------------------------------------- | ------------- | -------- | ------------------------------------------------------------------------------ |
 | Pre-existing lint warning CODE.ID on the Tool Split table of `.okfs/domains/knowledge-graphs/sources/filesystem.md` | ADR-261217-01 | deferred | Table was untouched by this compile; its subject is the identifiers themselves |
-
-## domain: configuration
-
-| Arc | Introduced by | Status | Notes |
-| --- | --- | --- | --- |
-| Pre-existing lint warning CODE.ID on the Architecture section of `.okfs/domains/configuration.md` — 14 section-wide identifiers (the six-key table, roots, `docs.next`) | ADR-261217-05 | deferred | Inherent to a configuration page's vocabulary; same shape as the curator-deferred warning on the knowledge-graphs page; flagged, not absorbed |
-
-## domain: install-experience
-
-| Arc | Introduced by | Status | Notes |
-| --- | --- | --- | --- |
-| `.okfs/domains/install-experience.md` exceeds 150 lines covering >3 subsystems; the write step's autonomous-promotion rule would split it into a folder domain, but the work item named `install-experience` as a root leaf and the classification minted no children, so no promotion was run | ADR-261217-05 | deferred | Observation relayed for the human; promotion verdict pending |
-| Pre-existing lint warning CODE.ID on the new Research section (`### Antigravity as a fourth harness (design)`) of `.okfs/domains/install-experience.md` | ADR-261217-06 | deferred | Inherent to the entry's config-surface vocabulary; curator-deferred shape |
-| Pre-existing lint warning CODE.ID on delta-external sections of `.okfs/domains/install-experience.md` (Architecture, prior table rows) | ADR-261219-02 | deferred | Reported by the distill, not absorbed as failures; identifier density inherent to the install vocabulary |
-| Research/XOR tension on `.okfs/domains/install-experience.md`: ADR-261219-03 holds Evolution rows (landed wizard + sync) while the Research entry — keyed to ADR-261217-06 — links the superseding plugin design doc `04-antigravity-plugin-design.md`, because the plugin work is unimplemented (risk-gated) | ADR-261219-03 | deferred | Lint-clean tension flagged for the compiler; resolves when the Antigravity plugin work lands |

@@ -6,7 +6,7 @@ okf_version: '0.1'
 
 _Last compiled: 2026-12-21_
 _Total ADRs processed: 26_
-_Total wiki pages: 12_
+_Total wiki pages: 15_
 
 ## [Configuration](domains/configuration.md)
 
@@ -18,10 +18,25 @@ _Not about: the authored workflows themselves, not about the runtime that loads 
 The control plane — the runtime authority that loads dynamic step instructions, resolves their commands to real paths at read time, owns cycle cursors and closure checks, and terminates flows on halt.
 _Not about: the authored workflows themselves, and not about the vocabulary they are written in._
 
-## [Install Experience](domains/install-experience.md)
+## [Install Experience](domains/install-experience/index.md)
 
-the install experience of the harness — capability survey, install UX, installed workflows, the install marker, the setup handoff, the dev sync, and the published bin
+the install experience of the harness — capability survey, install UX, installed content, the setup handoff, the dev sync, the published bin, and the plugin mirror
 _Not about: authored workflows, not about control-plane runtime semantics, not about knowledge graphs._
+
+### [Dev Sync](domains/install-experience/dev-sync.md)
+
+the development pipeline — build-and-links rendering, the up-edge loopback, the manifest, the status report, and the release mirrors
+_Not about: authored workflows, not about control-plane runtime semantics, not about the installer's user-facing flow._
+
+### [Installed Content](domains/install-experience/installed-content.md)
+
+what an install places and how it resolves — the workflows homes, the install marker, and the setup handoff
+_Not about: the wizard's prompts and report, not about the development sync, not about authored workflows, not about configuration precedence._
+
+### [Installer](domains/install-experience/installer.md)
+
+the wizard that installs the three-artifact unit — detection, two questions, the write rules, the Done report, and the exit contract
+_Not about: authored workflows, not about control-plane runtime semantics, not about the setup handoff, not about the development sync, not about knowledge graphs._
 
 ## [Knowledge Graphs](domains/knowledge-graphs/index.md)
 

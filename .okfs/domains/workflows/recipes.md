@@ -13,7 +13,7 @@ timestamp: 2026-12-18
 
 ## Problem
 
-The deterministic recipes change code and close flights, and their discipline is the contract a worker and a tool can both hold. A flow that is strict where it was ruled and silent where it was not leaves its decisions to whoever flies it. Commands and probes differ per adopting repo, so the shipped pages cannot name them. And no loop is known to work until a flight measures one: the eval loop flies a loop and bills the flight.
+The deterministic recipes change code and close flights, and their discipline is the contract a worker and a tool can both hold. A flow that is strict where it was ruled and silent where it was not leaves its decisions to whoever flies it. Commands and probes differ per adopting repo, so the shipped pages cannot name them. And no loop is known to work until a flight measures one.
 
 ## Architecture
 
@@ -110,7 +110,7 @@ None documented.
 
 - [Authoring](authoring.md): the writing path and the template substrate the recipes are authored in.
 - [Control Grammar](../../concepts/control-grammar.md): the control-flow vocabulary the recipe charters are written in.
-- [Install Experience](../install-experience.md): the install surfaces that receive the shipped commands and probes.
+- [Install Experience](../install-experience/index.md): the install surfaces that receive the shipped commands and probes.
 - [Configuration](../configuration.md): the configuration surface the recipe flights resolve through.
 - [Control Plane](../control-plane.md): the server machinery that serves and flies the recipes.
 
