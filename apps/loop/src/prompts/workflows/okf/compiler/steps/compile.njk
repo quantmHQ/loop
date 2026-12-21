@@ -13,3 +13,5 @@ Parallel across distinct parents; sequential within a shared parent — two comp
 Removed routing — when `{{ okf }}/removed.md` exists: read it with `{{ okf }}/index.md`, map each `## [source-slug] → [target-slug]` heading to its targets, spawn the matching workflow per slug with `{{ okf }}/removed.md` as the folder path, then delete `{{ okf }}/removed.md`. Never spawn the classifier for this; never ask.
 
 Discovery routing — one round, no recursion: slugs in a delta's `discovered` that the classification missed spawn the matching workflow, Type inherited verbatim, same validation.
+
+The ledger drains to zero in this step — `removed.md` deleted, every `discovered` slug routed.

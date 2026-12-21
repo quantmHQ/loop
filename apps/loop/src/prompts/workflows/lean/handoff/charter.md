@@ -38,7 +38,10 @@ A document exists to quickly appraise the next reader on what was decided. A doc
 </frame>
 
 <workflow>
-  <step name="draft" order="1" inline="true">Draft the document in memory, full: the forbidden acts as prevents, the frame as teachings. Nothing partial.</step>
+  <step name="draft" order="1" inline="true">
+    Draft the complete document in memory.
+    Apply the forbidden acts as constraints and the frame as guidance.
+  </step>
   <step name="lens" order="2"/>
   <step name="presets" order="3"/>
   <step name="references" order="4"/>

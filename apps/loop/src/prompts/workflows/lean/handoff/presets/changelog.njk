@@ -1,7 +1,11 @@
-A changelog is read by someone who was not in the session — done when a downstream worker picks up the change from the record alone. Process machinery stays out of it.
+Readers were not in the session.
+The changelog is done when a downstream worker can pick up the change from the record alone.
+Keep process machinery out.
 
 <expectations>
 - what changed — the change on the product surface
 - what it cost — what the product surface pays; written only when there is one
-- decisions — where implementation left the plan, and what reality forced
+- decisions — (optional) - where implementation left the plan, and what reality forced
+- risks - (optional) - risk on halted, awaiting resultion or feedback.
+- opporutnties - (optional) - obvservations made during execution but not implementated because the change was out of scope.
 </expectations>
