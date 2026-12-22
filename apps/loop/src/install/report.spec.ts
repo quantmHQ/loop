@@ -16,7 +16,11 @@ describe('panel', () => {
       action({ harness: 'opencode', state: 'conflict' }),
       action({ harness: 'opencode', kind: 'agent' }),
       action({ harness: 'claude', state: 'same' }),
-      action({ harness: undefined, kind: 'workflows', files: { a: '1', b: '2' } }),
+      action({
+        harness: undefined,
+        kind: 'workflows',
+        files: { a: '1', b: '2' },
+      }),
       action({ harness: undefined, kind: 'config' }),
     ];
 

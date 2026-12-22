@@ -13,8 +13,12 @@ interface Rendered {
 }
 
 /** A space resolver over fixed roots — the spec stands in for the server's per-connection resolution. */
-const fixed = (njk: ReturnType<typeof renderer>, dirs: string[], facts?: { adrs: string; okf: string }) =>
-  async () => ({ njk, dirs, facts: facts ?? { adrs: '', okf: '' } });
+const fixed =
+  (njk: ReturnType<typeof renderer>, dirs: string[], facts?: { adrs: string; okf: string }) => async () => ({
+    njk,
+    dirs,
+    facts: facts ?? { adrs: '', okf: '' },
+  });
 
 describe('leap', () => {
   const base = mkdtempSync(join(tmpdir(), 'quantm-leap-installed-'));

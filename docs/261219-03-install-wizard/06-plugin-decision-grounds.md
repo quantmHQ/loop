@@ -11,12 +11,12 @@
 
 04 decides the Agent Plugins 1.1.0 format. The grounds:
 
-| Driver | Ground |
-| --- | --- |
-| Distribution | One artifact every conformant client loads. Installed per client, not per project — one install covers every repository the client opens. The schemas (`plugin.json`, `mcp.json`, `hooks.json`) are the interface; repositories conform to it instead of quantm writing per-client config. |
-| Hooks capability | The portable hook contract retires adapter fatigue: stability features build once for every hooks-capable client instead of once per client. The capability 04's v1 boundary defers. |
-| Cursor | Configured manually today; the plugin is the route to a standard interface there, without a per-repo writer. |
-| Governance | Agent Plugins is a series of LF Projects, LLC ([Agent Plugins](https://agent-plugins.org/)); its Technical Steering Committee seats maintainers from Amazon, Cursor, Microsoft, OpenAI, and Vercel ([Open development](https://agent-plugins.org/)) — the clients that matter defend the format at governance level. |
+| Driver           | Ground                                                                                                                                                                                                                                                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Distribution     | One artifact every conformant client loads. Installed per client, not per project — one install covers every repository the client opens. The schemas (`plugin.json`, `mcp.json`, `hooks.json`) are the interface; repositories conform to it instead of quantm writing per-client config.                           |
+| Hooks capability | The portable hook contract retires adapter fatigue: stability features build once for every hooks-capable client instead of once per client. The capability 04's v1 boundary defers.                                                                                                                                 |
+| Cursor           | Configured manually today; the plugin is the route to a standard interface there, without a per-repo writer.                                                                                                                                                                                                         |
+| Governance       | Agent Plugins is a series of LF Projects, LLC ([Agent Plugins](https://agent-plugins.org/)); its Technical Steering Committee seats maintainers from Amazon, Cursor, Microsoft, OpenAI, and Vercel ([Open development](https://agent-plugins.org/)) — the clients that matter defend the format at governance level. |
 
 ## The client roster
 
@@ -31,11 +31,11 @@ Consequences, each stated once:
 
 The format grants installability; it grants no support. The declared tiers:
 
-| Tier | Meaning | Clients |
-| --- | --- | --- |
-| Supported | Dogfooded plus smoke-tested; defects are ours to fix | opencode; Antigravity and Cursor as the plugin's first targets |
-| Installable | Loads the package floor (`plugin.json`, `mcp.json` stdio); unverified — unblocked, unpromised | The remaining roster |
-| Not portable | Capability outside the package floor | Agent-kind loops on clients without a subagent vehicle; Perplexity until a remote transport exists |
+| Tier         | Meaning                                                                                       | Clients                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Supported    | Dogfooded plus smoke-tested; defects are ours to fix                                          | opencode; Antigravity and Cursor as the plugin's first targets                                     |
+| Installable  | Loads the package floor (`plugin.json`, `mcp.json` stdio); unverified — unblocked, unpromised | The remaining roster                                                                               |
+| Not portable | Capability outside the package floor                                                          | Agent-kind loops on clients without a subagent vehicle; Perplexity until a remote transport exists |
 
 04 ships `agents/flywheel.md`, so Antigravity carries agent-kind loops; other clients vary with their subagent runtimes. The tier list is the whole support contract — "listed on agent-plugins.org" is not a claim we make about any client.
 

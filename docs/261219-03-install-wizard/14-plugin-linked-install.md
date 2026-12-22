@@ -24,11 +24,11 @@ Boundary: the dogfood install of the quantm plugin is a committed symlink into `
 
 ## Risks
 
-| Risk | Disposition |
-| --- | --- |
-| Two quantm servers race during the window | Execution order: removal before link |
-| A client rejects the symlink | Copy install fallback; gate fact recorded |
-| Dangling link on fresh clone | The build norm: dependencies in, serve (or build) up ([12](12-skills-link-decision.md)) |
+| Risk                                      | Disposition                                                                             |
+| ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| Two quantm servers race during the window | Execution order: removal before link                                                    |
+| A client rejects the symlink              | Copy install fallback; gate fact recorded                                               |
+| Dangling link on fresh clone              | The build norm: dependencies in, serve (or build) up ([12](12-skills-link-decision.md)) |
 
 ## References
 

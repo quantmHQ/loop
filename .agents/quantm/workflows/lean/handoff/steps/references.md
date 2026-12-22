@@ -3,6 +3,7 @@ Every load-bearing claim grounded in its artifact; the ungrounded named.
 </objective>
 
 Ground every load-bearing claim in its artifact:
+
 - Records for settled ground
 - Commits for history
 - Code locations for evidence

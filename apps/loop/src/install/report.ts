@@ -61,7 +61,9 @@ export const panel = (list: Action[], done: Mark[]): Outcome => {
   }
 
   const names = [
-    ...new Set(list.flatMap((action, i) => (action.harness !== undefined && done[i] === '✓' ? [TITLE[action.harness]] : []))),
+    ...new Set(
+      list.flatMap((action, i) => (action.harness !== undefined && done[i] === '✓' ? [TITLE[action.harness]] : [])),
+    ),
   ];
 
   if (names.length > 0) lines.push('', `Restart ${names.join(', ')}, then run qtm setup in a project to finish setup.`);

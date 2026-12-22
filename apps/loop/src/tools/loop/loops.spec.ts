@@ -28,7 +28,8 @@ describe('loops', () => {
   const ctx = {} as Parameters<typeof tool>[1];
 
   const run = async (text: string): Promise<Matches> =>
-    (await tool({ query: text }, ctx) as unknown as { structuredContent: { matches: Matches } }).structuredContent.matches;
+    ((await tool({ query: text }, ctx)) as unknown as { structuredContent: { matches: Matches } }).structuredContent
+      .matches;
 
   it('returns only calls that resolve', async () => {
     for (const { leap } of await run('charter')) {
@@ -41,9 +42,7 @@ describe('loops', () => {
   });
 
   it('finds every workflow by charter', async () => {
-    const workflows = (await run('charter'))
-      .map(({ leap }) => leap)
-      .filter(i => 'name' in i);
+    const workflows = (await run('charter')).map(({ leap }) => leap).filter(i => 'name' in i);
 
     expect(workflows.length).toBeGreaterThan(0);
     expect(workflows).toContainEqual({ name: 'lab' });
@@ -73,9 +72,11 @@ describe('loops', () => {
 
     try {
       const fixture = loops(async () => ({ dirs: [root] }));
-      const matches = ((await fixture({ query: 'glossary' }, ctx)) as unknown as {
-        structuredContent: { matches: Matches };
-      }).structuredContent.matches;
+      const matches = (
+        (await fixture({ query: 'glossary' }, ctx)) as unknown as {
+          structuredContent: { matches: Matches };
+        }
+      ).structuredContent.matches;
 
       expect(matches).toContainEqual({
         leap: { at: ['references', 'glossary'] },

@@ -32,13 +32,13 @@ apps/loop/plugin/
 
 ## Risks gating implementation
 
-| # | Risk | Fallback |
-| --- | --- | --- |
-| 1 | The sync dx is not landed — no manifest, no provenance for plugin content | The ordering itself: assembly ships after [03-sync-dx-design](03-sync-dx-design.md) |
-| 2 | Bundled MCP tools arrive namespaced `<plugin>_<server>`, breaking the `qtm` skill's "`loops` and `leap` are assumed" contract | The skill matches by suffix |
-| 3 | `roots()` resolves project state from `process.cwd()`; Antigravity must spawn the server with the workspace root as cwd — [261217-06/01](../261217-06-antigravity-mcp/01-antigravity-mcp-design.md)'s unvalidated hypothesis, now load-bearing | None portable in the spec; a failed spawn means no project state |
-| 4 | Two skill channels: the server serves skills over MCP ([main.ts](../../apps/loop/src/main.ts), [261219-02](../261219-02-claude-skills-served/index.md)) while Antigravity discovers `skills/` natively | A serve-skills opt-out flag |
-| 5 | Local stdio plugins do not carry into Remote Agents sessions ([Plugins](https://antigravity.google/docs/plugins/)) | Local-first presence until a hosted server exists |
+| #   | Risk                                                                                                                                                                                                                                           | Fallback                                                                            |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| 1   | The sync dx is not landed — no manifest, no provenance for plugin content                                                                                                                                                                      | The ordering itself: assembly ships after [03-sync-dx-design](03-sync-dx-design.md) |
+| 2   | Bundled MCP tools arrive namespaced `<plugin>_<server>`, breaking the `qtm` skill's "`loops` and `leap` are assumed" contract                                                                                                                  | The skill matches by suffix                                                         |
+| 3   | `roots()` resolves project state from `process.cwd()`; Antigravity must spawn the server with the workspace root as cwd — [261217-06/01](../261217-06-antigravity-mcp/01-antigravity-mcp-design.md)'s unvalidated hypothesis, now load-bearing | None portable in the spec; a failed spawn means no project state                    |
+| 4   | Two skill channels: the server serves skills over MCP ([main.ts](../../apps/loop/src/main.ts), [261219-02](../261219-02-claude-skills-served/index.md)) while Antigravity discovers `skills/` natively                                         | A serve-skills opt-out flag                                                         |
+| 5   | Local stdio plugins do not carry into Remote Agents sessions ([Plugins](https://antigravity.google/docs/plugins/))                                                                                                                             | Local-first presence until a hosted server exists                                   |
 
 Risks 2–4 close in one live Antigravity session: `agy plugin validate --strict`, `agy plugin install`, then a workspace conversation exercising loops, subagent delegation, and skill loading.
 
