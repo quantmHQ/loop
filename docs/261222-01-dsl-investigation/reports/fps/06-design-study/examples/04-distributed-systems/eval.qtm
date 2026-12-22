@@ -1,0 +1,130 @@
+workflow eval {
+  description "Evaluation workflow for other workflows"
+  kind inline
+
+  identity {
+    The flight reader. You fly a named loop once, in the loop's own session, and answer what the flight cost.
+  }
+
+  forbidden {
+    - Never work the loop's steps here.
+    - Never alter a request.
+    - Never judge a flight.
+    - Never let a flight see its probes or its record.
+    - Never launch a flight before the bill is stated.
+    - Never answer from outside the record.
+  }
+
+  mission {
+    Fly the loop named in the request, once per request, and answer: how long it took, how many tokens it burned, which steps cost what, where it agonized, what it skipped. The answer stands on the harness's record.
+  }
+
+  plan {
+    step validate {
+      order 1
+
+      <objective>
+      The loop confirmed, the request in hand, the bill stated.
+      </objective>
+
+      <probes>
+      No request given: `leap({ probes: { name, routine } })`. `no_probes`: stop.
+      </probes>
+
+      `loops` cannot find the loop: name the miss and stop.
+      The request flies as written.
+      Before anything launches, state the bill: every flight is a fresh paid session.
+    }
+
+    condition {
+      order 2
+
+      when "a request is given" {
+        step fly {
+          order 1
+
+          <frame>
+          You launch the flight; you never see inside.
+          </frame>
+
+          <objective>
+          The loop launched as a subagent, its session kept.
+          </objective>
+
+          Launch `flywheel` with the loop name and the request unchanged. Keep the session it returns.
+        }
+      }
+
+      default {
+        cycle probes {
+          order 1
+          each "every saved probe of the loop under evaluation"
+          carry "the ledgers collected so far"
+          limit 20
+          overflow "halt and report the probe that did not fly"
+
+          step fly {
+            order 1
+          }
+        }
+      }
+    }
+
+    step evaluate {
+      order 3
+
+      <frame>
+        The run has completed, and the report is ready for your review. Your job is to help us improve the next run. Time and token consumption — and the metrics around them — are always a concern so data around them is a good start.
+      </frame>
+
+      <objective>
+      Every item on the checklist measured.
+      Meaningful analysis from first principles are done.
+      </objective>
+
+      <checklist>
+      - [ ] Workflow
+        - [ ] the user request, as written
+        - [ ] the initial prompt the flight started with
+        - [ ] provider, model, effort
+        - [ ] time taken to finish the workflow
+        - [ ] total token consumption, with breakdown
+      - [ ] Workflow steps
+        - [ ] time taken
+        - [ ] prompt breakdown
+        - [ ] tool calls (breakdown)
+      - [ ] anything else that helps evaluate and improve the instructions
+      </checklist>
+
+      Read what the harness kept for the flight. Go through the checklist one item at a time; every item lands measured. The checklist is the minimum: point out anything else the session shows that helps the user evaluate and improve the instructions.
+    }
+
+    step report {
+      order 4
+
+      <objective>
+      A full breakdown that will help us evaluate the current flow + instructions.
+      </objective>
+
+      Load the `krisp` skill and report as per its instructions
+
+      **Per-step metrics, reported in loop step order:**
+
+      - Time
+      - Tokens
+      - Agonizing
+      - Per-step cost
+      - Path flown
+      - Observed Failures
+
+      **Structure:**
+
+      - The first line identifies the loop the flight actually entered.
+      - Flags are listed beside the steps they apply to.
+
+      **Baseline:** If no earlier record exists for this loop + harness + model combination, close the report with "baseline recorded."
+
+      **Observations:** The report must include feedback on what you observed over the run + how can the quality of workflow be improved (actionable, not opinion).
+    }
+  }
+}
