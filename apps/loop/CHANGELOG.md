@@ -1,3 +1,13 @@
+## 0.0.51 (2026-12-22)
+
+### 🚀 Features
+
+- **workflows:** promote the live workflows to the seed [#261219-03] ([#261219](https://github.com/quantmHQ/loop/issues/261219))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.50 (2026-12-22)
 
 This was a version bump only for @quantm.io/loop to align it with other projects, there were no code changes.
