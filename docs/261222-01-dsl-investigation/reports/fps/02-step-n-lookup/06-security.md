@@ -8,6 +8,7 @@ description: First-principles security analysis of the control grammar, the temp
 ## Scope
 
 - Lens: security. Strand: enhanced run — running a single step outside its workflow, looking steps up, and making params visible to the engine.
+- Worked example: `examples/06-security/` translates `okf/compiler` into the proposed authoring format — the requirements below, seen in practice.
 - Sources: the control grammar spec, the live workflow corpus under `.agents/quantm/workflows/`, the `leap`/`loops` MCP surfaces, the compiler core, and the run-one-step reference. No other code was read.
 - Method: deconstruct the system as an authority pipeline, locate each trust boundary in the read code, derive the threat model from those boundaries, then reconstruct the security requirements a DSL must satisfy.
 
