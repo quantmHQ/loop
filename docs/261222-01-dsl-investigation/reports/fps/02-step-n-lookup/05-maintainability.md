@@ -195,6 +195,8 @@ workflow code
 
 Not normative — the point is the shape: the graph and its declarations in one parseable document, payloads referenced by name, params with domains, affordances referenced explicitly instead of joined by directory position. An XML element form (`<param name="kind" values="deterministic eval">`) is equally valid and closer to today's grammar; the decision between forms belongs to the expressiveness lens, not this one. The maintainability requirements are form-independent: one document, machine-parseable, declarations not computations.
 
+The element form is worked end-to-end on a live workflow — `okf/compiler` translated manifest-plus-payloads, prose verbatim, at `examples/05-maintainability/`.
+
 What retires, concretely: all seventeen `if` branches (variant selection becomes declared variants — separate payload bodies or variant sections, selected after validation), all four hand-written recovery texts (generated from the domain declaration), the three computed include paths (a declared fragment map: `lens → presets/<lens>`), and the enum drift in `presets.njk` (generated from the fragment set or declared once in the manifest). What remains Nunjucks-shaped: nothing, if the slot substitution and variant resolution are engine-owned — the renderer becomes a resolver over declarations instead of an evaluator over source.
 
 ## The three named problems, answered
@@ -319,3 +321,4 @@ Do not adopt YAML or TOML as the manifest format: they join the data but cannot 
 - `apps/loop/src/tools/loop/` — `entries.ts`, `leap.ts`, `loops.ts`, `schemas.ts`, `kind.ts`
 - `apps/loop/src/core/` — `prompts.ts`, `renderer.ts`, `datafile.ts`, `markdown.ts`, `ranker.ts`
 - `apps/loop/src/prompts/skills/qtm/references/step.md` — the run-one-step discipline
+- `examples/05-maintainability/` — the worked translation of `okf/compiler` (this record)

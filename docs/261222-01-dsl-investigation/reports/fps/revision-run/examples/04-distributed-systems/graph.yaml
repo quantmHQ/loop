@@ -1,0 +1,98 @@
+# graph — derived from okf/compiler.qtm at scan; never hand-edited.
+# Structure only: nodes, levers, containment, edges, contracts. Prose stays in the source.
+workflow: okf/compiler
+version: 1
+kind: agent
+description: Compiles one record folder into the wiki.
+source: okf/compiler.qtm
+
+params:
+  folder:
+    type: path
+    required: true
+    purpose: the record folder this run compiles
+
+steps:
+  - name: classify
+    order: 1
+    mode: inline
+  - name: compile
+    order: 2
+    calls:
+      - workflow: okf/distill
+        params: [folder, lens, routed, projection]
+        fan: one per leaf path (lens: domain), one per concept (lens: concept)
+      - workflow: okf/specs
+        params: [folder, spec-actions]
+        when: the classification carries spec actions
+  - name: reroute
+    order: 3
+  - name: settle
+    kind: cycle
+    order: 4
+    until: every changed page passes lint with empty findings — the linter owns closure
+    carry: per changed page — its lint session, standing findings, owning distiller session, and Index Delta
+    resume: at route — process only pages with standing findings; recheck resumes their existing lint sessions
+    limit: 3
+    overflow: mark any remaining failing page halted, carry its standing findings verbatim for the report, exclude it from aggregation, and proceed with settled pages
+    children:
+      - kind: condition
+        form: guarding
+        guard: any page has standing findings from the prior round
+        order: 1
+        children:
+          - name: route
+            order: 1
+            mode: inline
+            calls:
+              - workflow: okf/distill
+                params: [page, mode, findings]
+      - kind: condition
+        form: selecting
+        order: 2
+        branches:
+          - guard: first round
+            children:
+              - name: check
+                order: 1
+                mode: inline
+                calls:
+                  - workflow: okf/lint
+                    params: [page]
+          - default: true
+            children:
+              - name: recheck
+                order: 1
+                mode: inline
+                calls:
+                  - workflow: okf/lint
+                    params: [page]
+  - name: aggregate
+    order: 5
+    mode: inline
+  - name: index
+    order: 6
+  - name: curator
+    order: 7
+  - name: log
+    order: 8
+  - name: report
+    order: 9
+
+edges:
+  - { from: classify, to: compile, kind: order }
+  - { from: compile, to: reroute, kind: order }
+  - { from: reroute, to: settle, kind: order }
+  - { from: settle, to: aggregate, kind: order }
+  - { from: aggregate, to: index, kind: order }
+  - { from: index, to: curator, kind: order }
+  - { from: curator, to: log, kind: order }
+  - { from: log, to: report, kind: order }
+  - { from: compile, to: okf/distill, kind: call, fan: one per leaf path and one per concept }
+  - { from: compile, to: okf/specs, kind: call, when: the classification carries spec actions }
+  - { from: route, to: okf/distill, kind: call }
+  - { from: check, to: okf/lint, kind: call }
+  - { from: recheck, to: okf/lint, kind: call }
+
+cmds: {}
+probes: []
