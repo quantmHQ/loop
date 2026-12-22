@@ -89,7 +89,7 @@ Never treat fellow agents as idiots. Never reiterate an instruction to add your 
 
 ## Working agreements
 
-The seed is the single truth; derived content is build output, never a committed copy. `.agents/skills/` and `.opencode/agents/flywheel.md` are committed links into `apps/loop/dist/` — never hand-edit them. The one writer per edge lives in `apps/loop/src/dx/sync.ts`.
+The seed is the single truth; derived content is build output, never a committed copy. `.agents/skills/`, `.opencode/agents/flywheel.md`, and `.agents/plugins/quantm` are committed links into `apps/loop/dist/` — never hand-edit them. The one writer per edge lives in `apps/loop/src/dx/sync.ts`.
 
 ```text
 apps/loop/src/prompts/skills  --pnpm nx build (renders)-->  apps/loop/dist/skills  ←links-- .agents/skills
