@@ -21,10 +21,10 @@ Success: the reviewer holds the context on the problem the pull request addresse
 
 <workflow>
   <condition order="1">
-    <when guard="the work sits unpushed">
-      <step name="branch-main" order="1" inline="true">on `main`: create the pr branch carrying the work, based on the last pushed position of `main`, and put `main` back on that position; on a named branch: that branch is the pr branch, push it as-is</step>
+    <when guard="the work sits unpushed on main — with or without a worktree">
+      <step name="branch-main" order="1" inline="true">on `main`: create the pr branch carrying the work — from the worktree's head when one holds additions, otherwise from `main`'s position — and put `main` back on the last pushed position of `main`; on a named branch: that branch is the pr branch, push it as-is</step>
     </when>
-    <when guard="the work sits in a worktree">
+    <when guard="the work sits only in a worktree">
       <step name="branch-worktree" order="1" inline="true">create a fresh pr branch from the worktree's head; the worktree's own branch stays</step>
     </when>
     <default>
