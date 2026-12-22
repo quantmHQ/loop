@@ -40,12 +40,12 @@ One truth per artifact, one writer per edge, and the manifest as the record of e
 
 ## Surfaces
 
-| Surface | Direction | Source | Gate |
-| --- | --- | --- | --- |
-| `.agents/skills/`, `.opencode/agents/flywheel.md` | down, rendered | seed | none — mechanical |
-| `src/prompts/workflows/` | up, as-is | live tree | eval, human-sanctioned |
-| `apps/loop/plugin/` | assemble | seed | release |
-| `dist/` | build | seed | release |
+| Surface                                           | Direction      | Source    | Gate                   |
+| ------------------------------------------------- | -------------- | --------- | ---------------------- |
+| `.agents/skills/`, `.opencode/agents/flywheel.md` | down, rendered | seed      | none — mechanical      |
+| `src/prompts/workflows/`                          | up, as-is      | live tree | eval, human-sanctioned |
+| `apps/loop/plugin/`                               | assemble       | seed      | release                |
+| `dist/`                                           | build          | seed      | release                |
 
 ## Boundaries
 

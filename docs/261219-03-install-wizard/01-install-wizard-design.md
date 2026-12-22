@@ -67,14 +67,14 @@ Name, version, detection result as statements, not questions. The scan that toda
 
 ## States
 
-| State | Behavior |
-| --- | --- |
-| Nothing detected | `No supported harness detected.` plus `quantm installs into OpenCode, Claude Code, and Cursor.` — the catalog survives as text at the only place it is still needed. Exit 1. |
+| State                                  | Behavior                                                                                                                                                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nothing detected                       | `No supported harness detected.` plus `quantm installs into OpenCode, Claude Code, and Cursor.` — the catalog survives as text at the only place it is still needed. Exit 1.                  |
 | Already installed (all actions `same`) | After both selections, replaces the write: `quantm v0.0.39 is already installed for OpenCode, Claude Code (machine). To update or wire a project, run qtm setup inside your harness.` Exit 0. |
-| Partial install | Normal flow; the report shows deltas only. |
-| Conflict | Skip, dim report row, pointer to `qtm setup`. |
-| Non-TTY | One sentence before any prompt: `The installer is interactive. Open a terminal and run: npx -y @quantm.io/loop --install` Exit 1. |
-| Ctrl-C at any prompt | `Cancelled. Nothing written.` Exit 0. |
+| Partial install                        | Normal flow; the report shows deltas only.                                                                                                                                                    |
+| Conflict                               | Skip, dim report row, pointer to `qtm setup`.                                                                                                                                                 |
+| Non-TTY                                | One sentence before any prompt: `The installer is interactive. Open a terminal and run: npx -y @quantm.io/loop --install` Exit 1.                                                             |
+| Ctrl-C at any prompt                   | `Cancelled. Nothing written.` Exit 0.                                                                                                                                                         |
 
 ## Argument removal
 
@@ -85,20 +85,20 @@ Name, version, detection result as statements, not questions. The scan that toda
 
 ## Copy deck
 
-| Element | String |
-| --- | --- |
-| Opening | `quantm installer — v<manifest version>` |
-| Detection | `Detected: OpenCode, Claude Code` / `No supported harness detected.` |
-| Harness prompt | `Install quantm for:` |
-| Scope prompt | `Install for:` |
-| Scope options | `This machine (~) — available in every project` · `This project only (./)` |
-| Progress | `Writing…` → `Done` |
-| Report row | `✓ OpenCode — server · skills · agent` |
-| Conflict row | `differs — resolve with qtm setup` |
+| Element           | String                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Opening           | `quantm installer — v<manifest version>`                                                                                        |
+| Detection         | `Detected: OpenCode, Claude Code` / `No supported harness detected.`                                                            |
+| Harness prompt    | `Install quantm for:`                                                                                                           |
+| Scope prompt      | `Install for:`                                                                                                                  |
+| Scope options     | `This machine (~) — available in every project` · `This project only (./)`                                                      |
+| Progress          | `Writing…` → `Done`                                                                                                             |
+| Report row        | `✓ OpenCode — server · skills · agent`                                                                                          |
+| Conflict row      | `differs — resolve with qtm setup`                                                                                              |
 | Already installed | `quantm v<version> is already installed for <names> (<scope>). To update or wire a project, run qtm setup inside your harness.` |
-| Next step | `Restart <names>, then run qtm setup in a project to finish setup.` |
-| Cancel | `Cancelled. Nothing written.` |
-| Non-TTY | `The installer is interactive. Open a terminal and run: npx -y @quantm.io/loop --install` |
+| Next step         | `Restart <names>, then run qtm setup in a project to finish setup.`                                                             |
+| Cancel            | `Cancelled. Nothing written.`                                                                                                   |
+| Non-TTY           | `The installer is interactive. Open a terminal and run: npx -y @quantm.io/loop --install`                                       |
 
 ## Boundaries
 

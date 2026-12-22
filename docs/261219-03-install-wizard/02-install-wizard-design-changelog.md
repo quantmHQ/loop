@@ -11,12 +11,12 @@ The report is a Done panel, not per-file rows: one line per harness naming what 
 
 ## Decisions
 
-| Divergence | Reality | Resolution |
-| --- | --- | --- |
-| Hint copy | Clack renders its own instruction footer, not the design's `space toggle · a all · enter confirm` | Kept the design string as a dim suffix on the prompt message with `showInstructions: false`; key bindings (`space`, `a`, `enter`) verified in clack core source |
-| `Action.detail` | Its only consumers (`preview`, per-file report rows) died with the wizard | Stripped the field and its builder from `plan.ts`; the panel composes its own copy |
-| Panel row order | `plan()` emits config before workflows; the design mockup shows Workflows first | Presentation order lives in `report.ts`, plan emission order untouched |
-| Unreadable vs conflict | jsonc's lenient parser keeps partially-recoverable server files writable; only fully unparseable files are `unreadable` | Kept the existing plan semantics; verified live that `unreadable` is the only server state that exits 1 |
+| Divergence             | Reality                                                                                                                 | Resolution                                                                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hint copy              | Clack renders its own instruction footer, not the design's `space toggle · a all · enter confirm`                       | Kept the design string as a dim suffix on the prompt message with `showInstructions: false`; key bindings (`space`, `a`, `enter`) verified in clack core source |
+| `Action.detail`        | Its only consumers (`preview`, per-file report rows) died with the wizard                                               | Stripped the field and its builder from `plan.ts`; the panel composes its own copy                                                                              |
+| Panel row order        | `plan()` emits config before workflows; the design mockup shows Workflows first                                         | Presentation order lives in `report.ts`, plan emission order untouched                                                                                          |
+| Unreadable vs conflict | jsonc's lenient parser keeps partially-recoverable server files writable; only fully unparseable files are `unreadable` | Kept the existing plan semantics; verified live that `unreadable` is the only server state that exits 1                                                         |
 
 ## Verification
 

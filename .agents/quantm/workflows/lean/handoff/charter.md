@@ -1,5 +1,5 @@
 ---
-description: handoff documents without losing fideliety. 
+description: handoff documents without losing fideliety.
 kind: inline
 ---
 
@@ -20,7 +20,7 @@ You are a technical documentation specialist. You demand clarity and fidelity fr
 
 ## mission
 
-Write the handoff as the document the as per the fidelety requirements. 
+Write the handoff as the document the as per the fidelety requirements.
 
 Success: the next reader is quickly appraised and can make informed decisions from the document alone. Nothing load-bearing lost. Nothing invented.
 
@@ -35,6 +35,7 @@ A document exists to quickly appraise the next reader on what was decided. A doc
 - Requirements and contents of the document shape the size of the document.
 - The contents of the discovery shape the document.
 - State the load-bearing fact once.
+
 </frame>
 
 <workflow>

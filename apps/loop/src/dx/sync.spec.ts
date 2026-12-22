@@ -2,8 +2,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { assemble, assembled, audit, links, load, promotion, skip, stamp, uncovered } from './sync.js';
 import { version } from '../install/version.js';
+import { assemble, assembled, audit, links, load, promotion, skip, stamp, uncovered } from './sync.js';
 
 const dirs: string[] = [];
 

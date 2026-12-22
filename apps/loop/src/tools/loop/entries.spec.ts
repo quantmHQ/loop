@@ -190,10 +190,7 @@ describe('roots', () => {
       njk: renderer(merged),
       dirs: merged,
       facts: { adrs: '', okf: '' },
-    }))(
-      LEAP_SCHEMA.parse({ name: 'demo' }),
-      ctx,
-    )) as unknown as Rendered;
+    }))(LEAP_SCHEMA.parse({ name: 'demo' }), ctx)) as unknown as Rendered;
 
     expect(rendered.content[0]?.text).toBe('local');
   });

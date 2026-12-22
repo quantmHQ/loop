@@ -130,8 +130,7 @@ const compose = (files: Record<string, Seed>): Record<string, Seed> => {
   const nunjucks = env([BUNDLE]);
   const mirror: Record<string, Seed> = {};
 
-  for (const [rel, seed] of Object.entries(files))
-    if (rel.startsWith('skills/')) mirror[rel] = seed;
+  for (const [rel, seed] of Object.entries(files)) if (rel.startsWith('skills/')) mirror[rel] = seed;
 
   mirror['agents/flywheel.md'] = {
     raw: readFileSync(join(BUNDLE, 'agents', 'flywheel', 'antigravity.njk')),
@@ -172,7 +171,11 @@ export const up = (): void => {
   for (const [rel, text] of walk(source)) {
     free(join(target, rel));
     write(join(target, rel), text);
-    marks[`${posix(SEED)}/${rel}`] = { source: posix(join(LIVE, rel)), source_hash: sha(text), hash: sha(text) };
+    marks[`${posix(SEED)}/${rel}`] = {
+      source: posix(join(LIVE, rel)),
+      source_hash: sha(text),
+      hash: sha(text),
+    };
     count++;
   }
 
@@ -260,7 +263,9 @@ export const assembled = (root: string = ROOT): Audit => {
 export const uncovered = (root: string = ROOT): string[] => {
   const manifest = load(join(root, MANIFEST));
 
-  return [...walk(join(root, SEED)).keys()].filter(rel => !skip(rel) && manifest[`${posix(SEED)}/${rel}`] === undefined);
+  return [...walk(join(root, SEED)).keys()].filter(
+    rel => !skip(rel) && manifest[`${posix(SEED)}/${rel}`] === undefined,
+  );
 };
 
 export const status = (): void => {

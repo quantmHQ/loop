@@ -10,13 +10,13 @@ What shipped against the plugin design ([04](04-antigravity-plugin-design.md)), 
 
 Every mirror file derives from one source:
 
-| Mirror file                | Source                                        | Derivation                                                                      |
-| -------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
-| `skills/**`                | the rendered bundle skills                    | rendered whole, the skills-sync direction                                        |
-| `agents/flywheel.md`       | [antigravity.njk](../../apps/loop/src/prompts/agents/flywheel/antigravity.njk) (new template) | rendered; `mainAgent: false` marks the subagent vehicle |
-| `rules/AGENTS.md`          | [setup.md](../../apps/loop/src/prompts/skills/qtm/references/setup.md) | the guide block between its markers; missing markers fail the assembly |
-| `plugin.json`              | [plugin.json](../../apps/loop/src/prompts/plugin/plugin.json) | parsed, `version` stamped from the package version at every assembly |
-| `mcp.json`, `README.md`, `assets/icon.svg` | [src/prompts/plugin/](../../apps/loop/src/prompts/plugin/) (new seed surface) | copied as-is |
+| Mirror file                                | Source                                                                                        | Derivation                                                             |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `skills/**`                                | the rendered bundle skills                                                                    | rendered whole, the skills-sync direction                              |
+| `agents/flywheel.md`                       | [antigravity.njk](../../apps/loop/src/prompts/agents/flywheel/antigravity.njk) (new template) | rendered; `mainAgent: false` marks the subagent vehicle                |
+| `rules/AGENTS.md`                          | [setup.md](../../apps/loop/src/prompts/skills/qtm/references/setup.md)                        | the guide block between its markers; missing markers fail the assembly |
+| `plugin.json`                              | [plugin.json](../../apps/loop/src/prompts/plugin/plugin.json)                                 | parsed, `version` stamped from the package version at every assembly   |
+| `mcp.json`, `README.md`, `assets/icon.svg` | [src/prompts/plugin/](../../apps/loop/src/prompts/plugin/) (new seed surface)                 | copied as-is                                                           |
 
 ## Verified
 

@@ -4,19 +4,19 @@ This repository is Quantm's source — a workflow engine in an MCP that hides an
 
 ## The two planes
 
-| Plane | Where | How it changes |
-| --- | --- | --- |
-| Control plane | `apps/loop/src/*.ts` | Deterministic work, flown through `lean` |
-| Prompt plane | `apps/loop/src/prompts/` (seed) → `.agents/`, `.opencode/` (installed) | Agentic work, flown through `core`; edits land in the live tree and sync |
+| Plane         | Where                                                                  | How it changes                                                           |
+| ------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Control plane | `apps/loop/src/*.ts`                                                   | Deterministic work, flown through `lean`                                 |
+| Prompt plane  | `apps/loop/src/prompts/` (seed) → `.agents/`, `.opencode/` (installed) | Agentic work, flown through `core`; edits land in the live tree and sync |
 
 ## The sync dx
 
 The seed is the single truth; derived content is build output. `.agents/skills/` and `.opencode/agents/flywheel.md` are committed links into `apps/loop/dist/` — never hand-edit them, and never commit their targets. One writer per edge, all in `apps/loop/src/dx/sync.ts`:
 
-| Edge | Command | Direction | Gate |
-| --- | --- | --- | --- |
-| Render | `pnpm nx build @quantm.io/loop` | seed → `apps/loop/dist/skills/`, `dist/agents/flywheel.md`, `dist/plugin/` (one render; the plugin mirror rides the same act) | none — mechanical |
-| Workflows | `pnpm nx loopback @quantm.io/loop` | `.agents/quantm/workflows/` → seed (as-is) | eval, human-sanctioned |
+| Edge      | Command                            | Direction                                                                                                                     | Gate                   |
+| --------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Render    | `pnpm nx build @quantm.io/loop`    | seed → `apps/loop/dist/skills/`, `dist/agents/flywheel.md`, `dist/plugin/` (one render; the plugin mirror rides the same act) | none — mechanical      |
+| Workflows | `pnpm nx loopback @quantm.io/loop` | `.agents/quantm/workflows/` → seed (as-is)                                                                                    | eval, human-sanctioned |
 
 The norm: dependencies in, serve (or build) up, links resolve. `nx serve` re-renders while working; dangling links exist only before the dev loop starts — the `node_modules` class. Three incidents named the cost of prose over mechanism ([06-dev-sync-retrospective](docs/261215-02-cmds-tools-dir/06-dev-sync-retrospective.md)); the mechanism now is:
 
