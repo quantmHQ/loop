@@ -1,0 +1,14 @@
+{
+  "module": "review",
+  "workflow": "code-review",
+  "kind": "inline",
+  "description": "audit a diff against the charter rules, one file at a time",
+  "params": {
+    "mode": {
+      "type": "enum",
+      "values": ["docs", "code"],
+      "default": "code",
+      "required": false
+    }
+  }
+}

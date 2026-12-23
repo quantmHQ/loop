@@ -1,0 +1,45 @@
+# Directory module `review` — same module as ../review.qtm, split across files.
+# The module is the directory's top-level *.qtm files, concatenated; the two
+# spellings compile byte-identically.
+
+# The control map. Empty braces are references: `step "ingest" {}` places the
+# step declared in steps.qtm. Placement lives here; content lives there.
+
+workflow "review" {
+  kind        = "agent"
+  description = "Audit a diff against the charter and publish a verdict."
+
+  step "ingest" {}
+
+  condition {
+    when {
+      guard = "the diff only touches documentation"
+      step "lint-docs" {}
+    }
+    default {
+      step "index-targets" {}
+    }
+  }
+
+  cycle "audit-files" {
+    each     = "every code file in the diff"
+    until    = "a blocking defect is confirmed"
+    carry    = "accumulated findings across files"
+    limit    = 20
+    overflow = "escalate remaining unreviewed files to human reviewer"
+
+    step "inspect-file" {}
+    condition {
+      guard = "the current file cannot be parsed or lacks required context"
+      step "escalate-unreadable" {}
+    }
+    step "record-finding" {}
+  }
+
+  condition {
+    guard = "findings exist in the carry"
+    step "draft-remediation" {}
+  }
+
+  step "publish" {}
+}

@@ -1,0 +1,90 @@
+# code-review.qtm — the control grammar's unified example, ported whole.
+# Prompts, guards, cycle levers, and halt reasons are verbatim from the spec.
+# Position replaces the order attribute; flat declarations replace the steps/*.md join.
+
+workflow "code-review" {
+  step "ingest"            # order 1 — inline omitted: compiles to a JIT step prompt
+  condition "diff-shape"   # order 2 — selecting form
+  cycle "audit-files"      # order 3 — each + until, short-circuit
+  condition "remediate"    # order 4 — guarding form
+  step "publish"           # order 5 — inline
+}
+
+# Steps — every prompt lives behind its symbol.
+
+step "ingest" {
+  prompt = "gather the diff and target specification"
+}
+
+step "lint-docs" {
+  prompt = "Run the markdown link checker on changed files and emit the report."
+  inline = true
+  halt   = "documentation-only change verified; no code audit required"
+}
+
+step "index-targets" {
+  prompt = "map affected modules and test targets"
+}
+
+step "inspect-file" {
+  prompt = "audit the current file against charter rules"
+}
+
+step "escalate-unreadable" {
+  prompt = "Emit the file path and missing premise untouched."
+  inline = true
+  halt   = "blocked on unreadable or ungrounded file"
+}
+
+step "record-finding" {
+  prompt = "Append any confirmed defects for the current file to the carry; otherwise record clean."
+  inline = true
+}
+
+step "draft-remediation" {
+  prompt = "propose minimal patches for recorded findings"
+}
+
+step "publish" {
+  prompt = "Emit the final review summary and verdict from the carry."
+  inline = true
+}
+
+# Conditions — the grammar's two forms, kept.
+
+# Selecting form: no guard on the condition; when + default required.
+condition "diff-shape" {
+  when "docs-only" {
+    guard = "the diff only touches documentation"
+    step "lint-docs"
+  }
+  default {
+    step "index-targets"
+  }
+}
+
+# Guarding form, nested in the cycle by reference.
+condition "unreadable" {
+  guard = "the current file cannot be parsed or lacks required context"
+  step "escalate-unreadable"
+}
+
+# Guarding form: findings gate remediation.
+condition "remediate" {
+  guard = "findings exist in the carry"
+  step "draft-remediation"
+}
+
+# Cycle — levers unchanged from the grammar.
+
+cycle "audit-files" {
+  each     = "every code file in the diff"
+  until    = "a blocking defect is confirmed"
+  carry    = "accumulated findings across files"
+  limit    = 20
+  overflow = "escalate remaining unreviewed files to human reviewer"
+
+  step "inspect-file"
+  condition "unreadable"
+  step "record-finding"
+}

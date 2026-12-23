@@ -1,0 +1,13 @@
+# the workflow declaration — launch attributes and the flow list
+
+workflow "review" {
+  kind        = "inline"
+  description = "audit a diff against the charter rules and publish the verdict"
+  persona     = <<-PERSONA
+    You fly this review workflow one step at a time.
+  PERSONA
+  objective   = <<-OBJECTIVE
+    Audit the diff, record findings, and emit the final review summary and verdict.
+  OBJECTIVE
+  flow        = ["ingest", "route", "audit-files", "remediate", "publish"]
+}
