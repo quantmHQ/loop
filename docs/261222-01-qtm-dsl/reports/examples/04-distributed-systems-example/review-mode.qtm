@@ -1,0 +1,102 @@
+# code-review — the control grammar's unified example, expressed as a .qtm module
+# variant B — the launch boundary is typed: param "mode" + match; the docs/code
+# branch selects at compile time instead of the flight judging it
+
+workflow "code-review" {
+  description = "audit a diff against the charter rules, one file at a time"
+  kind        = "inline"
+  persona     = "You are the code reviewer for this diff."
+  objective   = "Audit every code file in the diff against the charter rules and emit the final review summary and verdict."
+  forbidden   = [
+    "never review a file the diff does not name",
+    "never exit the audit cycle without recording a finding or clean for the current file",
+    "never fabricate a premise the file does not carry",
+  ]
+
+  param "mode" {
+    type    = "enum"
+    values  = ["docs", "code"]
+    default = "code"
+  }
+
+  # the control map: siblings in sequence; order is derived, never authored
+  step "ingest"
+
+  condition {
+    when match = { mode = "docs" } {
+      step "lint-docs" {
+        inline = true
+        halt   = "documentation-only change verified; no code audit required"
+        prompt = <<EOT
+Run the markdown link checker on changed files and emit the report.
+EOT
+      }
+    }
+    default {
+      step "index-targets"
+    }
+  }
+
+  cycle "audit-files" {
+    each     = "every code file in the diff"
+    until    = "a blocking defect is confirmed"
+    carry    = "accumulated findings across files"
+    limit    = 20
+    overflow = "escalate remaining unreviewed files to human reviewer"
+
+    step "inspect-file"
+
+    condition guard = "the current file cannot be parsed or lacks required context" {
+      step "escalate-unreadable" {
+        inline = true
+        halt   = "blocked on unreadable or ungrounded file"
+        prompt = <<EOT
+Emit the file path and missing premise untouched.
+EOT
+      }
+    }
+
+    step "record-finding" {
+      inline = true
+      prompt = <<EOT
+Append any confirmed defects for the current file to the carry; otherwise record clean.
+EOT
+    }
+  }
+
+  condition guard = "findings exist in the carry" {
+    step "draft-remediation"
+  }
+
+  step "publish" {
+    inline = true
+    prompt = <<EOT
+Emit the final review summary and verdict from the carry.
+EOT
+  }
+}
+
+# flat step declarations: the prompt is the just-in-time page
+step "ingest" {
+  prompt = <<EOT
+gather the diff and target specification
+EOT
+}
+
+step "index-targets" {
+  prompt = <<EOT
+map affected modules and test targets
+EOT
+}
+
+step "inspect-file" {
+  prompt = <<EOT
+audit the current file against charter rules
+EOT
+}
+
+step "draft-remediation" {
+  prompt = <<EOT
+propose minimal patches for recorded findings
+EOT
+}

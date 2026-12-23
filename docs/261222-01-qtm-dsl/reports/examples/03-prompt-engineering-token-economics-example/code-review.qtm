@@ -1,0 +1,116 @@
+# code-review.qtm — the control grammar's unified example, as one .qtm module.
+# Source: docs/261210-01-control-grammer/01-spec.md, § Unified Example.
+# Nothing is added to the flow; the bodies are the example's own one-liners.
+# Forced translation decisions are marked NOTE.
+
+workflow "code-review" {
+  kind = "agent"
+  description = "audit a diff against the charter rules and publish the verdict"
+
+  flow = [
+    ingest,
+    diff-kind,
+    audit-files,
+    findings-exist,
+    publish,
+  ]
+}
+
+# NOTE: the source declares no launch mode or description; a module boundary
+# requires both. Priced: agent — the charter rides a fresh child session,
+# not the caller's context.
+
+# Default delivery: the body is the JIT prompt, leaped at the step's turn.
+# The source discarded this body at runtime and loaded steps/ingest.md;
+# the discarded-body line item is deleted — the body is the instruction.
+step "ingest" {
+  body = <<-EOT
+    gather the diff and target specification
+  EOT
+}
+
+# Selecting condition: no guard on the condition; when + default required.
+condition "diff-kind" {
+  when {
+    guard = "the diff only touches documentation"
+    lint-docs
+  }
+  default {
+    index-targets
+  }
+}
+
+step "lint-docs" {
+  inline = true
+  halt = "documentation-only change verified; no code audit required"
+  body = <<-EOT
+    Run the markdown link checker on changed files and emit the report.
+  EOT
+}
+
+step "index-targets" {
+  body = <<-EOT
+    map affected modules and test targets
+  EOT
+}
+
+# Cycle: each + until (short-circuit), nesting a guarding condition and a halt.
+# Round order is the reference order of the body: inspect, guard, record.
+cycle "audit-files" {
+  each = "every code file in the diff"
+  until = "a blocking defect is confirmed"
+  carry = "accumulated findings across files"
+  limit = 20
+  overflow = "escalate remaining unreviewed files to human reviewer"
+
+  inspect-file
+  unreadable-file
+  record-finding
+}
+
+step "inspect-file" {
+  body = <<-EOT
+    audit the current file against charter rules
+  EOT
+}
+
+# NOTE: the source's guarding condition carries no name; the flat symbol
+# table requires one. Named for its role in the round.
+condition "unreadable-file" {
+  guard = "the current file cannot be parsed or lacks required context"
+  escalate-unreadable
+}
+
+step "escalate-unreadable" {
+  inline = true
+  halt = "blocked on unreadable or ungrounded file"
+  body = <<-EOT
+    Emit the file path and missing premise untouched.
+  EOT
+}
+
+step "record-finding" {
+  inline = true
+  body = <<-EOT
+    Append any confirmed defects for the current file to the carry; otherwise record clean.
+  EOT
+}
+
+# Guarding condition: guard on the condition, direct child step.
+condition "findings-exist" {
+  guard = "findings exist in the carry"
+  draft-remediation
+}
+
+step "draft-remediation" {
+  body = <<-EOT
+    propose minimal patches for recorded findings
+  EOT
+}
+
+step "publish" {
+  inline = true
+  body = <<-EOT
+    Emit the final review summary and verdict from the carry.
+  EOT
+}

@@ -1,0 +1,57 @@
+# Step declarations for module `review` — content levers and bodies.
+# Referenced from workflow.qtm; hover on any name here shows its reference
+# sites, and go-to-definition from a reference lands in this file.
+
+step "ingest" {
+  body = <<-'EOT'
+  gather the diff and target specification
+  EOT
+}
+
+step "lint-docs" {
+  inline = true
+  halt   = "documentation-only change verified; no code audit required"
+  body   = <<-'EOT'
+  Run the markdown link checker on changed files and emit the report.
+  EOT
+}
+
+step "index-targets" {
+  body = <<-'EOT'
+  map affected modules and test targets
+  EOT
+}
+
+step "inspect-file" {
+  body = <<-'EOT'
+  audit the current file against charter rules
+  EOT
+}
+
+step "escalate-unreadable" {
+  inline = true
+  halt   = "blocked on unreadable or ungrounded file"
+  body   = <<-'EOT'
+  Emit the file path and missing premise untouched.
+  EOT
+}
+
+step "record-finding" {
+  inline = true
+  body   = <<-'EOT'
+  Append any confirmed defects for the current file to the carry; otherwise record clean.
+  EOT
+}
+
+step "draft-remediation" {
+  body = <<-'EOT'
+  propose minimal patches for recorded findings
+  EOT
+}
+
+step "publish" {
+  inline = true
+  body   = <<-'EOT'
+  Emit the final review summary and verdict from the carry.
+  EOT
+}
