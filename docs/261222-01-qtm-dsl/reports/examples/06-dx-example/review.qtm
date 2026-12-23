@@ -1,0 +1,94 @@
+# Single-file module `review` — the control grammar's unified example, translated
+
+# The workflow block: launch metadata + charter assembly + the control map.
+# `order` is never authored — it derives from position and is emitted at compile.
+
+workflow "review" {
+  kind        = "agent"
+  description = "Audit a diff against the charter and publish a verdict."
+
+  # In-place step declaration: body + content levers declared where the step sits.
+  # inline omitted — the body compiles to a JIT step prompt, served at activation.
+
+  step "ingest" {
+    body = <<-'EOT'
+    gather the diff and target specification
+    EOT
+  }
+
+  # Selecting condition, prompt-time: whens carry `guard`, checkable statements
+  # the flying LLM evaluates. `default` is required by the grammar.
+
+  condition {
+    when {
+      guard = "the diff only touches documentation"
+      step "lint-docs" {
+        inline = true
+        halt   = "documentation-only change verified; no code audit required"
+        body   = <<-'EOT'
+        Run the markdown link checker on changed files and emit the report.
+        EOT
+      }
+    }
+    default {
+      step "index-targets" {
+        body = <<-'EOT'
+        map affected modules and test targets
+        EOT
+      }
+    }
+  }
+
+  # Cycle: charter-language levers as attributes, flow as children.
+  # cycle-in-cycle is E30 anywhere in the module.
+
+  cycle "audit-files" {
+    each     = "every code file in the diff"
+    until    = "a blocking defect is confirmed"
+    carry    = "accumulated findings across files"
+    limit    = 20
+    overflow = "escalate remaining unreviewed files to human reviewer"
+
+    step "inspect-file" {
+      body = <<-'EOT'
+      audit the current file against charter rules
+      EOT
+    }
+
+    # Guarding condition, prompt-time: `guard` + direct children.
+
+    condition {
+      guard = "the current file cannot be parsed or lacks required context"
+      step "escalate-unreadable" {
+        inline = true
+        halt   = "blocked on unreadable or ungrounded file"
+        body   = <<-'EOT'
+        Emit the file path and missing premise untouched.
+        EOT
+      }
+    }
+
+    step "record-finding" {
+      inline = true
+      body   = <<-'EOT'
+      Append any confirmed defects for the current file to the carry; otherwise record clean.
+      EOT
+    }
+  }
+
+  condition {
+    guard = "findings exist in the carry"
+    step "draft-remediation" {
+      body = <<-'EOT'
+      propose minimal patches for recorded findings
+      EOT
+    }
+  }
+
+  step "publish" {
+    inline = true
+    body   = <<-'EOT'
+    Emit the final review summary and verdict from the carry.
+    EOT
+  }
+}

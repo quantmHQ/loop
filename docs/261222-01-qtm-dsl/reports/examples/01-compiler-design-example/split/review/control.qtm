@@ -1,0 +1,32 @@
+# the control constructs — two guarding conditions, one selecting condition, one cycle
+
+# selecting condition: when/default, resolved by the flying LLM at prompt time
+condition "route" {
+  when "the diff only touches documentation" {
+    flow = ["lint-docs"]
+  }
+  default {
+    flow = ["index-targets"]
+  }
+}
+
+# cycle with each + until (short-circuit); the guarding condition below nests inside it
+cycle "audit-files" {
+  each     = "every code file in the diff"
+  until    = "a blocking defect is confirmed"
+  carry    = "accumulated findings across files"
+  limit    = 20
+  overflow = "escalate remaining unreviewed files to human reviewer"
+  flow     = ["inspect-file", "escalate-if-unreadable", "record-finding"]
+}
+
+# guarding condition: guard attribute, direct flow
+condition "escalate-if-unreadable" {
+  guard = "the current file cannot be parsed or lacks required context"
+  flow  = ["escalate-unreadable"]
+}
+
+condition "remediate" {
+  guard = "findings exist in the carry"
+  flow  = ["draft-remediation"]
+}

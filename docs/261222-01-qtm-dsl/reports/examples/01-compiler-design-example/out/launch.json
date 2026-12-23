@@ -1,0 +1,11 @@
+{
+  "module": "review",
+  "loops": [
+    {
+      "loop": "review",
+      "kind": "inline",
+      "description": "audit a diff against the charter rules and publish the verdict",
+      "params": []
+    }
+  ]
+}

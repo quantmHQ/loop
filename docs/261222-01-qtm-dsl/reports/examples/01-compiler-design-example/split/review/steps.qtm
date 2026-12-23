@@ -1,0 +1,57 @@
+# the eight step declarations — bodies compile to JIT prompts unless inline seals them
+
+# default: loads the dynamic instruction for "ingest"; the body compiles to a JIT prompt
+step "ingest" {
+  prompt = <<-PROMPT
+    gather the diff and target specification
+  PROMPT
+}
+
+# inline: no dynamic lookup; the body seals into the charter map
+step "lint-docs" {
+  inline = true
+  halt   = "documentation-only change verified; no code audit required"
+  prompt = <<-PROMPT
+    Run the markdown link checker on changed files and emit the report.
+  PROMPT
+}
+
+step "index-targets" {
+  prompt = <<-PROMPT
+    map affected modules and test targets
+  PROMPT
+}
+
+step "inspect-file" {
+  prompt = <<-PROMPT
+    audit the current file against charter rules
+  PROMPT
+}
+
+step "escalate-unreadable" {
+  inline = true
+  halt   = "blocked on unreadable or ungrounded file"
+  prompt = <<-PROMPT
+    Emit the file path and missing premise untouched.
+  PROMPT
+}
+
+step "record-finding" {
+  inline = true
+  prompt = <<-PROMPT
+    Append any confirmed defects for the current file to the carry; otherwise record clean.
+  PROMPT
+}
+
+step "draft-remediation" {
+  prompt = <<-PROMPT
+    propose minimal patches for recorded findings
+  PROMPT
+}
+
+step "publish" {
+  inline = true
+  prompt = <<-PROMPT
+    Emit the final review summary and verdict from the carry.
+  PROMPT
+}

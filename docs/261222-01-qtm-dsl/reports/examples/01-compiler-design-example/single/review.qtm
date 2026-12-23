@@ -1,0 +1,100 @@
+# review — the code-review loop, from the control grammar's unified example
+
+workflow "review" {
+  kind        = "inline"
+  description = "audit a diff against the charter rules and publish the verdict"
+  persona     = <<-PERSONA
+    You fly this review workflow one step at a time.
+  PERSONA
+  objective   = <<-OBJECTIVE
+    Audit the diff, record findings, and emit the final review summary and verdict.
+  OBJECTIVE
+  flow        = ["ingest", "route", "audit-files", "remediate", "publish"]
+}
+
+# default: loads the dynamic instruction for "ingest"; the body compiles to a JIT prompt
+step "ingest" {
+  prompt = <<-PROMPT
+    gather the diff and target specification
+  PROMPT
+}
+
+# selecting condition: when/default, resolved by the flying LLM at prompt time
+condition "route" {
+  when "the diff only touches documentation" {
+    flow = ["lint-docs"]
+  }
+  default {
+    flow = ["index-targets"]
+  }
+}
+
+# inline: no dynamic lookup; the body seals into the charter map
+step "lint-docs" {
+  inline = true
+  halt   = "documentation-only change verified; no code audit required"
+  prompt = <<-PROMPT
+    Run the markdown link checker on changed files and emit the report.
+  PROMPT
+}
+
+step "index-targets" {
+  prompt = <<-PROMPT
+    map affected modules and test targets
+  PROMPT
+}
+
+# cycle with each + until (short-circuit); the guarding condition below nests inside it
+cycle "audit-files" {
+  each     = "every code file in the diff"
+  until    = "a blocking defect is confirmed"
+  carry    = "accumulated findings across files"
+  limit    = 20
+  overflow = "escalate remaining unreviewed files to human reviewer"
+  flow     = ["inspect-file", "escalate-if-unreadable", "record-finding"]
+}
+
+step "inspect-file" {
+  prompt = <<-PROMPT
+    audit the current file against charter rules
+  PROMPT
+}
+
+# guarding condition: guard attribute, direct flow
+condition "escalate-if-unreadable" {
+  guard = "the current file cannot be parsed or lacks required context"
+  flow  = ["escalate-unreadable"]
+}
+
+step "escalate-unreadable" {
+  inline = true
+  halt   = "blocked on unreadable or ungrounded file"
+  prompt = <<-PROMPT
+    Emit the file path and missing premise untouched.
+  PROMPT
+}
+
+step "record-finding" {
+  inline = true
+  prompt = <<-PROMPT
+    Append any confirmed defects for the current file to the carry; otherwise record clean.
+  PROMPT
+}
+
+condition "remediate" {
+  guard = "findings exist in the carry"
+  flow  = ["draft-remediation"]
+}
+
+step "draft-remediation" {
+  prompt = <<-PROMPT
+    propose minimal patches for recorded findings
+  PROMPT
+}
+
+step "publish" {
+  inline = true
+  prompt = <<-PROMPT
+    Emit the final review summary and verdict from the carry.
+  PROMPT
+}
