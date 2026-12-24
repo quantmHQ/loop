@@ -1,0 +1,6 @@
+{
+  "name": "code-review",
+  "kind": "agent",
+  "description": "audit a diff against charter rules",
+  "params": []
+}

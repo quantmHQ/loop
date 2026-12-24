@@ -1,0 +1,5 @@
+{
+  "kind": "agent",
+  "description": "Audit a diff against the charter: map targets, review every code file, record findings, propose remediation, publish the verdict.",
+  "params": []
+}
