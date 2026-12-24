@@ -1,0 +1,26 @@
+# review — dynamically loaded steps.
+# Payloads compile to JIT pages keyed by name; the flight loads one per leap.
+
+step "ingest" {
+  <<EOT
+  gather the diff and target specification
+  EOT
+}
+
+step "index-targets" {
+  <<EOT
+  map affected modules and test targets
+  EOT
+}
+
+step "inspect-file" {
+  <<EOT
+  audit the current file against charter rules
+  EOT
+}
+
+step "draft-remediation" {
+  <<EOT
+  propose minimal patches for recorded findings
+  EOT
+}

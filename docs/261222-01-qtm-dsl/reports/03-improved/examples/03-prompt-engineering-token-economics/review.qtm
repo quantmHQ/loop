@@ -1,0 +1,68 @@
+# review — the control grammar's unified example, translated to .qtm
+# source: docs/261210-01-control-grammer/01-spec.md §Unified Example
+# module: a single .qtm file. A directory holding this file (plus siblings
+#         like cmds.toml or _probes/) is the same module.
+
+workflow "review" {
+  description = "diff review: docs-only changes lint and halt; code changes audit per file, remediate, publish"
+  # launch omitted: default "inline" — flies in the caller's session
+
+  # no param declared: the boundary is closed; leap passes no params
+
+  step "ingest" {
+    gather the diff and target specification
+  }
+
+  condition "diff-shape" {
+    when "the diff only touches documentation" {
+      step "lint-docs" {
+        inline
+        halt = "documentation-only change verified; no code audit required"
+        Run the markdown link checker on changed files and emit the report.
+      }
+    }
+    default {
+      step "index-targets" {
+        map affected modules and test targets
+      }
+    }
+  }
+
+  cycle "audit-files" {
+    each     = "every code file in the diff"
+    until    = "a blocking defect is confirmed"
+    carry    = "accumulated findings across files"
+    limit    = 20
+    overflow = "escalate remaining unreviewed files to human reviewer"
+
+    step "inspect-file" {
+      audit the current file against charter rules
+    }
+
+    condition "unreadable" {
+      guard = "the current file cannot be parsed or lacks required context"
+      step "escalate-unreadable" {
+        inline
+        halt = "blocked on unreadable or ungrounded file"
+        Emit the file path and missing premise untouched.
+      }
+    }
+
+    step "record-finding" {
+      inline
+      Append any confirmed defects for the current file to the carry; otherwise record clean.
+    }
+  }
+
+  condition "remediate" {
+    guard = "findings exist in the carry"
+    step "draft-remediation" {
+      propose minimal patches for recorded findings
+    }
+  }
+
+  step "publish" {
+    inline
+    Emit the final review summary and verdict from the carry.
+  }
+}

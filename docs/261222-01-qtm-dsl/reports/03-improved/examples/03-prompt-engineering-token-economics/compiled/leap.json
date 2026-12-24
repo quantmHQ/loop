@@ -1,0 +1,8 @@
+{
+  "kind": "workflow",
+  "module": "review",
+  "workflow": "review",
+  "description": "diff review: docs-only changes lint and halt; code changes audit per file, remediate, publish",
+  "launch": "inline",
+  "params": {}
+}

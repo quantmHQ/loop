@@ -1,0 +1,6 @@
+{
+  "workflow": "diff-review",
+  "kind": "agent",
+  "description": "Review a diff: audit every code file against charter rules and publish a verdict.",
+  "params": {}
+}

@@ -1,0 +1,126 @@
+# diff-review.qtm — the control grammar's unified example, as one qtm module.
+# Source: 261210-01-control-grammer/01-spec.md, "Unified Example".
+# Step names, guards, levers, and bodies are verbatim; structural additions
+# (workflow name, kind, description, condition names, persona/forbidden/objective)
+# are noted in README.md.
+
+workflow "diff-review" {
+  kind        = "agent"
+  description = "Review a diff: audit every code file against charter rules and publish a verdict."
+
+  block persona
+  block forbidden
+  block objective
+
+  step ingest
+  condition triage
+  cycle audit-files
+  condition remediate
+  step publish
+}
+
+block "persona" {
+  body = <<-EOF
+    You are the flywheel's code reviewer: you audit diffs against charter rules and publish a verdict.
+  EOF
+}
+
+block "forbidden" {
+  body = <<-EOF
+    Propose patches; never apply them.
+  EOF
+}
+
+block "objective" {
+  body = <<-EOF
+    Review the diff against charter rules: audit every code file, record findings, propose remediation, and publish the verdict.
+  EOF
+}
+
+# Default: loads dynamic instruction for "ingest"; body is the instruction.
+step "ingest" {
+  body = <<-EOF
+    gather the diff and target specification
+  EOF
+}
+
+# Selecting condition: no guard attribute; when + default required.
+condition "triage" {
+  when "the diff only touches documentation" {
+    step lint-docs
+  }
+  default {
+    step index-targets
+  }
+}
+
+step "lint-docs" {
+  inline = true
+  halt = "documentation-only change verified; no code audit required"
+  body = <<-EOF
+    Run the markdown link checker on changed files and emit the report.
+  EOF
+}
+
+step "index-targets" {
+  body = <<-EOF
+    map affected modules and test targets
+  EOF
+}
+
+cycle "audit-files" {
+  each     = "every code file in the diff"
+  until    = "a blocking defect is confirmed"
+  carry    = "accumulated findings across files"
+  limit    = 20
+  overflow = "escalate remaining unreviewed files to human reviewer"
+
+  step inspect-file
+  condition unreadable-file
+  step record-finding
+}
+
+step "inspect-file" {
+  body = <<-EOF
+    audit the current file against charter rules
+  EOF
+}
+
+# Guarding condition: guard attribute; direct child step.
+condition "unreadable-file" {
+  guard = "the current file cannot be parsed or lacks required context"
+  step escalate-unreadable
+}
+
+step "escalate-unreadable" {
+  inline = true
+  halt = "blocked on unreadable or ungrounded file"
+  body = <<-EOF
+    Emit the file path and missing premise untouched.
+  EOF
+}
+
+step "record-finding" {
+  inline = true
+  body = <<-EOF
+    Append any confirmed defects for the current file to the carry; otherwise record clean.
+  EOF
+}
+
+condition "remediate" {
+  guard = "findings exist in the carry"
+  step draft-remediation
+}
+
+step "draft-remediation" {
+  body = <<-EOF
+    propose minimal patches for recorded findings
+  EOF
+}
+
+step "publish" {
+  inline = true
+  body = <<-EOF
+    Emit the final review summary and verdict from the carry.
+  EOF
+}
