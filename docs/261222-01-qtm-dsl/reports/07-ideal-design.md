@@ -320,7 +320,7 @@ Boundary: One `.qtm` module may declare multiple `workflow` blocks sharing steps
 | `param.default` belongs to `param.options` when `options` is set                                                     | error    | Reject out-of-domain defaults before emission                     |
 | Caller supplies every param in `workflow.requires` that lacks `default`, supplies no undeclared params, and stays within `options` | error | Validate the launch boundary |
 | `condition.match` names a declared `param.*`, and every `when` key is a legal value of that param                    | error    | Prevent dead or out-of-domain match arms                          |
-| Every option of a param with `options` and no `default` has a `when` branch in any `condition` matching on it        | error    | Prevent unhandled required inputs                                   |
+| Every option of a required `param` with `options` has a `when` branch in any `condition` matching on it unless the condition has a `default` | error | Prevent unhandled required inputs |
 | Any `condition.match` `param.*` appears in `condition.requires` when set, and in every reaching `workflow.requires`  | error    | Guarantee matched params are declared at the workflow boundary    |
 | Any `cycle.carry` `state.*` appears in `cycle.requires` when set, and in every reaching `workflow.requires`          | error    | Guarantee carried state is anchored at the workflow boundary      |
 | Every `state.*` or `param.*` in `spawn.params` appears in `spawn.requires` and in every reaching `workflow.requires` | error    | Guarantee spawn arguments are anchored at the workflow boundary   |
@@ -474,7 +474,6 @@ A document exists as a load bearing artifact so that the next user can make info
 - Requirements and contents of the document shape the size of the document.
 - The contents of the discovery shape the document.
 - State the load-bearing fact once.
-
 </frame>
 
 <preset>
