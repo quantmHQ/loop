@@ -1,10 +1,10 @@
 # Commands, probes, and checklists in `.qtm`
 
-Proposed: extend the ideal `.qtm` design ([01-design.md](../01-design.md) and [07-ideal-design.md](07-ideal-design.md)) to declare commands, probes, and checklists in source. The extension keeps each surface in its own delivery class; that class determines what the compiler may emit and what stays runtime-owned.
+Proposed: extend the ideal `.qtm` design to declare commands, probes, and checklists in source. Each surface belongs to one delivery class.
 
 | Surface | Delivery | Emitted artifact |
 | --- | --- | --- |
-| `command` | Runtime-resolved data; absent from charter, JIT prompts, and launch metadata | cmds step entries keyed by step and alias |
+| `command` | Runtime-resolved data; absent from charter, JIT prompts, and launch metadata | Command entries keyed by step and alias |
 | `probe` | Evaluation data; absent from flight context | Probe request with target workflow |
 | `checklist` | Prompt content, delivered like block prose | Rendered markdown checklist |
 
@@ -12,11 +12,9 @@ Proposed: extend the ideal `.qtm` design ([01-design.md](../01-design.md) and [0
 
 ## Commands
 
-Commands ship beside the charter in `cmds.{toml|yaml}`, and a step's table binds to the step by a string key. Nothing checks that key against the steps declared in the workflow. The `okf/lint` binding was first written for `[mechanical]`, a name that matched no charter step, and was rebound by hand to `[net-state]` ([05-cmds-tables-changelog.md](../../261215-02-cmds-tools-dir/05-cmds-tables-changelog.md#deltas-from-the-design-recorded)). The steps themselves live in `.qtm`, so one workflow holds its command bindings in two unchecked places.
+Commands bind to steps through a string key. Nothing checks that key against the steps declared in the workflow, so a step rename or a misspelled key leaves a command attached to the wrong step or to nothing.
 
-Resolution belongs to the engine, not the compiler. `cmds()` walks `project ?? machine ?? bundled ?? []`, takes the first declaring root without merging, resolves `_cmds/<filename>` against that root and `{okf}`/`{adrs}` from config paths, leaves other braced words and `args` as hints for the flying agent, warns without dropping entries, and returns `no_commands` only for an empty table ([02-cmds-config-design.md](../../261214-01-lean-code-shortcoming/02-cmds-config-design.md#the-lookup), [03-cmds-tables-design.md](../../261215-02-cmds-tools-dir/03-cmds-tables-design.md#the-design), [05-cmds-tables-changelog.md](../../261215-02-cmds-tools-dir/05-cmds-tables-changelog.md#the-table-shape), [leap.ts](../../../apps/loop/src/tools/loop/leap.ts)). Because `_cmds/` paths depend on the installed root, baked absolute paths would go stale when a tree moves ([03-cmds-tables-design.md](../../261215-02-cmds-tools-dir/03-cmds-tables-design.md#the-design)). Root-level cmds files remain the adopter override layer ([02-cmds-config-design.md](../../261214-01-lean-code-shortcoming/02-cmds-config-design.md#the-split)).
-
-Proposed shape: a module-scoped `command` kind carrying the fields cmds already consumes.
+Proposed shape: a module-scoped `command` kind.
 
 ```qtm
 command "pass" {
@@ -46,7 +44,7 @@ workflow "lint" {
 }
 ```
 
-`command` is required; `filename` and `args` are optional. With neither present, the command value is the complete shell line and emits in the string shape cmds supports; with them, it emits the table shape, where `command` leads, `filename` names a file in the module's `_cmds/` directory, and `args` are hints. Usage stays in the step's prompt text, as in the shipped `one-test` contract ([02-cmds-config-design.md](../../261214-01-lean-code-shortcoming/02-cmds-config-design.md#usage-is-the-step-s-text)).
+`command` is required; `filename` and `args` are optional. With neither present, the command value is the complete shell line; with them, `command` leads, `filename` names a file in the module's command directory, and `args` are hints. Usage stays in the step's prompt text.
 
 The example compiles to:
 
@@ -62,23 +60,19 @@ args = ["--wiki", "{okf}", "--changed"]
 
 Choice: the command symbol name is the worker-facing alias. Commands are module-unique like every other symbol, so one command can serve several steps, and two different commands for the same alias need distinct symbol names. Per-step alias maps add a second naming layer without preventing a new failure.
 
-Step `requires = [ command.* ]` binds the declared command to that step's cmds table. Workflow `requires` applies the existing boundary closure rule: every command required by a reachable step appears in every reaching workflow's `requires`. Boundary: command references are module-local, because a `filename` belongs to its declaring module's `_cmds/` directory and a cross-module reference would split command definition from path ownership.
+Step `requires = [ command.* ]` binds the declared command to that step. Workflow `requires` applies boundary closure: every command required by a reachable step appears in every reaching workflow's `requires`. Boundary: command references are module-local, because a `filename` belongs to its declaring module and a cross-module reference would split command definition from path ownership.
 
 | Failure Mode | Construct |
 | --- | --- |
-| Step rename orphans a cmds table key | Symbol references from `step.requires` |
+| Step rename orphans a command binding | Symbol references from `step.requires` |
 | Step command omitted from workflow boundary | Boundary closure on workflow `requires` |
-| Installed or moved tree breaks baked paths | Read-time `_cmds/` resolution unchanged |
-| Adopting repository needs different commands | Root-level cmds override unchanged |
-| Command lines leak into prompts | cmds data is not a prompt artifact |
+| Command lines leak into prompts | Command data is not a prompt artifact |
 
 Static checks: `command` is non-empty, optional `filename` is non-empty, `args` are strings, and every `command.*` reference resolves to a declared local command.
 
 ## Probes
 
-Probes ship beside the charter in `probes.{toml|yaml}` as a flat `probe-name: request` map with no target declaration. The target workflow is inferred from folder placement, so a move or a workflow rename disconnects a probe without a compile-time error, and a module with multiple workflows has no way to say which one a probe exercises. The landed model carries the request alone; declarative oracles, fixtures, and rubrics from earlier design runs did not land ([05-probes-changelog.md](../../261214-02-loop-eval/05-probes-changelog.md#summary)).
-
-Probes stay out of flight context by extension: `scan()` indexes only `.qtm`, `.md`, and `.njk` ([entries.ts](../../../apps/loop/src/tools/loop/entries.ts)), and `leap({ probes: { name, routine? } })` resolves requests for evaluation, with no `step` selector, first root map winning and no merge ([schemas.ts](../../../apps/loop/src/tools/loop/schemas.ts), [05-probes-changelog.md](../../261214-02-loop-eval/05-probes-changelog.md#the-resolver)). The extension must preserve that invisibility and the resolver contract.
+A saved probe request has no declared target; folder placement infers the workflow it exercises. A move or a workflow rename disconnects the probe without a compile-time error, and a module with multiple workflows cannot say which one a probe exercises. A probe carries the request alone.
 
 Proposed shape: a reserved `probe` kind with an explicit local workflow target.
 
@@ -91,7 +85,7 @@ probe "hello-world" {
 
 `workflow` is a required local `workflow.*` reference; `request` is a required non-empty string; the probe symbol name is its lookup name. Choice: the field is `request`, not `prompt`. A probe is a user-voiced input the workflow runs against; naming it `prompt` mixes saved evaluation data with an instruction to a flight. Choice: the target is a declared reference rather than folder placement, so workflow renames and multi-workflow modules stay checkable.
 
-Boundary: probes are request-only. No fixture, rubric, oracle, threshold, or scoring instruction enters the declaration. Boundary: no prompt-producing construct accepts a `probe.*` reference, so invisibility is structural rather than a prompt rule. The compiler emits probe data carrying the target workflow and request beside the prompt artifacts; routing that data through `leap({ probes })` and selecting among workflows in a multi-workflow module is runtime work exposed by the declaration, not a language-shape question. Probe references are module-local for the same path-ownership reason as commands.
+Boundary: probes are request-only. No fixture, rubric, oracle, threshold, or scoring instruction enters the declaration. Boundary: no prompt-producing construct accepts a `probe.*` reference, so invisibility is structural rather than a prompt rule. Probes emit data carrying the target workflow and request beside the prompt artifacts. Probe references are module-local for the same path-ownership reason as commands.
 
 | Failure Mode | Construct |
 | --- | --- |
@@ -104,7 +98,7 @@ Static checks: every probe `workflow` reference resolves to a declared local wor
 
 ## Checklist
 
-Authoring lint requires nested markdown `- [ ]` checklists in step prompts. [lint.njk](../../../.agents/quantm/workflows/core/workflow/steps/lint.njk) hand-authors the nesting and branches on `{% if kind == 'refine' %}` inside the parent item "The loop"; other verification steps wrap their lists in `<checklist>` ([evaluate.md](../../../.agents/quantm/workflows/core/eval/steps/evaluate.md)) or leave them bare ([evolution.njk](../../../.agents/quantm/workflows/okf/lint/steps/evolution.njk)). Checkbox syntax, indentation, order, and line breaks are author-owned, and a conditional check forces the surrounding checklist to be duplicated or the branch to be written in Nunjucks.
+Verification steps require nested markdown `- [ ]` checklists, sometimes with a branch on a launch parameter inside a parent check. Checkbox syntax, indentation, order, and line breaks are author-owned, and a conditional check forces the surrounding checklist to be duplicated or template logic mixed into prompt prose.
 
 The fix is compiler-owned rendering of a checklist tree. Choice: `checklist` is a `block` payload, not a new symbol kind. It shares block reuse, placement, inline or JIT delivery, and `delimiter` behavior; a separate kind duplicates those rules without adding a machine consumer. `block.prompt` and `block.checklist` are mutually exclusive non-empty payloads.
 
