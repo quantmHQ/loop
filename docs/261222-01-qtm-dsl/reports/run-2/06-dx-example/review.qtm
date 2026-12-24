@@ -1,0 +1,106 @@
+# workflows/review.qtm — the module "review" in single-file form.
+# Compiles to: the charter prompt (control map + inline bodies), four JIT step
+# prompts (ingest, index-targets, inspect-file, draft-remediation), and the
+# launch metadata. See compiled.md.
+
+workflow "review" {
+  kind        = "inline"
+  description = "review a diff: gather it, triage by surface, audit each code file against charter rules, remediate confirmed findings, publish"
+
+  # Default (inline omitted): the body compiles to the JIT step prompt;
+  # the charter carries the name only.
+  step "ingest" {
+    order = 1
+    body  = <<-EOT
+      gather the diff and target specification
+    EOT
+  }
+
+  # Selecting condition: no guard lever; when + default required.
+  condition "triage" {
+    order = 2
+
+    when "docs-only" {
+      guard = "the diff only touches documentation"
+
+      # inline seals the body into the charter; halt ends the workflow after this step.
+      step "lint-docs" {
+        order  = 1
+        inline = true
+        halt   = "documentation-only change verified; no code audit required"
+        body   = <<-EOT
+          Run the markdown link checker on changed files and emit the report.
+        EOT
+      }
+    }
+
+    default {
+      step "index-targets" {
+        order = 1
+        body  = <<-EOT
+          map affected modules and test targets
+        EOT
+      }
+    }
+  }
+
+  # Cycle with each + until (short-circuit), nesting a guarding condition and halt.
+  cycle "audit-files" {
+    order    = 3
+    each     = "every code file in the diff"
+    until    = "a blocking defect is confirmed"
+    carry    = "accumulated findings across files"
+    limit    = 20
+    overflow = "escalate remaining unreviewed files to human reviewer"
+
+    step "inspect-file" {
+      order = 1
+      body  = <<-EOT
+        audit the current file against charter rules
+      EOT
+    }
+
+    condition "unreadable" {
+      order = 2
+      guard = "the current file cannot be parsed or lacks required context"
+
+      step "escalate-unreadable" {
+        order  = 1
+        inline = true
+        halt   = "blocked on unreadable or ungrounded file"
+        body   = <<-EOT
+          Emit the file path and missing premise untouched.
+        EOT
+      }
+    }
+
+    step "record-finding" {
+      order  = 3
+      inline = true
+      body   = <<-EOT
+        Append any confirmed defects for the current file to the carry; otherwise record clean.
+      EOT
+    }
+  }
+
+  # Guarding condition: guard lever; direct child step.
+  condition "remediate" {
+    order = 4
+    guard = "findings exist in the carry"
+
+    step "draft-remediation" {
+      order = 1
+      body  = <<-EOT
+        propose minimal patches for recorded findings
+      EOT
+    }
+  }
+
+  step "publish" {
+    order  = 5
+    inline = true
+    body   = <<-EOT
+      Emit the final review summary and verdict from the carry.
+    EOT
+  }
+}

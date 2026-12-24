@@ -1,0 +1,5 @@
+{
+  "kind": "inline",
+  "description": "Audit a diff against its target specification and emit a review verdict.",
+  "params": []
+}

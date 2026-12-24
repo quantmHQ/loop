@@ -1,0 +1,56 @@
+# flow.qtm — the boundary, the map, and the flow elements outside the audit cycle.
+# Same module as file-form/code-review.qtm, split for authoring; same compilation.
+
+workflow {
+  kind        = "inline"
+  description = "Audit a diff against its target specification and emit a review verdict."
+
+  flow = [
+    step.ingest,
+    condition.change-class,
+    cycle.audit-files,
+    condition.findings-exist,
+    step.publish,
+  ]
+}
+
+step "ingest" {
+  gather the diff and target specification
+}
+
+condition "change-class" {
+  branch "docs-only" {
+    guard = "the diff only touches documentation"
+    body  = [step.lint-docs]
+  }
+  default {
+    body = [step.index-targets]
+  }
+}
+
+step "lint-docs" {
+  inline = true
+  halt   = "documentation-only change verified; no code audit required"
+
+  Run the markdown link checker on changed files and emit the report.
+}
+
+step "index-targets" {
+  map affected modules and test targets
+}
+
+condition "findings-exist" {
+  guard = "findings exist in the carry"
+
+  body = [step.draft-remediation]
+}
+
+step "draft-remediation" {
+  propose minimal patches for recorded findings
+}
+
+step "publish" {
+  inline = true
+
+  Emit the final review summary and verdict from the carry.
+}

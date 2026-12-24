@@ -1,5 +1,7 @@
 # `qtm` Control Language Specification
 
+Proposed: A declarative `.qtm` module language and prompt compiler replacing Nunjucks templates and markdown-embedded XML charters.
+
 ## Problem
 
 Workflows authored as markdown charters with XML control tags and Nunjucks templates suffer from four structural flaws:
@@ -7,58 +9,58 @@ Workflows authored as markdown charters with XML control tags and Nunjucks templ
 - Control flow lives in `charter.md` while step prompts live in separate `steps/*.md` files, forcing readers across files to understand one workflow.
 - Conditional `{% include %}` tags bury branching and dynamic path concatenation (`'presets/' + name + '.njk'`) inside prompt prose instead of declaring valid targets.
 - One-charter-per-folder constraints force multi-mode workflows to duplicate `<workflow>` blocks across `{% if %}` and `{% elif %}` branches.
-- Launch mode (`inline` or `agent`) and caller parameters (`params`) lack a typed declaration at the workflow boundary.
+- Launch mode (`inline` or `agent`) and caller parameters lack a typed declaration at the workflow boundary.
 
-Boundary: `qtm` is a prompt compiler, not a deterministic execution engine. Compiled output preserves Quantm's core constraint: agents fly blind to upcoming steps to counter recency bias and instruction gamification.
+Boundary: `qtm` is a marker language and prompt compiler, not a deterministic execution engine. Compiled output preserves Quantm's core constraint: agents fly blind to upcoming steps to counter recency bias and instruction gamification.
 
 ## Scope and Boundaries
 
 ### Goals
 
+- Translate `.qtm` declarations into LLM prompts containing structured markers for control flow and MCP tool calls.
+- Expose a flat, kind-qualified symbol table for LSP hover, go-to-definition, find references, and rename.
+- Represent workflows as a static node-and-edge graph suitable for GUI visualization.
 - Keep the control map and step prompts inside `.qtm` source instead of external `steps/*.md` files.
-- Compile flat, named declarations (`kind "name" {}`) into charter prompts, just-in-time step prompts, and MCP launch metadata.
-- Treat a single `.qtm` file and a directory of `*.qtm` files as identical modules.
-- Separate compile-time resolution (`import`, `block`, `param` matching) from prompt-time instructions (`guard`, `until`, `each`, `carry`, `halt`, `spawn`).
-- Expose a flat symbol table suitable for LSP hover, go-to-definition, rename, and static diagnostics.
+- Treat a single `.qtm` file and a directory of `*.qtm` files as identical modules, supporting multiple workflows per module.
 
 ### Non-Goals
 
-- Deterministic runtime execution of workflows, cycles, guards, or state.
+- Deterministic runtime execution or runtime guarantees for workflows, cycles, guards, or state.
 - Backward compatibility with Nunjucks templates or XML-in-markdown charters.
-- Defining the interpreter's rendering syntax for `spawn` or target formatting conventions.
+- Defining harness or MCP prompt-rendering syntax for `spawn` or target formatting conventions.
 - An expression evaluator (`${...}`, `{% ... %}`, arithmetic, or boolean operators).
 - Template slot injection inside prompt strings.
 
 ## Compilation Model
 
-`qtm` compiles a module and caller `params` into a charter prompt per `workflow`, separate prompts for steps with `inline = false`, and structured launch metadata (`kind`, `description`, `params`).
+Proposed: `qtm` compiles a module and caller `params` into a charter prompt per `workflow`, separate prompts for steps with `inline = false`, and launch metadata (`kind`, `description`, `params`).
 
 ```text
 *.qtm module + leap params
          │
          ▼
    qtm compiler
-     - resolves imports and flat symbol references
-     - checks static invariants
-     - evaluates exact param matches via condition.match
-     - wraps block entries in delimiter tags
+     - resolves mod references and flat symbols
+     - checks static invariants and requires rules
+     - resolves exact param matches via condition.match
+     - wraps block entries and emits state anchors
          │
-         ├──► Charter prompt (persona, <forbidden>, objective, blocks, <workflow>)
+         ├──► Charter prompt (persona, <forbidden>, objective, state anchors, blocks, <workflow>)
          ├──► JIT step prompts (one prompt per step with inline = false)
          └──► Launch metadata (kind, description, params)
 ```
 
 ### Compile Time vs. Prompt Time
 
-| Concern                                      | Resolved By             | Behavior                                                                                                       |
-| :------------------------------------------- | :---------------------- | :------------------------------------------------------------------------------------------------------------- |
-| `import`                                     | `qtm` compiler          | Resolves symbols from another file or directory module                                                         |
-| `block`                                      | `qtm` compiler          | Wraps `prompt` in `<delimiter>...</delimiter>` or emits raw text when `delimiter = ""`                         |
-| `step.inline`                                | `qtm` compiler          | `false` withholds step instructions from the charter and emits a JIT prompt; `true` embeds them in the charter |
-| `condition.match`                            | `qtm` compiler          | Emits only the branch matching `param.<name>`                                                                  |
-| `guard`, `until`, `each`, `overflow`, `halt` | Agent at prompt time    | Emitted verbatim as charter-language statements                                                                |
-| `state`                                      | Agent at prompt time    | Rendered where referenced, such as in `cycle.carry`                                                            |
-| `spawn`                                      | Interpreter and harness | Delegates the target `workflow` to a fresh agent context                                                       |
+| Concern                                      | Resolved By          | Behavior                                                                                                       |
+| :------------------------------------------- | :------------------- | :------------------------------------------------------------------------------------------------------------- |
+| `mod`                                        | `qtm` compiler       | Resolves symbols from another file or directory module                                                         |
+| `block`                                      | `qtm` compiler       | Wraps `prompt` in `<delimiter>...</delimiter>` or emits raw text when `delimiter = ""`                         |
+| `state`                                      | `qtm` compiler       | Emits declared anchors into the charter and renders markers where referenced                                   |
+| `step.inline`                                | `qtm` compiler       | `false` withholds step instructions from the charter and emits a JIT prompt; `true` embeds them in the charter |
+| `condition.match`                            | `qtm` compiler       | Emits only the branch matching `param.<name>`                                                                  |
+| `guard`, `until`, `each`, `overflow`, `halt` | Agent at prompt time | Emitted verbatim as charter-language statements                                                                |
+| `spawn`                                      | Agent at prompt time | Emitted as delegation markers naming target workflow, agent, model, and passed `params`                        |
 
 ### Syntax and Module Scope
 
@@ -66,27 +68,31 @@ Boundary: `qtm` is a prompt compiler, not a deterministic execution engine. Comp
 
 All `*.qtm` files in one directory share a single flat namespace. Splitting one file into `workflow.qtm`, `steps.qtm`, `blocks.qtm`, and `state.qtm` inside the same directory produces identical output.
 
-Cross-directory reuse requires an explicit top-level import:
+Subdirectories inside a directory module are separate modules. Declaring both `<name>.qtm` and `<name>/` in the same parent directory is a compile error.
 
-```qtm
-import "../_os" as os
-```
+Sibling sidecar files such as `cmds.toml`, `probes.yaml`, `_cmds/`, and `_probes/` remain outside `.qtm` source in directory modules and are ignored by the prompt compiler.
 
-Imported symbols use the alias prefix `os.block.interpreter`. Implicit filesystem lookup does not occur.
+A module's slug is the file stem for a single-file module (`review.qtm` maps to `review`) or the directory name for a directory module (`review/` maps to `review`). Each `workflow` resolves to a loop key used for launch addressing:
+
+- A single `workflow` matching the module slug resolves as `<module>`.
+- Multiple workflows or a workflow whose name differs from the module slug resolves as `<module>/<workflow>`.
+- Duplicate loop keys across a workflows root are rejected at scan time.
 
 ### Reserved Kinds
 
-| Kind        | Role                                                       | Scope Rule        |
-| :---------- | :--------------------------------------------------------- | :---------------- |
-| `import`    | Imports another `.qtm` file or directory under an alias    | File-local alias  |
-| `param`     | Compile-time input supplied by caller                      | Unique per module |
-| `state`     | Typed description of data carried across steps or cycles   | Unique per module |
-| `block`     | Reusable prose chunk with optional XML delimiter tags      | Unique per module |
-| `step`      | Atomic work unit holding its instruction and delivery mode | Unique per module |
-| `condition` | Prompt-time guard/selection, or compile-time `param` match | Unique per module |
-| `cycle`     | Prompt-time guarded repetition                             | Unique per module |
-| `spawn`     | Named delegation target (`workflow`, `agent`, `model`)     | Unique per module |
-| `workflow`  | Charter frame, launch contract, and ordered flow map       | Unique per module |
+All kinds share one module scope, and every `(kind, name)` pair is unique per module.
+
+| Kind        | Role                                                                       |
+| :---------- | :------------------------------------------------------------------------- |
+| `mod`       | Namespaces another `.qtm` file or directory module                         |
+| `param`     | Compile-time input supplied by caller                                      |
+| `state`     | Typed vocabulary anchor shared across steps, cycles, and spawns            |
+| `block`     | Reusable prose chunk with optional XML delimiter tags                      |
+| `step`      | Atomic work unit holding its instruction and delivery mode                 |
+| `condition` | Prompt-time guard/selection, or compile-time `param` match                 |
+| `cycle`     | Prompt-time guarded repetition                                             |
+| `spawn`     | Named delegation node (`workflow`, `agent`, `model`, `params`, `requires`) |
+| `workflow`  | Charter frame, launch contract, and ordered flow map                       |
 
 ### Charter Emission Order
 
@@ -95,33 +101,46 @@ Proposed emission order for a compiled `workflow` charter:
 1. `persona`
 2. `forbidden` wrapped in `<forbidden>...</forbidden>`
 3. `objective`
-4. `blocks` entries in declared list order
-5. `<workflow>` block compiled from `flow`
+4. `state` anchors listed in `requires`
+5. `blocks` entries in declared list order, with any `condition.match` blocks resolved in place
+6. `<workflow>` block compiled from `flow`, containing only `step`, `condition`, `cycle`, `spawn`, and nested `workflow` nodes
 
-Choice: Flat declarations compiled into `<workflow>` keep authoring scannable while delivering structured prompts aligned with Quantm's instruction model.
+Choice: Keeping `blocks`-producing match conditions inside `blocks` and `flow`-producing match conditions inside `flow` ensures `<workflow>` contains only control nodes.
 
 ## Construct Design
+
+### `mod`
+
+Declares an explicit dependency on another `.qtm` file or directory module using the same `kind "name" {}` syntax as every other block.
+
+| Attribute | Required | Type   | Compiler Behavior                                                                     |
+| :-------- | :------: | :----- | :------------------------------------------------------------------------------------ |
+| `src`     |   Yes    | string | Relative path from the declaring module directory to another `.qtm` file or directory |
+
+Resolved targets must stay inside the workflows root. Cross-module references use `mod.<name>.<kind>.<symbol>`, such as `mod.os.block.interpreter` or `mod.shared.workflow.lint`. Modules do not re-export their own `mod` declarations, and module dependency graphs must be acyclic.
 
 ### `param`
 
 Boundary: `param` is an immutable compile-time input supplied on launch. It must not be conflated with `state`.
 
-| Attribute     | Required | Type            | Compiler Behavior                                                |
-| :------------ | :------: | :-------------- | :--------------------------------------------------------------- |
-| `description` |    No    | string          | Surfaced in launch metadata and LSP hover                        |
-| `options`     |    No    | list of strings | Rejects values outside the list at compile time                  |
-| `required`    |    No    | bool            | Defaults to `false`, failing compilation when omitted and `true` |
-| `default`     |    No    | literal         | Used when caller omits an optional `param`                       |
+| Attribute     | Required | Type            | Compiler Behavior                                                                     |
+| :------------ | :------: | :-------------- | :------------------------------------------------------------------------------------ |
+| `description` |    No    | string          | Surfaced in launch metadata and LSP hover                                             |
+| `options`     |    No    | list of strings | Rejects values outside the list at compile time                                       |
+| `required`    |    No    | bool            | Defaults to `false`. When `true`, compilation fails if the caller omits the param     |
+| `default`     |    No    | literal         | Used when caller omits an optional `param`. Mutually exclusive with `required = true` |
 
 ### `state`
 
-Declares the typed shape and meaning of data carried across steps or cycle rounds.
+Declares a shared vocabulary anchor so the LLM uses consistent names and shapes across steps, cycles, and spawns.
 
-| Attribute     | Required | Type                      | Compiler Behavior                                                         |
-| :------------ | :------: | :------------------------ | :------------------------------------------------------------------------ |
-| `type`        |   Yes    | HCL-style type expression | Accepts `string`, `number`, `bool`, `any`, `list`, `map`, `set`, `object` |
-| `description` |    No    | string                    | Surfaced on LSP hover                                                     |
-| `default`     |    No    | literal                   | Checked against `type` at compile time                                    |
+| Attribute     | Required | Type            | Compiler Behavior                                                                 |
+| :------------ | :------: | :-------------- | :-------------------------------------------------------------------------------- |
+| `type`        |   Yes    | type expression | `string \| number \| bool \| any \| list(T) \| map(T) \| set(T) \| object({...})` |
+| `description` |    No    | string          | Emitted into charter anchors and shown on LSP hover                               |
+| `default`     |    No    | literal         | Checked against `type` at compile time                                            |
+
+Choice: `state` carries no runtime store. Declared `state` anchors listed in `workflow.requires` emit into the charter, and references such as `cycle.carry` or `spawn.params` render as prompt markers for the LLM.
 
 ### `block`
 
@@ -134,7 +153,7 @@ Choice: Unify reusable prompt fragments and arbitrary XML blocks (`<frame>`, `<t
 
 Unique symbol names paired with `delimiter = "frame"` let multiple blocks emit identical XML tags without symbol collisions.
 
-| Failure Mode                                             | Lever                                 |
+| Failure Mode                                             | Construct                             |
 | :------------------------------------------------------- | :------------------------------------ |
 | Repeated rules drifting across charters or step variants | Single `block` referenced by name     |
 | Hidden `include` paths inside prose                      | Explicit `blocks = [ block.* ]` lists |
@@ -144,121 +163,163 @@ Unique symbol names paired with `delimiter = "frame"` let multiple blocks emit i
 
 Holds one unit of work and declares whether it loads just in time or embeds inline in the charter.
 
-| Attribute |  Required   | Type                   | Default | Compiler Behavior                                                                                   |
-| :-------- | :---------: | :--------------------- | :------ | :-------------------------------------------------------------------------------------------------- |
-| `inline`  |     No      | bool                   | `false` | `false` emits a self-closing tag in `<workflow>` plus a separate JIT prompt; `true` embeds the body |
-| `prompt`  | Conditional | string                 | None    | Instruction text, mutually exclusive with `blocks`                                                  |
-| `blocks`  | Conditional | list of `block.*` refs | None    | Ordered blocks forming the instruction, mutually exclusive with `prompt`                            |
-| `halt`    |     No      | string                 | None    | Emitted as `halt="..."` termination instruction                                                     |
+| Attribute  |  Required   | Type                                                       | Default | Compiler Behavior                                                                                   |
+| :--------- | :---------: | :--------------------------------------------------------- | :------ | :-------------------------------------------------------------------------------------------------- |
+| `inline`   |     No      | bool                                                       | `false` | `false` emits a self-closing tag in `<workflow>` plus a separate JIT prompt; `true` embeds the body |
+| `prompt`   | Conditional | string                                                     | None    | Instruction text, mutually exclusive with `blocks`                                                  |
+| `blocks`   | Conditional | list of `block.*` or `blocks`-producing `condition.*` refs | None    | Ordered blocks forming the instruction, mutually exclusive with `prompt`                            |
+| `requires` |     No      | list of `param.*` or `state.*` refs                        | `[]`    | Anchors referenced by this step                                                                     |
+| `halt`     |     No      | string                                                     | None    | Emitted as `halt="..."` termination instruction                                                     |
 
 Boundary: Every `step` defines either `prompt` or `blocks`, never both and never neither. Empty step stubs and `extends` inheritance do not exist; shared step variants compose through `blocks`.
 
-| Failure Mode                                         | Lever                                                      |
-| :--------------------------------------------------- | :--------------------------------------------------------- |
-| Control map separated from step instructions on disk | `prompt` or `blocks` lives inside `step`                   |
-| Future instructions leaking into the charter         | `inline = false` withholds step content from `<workflow>`  |
-| Over-fetching on trivial steps                       | `inline = true` embeds content directly in `<workflow>`    |
-| Ambiguous merging of `blocks` and `prompt`           | `step.prompt` and `step.blocks` are mutually exclusive     |
-| Copy-paste drift across step variants                | Shared `block` composition via `blocks`                    |
-| Post-abort fallthrough                               | `halt` stops all subsequent steps, rounds, and outer flows |
+| Failure Mode                                         | Construct                                                         |
+| :--------------------------------------------------- | :---------------------------------------------------------------- |
+| Control map separated from step instructions on disk | `prompt` or `blocks` lives inside `step`                          |
+| Future instructions appearing in the charter         | `inline = false` withholds step content from `<workflow>`         |
+| Over-fetching on trivial steps                       | `inline = true` embeds content directly in `<workflow>`           |
+| Ambiguous merging of `blocks` and `prompt`           | `step.prompt` and `step.blocks` are mutually exclusive            |
+| Copy-paste drift across step variants                | Shared `block` composition via `blocks`                           |
+| Referencing state or params without anchoring them   | Declared `requires = [ ... ]` checked against `workflow.requires` |
+| Post-halt fallthrough                                | `halt` stops all subsequent steps, rounds, and outer flows        |
 
 ### `condition`
 
 Three mutually exclusive forms separate prompt-time judgment from compile-time parameter selection. Never mix forms within one `condition`.
 
-| Form      | Header                      | Branches                                                         | Resolution Time                                                      |
-| :-------- | :-------------------------- | :--------------------------------------------------------------- | :------------------------------------------------------------------- |
-| Guarding  | `guard` and `flow`          | None                                                             | Prompt time — emitted as `<condition guard="...">`                   |
-| Selecting | Neither `guard` nor `match` | `when "<name>" { guard, flow }` and one `default { flow }`       | Prompt time — emitted as `<condition>` with `<when>` and `<default>` |
-| Matching  | `match = param.<name>`      | `when "<value>" { flow or blocks }` plus `default` when required | Compile time — compiler substitutes only the matching branch         |
+| Form      | Header                                               | Branches                                                    | Resolution Time                                                      |
+| :-------- | :--------------------------------------------------- | :---------------------------------------------------------- | :------------------------------------------------------------------- |
+| Guarding  | `guard`, `flow`, optional `requires`                 | None                                                        | Prompt time — emitted as `<condition guard="...">`                   |
+| Selecting | No top-level `guard` or `match`, optional `requires` | `when "<name>" { guard, flow }` and one `default { flow }`  | Prompt time — emitted as `<condition>` with `<when>` and `<default>` |
+| Matching  | `match = param.<name>`, optional `requires`          | `when "<value>" { flow or blocks }` plus optional `default` | Compile time — compiler substitutes only the matching branch         |
 
 Boundary: Charter `guard` statements are never expressions. Compile-time `match` accepts only a declared `param.<name>` and exact literal keys.
 
-| Failure Mode                                   | Lever                                                  |
-| :--------------------------------------------- | :----------------------------------------------------- |
-| Emitting unused branches for known leap params | `match = param.<name>` pruned at compile time          |
-| Dynamic path concatenation for presets         | Explicit `when` branch referencing a named `block`     |
-| Improvised branching or silent fallthrough     | Named guards and mandatory `default` on selecting form |
-| Ambiguous branch precedence                    | First match in declared order                          |
+Every branch of one `condition` produces the same kind: all `blocks` or all `flow`. Conditions producing `blocks` sit in `workflow.blocks` or `step.blocks`; conditions producing `flow` sit in `workflow.flow` or `cycle.flow`.
+
+| Failure Mode                                         | Construct                                                       |
+| :--------------------------------------------------- | :-------------------------------------------------------------- |
+| Emitting unused branches for known leap params       | `match = param.<name>` pruned at compile time                   |
+| Dynamic path concatenation for per-option blocks     | Explicit `when` branch referencing a named `block`              |
+| Non-control prose tags appearing inside `<workflow>` | `blocks`-producing match conditions sit in `blocks`, not `flow` |
+| Improvised branching or silent fallthrough           | Named guards and mandatory `default` on selecting form          |
+| Ambiguous branch precedence                          | First match in declared order                                   |
 
 ### `cycle`
 
 Compiles into a guarded `<cycle>` prompt block. Cycles must not nest inside another cycle directly or transitively through `condition` or `workflow`.
 
-| Attribute  |  Required   | Type          | Compiler Behavior                                                           |
-| :--------- | :---------: | :------------ | :-------------------------------------------------------------------------- |
-| `each`     | Conditional | string        | Emitted as `each="..."` charter statement                                   |
-| `until`    | Conditional | string        | Emitted as `until="..."` closure statement, required when `each` is omitted |
-| `carry`    |     Yes     | `state.*` ref | Emitted as carry reference                                                  |
-| `resume`   |     No      | string        | Emitted as `resume="..."` re-entry rule                                     |
-| `limit`    |     Yes     | integer       | Emitted as `limit="..."` (`>= 1`)                                           |
-| `overflow` |     Yes     | string        | Emitted as `overflow="..."` action                                          |
-| `flow`     |     Yes     | list of refs  | Compiled into inner cycle elements with sequential `order`                  |
+| Attribute  |  Required   | Type                                | Compiler Behavior                                                          |
+| :--------- | :---------: | :---------------------------------- | :------------------------------------------------------------------------- |
+| `each`     | Conditional | string                              | Emitted as `each="..."` charter statement                                  |
+| `until`    | Conditional | string                              | Emitted as `until="..."` closure statement, required when `each` is absent |
+| `carry`    |     No      | `state.*` ref or string             | Renders `state` marker or description, or passes charter string verbatim   |
+| `resume`   |     No      | string                              | Emitted as `resume="..."` re-entry rule                                    |
+| `limit`    | Conditional | integer                             | Integer `>= 1`. Required when `each` is absent or `overflow` is set        |
+| `overflow` | Conditional | string                              | Required when `limit` is set; fires at limit                               |
+| `requires` |     No      | list of `param.*` or `state.*` refs | Anchors referenced by this cycle                                           |
+| `flow`     |     Yes     | list of refs                        | Compiled into inner cycle elements with sequential `order`                 |
 
-| Failure Mode                      | Lever                                 |
-| :-------------------------------- | :------------------------------------ |
-| Early exit or worker self-closure | Closure authority named in `until`    |
-| Spin or vague exit criteria       | Single checkable statement in `until` |
-| Skipped or double-processed items | Explicit `each` cursor instruction    |
-| Lost state across sessions        | `carry = state.<name>`                |
-| Blind redo on subsequent rounds   | `resume` delta rule                   |
-| Runaway repetition                | `limit` paired with `overflow`        |
+Boundary: Cycles bounded by `each` may omit `until`, `limit`, and `overflow`. `carry` is optional on all cycles.
+
+| Failure Mode                                 | Construct                                            |
+| :------------------------------------------- | :--------------------------------------------------- |
+| Early exit or agent self-termination         | Closure authority named in `until`                   |
+| Spin or vague exit criteria                  | Single checkable statement in `until`                |
+| Skipped or double-processed items            | Explicit `each` cursor instruction                   |
+| Referencing carry state without anchoring it | `carry = state.<name>` checked against `requires`    |
+| Blind redo on subsequent rounds              | `resume` delta rule                                  |
+| Runaway repetition on open-ended loops       | `limit` paired with `overflow` when `each` is absent |
 
 ### `spawn`
 
-Declares an isolated sub-agent delegation inside a `flow` list.
+Declares an isolated sub-agent delegation node inside a `flow` list.
 
-| Attribute  | Required | Type             | Role                                             |
-| :--------- | :------: | :--------------- | :----------------------------------------------- |
-| `workflow` |   Yes    | `workflow.*` ref | Target workflow invoked in a fresh agent context |
-| `agent`    |    No    | string           | Harness-registered agent name                    |
-| `model`    |    No    | string           | Model override for the delegated run             |
+| Attribute  | Required | Type                                        | Role                                                                 |
+| :--------- | :------: | :------------------------------------------ | :------------------------------------------------------------------- |
+| `workflow` |   Yes    | local or `mod.*` `workflow` ref             | Target workflow node for graph edges and navigation                  |
+| `agent`    |    No    | string                                      | Harness-registered agent name                                        |
+| `model`    |    No    | string                                      | Model override for the delegated run                                 |
+| `params`   |    No    | object of literals, `param.*`, or `state.*` | Arguments rendered as values or markers for the LLM to pass on spawn |
+| `requires` |    No    | list of `param.*` or `state.*` refs         | Declares anchors referenced by `spawn.params`                        |
+
+```qtm
+spawn "audit" {
+  workflow = workflow.audit
+  agent    = "code-auditor"
+  model    = "sonnet"
+  requires = [ state.findings ]
+  params   = {
+    diff = state.findings
+    mode = "strict"
+  }
+}
+```
+
+Literal values in `spawn.params` render directly into the prompt, while `state.*` and `param.*` entries render as markers so the LLM substitutes the current value when calling the spawn tool.
 
 Boundary: Trigger location determines execution isolation. Direct launches from the harness or MCP follow `workflow.kind` (`"inline"` or `"agent"`), while `flow` lists keep `workflow.<name>` inline and delegate `spawn.<name>` to a fresh agent context.
 
-| Failure Mode                                    | Lever                                              |
-| :---------------------------------------------- | :------------------------------------------------- |
-| Session noise leaking into review or lint steps | `spawn` draws an explicit fresh-context boundary   |
-| Agent or model selection buried in prose        | Declared `agent` and `model` attributes on `spawn` |
-| Local calls confused with delegated runs        | Distinct `workflow.*` vs. `spawn.*` references     |
+| Failure Mode                                               | Construct                                                            |
+| :--------------------------------------------------------- | :------------------------------------------------------------------- |
+| Session noise carried into review or lint steps            | `spawn` draws an explicit fresh-context boundary                     |
+| Agent or model selection buried in prose                   | Declared `agent` and `model` attributes on `spawn`                   |
+| Referencing state in spawn params without anchoring it     | `requires` lists every `state.*` or `param.*` used in `spawn.params` |
+| Invalid param keys or options passed to a spawned workflow | `spawn.params` validated against target `workflow.requires`          |
+| Local calls confused with delegated runs                   | Distinct `workflow.*` vs. `spawn.*` references                       |
 
 ### `workflow`
 
-Declares the launch contract, charter frame, and ordered control map compiled into a charter prompt.
+Declares the launch contract, charter frame, anchored vocabulary, and ordered control map compiled into a charter prompt.
 
-| Attribute     | Required | Type                    | Compiler Behavior                                        |
-| :------------ | :------: | :---------------------- | :------------------------------------------------------- |
-| `kind`        |   Yes    | `"inline"` or `"agent"` | Emitted into launch metadata                             |
-| `description` |   Yes    | string                  | Emitted into launch metadata                             |
-| `persona`     |    No    | string                  | Role or vantage the workflow operates under              |
-| `forbidden`   |    No    | list of strings         | Frontloaded constraints emitted inside `<forbidden>`     |
-| `objective`   |    No    | string                  | Job definition and success criteria                      |
-| `params`      |    No    | list of `param.*` refs  | Validated at compile time and exposed in launch metadata |
-| `blocks`      |    No    | list of `block.*` refs  | Emitted in declared order before `<workflow>`            |
-| `flow`        |   Yes    | list of refs            | Compiled sequentially with generated `order` attributes  |
+| Attribute     | Required | Type                                                      | Compiler Behavior                                                                 |
+| :------------ | :------: | :-------------------------------------------------------- | :-------------------------------------------------------------------------------- |
+| `kind`        |   Yes    | `"inline"` or `"agent"`                                   | Emitted into launch metadata                                                      |
+| `description` |   Yes    | string                                                    | Emitted into launch metadata                                                      |
+| `persona`     |    No    | string                                                    | Role or vantage the workflow operates under                                       |
+| `forbidden`   |    No    | list of strings                                           | Constraints emitted before `<workflow>` inside `<forbidden>`                      |
+| `objective`   |    No    | string                                                    | Job definition and success criteria                                               |
+| `requires`    |    No    | list of `param.*` or `state.*` refs                       | Exposes `param.*` in launch metadata and emits `state.*` anchors into the charter |
+| `blocks`      |    No    | list of `block.*` or `blocks`-matching `condition.*` refs | Emitted in declared order before `<workflow>`                                     |
+| `flow`        |   Yes    | list of refs                                              | Compiled sequentially with generated `order` attributes                           |
 
-Boundary: One `.qtm` module may declare multiple `workflow` blocks sharing steps, state, and blocks.
+Boundary: One `.qtm` module may declare multiple `workflow` blocks sharing steps, blocks, state, and params.
 
-| Failure Mode                                 | Lever                                                  |
-| :------------------------------------------- | :----------------------------------------------------- |
-| Caller guessing inline vs. agent launch mode | Required `kind` attribute                              |
-| Manual `order` renumbering errors            | Generated sequential `order` from `flow` list position |
-| Role, boundary, or goal drift across steps   | `persona`, `forbidden`, and `objective` declared once  |
-| Duplicated branches for distinct modes       | Multiple `workflow` blocks sharing common declarations |
+| Failure Mode                                       | Construct                                                           |
+| :------------------------------------------------- | :------------------------------------------------------------------ |
+| Caller guessing inline vs. agent launch mode       | Required `kind` attribute                                           |
+| Manual `order` renumbering errors                  | Generated sequential `order` from `flow` list position              |
+| Role, boundary, or goal drift across steps         | `persona`, `forbidden`, and `objective` declared once               |
+| Referencing state or params without requiring them | `requires` checked statically across `workflow` and reachable nodes |
+| Duplicated branches for distinct jobs              | Multiple `workflow` blocks sharing common declarations              |
 
 ## Static Invariants
 
-| Rule                                                                                 | Reason                                                    |
-| :----------------------------------------------------------------------------------- | :-------------------------------------------------------- |
-| Unique `(kind, name)` per module and unique `import` alias per file                  | Unambiguous resolution and rename                         |
-| Every reference resolves to a declared symbol of the expected kind                   | Prevent broken references in emitted prompts              |
-| Acyclic `import` and `workflow` graphs                                               | Guarantee compilation terminates                          |
-| No `cycle` reachable from inside any `cycle`, directly or transitively               | Enforce flat one-arc-per-document repetition              |
-| `condition` forms are never mixed                                                    | Keep prompt-time guards and compile-time matches distinct |
-| `cycle` defines `each`, `until`, or both, and `limit >= 1`                           | Guarantee bounded, closable repetition                    |
-| Every `step` defines non-empty `prompt` or non-empty `blocks`, never both            | Prevent empty stubs and ambiguous composition             |
-| `state.default` matches `state.type`; `param.default` is in `param.options` when set | Reject invalid defaults before emission                   |
-| Required `param` with `options` covers every option in any matching `condition`      | Prevent unhandled caller inputs                           |
+| Rule                                                                                                                 | Severity | Reason                                                            |
+| :------------------------------------------------------------------------------------------------------------------- | :------- | :---------------------------------------------------------------- |
+| Every `(kind, name)` pair is unique per module                                                                       | error    | Unambiguous resolution, rename, and `mod` namespacing             |
+| Every reference resolves to a declared symbol of the expected kind                                                   | error    | Prevent broken references in emitted prompts and GUI graphs       |
+| `mod` and `workflow` dependency graphs are acyclic                                                                   | error    | Guarantee compilation terminates                                  |
+| `mod.src` resolves within the workflows root                                                                         | error    | Keep module resolution self-contained inside the root             |
+| No `cycle` is reachable from another `cycle`, directly or transitively                                               | error    | Ensure each prompt contains at most one active cycle              |
+| `condition` forms are never mixed inside one declaration                                                             | error    | Keep prompt-time guards and compile-time matches distinct         |
+| Every branch of one `condition` produces the same kind, all `blocks` or all `flow`                                   | error    | Keep container output types consistent                            |
+| `cycle` defines `each` or `until`                                                                                    | error    | Prevent unbounded cycles with no exit condition                   |
+| `cycle` without `each` defines `until`, `limit`, and `overflow`                                                      | error    | Guarantee closure and runaway bounds when cursor is absent        |
+| `cycle` with `limit` defines `overflow`, and `overflow` requires `limit`                                             | error    | Keep limit and overflow action paired                             |
+| Every `step` defines non-empty `prompt` or non-empty `blocks`, never both                                            | error    | Prevent empty stubs and ambiguous composition                     |
+| `state.default` conforms to `state.type`                                                                             | error    | Reject invalid state defaults before emission                     |
+| `param.required = true` and `param.default` are never set together                                                   | error    | Prevent ambiguous requiredness on launch parameters               |
+| `param.default` belongs to `param.options` when `options` is set                                                     | error    | Reject out-of-domain defaults before emission                     |
+| Every option of a required `param` with `options` has a `when` branch in any `condition` matching on it              | error    | Prevent unhandled caller inputs                                   |
+| Any `condition.match` `param.*` appears in `condition.requires` when set, and in every reaching `workflow.requires`  | error    | Guarantee matched params are declared at the workflow boundary    |
+| Any `cycle.carry` `state.*` appears in `cycle.requires` when set, and in every reaching `workflow.requires`          | error    | Guarantee carried state is anchored at the workflow boundary      |
+| Every `state.*` or `param.*` in `spawn.params` appears in `spawn.requires` and in every reaching `workflow.requires` | error    | Guarantee spawn arguments are anchored at the workflow boundary   |
+| Every entry in a reachable node's `requires` appears in every enclosing `workflow.requires`                          | error    | Guarantee node anchor dependencies close at the workflow boundary |
+| `spawn.params` keys match `param` declarations in target `workflow.requires`                                         | error    | Prevent unknown parameter keys on delegated launches              |
+| `spawn.params` literal values belong to `param.options` when declared                                                | error    | Reject invalid static spawn arguments at compile time             |
+| Every required target `param` is supplied in `spawn.params` by a literal or reference                                | error    | Prevent incomplete delegated launches                             |
+| Flow items trailing an unconditional `halt` step trigger a diagnostic                                                | warning  | Flag unreachable flow steps                                       |
 
 ## Examples
 
@@ -364,12 +425,11 @@ workflow "handoff" {
     "Never write the document the request did not demand.",
   ]
 
-  params = [ param.lens ]
-  blocks = [ block.handoff_frame ]
+  requires = [ param.lens ]
+  blocks   = [ block.handoff_frame, condition.preset ]
 
   flow = [
     step.draft,
-    condition.preset,
     step.references,
     step.checklist,
     step.finalize,
@@ -412,14 +472,15 @@ A document exists as a load bearing artifact so that the next user can make info
 
 </frame>
 
+<preset>
+Expectations for changelog artifacts.
+</preset>
+
 <workflow>
   <step name="draft" order="1" inline="true">
     Draft the complete document in memory.
     Apply the forbidden acts as constraints and the frame as guidance.
   </step>
-  <preset>
-    Expectations for changelog artifacts.
-  </preset>
   <step name="references" order="2"/>
   <step name="checklist" order="3"/>
   <step name="finalize" order="4" halt="the document is handed back"/>
@@ -432,10 +493,18 @@ Compiled JIT prompt for `step.references`:
 Attach exact file paths, symbols, and artifact links referenced in the draft.
 ```
 
-### Loop Writer With Shared Blocks, Shared Steps, and Spawned Lint
+### Loop Writer With Shared Modules, Anchored State, and Spawned Lint
 
 ```qtm
-import "../_os" as os
+mod "os" {
+  src = "../_os"
+}
+
+param "lint_mode" {
+  description = "Linter strictness"
+  options     = [ "standard", "strict" ]
+  default     = "standard"
+}
 
 state "pages_written" {
   description = "The pages written so far during loop creation"
@@ -528,16 +597,14 @@ condition "removes_step" {
 cycle "write_steps" {
   each     = "every step in the approved picture"
   carry    = state.pages_written
-  limit    = 40
-  overflow = "halt and report the step that did not fit"
+  requires = [ state.pages_written ]
   flow     = [ step.write_step ]
 }
 
 cycle "refine_steps" {
   each     = "every step touched by the corrections"
   carry    = state.corrections
-  limit    = 40
-  overflow = "halt and report the step that did not fit"
+  requires = [ state.corrections ]
   flow     = [ step.write_step ]
 }
 
@@ -546,6 +613,7 @@ workflow "lint" {
   description = "Checks a written loop against Quantm rules."
   objective   = "Report structural and charter violations without editing the loop."
   forbidden   = [ "Never edit the source files directly." ]
+  requires    = [ param.lint_mode ]
 
   flow = [
     step.lint_charter,
@@ -558,6 +626,9 @@ spawn "lint" {
   workflow = workflow.lint
   agent    = "charter-linter"
   model    = "sonnet"
+  params   = {
+    lint_mode = "strict"
+  }
 }
 
 workflow "create_loop" {
@@ -572,11 +643,13 @@ workflow "create_loop" {
     "Never narrate reasoning or explain why a rule exists.",
   ]
 
+  requires = [ state.pages_written ]
+
   blocks = [
     block.tone,
     block.engine,
     block.pages,
-    os.block.interpreter,
+    mod.os.block.interpreter,
   ]
 
   flow = [
@@ -601,11 +674,13 @@ workflow "refine_loop" {
     "Never narrate reasoning or explain why a rule exists.",
   ]
 
+  requires = [ state.corrections ]
+
   blocks = [
     block.tone,
     block.engine,
     block.pages,
-    os.block.interpreter,
+    mod.os.block.interpreter,
   ]
 
   flow = [

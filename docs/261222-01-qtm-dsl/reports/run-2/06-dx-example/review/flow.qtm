@@ -1,0 +1,15 @@
+# review/flow.qtm — the module's workflow: boundary and placements.
+# Every control declaration is defined at module level (base.qtm, triage.qtm,
+# audit.qtm) and placed here by include. Same module, same symbol table, same
+# compiled artifacts as review.qtm one level up.
+
+workflow "review" {
+  kind        = "inline"
+  description = "review a diff: gather it, triage by surface, audit each code file against charter rules, remediate confirmed findings, publish"
+
+  include "ingest" { order = 1 }
+  include "triage" { order = 2 }
+  include "audit-files" { order = 3 }
+  include "remediate" { order = 4 }
+  include "publish" { order = 5 }
+}

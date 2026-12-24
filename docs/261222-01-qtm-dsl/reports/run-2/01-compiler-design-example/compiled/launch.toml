@@ -1,0 +1,4 @@
+[workflow.review]
+name = "review"
+kind = "agent"
+description = "audit a diff for blocking defects and publish the verdict"
