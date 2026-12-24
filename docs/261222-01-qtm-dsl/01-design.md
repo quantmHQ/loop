@@ -68,16 +68,6 @@ Proposed: `qtm` compiles a module and caller `params` into a charter prompt per 
 
 All `*.qtm` files in one directory share a single flat namespace. Splitting one file into `workflow.qtm`, `steps.qtm`, `blocks.qtm`, and `state.qtm` inside the same directory produces identical output.
 
-Subdirectories inside a directory module are separate modules. Declaring both `<name>.qtm` and `<name>/` in the same parent directory is a compile error.
-
-Sibling sidecar files such as `cmds.toml`, `probes.yaml`, `_cmds/`, and `_probes/` remain outside `.qtm` source in directory modules and are ignored by the prompt compiler.
-
-A module's slug is the file stem for a single-file module (`review.qtm` maps to `review`) or the directory name for a directory module (`review/` maps to `review`). Each `workflow` resolves to a loop key used for launch addressing:
-
-- A single `workflow` matching the module slug resolves as `<module>`.
-- Multiple workflows or a workflow whose name differs from the module slug resolves as `<module>/<workflow>`.
-- Duplicate loop keys across a workflows root are rejected at scan time.
-
 ### Reserved Kinds
 
 All kinds share one module scope, and every `(kind, name)` pair is unique per module.
@@ -117,7 +107,7 @@ Declares an explicit dependency on another `.qtm` file or directory module using
 | :-------- | :------: | :----- | :------------------------------------------------------------------------------------ |
 | `src`     |   Yes    | string | Relative path from the declaring module directory to another `.qtm` file or directory |
 
-Resolved targets must stay inside the workflows root. Cross-module references use `mod.<name>.<kind>.<symbol>`, such as `mod.os.block.interpreter` or `mod.shared.workflow.lint`. Modules do not re-export their own `mod` declarations, and module dependency graphs must be acyclic.
+Cross-module references use `mod.<name>.<kind>.<symbol>`, such as `mod.os.block.interpreter` or `mod.shared.workflow.lint`.
 
 ### `param`
 
@@ -260,13 +250,12 @@ Literal values in `spawn.params` render directly into the prompt, while `state.*
 
 Boundary: Trigger location determines execution isolation. Direct launches from the harness or MCP follow `workflow.kind` (`"inline"` or `"agent"`), while `flow` lists keep `workflow.<name>` inline and delegate `spawn.<name>` to a fresh agent context.
 
-| Failure Mode                                               | Construct                                                            |
-| :--------------------------------------------------------- | :------------------------------------------------------------------- |
-| Session noise carried into review or lint steps            | `spawn` draws an explicit fresh-context boundary                     |
-| Agent or model selection buried in prose                   | Declared `agent` and `model` attributes on `spawn`                   |
-| Referencing state in spawn params without anchoring it     | `requires` lists every `state.*` or `param.*` used in `spawn.params` |
-| Invalid param keys or options passed to a spawned workflow | `spawn.params` validated against target `workflow.requires`          |
-| Local calls confused with delegated runs                   | Distinct `workflow.*` vs. `spawn.*` references                       |
+| Failure Mode                                           | Construct                                                            |
+| :----------------------------------------------------- | :------------------------------------------------------------------- |
+| Session noise carried into review or lint steps        | `spawn` draws an explicit fresh-context boundary                     |
+| Agent or model selection buried in prose               | Declared `agent` and `model` attributes on `spawn`                   |
+| Referencing state in spawn params without anchoring it | `requires` lists every `state.*` or `param.*` used in `spawn.params` |
+| Local calls confused with delegated runs               | Distinct `workflow.*` vs. `spawn.*` references                       |
 
 ### `workflow`
 
@@ -300,7 +289,6 @@ Boundary: One `.qtm` module may declare multiple `workflow` blocks sharing steps
 | Every `(kind, name)` pair is unique per module                                                                       | error    | Unambiguous resolution, rename, and `mod` namespacing             |
 | Every reference resolves to a declared symbol of the expected kind                                                   | error    | Prevent broken references in emitted prompts and GUI graphs       |
 | `mod` and `workflow` dependency graphs are acyclic                                                                   | error    | Guarantee compilation terminates                                  |
-| `mod.src` resolves within the workflows root                                                                         | error    | Keep module resolution self-contained inside the root             |
 | No `cycle` is reachable from another `cycle`, directly or transitively                                               | error    | Ensure each prompt contains at most one active cycle              |
 | `condition` forms are never mixed inside one declaration                                                             | error    | Keep prompt-time guards and compile-time matches distinct         |
 | Every branch of one `condition` produces the same kind, all `blocks` or all `flow`                                   | error    | Keep container output types consistent                            |
@@ -316,9 +304,6 @@ Boundary: One `.qtm` module may declare multiple `workflow` blocks sharing steps
 | Any `cycle.carry` `state.*` appears in `cycle.requires` when set, and in every reaching `workflow.requires`          | error    | Guarantee carried state is anchored at the workflow boundary      |
 | Every `state.*` or `param.*` in `spawn.params` appears in `spawn.requires` and in every reaching `workflow.requires` | error    | Guarantee spawn arguments are anchored at the workflow boundary   |
 | Every entry in a reachable node's `requires` appears in every enclosing `workflow.requires`                          | error    | Guarantee node anchor dependencies close at the workflow boundary |
-| `spawn.params` keys match `param` declarations in target `workflow.requires`                                         | error    | Prevent unknown parameter keys on delegated launches              |
-| `spawn.params` literal values belong to `param.options` when declared                                                | error    | Reject invalid static spawn arguments at compile time             |
-| Every required target `param` is supplied in `spawn.params` by a literal or reference                                | error    | Prevent incomplete delegated launches                             |
 | Flow items trailing an unconditional `halt` step trigger a diagnostic                                                | warning  | Flag unreachable flow steps                                       |
 
 ## Examples
