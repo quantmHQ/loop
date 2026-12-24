@@ -1,0 +1,89 @@
+# The control grammar's unified example (01-spec.md), re-expressed as a qtm module.
+# Single-file form: the module is this file. The directory form (review/*.qtm)
+# merges to the identical symbol table.
+#
+# kind and description are the launch metadata; "agent" is the engine default
+# when kind is omitted. They are this example's only additions to the source.
+
+workflow "review" {
+  kind = "agent"
+  description = "audit a diff against the charter rules and publish a verdict"
+
+  # Default: the body compiles to a just-in-time step prompt; the compiled
+  # workflow block carries the name and order only. The flight leaps for it
+  # in turn.
+  step "ingest" {
+    order = 1
+    gather the diff and target specification
+  }
+
+  # Selecting condition: no guard on the condition; when + default required.
+  # Branches run their first true guard in declared order; exactly one runs.
+  condition "diff-kind" {
+    order = 2
+    when "docs-only" {
+      guard = "the diff only touches documentation"
+      step "lint-docs" {
+        order = 1
+        inline = true
+        halt = "documentation-only change verified; no code audit required"
+        Run the markdown link checker on changed files and emit the report.
+      }
+    }
+    default {
+      step "index-targets" {
+        order = 1
+        map affected modules and test targets
+      }
+    }
+  }
+
+  # Cycle with each + until (short-circuit), nesting a guarding condition and
+  # halt. No cycle may nest inside this one, directly or through a condition.
+  cycle "audit-files" {
+    order = 3
+    each = "every code file in the diff"
+    until = "a blocking defect is confirmed"
+    carry = "accumulated findings across files"
+    limit = 20
+    overflow = "escalate remaining unreviewed files to human reviewer"
+
+    step "inspect-file" {
+      order = 1
+      audit the current file against charter rules
+    }
+
+    # Guarding condition: guard attribute on the condition; direct child step.
+    condition "unreadable" {
+      order = 2
+      guard = "the current file cannot be parsed or lacks required context"
+      step "escalate-unreadable" {
+        order = 1
+        inline = true
+        halt = "blocked on unreadable or ungrounded file"
+        Emit the file path and missing premise untouched.
+      }
+    }
+
+    step "record-finding" {
+      order = 3
+      inline = true
+      Append any confirmed defects for the current file to the carry; otherwise record clean.
+    }
+  }
+
+  condition "findings-exist" {
+    order = 4
+    guard = "findings exist in the carry"
+    step "draft-remediation" {
+      order = 1
+      propose minimal patches for recorded findings
+    }
+  }
+
+  step "publish" {
+    order = 5
+    inline = true
+    Emit the final review summary and verdict from the carry.
+  }
+}

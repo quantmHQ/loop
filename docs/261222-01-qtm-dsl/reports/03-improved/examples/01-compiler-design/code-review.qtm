@@ -1,0 +1,94 @@
+# code-review.qtm
+#
+# The control grammar's unified example (docs/261210-01-control-grammer/01-spec.md),
+# transcribed to one module. Every body, guard, lever, and name below is the grammar's
+# own text. The boundary declarations the grammar does not state — kind and
+# description — are stubs, marked here.
+
+workflow "code-review" {
+  # stub: the grammar's example states no launch mode; the review flow is a flown loop
+  kind = "agent"
+  # stub: the grammar's example states no description; derived from the flow's own words
+  description = "audit a diff against charter rules"
+
+  flow = [
+    ingest,
+    diff-kind,
+    audit-files,
+    findings,
+    publish,
+  ]
+}
+
+step "ingest" {
+  body = "gather the diff and target specification"
+}
+
+condition "diff-kind" {
+  when "docs-only" {
+    guard = "the diff only touches documentation"
+    flow  = [lint-docs]
+  }
+
+  default {
+    flow = [index-targets]
+  }
+}
+
+step "lint-docs" {
+  inline = true
+  halt   = "documentation-only change verified; no code audit required"
+  body   = "Run the markdown link checker on changed files and emit the report."
+}
+
+step "index-targets" {
+  body = "map affected modules and test targets"
+}
+
+cycle "audit-files" {
+  each     = "every code file in the diff"
+  until    = "a blocking defect is confirmed"
+  carry    = "accumulated findings across files"
+  limit    = 20
+  overflow = "escalate remaining unreviewed files to human reviewer"
+
+  flow = [
+    inspect-file,
+    unreadable,
+    record-finding,
+  ]
+}
+
+step "inspect-file" {
+  body = "audit the current file against charter rules"
+}
+
+condition "unreadable" {
+  guard = "the current file cannot be parsed or lacks required context"
+  flow  = [escalate-unreadable]
+}
+
+step "escalate-unreadable" {
+  inline = true
+  halt   = "blocked on unreadable or ungrounded file"
+  body   = "Emit the file path and missing premise untouched."
+}
+
+step "record-finding" {
+  inline = true
+  body   = "Append any confirmed defects for the current file to the carry; otherwise record clean."
+}
+
+condition "findings" {
+  guard = "findings exist in the carry"
+  flow  = [draft-remediation]
+}
+
+step "draft-remediation" {
+  body = "propose minimal patches for recorded findings"
+}
+
+step "publish" {
+  inline = true
+  body   = "Emit the final review summary and verdict from the carry."
+}
