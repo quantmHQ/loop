@@ -1,0 +1,38 @@
+# review/triage.qtm — the two conditions, defined at module level.
+# The selecting form: no guard lever on condition "triage"; when + default.
+# The guarding form: guard lever on condition "remediate"; direct child step.
+
+condition "triage" {
+  when "docs-only" {
+    guard = "the diff only touches documentation"
+
+    step "lint-docs" {
+      order  = 1
+      inline = true
+      halt   = "documentation-only change verified; no code audit required"
+      body   = <<-EOT
+        Run the markdown link checker on changed files and emit the report.
+      EOT
+    }
+  }
+
+  default {
+    step "index-targets" {
+      order = 1
+      body  = <<-EOT
+        map affected modules and test targets
+      EOT
+    }
+  }
+}
+
+condition "remediate" {
+  guard = "findings exist in the carry"
+
+  step "draft-remediation" {
+    order = 1
+    body  = <<-EOT
+      propose minimal patches for recorded findings
+    EOT
+  }
+}

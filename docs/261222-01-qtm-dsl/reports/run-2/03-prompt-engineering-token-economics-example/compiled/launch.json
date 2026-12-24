@@ -1,0 +1,6 @@
+{
+  "workflow": "review",
+  "kind": "agent",
+  "description": "ingest a diff, audit it against the charter rules, and publish a verdict",
+  "params": {}
+}

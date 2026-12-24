@@ -1,0 +1,89 @@
+# review.qtm — one module, the whole workflow.
+# Source: control grammar spec (261210-01), unified example — every element traces there.
+# Traceability and boundary derivations: see README.md beside this file.
+
+workflow "review" {
+  kind        = "inline"
+  description = "audit a diff against charter rules, record findings, remediate, publish"
+
+  # order 1 — default delivery: prompt compiles to a JIT step page, served one step at a time
+  step "ingest" {
+    prompt = <<-EOT
+      gather the diff and target specification
+    EOT
+  }
+
+  # order 2 — selecting condition: no guard on the condition; when + default required
+  condition "route" {
+    when "the diff only touches documentation" {
+      step "lint-docs" {
+        inline = true
+        halt   = "documentation-only change verified; no code audit required"
+        prompt = <<-EOT
+          Run the markdown link checker on changed files and emit the report.
+        EOT
+      }
+    }
+    default {
+      step "index-targets" {
+        prompt = <<-EOT
+          map affected modules and test targets
+        EOT
+      }
+    }
+  }
+
+  # order 3 — cycle with each + until (short-circuit), nesting a guarding condition and halt
+  cycle "audit-files" {
+    each     = "every code file in the diff"
+    until    = "a blocking defect is confirmed"
+    carry    = "accumulated findings across files"
+    limit    = 20
+    overflow = "escalate remaining unreviewed files to human reviewer"
+
+    # order 1 within the cycle
+    step "inspect-file" {
+      prompt = <<-EOT
+        audit the current file against charter rules
+      EOT
+    }
+
+    # order 2 within the cycle — guarding condition: guard on the condition; direct child step
+    condition "unreadable" {
+      guard = "the current file cannot be parsed or lacks required context"
+      step "escalate-unreadable" {
+        inline = true
+        halt   = "blocked on unreadable or ungrounded file"
+        prompt = <<-EOT
+          Emit the file path and missing premise untouched.
+        EOT
+      }
+    }
+
+    # order 3 within the cycle
+    step "record-finding" {
+      inline = true
+      prompt = <<-EOT
+        Append any confirmed defects for the current file to the carry; otherwise record clean.
+      EOT
+    }
+  }
+
+  # order 4 — guarding condition: guard on the condition; direct child step
+  condition "findings-exist" {
+    guard = "findings exist in the carry"
+    step "draft-remediation" {
+      prompt = <<-EOT
+        propose minimal patches for recorded findings
+      EOT
+    }
+  }
+
+  # order 5 — inline delivery: prompt seals into the charter's map
+  step "publish" {
+    inline = true
+    prompt = <<-EOT
+      Emit the final review summary and verdict from the carry.
+    EOT
+  }
+}

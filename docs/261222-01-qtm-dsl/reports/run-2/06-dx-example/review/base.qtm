@@ -1,0 +1,16 @@
+# review/base.qtm — entry and exit steps, defined outside the workflow.
+# Module-level definitions carry no order: order is placement, and placement
+# happens at the include site in flow.qtm.
+
+step "ingest" {
+  body = <<-EOT
+    gather the diff and target specification
+  EOT
+}
+
+step "publish" {
+  inline = true
+  body   = <<-EOT
+    Emit the final review summary and verdict from the carry.
+  EOT
+}
