@@ -1,0 +1,117 @@
+# the unified example from the control grammar, as one .qtm module
+# source: docs/261210-01-control-grammer/01-spec.md
+
+workflow "review" {
+  kind        = "agent"
+  description = "audit a diff for blocking defects and publish the verdict"
+}
+
+block "persona" {
+  in   = "review"
+  body = "You are a code reviewer. You audit changes against the stated rules and report what you actually find."
+}
+
+block "forbidden" {
+  in = "review"
+  body = <<PROSE
+Do not review files outside the diff.
+Do not continue past an unreadable or ungrounded file — emit it untouched and halt.
+PROSE
+}
+
+block "objective" {
+  in   = "review"
+  body = "Review the diff: gather the change and its target specification, audit every code file, record findings, and publish the final summary and verdict."
+}
+
+step "ingest" {
+  in    = "review"
+  order = 1
+  body  = "gather the diff and target specification"
+}
+
+condition "diff-scope" {
+  in    = "review"
+  order = 2
+}
+
+when "docs-only" {
+  in    = "diff-scope"
+  order = 1
+  guard = "the diff only touches documentation"
+}
+
+step "lint-docs" {
+  in     = "docs-only"
+  order  = 1
+  inline = true
+  halt   = "documentation-only change verified; no code audit required"
+  body   = "Run the markdown link checker on changed files and emit the report."
+}
+
+default "code-changes" {
+  in    = "diff-scope"
+  order = 2
+}
+
+step "index-targets" {
+  in    = "code-changes"
+  order = 1
+  body  = "map affected modules and test targets"
+}
+
+cycle "audit-files" {
+  in       = "review"
+  order    = 3
+  each     = "every code file in the diff"
+  until    = "a blocking defect is confirmed"
+  carry    = "accumulated findings across files"
+  limit    = 20
+  overflow = "escalate remaining unreviewed files to human reviewer"
+}
+
+step "inspect-file" {
+  in    = "audit-files"
+  order = 1
+  body  = "audit the current file against charter rules"
+}
+
+condition "unreadable" {
+  in    = "audit-files"
+  order = 2
+  guard = "the current file cannot be parsed or lacks required context"
+}
+
+step "escalate-unreadable" {
+  in     = "unreadable"
+  order  = 1
+  inline = true
+  halt   = "blocked on unreadable or ungrounded file"
+  body   = "Emit the file path and missing premise untouched."
+}
+
+step "record-finding" {
+  in     = "audit-files"
+  order  = 3
+  inline = true
+  body   = "Append any confirmed defects for the current file to the carry; otherwise record clean."
+}
+
+condition "findings-exist" {
+  in    = "review"
+  order = 4
+  guard = "findings exist in the carry"
+}
+
+step "draft-remediation" {
+  in    = "findings-exist"
+  order = 1
+  body  = "propose minimal patches for recorded findings"
+}
+
+step "publish" {
+  in     = "review"
+  order  = 5
+  inline = true
+  body   = "Emit the final review summary and verdict from the carry."
+}

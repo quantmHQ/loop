@@ -1,0 +1,127 @@
+# review.qtm — one module, translated from ADR-261210-01's unified example
+
+# The charter skeleton. The unified example carries none of these; the
+# elision markers are the honest absence, not authored prose.
+block "persona" {
+  body = <<'EOT'
+  (elided: the unified example carries no persona)
+  EOT
+}
+
+block "forbidden" {
+  body = <<'EOT'
+  (elided: the unified example carries no forbidden)
+  EOT
+}
+
+block "objective" {
+  body = <<'EOT'
+  (elided: the unified example carries no objective)
+  EOT
+}
+
+# Steps: identity, levers, and the instruction body — one site, one file.
+# In the source these bodies were charter chatter, discarded at runtime;
+# in the module the declaration body IS the instruction (see README).
+
+step "ingest" {
+  body = <<'EOT'
+  gather the diff and target specification
+  EOT
+}
+
+step "lint-docs" {
+  inline = true
+  halt   = "documentation-only change verified; no code audit required"
+  body   = <<'EOT'
+  Run the markdown link checker on changed files and emit the report.
+  EOT
+}
+
+step "index-targets" {
+  body = <<'EOT'
+  map affected modules and test targets
+  EOT
+}
+
+step "escalate-unreadable" {
+  inline = true
+  halt   = "blocked on unreadable or ungrounded file"
+  body   = <<'EOT'
+  Emit the file path and missing premise untouched.
+  EOT
+}
+
+step "inspect-file" {
+  body = <<'EOT'
+  audit the current file against charter rules
+  EOT
+}
+
+step "record-finding" {
+  inline = true
+  body   = <<'EOT'
+  Append any confirmed defects for the current file to the carry; otherwise record clean.
+  EOT
+}
+
+step "draft-remediation" {
+  body = <<'EOT'
+  propose minimal patches for recorded findings
+  EOT
+}
+
+step "publish" {
+  inline = true
+  body   = <<'EOT'
+  Emit the final review summary and verdict from the carry.
+  EOT
+}
+
+# Conditions, declared flat and named — referencable from any map.
+
+condition "diff-kind" {
+  when {
+    guard = "the diff only touches documentation"
+    step "lint-docs" { order = 1 }
+  }
+  default {
+    step "index-targets" { order = 1 }
+  }
+}
+
+condition "unreadable" {
+  guard = "the current file cannot be parsed or lacks required context"
+  step "escalate-unreadable" { order = 1 }
+}
+
+condition "has-findings" {
+  guard = "findings exist in the carry"
+  step "draft-remediation" { order = 1 }
+}
+
+cycle "audit-files" {
+  each     = "every code file in the diff"
+  until    = "a blocking defect is confirmed"
+  carry    = "accumulated findings across files"
+  limit    = 20
+  overflow = "escalate remaining unreviewed files to human reviewer"
+
+  step "inspect-file"    { order = 1 }
+  condition "unreadable" { order = 2 }
+  step "record-finding"  { order = 3 }
+}
+
+# The entry point: launch boundary and control map in one place.
+
+workflow "review" {
+  kind        = "agent"
+  description = "diff review with per-file audit, remediation, and verdict"
+  blocks      = ["persona", "forbidden", "objective"]
+
+  step "ingest"          { order = 1 }
+  condition "diff-kind"  { order = 2 }
+  cycle "audit-files"    { order = 3 }
+  condition "has-findings" { order = 4 }
+  step "publish"         { order = 5 }
+}

@@ -1,0 +1,40 @@
+# review/audit.qtm — the audit cycle with its inner flow, defined as one unit.
+# Lexical nesting is intact: the cycle's steps and condition live inside its
+# braces; inner order levers place them within the cycle, per the grammar.
+
+cycle "audit-files" {
+  each     = "every code file in the diff"
+  until    = "a blocking defect is confirmed"
+  carry    = "accumulated findings across files"
+  limit    = 20
+  overflow = "escalate remaining unreviewed files to human reviewer"
+
+  step "inspect-file" {
+    order = 1
+    body  = <<-EOT
+      audit the current file against charter rules
+    EOT
+  }
+
+  condition "unreadable" {
+    order = 2
+    guard = "the current file cannot be parsed or lacks required context"
+
+    step "escalate-unreadable" {
+      order  = 1
+      inline = true
+      halt   = "blocked on unreadable or ungrounded file"
+      body   = <<-EOT
+        Emit the file path and missing premise untouched.
+      EOT
+    }
+  }
+
+  step "record-finding" {
+    order  = 3
+    inline = true
+    body   = <<-EOT
+      Append any confirmed defects for the current file to the carry; otherwise record clean.
+    EOT
+  }
+}
