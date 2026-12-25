@@ -131,8 +131,7 @@ Behaviours that moved:
 | Ties sort by `localeCompare` | Same order for claim-shaped ids. Ids that mix `_` with `/` may order differently under ICU. | [ranker.ts:102](../../apps/loop/src/core/ranker.ts#L102) |
 | `sync.audit` and `sync.assembled` return `Gap` | `{ changed, added }`. The status text is unchanged: `stale`, `missing`. | [sync.ts:186](../../apps/loop/src/dx/sync.ts#L186) |
 | The `[leap]` template-miss warning | Prints the message. It no longer prints the error object. | [leap.ts:215](../../apps/loop/src/tools/loop/leap.ts#L215) |
-
-No search score changes.
+| A repeated query term weighs once | A query that repeats a word scores the same as the word once. Scores change only for such queries. | [ranker.ts:65](../../apps/loop/src/core/ranker.ts#L65) |
 
 ## Decisions
 
@@ -150,6 +149,7 @@ No search score changes.
 - `report.spec.ts` strips ANSI codes with `stripVTControlCharacters` from `node:util`. The hand-rolled regex held a control character and failed `no-control-regex`.
 - The docs index gains `refs` on `Dossier`. `hunt.cover` needs one cited unit per record.
 - `Space.njk` is `Space.env`. The environment has one name.
+- `ranker.rank` deduplicates query terms before the 50-term cap. A raw multiplier on a repeated word is not BM25: the query-term factor saturates, and a score should follow the query's distinct words, not how the sentence was phrased.
 - The layering is a lint rule, not a convention. 04 and 05 recorded that nothing guarded it. The one edge that violated it, `install` importing `tools`, is removed rather than exempted.
 - `Config.okf`, `Config.adrs`, `Result.content` and `Result.structuredContent` name their shapes: `Root`, `Text`, `Named`.
 
@@ -165,9 +165,10 @@ No search score changes.
 
 ## Verification
 
-- `pnpm exec nx test loop`: 19 suites, 201 tests, uncached. The baseline was 20 suites, 201 tests. `kind.spec.ts` holds three tests; they are one test in `loops.spec.ts`. Two tests are new.
+- `pnpm exec nx test loop`: 19 suites, 202 tests, uncached. The baseline was 20 suites, 201 tests. `kind.spec.ts` holds three tests; they are one test in `loops.spec.ts`. Three tests are new.
 - `pnpm exec nx run-many -t build`: green. `tsc --build --emitDeclarationOnly`: exit 0. `oxfmt --check`: clean. `nx lint` and `oxlint`: exit 0, with `no-shadow`, `no-cycle` and the layering overrides on. Each forbidden edge was probed with a deliberate violating file and reported; a same-layer import was probed and passed. `nx sync-status`: `none`, `fresh`, `resolved`, `stamped`, `fresh`.
 - `edit.same` on arrays has a test at [edit.spec.ts:53](../../apps/loop/src/install/edit.spec.ts#L53). It fails when the array branch is replaced by a reference check.
+- The query-term dedupe has a test in `ranker.spec.ts`. It fails when the dedupe is reverted.
 - The installer's warning has a test at [sources.spec.ts:20](../../apps/loop/src/install/sources.spec.ts#L20). It fails when the warner is silenced.
 - The built server, started from the repository root and from `apps/loop`, lists its four tools and answers `loops`, `leap`, `docs`, and `okfs`. stderr stayed empty in both runs.
 - `dist/main.js` contains no `~/` specifier. `dist/plugin/plugin.json` carries the package version through `VERSION`.
@@ -177,7 +178,6 @@ No search score changes.
 
 Observed and not implemented:
 
-- A repeated query term weighs twice: the frequency uses a set at [ranker.ts:64](../../apps/loop/src/core/ranker.ts#L64) and the score loop does not at [:92](../../apps/loop/src/core/ranker.ts#L92). Changing it changes scores, so it is left as it is until the ranker's owner rules.
 - `okf/idx.ts` keeps a private `links` at [okf/idx.ts:32](../../apps/loop/src/tools/okf/idx.ts#L32), beside `sync.broken`. They answer different questions.
 
 ## References

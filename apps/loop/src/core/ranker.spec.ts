@@ -44,7 +44,14 @@ describe('ranker', () => {
     ]);
 
     expect(ranker.rank(docs, 'rank', 5)).toEqual([{ id: 'two', score: 2.77 }]);
+
     expect(ranker.rank(docs, 'run', 5)).toEqual([]);
+  });
+
+  it('weighs a repeated query term once', () => {
+    const docs = ranker.build([{ id: 'one', title: 'rank', desc: '', body: '' }]);
+
+    expect(ranker.rank(docs, 'rank rank rank', 5)).toEqual(ranker.rank(docs, 'rank', 5));
   });
 
   it('a title hit outranks a body hit for the same single occurrence', () => {

@@ -62,7 +62,7 @@ const build = (pages: RankerSource[]): RankedDoc[] =>
   }));
 
 const rank = (docs: RankedDoc[], query: string, limit: number): Hit[] => {
-  const terms = tokenize(query).slice(0, 50);
+  const terms = [...new Set(tokenize(query))].slice(0, 50);
 
   if (terms.length === 0 || docs.length === 0) return [];
 
@@ -73,7 +73,7 @@ const rank = (docs: RankedDoc[], query: string, limit: number): Hit[] => {
   for (const doc of docs) {
     const tf = new Map<string, number>();
 
-    for (const term of new Set(terms)) {
+    for (const term of terms) {
       const n = weigh(doc, term);
 
       tf.set(term, n);
