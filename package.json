@@ -3,7 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "worktree:ready": "pnpm install --frozen-lockfile --prefer-offline && pnpm exec nx build loop && test -e .opencode/agents/flywheel.md"
+  },
   "dependencies": {},
   "devDependencies": {
     "@nx/jest": "24.1.1",
