@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 
 import { BUNDLE, files, prompts, type Drift, type Gap } from '~/core';
 import { edit, VERSION } from '~/install';
 
-const ROOT = process.cwd();
+const ROOT = resolve(__dirname, '..', '..', '..', '..');
 const LIVE = join('.agents', 'quantm', 'workflows');
 const SEED = join('apps', 'loop', 'src', 'prompts', 'workflows');
 const DIST = join('apps', 'loop', 'dist');
@@ -250,7 +250,7 @@ const go = (action: string | undefined): void => {
   else if (action === 'assemble') assemble();
   else if (action === 'status') status();
   else {
-    console.error('usage: tsx apps/loop/src/dx/sync.ts <loopback|assemble|status>');
+    console.error('usage: tsx src/dx/sync.ts <loopback|assemble|status>');
     process.exit(1);
   }
 };

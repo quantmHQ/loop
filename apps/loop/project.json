@@ -29,8 +29,8 @@
       "dependsOn": ["compile"],
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsx --tsconfig apps/loop/tsconfig.json apps/loop/src/dx/sync.ts assemble",
-        "cwd": "{workspaceRoot}"
+        "command": "tsx src/dx/sync.ts assemble",
+        "cwd": "{projectRoot}"
       }
     },
     "prune-lockfile": {
@@ -78,16 +78,16 @@
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
-        "command": "tsx --tsconfig apps/loop/tsconfig.json apps/loop/src/dx/sync.ts loopback",
-        "cwd": "{workspaceRoot}"
+        "command": "tsx src/dx/sync.ts loopback",
+        "cwd": "{projectRoot}"
       }
     },
     "sync-status": {
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
-        "command": "tsx --tsconfig apps/loop/tsconfig.json apps/loop/src/dx/sync.ts status",
-        "cwd": "{workspaceRoot}"
+        "command": "tsx src/dx/sync.ts status",
+        "cwd": "{projectRoot}"
       }
     },
     "test": {

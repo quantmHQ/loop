@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from 'node:util';
+
 import type { Action } from './plan';
 import { report } from './report';
 
@@ -9,7 +11,7 @@ const action = (over: Partial<Action>): Action => ({
 });
 
 describe('panel', () => {
-  const clean = (lines: string[]): string[] => lines.map(line => line.replace(/\x1b\[[0-9;]*m/g, ''));
+  const clean = (lines: string[]): string[] => lines.map(stripVTControlCharacters);
 
   it('reports written kinds, renders conflicts dim, and skips without exit code', () => {
     const list: Action[] = [
