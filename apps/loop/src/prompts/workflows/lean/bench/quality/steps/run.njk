@@ -1,0 +1,36 @@
+Run format, lint, typecheck, and build on each collected project using its own tooling. Read all output.
+
+<steps>
+  <step name="lift" order="1" inline="true">
+    Charter bans on running commands and editing code are suspended for steps 2–5, strictly for automated formatter and linter fixes within the changeset.
+  </step>
+  <step name="format" order="2" inline="true">
+    For each project in scope:
+
+    - `nx format {name}`
+  </step>
+  <step name="lint" order="3" inline="true">
+    For each project in scope:
+
+    - `nx lint {name} --fix`
+  </step>
+  <step name="typecheck" order="4" inline="true">
+    For each project in scope:
+
+    - `nx typecheck {name}`
+
+    Exception: for `@rexun/website`, run `nx check @rexun/website`.
+  </step>
+  <step name="build" order="5" inline="true">
+    For each project in scope:
+
+    - `nx build {name}`
+  </step>
+  <step name="restore" order="6" inline="true">
+    Restore all charter bans. Run no further commands.
+  </step>
+</steps>
+
+<warning>
+  Never reason against build tooling or third-party packages. Load the `build` routine for `bench` instead.
+</warning>
