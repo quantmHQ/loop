@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { meta } from '../../core/markdown.js';
+import { markdown } from '../../core/markdown.js';
 import { renderer } from '../../core/renderer.js';
 import { BUNDLE, locate, name, roots, scan } from './entries.js';
 import { leap } from './leap.js';
@@ -117,7 +117,7 @@ describe('entries', () => {
 
   it('round-trips every entry: its params render exactly its own template', async () => {
     for (const { leap, file } of all) {
-      const expected = meta(njk.render(file, values)).body;
+      const expected = markdown.meta(njk.render(file, values)).body;
       const rendered = (await load(LEAP_SCHEMA.parse(leap), ctx)) as unknown as Rendered;
 
       expect(rendered.isError).toBeUndefined();

@@ -61,6 +61,16 @@ describe('docs search', () => {
     expect(run({ path: 'libs/db/missing.sql' })).toContain('(missing)');
   });
 
+  it('probes a reference from the project root, not the cwd', () => {
+    file('../apps/api/src/invite.ts', '');
+    mkdirSync(join(base, '.agents', 'quantm'), { recursive: true });
+    process.chdir(root);
+
+    expect(run({ path: 'apps/api/src/invite.ts' })).not.toContain('(missing)');
+
+    process.chdir(base);
+  });
+
   it('falls back to a name search when nothing references the path', () => {
     expect(run({ path: 'apps/nothing/here.ts' })).toContain('by name');
   });

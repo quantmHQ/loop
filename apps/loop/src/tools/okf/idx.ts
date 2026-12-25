@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve as absolute, basename, dirname, join, relative } from 'node:path';
 
-import { loadConfig } from '../../config.js';
-import { type Ref, type Section, meta, refs, split } from '../../core/markdown.js';
-import { type Doc, ranker } from '../../core/ranker.js';
+import { config } from '../../config.js';
+import { type Ref, type Section, markdown } from '../../core/markdown.js';
+import { type RankedDoc, ranker } from '../../core/ranker.js';
 
 export type { Ref, Section };
 
@@ -25,7 +25,7 @@ export interface Page {
 export interface Index {
   root: string;
   pages: Page[];
-  docs: Doc[];
+  docs: RankedDoc[];
   at: Map<string, Page>;
   log: string;
 }
@@ -34,8 +34,8 @@ const LINK = /\]\(([^)\s]+)\)/g;
 
 /** A link into the records root names a record: the first segment under it, claim-shaped. */
 const record = (rel: string): string | undefined => {
-  const config = loadConfig();
-  const prefix = relative(config.okf.path, config.adrs.path);
+  const { adrs, okf } = config.load();
+  const prefix = relative(okf.path, adrs.path);
 
   if (prefix === '' || !rel.startsWith(`${prefix}/`)) return undefined;
 
@@ -70,9 +70,9 @@ const links = (body: string, path: string, root: string): { to: string[]; adrs: 
 };
 
 const page = (file: string, root: string): Page => {
-  const { keys, body } = meta(readFileSync(file, 'utf8'));
+  const { keys, body } = markdown.meta(readFileSync(file, 'utf8'));
   const id = relative(root, file).replace(/\.md$/, '');
-  const sections = split(body);
+  const sections = markdown.split(body);
   const linked = links(body, file, root);
 
   return {
@@ -87,7 +87,7 @@ const page = (file: string, root: string): Page => {
     sections,
     to: linked.to,
     adrs: linked.adrs,
-    refs: refs(sections),
+    refs: markdown.refs(sections),
   };
 };
 
@@ -113,7 +113,7 @@ const specs = (root: string): Map<string, string> => {
 };
 
 /** The configured OKF bundle root; the walk-up default lives in config. */
-const find = (): string => loadConfig().okf.path;
+const find = (): string => config.load().okf.path;
 
 let cache: { stamp: string; idx: Index } | undefined;
 
@@ -178,17 +178,4 @@ const resolve = (idx: Index, input: string): Page | undefined => {
   return idx.at.get(id) ?? idx.at.get(`${id}/index`);
 };
 
-const trim = (path: string): string => path.trim().replace(/\/+$/, '');
-
-/** A reference covers a path when they are equal, the reference is a parent, or the path is a parent. */
-const covers = (ref: Ref, path: string): boolean => {
-  const a = trim(ref.path);
-  const b = trim(path);
-
-  return a === b || b.startsWith(`${a}/`) || a.startsWith(`${b}/`);
-};
-
-/** Probes a reference from the project root. */
-const exists = (_idx: Index, path: string): boolean => existsSync(absolute(loadConfig().root, path));
-
-export const idx = { load, resolve, covers, exists };
+export const idx = { load, resolve };

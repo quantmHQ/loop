@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { BUNDLE } from '../tools/loop/entries.js';
-import { agent, env, record } from './prompts.js';
+import { prompts } from './prompts.js';
 
 const dirs: string[] = [];
 
@@ -52,11 +52,11 @@ describe('env', () => {
     writeFileSync(join(one, 'workflows', 'demo', 'charter.njk'), "{% include '_os/frag.njk' %}");
     writeFileSync(join(two, '_os', 'frag.njk'), 'fragment');
 
-    expect(env([one, two]).render('workflows/demo/charter.njk')).toBe('fragment');
+    expect(prompts.env([one, two]).render('workflows/demo/charter.njk')).toBe('fragment');
   });
 });
 
-describe('record', () => {
+describe('render', () => {
   it('keys every skill file by skill and relative path, rendered', () => {
     const root = fresh();
 
@@ -64,7 +64,7 @@ describe('record', () => {
     writeFileSync(join(root, 'skills', 'qtm', 'SKILL.md'), 'main');
     writeFileSync(join(root, 'skills', 'qtm', 'references', 'note.md'), '{{ 1 + 1 }}');
 
-    expect(record(env([root]), [root])).toEqual({
+    expect(prompts.render(prompts.env([root]), [root])).toEqual({
       'qtm/SKILL.md': 'main',
       'qtm/references/note.md': '2',
     });
@@ -80,7 +80,7 @@ describe('record', () => {
     writeFileSync(join(one, 'skills', 'qtm', 'SKILL.md'), 'one');
     writeFileSync(join(two, 'skills', 'qtm', 'SKILL.md'), 'two');
 
-    expect(record(env([one, two]), [one, two])['qtm/SKILL.md']).toBe('one');
+    expect(prompts.render(prompts.env([one, two]), [one, two])['qtm/SKILL.md']).toBe('one');
   });
 
   it('omits agents, workflows, and _os', () => {
@@ -95,7 +95,7 @@ describe('record', () => {
     writeFileSync(join(root, 'workflows', 'demo', 'charter.njk'), 'charter');
     writeFileSync(join(root, '_os', 'frag.njk'), 'fragment');
 
-    const files = record(env([root]), [root]);
+    const files = prompts.render(prompts.env([root]), [root]);
 
     expect(Object.keys(files)).toEqual(['qtm/SKILL.md']);
     expect(Object.keys(files).some(key => key.startsWith('_'))).toBe(false);
@@ -103,24 +103,24 @@ describe('record', () => {
 });
 
 describe('agent', () => {
-  const njk = env([BUNDLE]);
+  const njk = prompts.env([BUNDLE]);
 
   it('gives opencode a subagent with quantm permissions', () => {
-    const text = agent(njk, 'opencode');
+    const text = prompts.agent(njk, 'opencode');
 
     expect(text).toContain('mode: subagent');
     expect(text).toContain('action: quantm_*');
   });
 
   it('scopes the server to the claude agent', () => {
-    const text = agent(njk, 'claude');
+    const text = prompts.agent(njk, 'claude');
 
     expect(text).toContain('tools: mcp__quantm__*');
     expect(text).toContain('command: npx');
   });
 
   it('keeps the cursor frontmatter minimal', () => {
-    const text = agent(njk, 'cursor');
+    const text = prompts.agent(njk, 'cursor');
 
     expect(text).toContain('name: flywheel');
     expect(text).not.toContain('mcpServers');
@@ -129,7 +129,7 @@ describe('agent', () => {
 
   it('renders the flywheel row: every runtime fragment, glossary last', () => {
     for (const harness of ['opencode', 'claude', 'cursor'] as const) {
-      const text = agent(njk, harness);
+      const text = prompts.agent(njk, harness);
 
       for (const mark of Object.values(FRAGMENT)) expect(text).toContain(mark);
       expect(text.trimEnd().endsWith('</note>')).toBe(true);
@@ -138,7 +138,7 @@ describe('agent', () => {
 });
 
 describe('fragments', () => {
-  const njk = env([BUNDLE]);
+  const njk = prompts.env([BUNDLE]);
 
   it('keeps _os runtime-only: no authoring rule and no page shape', () => {
     for (const name of readdirSync(join(BUNDLE, '_os'))) {
@@ -161,7 +161,7 @@ describe('fragments', () => {
 });
 
 describe('core workflow', () => {
-  const njk = env([BUNDLE]);
+  const njk = prompts.env([BUNDLE]);
 
   it('renders the re-leap line when kind is missing', () => {
     const text = njk.render('workflows/core/workflow/charter.njk', { name: 'demo' });
@@ -194,7 +194,7 @@ describe('core workflow', () => {
 });
 
 describe('bugfix workflow', () => {
-  const njk = env([BUNDLE]);
+  const njk = prompts.env([BUNDLE]);
 
   it('declares five steps, each with a page, and closes the condition', () => {
     const charter = njk.render('workflows/lean/bugfix/charter.njk');

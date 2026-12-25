@@ -20,7 +20,7 @@ const FENCE = /^\s*(```|~~~)/;
 const strip = (value: string): string => value.replace(/^["']/, '').replace(/["']$/, '');
 
 /** Splits flat frontmatter keys from the body; block scalars degrade to empty values. */
-export const meta = (text: string): { keys: Record<string, string>; body: string } => {
+const meta = (text: string): { keys: Record<string, string>; body: string } => {
   const match = FRONT.exec(text);
 
   if (match === null) return { keys: {}, body: text };
@@ -39,7 +39,7 @@ export const meta = (text: string): { keys: Record<string, string>; body: string
 };
 
 /** H2 sections outside code fences; each keeps its heading line. */
-export const split = (body: string): Section[] => {
+const split = (body: string): Section[] => {
   const lines = body.split(/\r?\n/);
   const out: Section[] = [];
   let fence = false;
@@ -70,7 +70,7 @@ export const split = (body: string): Section[] => {
 };
 
 /** Reads the `Implementation References` section — its name is the authoring contract; a renamed heading yields no refs. */
-export const refs = (sections: Section[]): Ref[] => {
+const refs = (sections: Section[]): Ref[] => {
   const section = sections.find(s => s.name === 'Implementation References');
 
   if (section === undefined) return [];
@@ -87,3 +87,15 @@ export const refs = (sections: Section[]): Ref[] => {
     return [{ path: suffix === null ? raw : raw.slice(0, -suffix[0].length), line: suffix?.[1], note }];
   });
 };
+
+const trim = (path: string): string => path.trim().replace(/\/+$/, '');
+
+/** A reference covers a path when they are equal, the reference is a parent, or the path is a parent. */
+const covers = (ref: Ref, path: string): boolean => {
+  const a = trim(ref.path);
+  const b = trim(path);
+
+  return a === b || b.startsWith(`${a}/`) || a.startsWith(`${b}/`);
+};
+
+export const markdown = { meta, split, refs, covers };

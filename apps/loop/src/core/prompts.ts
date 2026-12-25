@@ -5,9 +5,9 @@ import type { Environment } from 'nunjucks';
 
 import { renderer } from './renderer.js';
 
-export const env = (dirs: string[]): Environment => renderer(dirs);
+const env = (dirs: string[]): Environment => renderer(dirs);
 
-export const record = (env: Environment, dirs: string[]): Record<string, string> => {
+const render = (env: Environment, dirs: string[]): Record<string, string> => {
   const files: Record<string, string> = {};
 
   for (const root of dirs) {
@@ -32,4 +32,6 @@ export const record = (env: Environment, dirs: string[]): Record<string, string>
 
 export type Client = 'opencode' | 'claude' | 'cursor' | 'antigravity';
 
-export const agent = (env: Environment, client: Client): string => env.render(`agents/flywheel/${client}.njk`);
+const agent = (env: Environment, client: Client): string => env.render(`agents/flywheel/${client}.njk`);
+
+export const prompts = { env, render, agent };

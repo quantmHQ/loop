@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 
-import { agent, env, record } from '../core/prompts.js';
+import { prompts } from '../core/prompts.js';
 import { read } from '../install/edit.js';
 import { version } from '../install/version.js';
 import { BUNDLE } from '../tools/loop/entries.js';
@@ -108,8 +108,8 @@ const block = (setup: string): string => {
 };
 
 const rendered = (): Record<string, Seed> => {
-  const nunjucks = env([BUNDLE]);
-  const files = record(nunjucks, [BUNDLE]);
+  const nunjucks = prompts.env([BUNDLE]);
+  const files = prompts.render(nunjucks, [BUNDLE]);
   const out: Record<string, Seed> = {};
 
   for (const [name, text] of Object.entries(files))
@@ -120,21 +120,21 @@ const rendered = (): Record<string, Seed> => {
 
   out['agents/flywheel.md'] = {
     raw: readFileSync(join(BUNDLE, 'agents', 'flywheel', 'opencode.njk')),
-    text: Buffer.from(agent(nunjucks, 'opencode')),
+    text: Buffer.from(prompts.agent(nunjucks, 'opencode')),
   };
 
   return out;
 };
 
 const compose = (files: Record<string, Seed>): Record<string, Seed> => {
-  const nunjucks = env([BUNDLE]);
+  const nunjucks = prompts.env([BUNDLE]);
   const mirror: Record<string, Seed> = {};
 
   for (const [rel, seed] of Object.entries(files)) if (rel.startsWith('skills/')) mirror[rel] = seed;
 
   mirror['agents/flywheel.md'] = {
     raw: readFileSync(join(BUNDLE, 'agents', 'flywheel', 'antigravity.njk')),
-    text: Buffer.from(agent(nunjucks, 'antigravity')),
+    text: Buffer.from(prompts.agent(nunjucks, 'antigravity')),
   };
 
   mirror['rules/AGENTS.md'] = {

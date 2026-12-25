@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 
 import type { ServerContext, ToolCallback } from '@modelcontextprotocol/server';
 import type { Environment } from 'nunjucks';
@@ -7,7 +7,7 @@ import type { z } from 'zod';
 
 import { type Facts } from '../../config.js';
 import { read, record, type Warn } from '../../core/datafile.js';
-import { meta } from '../../core/markdown.js';
+import { markdown } from '../../core/markdown.js';
 import { type Entry, installed, name, scan } from './entries.js';
 import { CMDS_SCHEMA, LEAP_SCHEMA, PROBES_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
 
@@ -86,8 +86,10 @@ const line = (cmd: string, row: Record<string, unknown>, hit: Hit, facts: Facts,
 
   if (filename !== undefined) {
     if (typeof filename === 'string' && filename !== '') {
-      const path = join(hit.dir, '_cmds', filename);
+      const base = join(hit.dir, '_cmds');
+      const path = join(base, filename);
 
+      if (!path.startsWith(`${base}${sep}`)) warn(`${hit.file}: ${cmd}: _cmds/${filename} escapes _cmds`);
       if (!existsSync(path)) warn(`${hit.file}: ${cmd}: _cmds/${filename} does not exist`);
 
       parts.push(path);
@@ -226,7 +228,7 @@ export const leap =
       try {
         const text = njk.render(hit.file, { ...facts, ...params });
 
-        return { content: [{ type: 'text', text: meta(text).body }] };
+        return { content: [{ type: 'text', text: markdown.meta(text).body }] };
       } catch (err) {
         if (!missing(err)) throw err;
 

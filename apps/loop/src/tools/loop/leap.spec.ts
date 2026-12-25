@@ -108,6 +108,12 @@ describe('leap', () => {
 
     expect(rendered.isError).toBeUndefined();
   });
+
+  it('consumes the parsed input directly', async () => {
+    const rendered = (await load({ name: 'lab', stray: true } as unknown as Leap, ctx)) as unknown as Rendered;
+
+    expect(rendered.isError).toBeUndefined();
+  });
 });
 
 describe('leap formats', () => {
@@ -195,6 +201,12 @@ describe('leap cmds', () => {
         'command = "python3"',
         'filename = "mechanical.py"',
         'args = ["{okf}/pages", "{adrs}/tools/lint.py", "{page}"]',
+        '',
+        '[escape]',
+        '',
+        '[escape.far]',
+        'command = "python3"',
+        'filename = "../../escape.py"',
       ].join('\n'),
     );
     mkdirSync(join(project, 'workflows', 'yamlized', 'code'), { recursive: true });
@@ -293,6 +305,14 @@ describe('leap cmds', () => {
     expect(rendered.content[0]?.text).toBe(
       `broken: python3 ${join(project, 'workflows', 'tabled', 'code', '_cmds', 'absent.py')}`,
     );
+  });
+
+  it('warns a filename that escapes _cmds and still returns the line', async () => {
+    const error = jest.spyOn(console, 'error').mockReturnValue(undefined);
+    const rendered = await read({ cmds: { name: 'tabled', routine: 'code', step: 'escape' } });
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('_cmds/../../escape.py escapes _cmds'));
+    expect(rendered.content[0]?.text).toBe(`far: python3 ${join(project, 'workflows', 'tabled', 'escape.py')}`);
   });
 
   it('warns a primitive and still returns the line', async () => {
