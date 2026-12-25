@@ -15,23 +15,23 @@ Status: Frozen v1 specification for `.qtm` semantic analysis, attaching resolved
 - Validate all 11 construct schemas (`mod`, `param`, `state`, `block`, `step`, `condition`, `cycle`, `spawn`, `workflow`, `command`, `probe`), `StateType` expressions, `PureLiteral` values, checklist trees, and flow attachments.
 - Separate **dependency and closure analysis** (`DependencyGraph`) from **GUI control-flow visualization** (`ControlGraph`), including full traversal of `block.checklist` payloads.
 - Enforce every static invariant from `07-ideal-design.md` and `08-commands-probes-checklists-design.md`, plus param-dependent launch boundary validation.
-- Expose stable side-table queries for **LSP**, **GUI**, and the **Compiler** backend.
+- Expose stable side-table queries for **LSP**, **GUI**, and downstream compilation.
 
 ### Non-Goals
 
 - Reshaping CST nodes into a second typed AST hierarchy or mutating CST structures.
-- Evaluating compile-time `condition.match` branches, expanding blocks/checklists, or emitting prompts, TOML, or launch metadata (all belong to the compiler/emitter layer).
+- Evaluating compile-time `condition.match` branches, expanding blocks/checklists, or emitting prompts and metadata.
 - Performing runtime execution or enforcing prompt-time behavior.
 
 ### Core Principles
 
-| Principle                                       | Consequence                                                                                                                                                                                                                                                                                                                          |
-| :---------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Overlay, never reshape**                      | All semantic facts live in side tables keyed by `NodeRef = (FileId, LocalNodeId)`, `SymbolId`, or `ModuleId`. The CST remains untouched across broken edits.                                                                                                                                                                         |
-| **Separate graphs for separate jobs**           | `DependencyGraph` models all composition, delegation, and evaluation edges (including `block.checklist` → `condition`) for acyclicity, cycle nesting, and `requires` closure. `ControlGraph` models only workflow control-flow nodes and edges for GUI rendering.                                                                    |
-| **Param-independent core + launch check**       | Static module analysis requires no caller `params` (powering LSP and `qtm check`). Launch boundary validation (`validate_launch`) runs separately against a validated `SemanticModel`.                                                                                                                                               |
-| **Cascade suppression**                         | Encountering a CST `ErrorNode`, unknown kind, or unresolved reference suppresses secondary diagnostics on that slot while continuing full analysis of valid siblings.                                                                                                                                                                |
-| **Prompt-boundary fidelity (`spawn` boundary)** | Inline `workflow.*` calls embed into the enclosing charter; `spawn.*` delegates to a fresh agent context. Cycle-nesting and `requires`-closure traversals therefore cross inline `workflow.*` edges and **stop before `spawn → workflow`** (closing over `spawn`'s own `requires`/`params`, never `spawn.workflow`'s internal body). |
+| Principle                                        | Consequence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| :----------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Overlay, never reshape**                       | All semantic facts live in side tables keyed by `NodeRef = (FileId, LocalNodeId)`, `SymbolId`, or `ModuleId`. The CST remains untouched across broken edits.                                                                                                                                                                                                                                                                                                                                       |
+| **Separate graphs for separate jobs**            | `DependencyGraph` models all composition, delegation, and evaluation edges (including `block.checklist` → `condition`) for acyclicity, cycle nesting, and `requires` closure. `ControlGraph` models only workflow control-flow nodes and edges for GUI rendering.                                                                                                                                                                                                                                  |
+| **Param-independent core + launch check**        | Static module analysis requires no caller `params` (powering LSP and `qtm check`). Launch boundary validation (`validate_launch`) runs separately against a validated `SemanticModel`.                                                                                                                                                                                                                                                                                                             |
+| **Cascade suppression**                          | Encountering a CST `ErrorNode`, unknown kind, or unresolved reference suppresses secondary diagnostics on that slot while continuing full analysis of valid siblings.                                                                                                                                                                                                                                                                                                                              |
+| **Trigger location governs execution isolation** | `workflow.kind` (`"inline"` \| `"agent"`) applies to direct harness or MCP launches. Inside a `flow` list, any `workflow.*` reference executes inline inside the enclosing charter regardless of its `kind`, while `spawn.*` delegates to a fresh agent context. Cycle-nesting and `requires`-closure traversals therefore cross flow-embedded `workflow.*` edges and **stop before `spawn → workflow`** (closing over `spawn`'s own `requires`/`params`, never `spawn.workflow`'s internal body). |
 
 ## Module Identity Model
 
@@ -117,7 +117,8 @@ SymbolRecord {
 ConditionForm = Guarding | Selecting | Matching
 BranchKind    = Flow | Blocks | Checklist
 
-ParamInfo     { is_required: bool, options: Option<string[]>, default: Option<string>, description: Option<string> }
+ParamInfo     { is_required: bool, // True iff param has no `default` (including when `options` is set)
+                options: Option<string[]>, default: Option<string>, description: Option<string> }
 StateInfo     { state_type: Option<StateType>, default_node: Option<NodeRef>, description: Option<string> }
 BlockInfo     { delimiter: string, payload_kind: Prompt | Checklist, payload_node: Option<NodeRef> }
 StepInfo      { inline: bool, payload_kind: Prompt | Blocks, payload_node: Option<NodeRef>, requires: SymbolId[] }
@@ -144,11 +145,11 @@ Models every composition, delegation, and evaluation edge across modules:
 DepEdgeKind =
   // Prompt-composition edges (stay inside the enclosing prompt boundary)
   | WorkflowBlocks                // workflow → block | condition (from workflow.blocks)
-  | WorkflowFlow                  // workflow → step | condition | cycle | spawn | inline workflow
+  | WorkflowFlow                  // workflow → step | condition | cycle | spawn | embedded workflow
   | StepBlocks                    // step → block | condition (from step.blocks)
   | BlockChecklist                // block → condition (from block.checklist at any nesting depth)
   | ConditionBranch               // condition → target across all when/default branches (flow, blocks, checklist)
-  | CycleFlow                     // cycle → step | condition | cycle | spawn | inline workflow
+  | CycleFlow                     // cycle → step | condition | cycle | spawn | embedded workflow
   // Context-boundary edge (delegates to fresh agent prompt)
   | SpawnWorkflow                 // spawn → spawn.workflow
   // Evaluation edge (outside flight context)
@@ -196,7 +197,8 @@ ControlGraph {
 }
 ```
 
-Edge direction is strictly **container → target**. Sequential execution order within any container or branch is defined by `order` (`0, 1, 2, ...` among edges sharing `(from, kind)`). Target kind (e.g., inline `Workflow` call vs. `Step` vs. `Spawn`) is read from `symbols[edge.to].kind`, preserving branch labels even when a `when` branch or `cycle` calls an inline `workflow.*`.
+- **Edge direction:** Strictly **container → target**. Sequential execution order within any container or branch is defined by `order` (`0, 1, 2, ...` among edges sharing `(from, kind)`). Target kind (e.g., flow-embedded `Workflow` vs. `Step` vs. `Spawn`) is read from `symbols[edge.to].kind`, preserving branch labels even when a `when` branch or `cycle` embeds a `workflow.*`.
+- **`SpawnDelegate` boundary:** Traversal for `workflow_graphs[w]` expands flow-embedded `workflow.*` nodes inside `w`, emits `Spawn → target Workflow` as a `SpawnDelegate` edge (including the target `Workflow` symbol as a terminal node in `nodes`), and **stops at `SpawnDelegate`** without expanding the delegated workflow's internal flow into `w`'s graph. The delegated workflow has its own entry in `workflow_graphs[target_workflow]`.
 
 ### Top-Level `SemanticModel` and Diagnostics
 
@@ -254,8 +256,6 @@ SemanticModel {
 
 `state_types` records an entry for **every nested `IdentNode` and `AppliedIdent` type node** under `state.type` (not solely the root value node), so LSP hover on any sub-expression inside `list(string)` or `object({ findings = list(string) })` resolves directly by `NodeRef`.
 
----
-
 ## Analysis Order and Validation Rules
 
 Analysis executes in four strictly ordered stages so every stage consumes only finalized outputs of earlier stages:
@@ -291,7 +291,7 @@ Analysis executes in four strictly ordered stages so every stage consumes only f
 | Kind        | Required Attributes                                                                                           | Optional Attributes                                                                                                                                                             | Structural & Value Rules                                                                                                                                                                                                                                                                                                              |
 | :---------- | :------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `mod`       | `src` (non-empty `StringLit`)                                                                                 | —                                                                                                                                                                               | No sub-blocks.                                                                                                                                                                                                                                                                                                                        |
-| `param`     | —                                                                                                             | `description` (`StringLit`), `options` (non-empty `List<StringLit>`), `default` (`StringLit`)                                                                                   | If both `options` and `default` are present, `default ∈ options` (`SEM_PARAM_DEFAULT_NOT_IN_OPTIONS`). Duplicate `options` entries emit warning `SEM_DUPLICATE_OPTION`.                                                                                                                                                               |
+| `param`     | —                                                                                                             | `description` (`StringLit`), `options` (non-empty `List<StringLit>`), `default` (`StringLit`)                                                                                   | `is_required = default.is_none()` (a param with `options` and no `default` is required). If both `options` and `default` are present, `default ∈ options` (`SEM_PARAM_DEFAULT_NOT_IN_OPTIONS`). Duplicate `options` entries emit warning `SEM_DUPLICATE_OPTION`.                                                                      |
 | `state`     | `type` (`StateType`)                                                                                          | `description` (`StringLit`), `default` (`PureLiteral`)                                                                                                                          | `type` interpreted via `StateType` rules; `default` must conform to `type` (`SEM_STATE_DEFAULT_TYPE_MISMATCH`).                                                                                                                                                                                                                       |
 | `block`     | Exactly one of `prompt` (non-empty `StringLit`) or `checklist` (non-empty `Checklist`)                        | `delimiter` (`StringLit`; `""` allowed)                                                                                                                                         | Mutually exclusive (`SEM_BLOCK_PAYLOAD_CONFLICT` / `SEM_BLOCK_PAYLOAD_MISSING`). Default `delimiter` is the block's symbol name.                                                                                                                                                                                                      |
 | `step`      | Exactly one of `prompt` (non-empty `StringLit`) or `blocks` (non-empty `List<Reference>`)                     | `inline` (`BoolLit`, default `false`), `requires` (`List<Reference>`)                                                                                                           | Mutually exclusive (`SEM_STEP_PAYLOAD_CONFLICT` / `SEM_STEP_PAYLOAD_MISSING`).                                                                                                                                                                                                                                                        |
@@ -299,7 +299,7 @@ Analysis executes in four strictly ordered stages so every stage consumes only f
 | `cycle`     | `flow` (non-empty `List<Reference>`)                                                                          | `each`, `until`, `resume`, `overflow` (non-empty `StringLit`s); `carry` (`Reference` \| non-empty `StringLit`); `limit` (strict integer `>= 1`); `requires` (`List<Reference>`) | Must define `each` or `until` (`SEM_CYCLE_UNBOUNDED`). Without `each`, must define `until`, `limit`, and `overflow` (`SEM_CYCLE_OPEN_NEEDS_BOUNDS`). `limit` and `overflow` are mutually required (`SEM_CYCLE_LIMIT_OVERFLOW_PAIR`). `limit` raw bytes must contain no `.` (`1.0` rejected: `SEM_EXPECTED_INTEGER`) and value `>= 1`. |
 | `spawn`     | `workflow` (`Reference`)                                                                                      | `agent`, `model` (non-empty `StringLit`s); `params` (`KeyedGroup`, role `SpawnParams`); `requires` (`List<Reference>`)                                                          | Every entry in `params` uses `sep_kind == Eq`, unique keys, and value is either a `StringLit` or a `Reference` (no attachment).                                                                                                                                                                                                       |
 | `workflow`  | `kind` (`"inline"` \| `"agent"`), `description` (non-empty `StringLit`), `flow` (non-empty `List<Reference>`) | `persona` (`StringLit`), `forbidden` (`List<non-empty StringLit>`), `objective` (`StringLit`), `requires` (`List<Reference>`), `blocks` (`List<Reference>`)                     | `kind` outside `{"inline", "agent"}` → `SEM_INVALID_WORKFLOW_KIND`.                                                                                                                                                                                                                                                                   |
-| `command`   | `command` (non-empty `StringLit`)                                                                             | `filename` (non-empty `StringLit`), `args` (`List<StringLit>`)                                                                                                                  | No sub-blocks.                                                                                                                                                                                                                                                                                                                        |
+| `command`   | `command` (non-empty `StringLit`)                                                                             | `filename` (non-empty relative `StringLit`), `args` (`List<StringLit>`)                                                                                                         | `filename`, when set, must not be absolute and must not contain `..` path traversal segments (`SEM_INVALID_COMMAND_FILENAME`). No sub-blocks.                                                                                                                                                                                         |
 | `probe`     | `workflow` (`Reference`), `request` (non-empty `StringLit`)                                                   | —                                                                                                                                                                               | Request-only; no other attributes or sub-blocks.                                                                                                                                                                                                                                                                                      |
 
 #### `condition` Three-Form Rules
@@ -348,18 +348,18 @@ Interpreted exclusively under `state.type`, populating `state_types` for every n
    - `probe.workflow` targeting `mod.<alias>.workflow.*` → `SEM_PROBE_WORKFLOW_NOT_LOCAL`.
 3. **Slot expected-kind checks:**
 
-| Slot                                                          | Allowed Resolved Targets                                                        |
-| :------------------------------------------------------------ | :------------------------------------------------------------------------------ |
-| `workflow.blocks`, `step.blocks`, `condition` `blocks` branch | `Block`, or `Condition` with `branch_kind == Blocks`                            |
-| `block.checklist`, `condition` `checklist` branch             | `Condition` with `branch_kind == Checklist`                                     |
-| `workflow.flow`, `cycle.flow`, `condition` `flow` branch      | `Step`, `Cycle`, `Spawn`, `Workflow`, or `Condition` with `branch_kind == Flow` |
-| `condition.match`                                             | `Param`                                                                         |
-| `cycle.carry` (when `Reference`)                              | `State`                                                                         |
-| `spawn.workflow`                                              | `Workflow` (local or `mod.*`)                                                   |
-| `spawn.params` entry value (when `Reference`)                 | `Param` or `State`                                                              |
-| `probe.workflow`                                              | Local `Workflow` only                                                           |
-| `step.requires`, `workflow.requires`                          | `Param`, `State`, or local `Command`                                            |
-| `condition.requires`, `cycle.requires`, `spawn.requires`      | `Param` or `State`                                                              |
+| Slot                                                          | Allowed Resolved Targets                                                                                                         |
+| :------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------- |
+| `workflow.blocks`, `step.blocks`, `condition` `blocks` branch | `Block`, or `Condition` with `branch_kind == Blocks`                                                                             |
+| `block.checklist`, `condition` `checklist` branch             | `Condition` with `branch_kind == Checklist`                                                                                      |
+| `workflow.flow`, `cycle.flow`, `condition` `flow` branch      | `Step`, `Cycle`, `Spawn`, `Workflow` (any `workflow.kind`; embeds inline by position), or `Condition` with `branch_kind == Flow` |
+| `condition.match`                                             | `Param`                                                                                                                          |
+| `cycle.carry` (when `Reference`)                              | `State`                                                                                                                          |
+| `spawn.workflow`                                              | `Workflow` (local or `mod.*`, any `workflow.kind`; delegates by position)                                                        |
+| `spawn.params` entry value (when `Reference`)                 | `Param` or `State`                                                                                                               |
+| `probe.workflow`                                              | Local `Workflow` only                                                                                                            |
+| `step.requires`, `workflow.requires`                          | `Param`, `State`, or local `Command`                                                                                             |
+| `condition.requires`, `cycle.requires`, `spawn.requires`      | `Param` or `State`                                                                                                               |
 
 Mismatch → `SEM_WRONG_REF_KIND`. `halt` attachment on a non-`Step` flow target → `SEM_HALT_ON_NON_STEP`. Duplicate entries in a `requires` list → warning `SEM_DUPLICATE_REQUIREMENT`. Finalize all `SymbolId`-bearing fields in `*Info` summaries from resolved references.
 
@@ -367,7 +367,7 @@ Mismatch → `SEM_WRONG_REF_KIND`. `halt` attachment on a non-`Step` flow target
 
 1. **Build `DependencyGraph` and `ControlGraph`s:**
    - Populate `dependency_graph` with all `DepEdge`s, explicitly traversing **`block.checklist` trees at arbitrary nesting depth** to emit `BlockChecklist` edges to referenced `condition`s.
-   - Build `workflow_graphs[w]` (`ControlGraph`) for each `workflow` using container → target control-flow edges only.
+   - Build `workflow_graphs[w]` (`ControlGraph`) for each `workflow` using container → target control-flow edges, stopping at `SpawnDelegate` boundaries.
 2. **`condition.match` domain and exhaustiveness:**
    - Using `condition_info[c].match_param` → `param_info[p]`:
      - If `options` is set: every `when "<value>"` label must satisfy `value ∈ options` (`SEM_MATCH_KEY_NOT_IN_OPTIONS`).
@@ -395,7 +395,11 @@ Mismatch → `SEM_WRONG_REF_KIND`. `halt` attachment on a non-`Step` flow target
      - Distinct names across all `Param` entries (`SEM_AMBIGUOUS_WORKFLOW_PARAM_NAME`).
      - Distinct names across all `State` entries (`SEM_AMBIGUOUS_WORKFLOW_STATE_NAME`).
 7. **Unconditional halt reachability (warning):**
-   - Compute `always_halts` bottom-up on the acyclic control graph (`flow` list halts if any entry carries `halt` or `always_halts`; `Selecting` condition halts if every `when` and `default` branch `always_halts`; inline `workflow` halts if its `flow` `always_halts`).
+   - Compute `always_halts` bottom-up on the acyclic control graph:
+     - A `flow` list `always_halts` if any entry carries `halt` or itself `always_halts`.
+     - A `Selecting` condition `always_halts` if every `when` branch and its `default` branch `always_halts`.
+     - A flow-embedded `workflow` `always_halts` if its `flow` `always_halts`.
+     - `Guarding`, `Matching` (param-dependent at launch), `Cycle` (an `each` cursor may iterate zero times), `Spawn` (external delegation), and unhalted `Step` do **not** unconditionally halt statically.
    - In any `flow` list, entries after the first halted or `always_halts` entry emit warning `SEM_UNREACHABLE_AFTER_HALT`.
 
 ## Launch Boundary Validation (`validate_launch`)
@@ -419,12 +423,13 @@ Given `declared_params` = all `Param` symbols in `workflow_info[workflow_id].req
 Docs `07-ideal-design.md` and `08-commands-probes-checklists-design.md` establish the core static invariants. The following stricter rules are explicit **semantic-layer design choices** introduced to close ambiguities:
 
 1. **Canonical directory-owns-its-files module identity (non-recursive):** Directory modules include only direct `*.qtm` children, reject direct file imports into multi-file directories (`SEM_MOD_FILE_IN_MULTI_FILE_DIR`), and canonicalize sole-file directories to one `ModuleId`, guaranteeing unique `FileId`s and deterministic LSP workspace mapping.
-2. **String-only literals in `spawn.params`:** `spawn.params` entry values accept `StringLit` or `Reference` (`param.*` | `state.*`), aligning literal values with string workflow params while still permitting structured runtime data via `state.*` markers. (Widening to `PureLiteral` later is strictly backward-compatible.)
-3. **Non-empty string/list tightening:** Docs 07/08 explicitly require non-empty `step.prompt`, `step.blocks`, `block.prompt`, `block.checklist`, checklist text/nested lists, `command.command`, `command.filename`, and `probe.request`. This layer additionally requires non-empty strings on `mod.src`, `workflow.description`, `workflow.forbidden` items, `condition.guard`, selecting `when` labels, `cycle.each`/`until`/`resume`/`overflow`, `spawn.agent`/`model`, and `halt`, plus non-empty `param.options` and `flow` lists.
-4. **Exact field-set matching on `object({...})` defaults:** `state.default` for `object({...})` rejects both missing and unknown fields rather than permitting partial objects.
-5. **`halt` restricted to `step.*` flow entries:** Matches Doc 07's proposed `step.<name> { halt = "..." }` syntax; extending to `spawn.*` or inline `workflow.*` is a single-rule change.
-6. **Cross-module boundary collisions:** Rejects duplicate `Param` or `State` names from different modules inside one `workflow.requires`, and rejects foreign-module `command` closure (since `command` references are module-local).
-7. **Redundancy warnings:** Flags duplicate `when` keys on Matching conditions, duplicate `param.options` entries, and duplicate `requires` entries as warnings.
+2. **String-only literals in `spawn.params`:** `spawn.params` entry values accept `StringLit` or `Reference` (`param.*` | `state.*`), aligning literal values with string workflow params while still permitting structured runtime data via `state.*` markers.
+3. **Relative `command.filename` containment:** Rejects absolute paths and `..` traversal segments on `command.filename` (`SEM_INVALID_COMMAND_FILENAME`) so path-escape mistakes surface statically in LSP.
+4. **Non-empty string/list tightening:** Docs 07/08 explicitly require non-empty `step.prompt`, `step.blocks`, `block.prompt`, `block.checklist`, checklist text/nested lists, `command.command`, `command.filename`, and `probe.request`. This layer additionally requires non-empty strings on `mod.src`, `workflow.description`, `workflow.forbidden` items, `condition.guard`, selecting `when` labels, `cycle.each`/`until`/`resume`/`overflow`, `spawn.agent`/`model`, and `halt`, plus non-empty `param.options` and `flow` lists.
+5. **Exact field-set matching on `object({...})` defaults:** `state.default` for `object({...})` rejects both missing and unknown fields rather than permitting partial objects.
+6. **`halt` restricted to `step.*` flow entries:** Matches Doc 07's proposed `step.<name> { halt = "..." }` syntax; extending to `spawn.*` or flow-embedded `workflow.*` is a single-rule change.
+7. **Cross-module boundary collisions:** Rejects duplicate `Param` or `State` names from different modules inside one `workflow.requires`, and rejects foreign-module `command` closure (since `command` references are module-local).
+8. **Redundancy warnings:** Flags duplicate `when` keys on Matching conditions, duplicate `param.options` entries, and duplicate `requires` entries as warnings.
 
 ## Downstream Query Surfaces (Zero CST Reshaping)
 
