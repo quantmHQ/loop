@@ -1,0 +1,24 @@
+Size frontend units to protect agent focus without paying split overhead for thin plumbing. Packing multiple heavy problems into one unit stretches attention thin and degrades quality; splitting trivial glue across layers fragments context and wastes execution cycles.
+
+Use the frontend progression — state → components → surface — to locate seams, not as a mandatory split list. A layer earns its own unit when it carries real standalone weight: non-trivial state transitions, complex interactive UI, or cross-cutting shell invariants that deserve undivided attention. Thin layers (a small single-purpose store, a simple presentational component, a single layout mount) travel with the unit they serve.
+
+Split within frontend when any of these holds:
+- Heavy seam (even with one caller): state and presentation carry distinct, non-trivial mental models — for example, a complex sync or undo store vs. a rich interactive component (keyboard navigation, drag/drop, complex layout) — so landing both at once dilutes focus.
+- Fan-out: a shared component contract, primitive, or store has multiple independent routes or consumers, so freezing its API first unblocks them.
+- Independent risk gate: a cross-cutting shell, routing, auth, or error-boundary change must land and prove green alone.
+- Mixed concerns: unrelated user flows, or a broad styling/design-system sweep mixed with a behavior change.
+
+Keep together when the work is one cohesive concern with thin layers: a small module, a simple store, one straightforward component, and its route or layout mount fit in one agent's head and are only meaningfully verified together.
+
+When you split, dependency direction is strict: state feeds components, components compose surfaces, and a state unit must not import a component. Never split just to mirror that order.
+
+Over-sizing looks like: one unit building a complex sync/undo store, a rich interactive editor component, and multi-route wiring together; a design-system sweep touching unrelated screens; a styling overhaul mixed with a behavior change. Split these.
+
+Under-sizing looks like: splitting thin, single-purpose plumbing across layers (a simple preference store, a small banner component, and its single layout mount into separate units) so each unit ships unmounted, unexercised glue. Merge these.
+
+State each unit in one sentence naming a verifiable outcome:
+- Thin vertical slice (1 unit): "add public cookie-consent banner (storage store, banner component, public layout mount)".
+- Heavy seam (2 units): "build the autosave and undo/redo document store" → "build the interactive rubric editor component and wire it to the store".
+- Fan-out (contract first): "build the shared DataTable primitive and its prop contract" → "wire order-history and invoices routes onto DataTable".
+
+Only units the goal demands. No speculative components, props, or states awaiting future screens.

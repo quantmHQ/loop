@@ -1,0 +1,22 @@
+<frame>
+  This step collects the file set. The charter's command ban holds except for one purpose.
+</frame>
+
+The charter forbids every command. This page grants a temporary provision over that ban. The provision serves one purpose: discover the uncommitted file set. The provision ends when this page ends.
+
+<steps>
+  <step name="given" order="1">
+    The task names files. The set is given. Nothing to discover. The provision never fires.
+  </step>
+  <step name="discover" order="2">
+    The task names no files. Run `git status --porcelain` and `git diff --name-only` in the working tree. The uncommitted set is the file set.
+  </step>
+  <step name="restore" order="3">
+    Restore the charter rule that forbids every command.
+  </step>
+</steps>
+
+<expectations>
+  - [ ] The file set is in hand: named by the task, or discovered as the uncommitted set
+  - [ ] The command ban is restored
+</expectations>
