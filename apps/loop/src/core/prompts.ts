@@ -3,13 +3,11 @@ import { join, relative, sep } from 'node:path';
 
 import type { Environment } from 'nunjucks';
 
-import type { Harness } from '../install/args.js';
-import { roots } from '../tools/loop/entries.js';
 import { renderer } from './renderer.js';
 
-export const env = (dirs: string[] = roots()): Environment => renderer(dirs);
+export const env = (dirs: string[]): Environment => renderer(dirs);
 
-export const record = (env: Environment, dirs: string[] = roots()): Record<string, string> => {
+export const record = (env: Environment, dirs: string[]): Record<string, string> => {
   const files: Record<string, string> = {};
 
   for (const root of dirs) {
@@ -32,6 +30,6 @@ export const record = (env: Environment, dirs: string[] = roots()): Record<strin
   return files;
 };
 
-export type Client = Harness | 'antigravity';
+export type Client = 'opencode' | 'claude' | 'cursor' | 'antigravity';
 
 export const agent = (env: Environment, client: Client): string => env.render(`agents/flywheel/${client}.njk`);

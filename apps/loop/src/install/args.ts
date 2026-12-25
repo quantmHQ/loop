@@ -1,4 +1,6 @@
-export type Harness = 'opencode' | 'claude' | 'cursor';
+import type { Client } from '../core/prompts.js';
+
+export type Harness = Exclude<Client, 'antigravity'>;
 
 export type Scope = 'global' | 'project';
 
