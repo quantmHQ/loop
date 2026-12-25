@@ -1,3 +1,13 @@
+## 0.0.58 (2026-12-25)
+
+### 🩹 Fixes
+
+- **loop:** weigh a repeated query term once [#261222-02] ([#261222](https://github.com/quantmHQ/loop/issues/261222))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.57 (2026-12-25)
 
 This was a version bump only for @quantm.io/loop to align it with other projects, there were no code changes.
