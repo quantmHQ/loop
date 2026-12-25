@@ -6,8 +6,8 @@ import { McpServer, type ServerContext } from '@modelcontextprotocol/server';
 import { SkillsExtension, memorySkillFiles } from '@modelcontextprotocol/server/ext/skills';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 
-import { paths, resolveConfig } from './config.js';
-import { env, record } from './core/prompts.js';
+import { config } from './config.js';
+import { prompts } from './core/prompts.js';
 import { type Command, USAGE, parse } from './install/args.js';
 import { run, spot } from './install/run.js';
 import { DOCS_SCHEMA, docs } from './tools/docs/docs.js';
@@ -19,8 +19,8 @@ import { OKFS_SCHEMA, okfs } from './tools/okf/okfs.js';
 
 const create = async () => {
   const dirs = roots();
-  const nunjucks = env(dirs);
-  const files = record(nunjucks, dirs);
+  const nunjucks = prompts.env(dirs);
+  const files = prompts.render(nunjucks, dirs);
   // the skills catalog loads once at boot — bundle content is the seed-rendered set every channel carries
   const skills = await SkillsExtension.load(memorySkillFiles(files), {
     prefix: 'quantm',
@@ -58,10 +58,10 @@ const create = async () => {
       if (found === undefined)
         throw new Error('no project found — run qtm setup in the workspace to wire .agents/quantm');
 
-      const config = resolveConfig({ cwd: dirname(found) });
+      const resolved = config.resolve({ cwd: dirname(found) });
       const served = roots({ protocol: client });
 
-      return { njk: env(served), dirs: served, facts: paths(config) };
+      return { njk: prompts.env(served), dirs: served, facts: config.paths(resolved) };
     })().catch(err => {
       pending = undefined;
       throw err;

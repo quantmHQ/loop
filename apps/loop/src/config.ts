@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
@@ -42,18 +42,18 @@ interface Part {
 
 type Raw = Record<string, unknown>;
 
-const AGENT = join('.agents', 'quantm');
+export const AGENT = join('.agents', 'quantm');
 
 const DEFAULTS: Padding = { strategy: 'calendar', record: 2, doc: 2 };
 
 const table = (value: unknown): Raw => record(value) ?? {};
 
-/** Walks up from cwd to the directory that carries `.agents`; cwd when none exists. */
-const locate = (cwd: string): string => {
+/** Walks up from cwd to the directory that carries `.agents/quantm`; undefined when none exists. */
+const discover = (cwd: string): string | undefined => {
   for (let dir = cwd; ; dir = dirname(dir)) {
-    if (existsSync(join(dir, AGENT))) return dir;
+    if (statSync(join(dir, AGENT), { throwIfNoEntry: false })?.isDirectory()) return dir;
 
-    if (dirname(dir) === dir) return cwd;
+    if (dirname(dir) === dir) return undefined;
   }
 };
 
@@ -116,11 +116,11 @@ const collect = (raw: unknown, file: string, base: string, home: string, warn: W
   return part;
 };
 
-export const resolveConfig = (options: Options = {}): Config => {
+const resolveConfig = (options: Options = {}): Config => {
   const cwd = resolve(options.cwd ?? process.cwd());
   const home = resolve(options.home ?? homedir());
   const warn = options.warn ?? ((message: string) => console.error(`[config] ${message}`));
-  const root = locate(cwd);
+  const root = discover(cwd) ?? cwd;
 
   const user = read(join(home, '.config', 'quantm'), 'config', warn);
   const project = read(root, 'quantm', warn);
@@ -147,7 +147,7 @@ export const resolveConfig = (options: Options = {}): Config => {
 let cached: Config | undefined;
 
 /** Process configuration, read once. Never throws on a bad file. */
-export const loadConfig = (): Config => (cached ??= resolveConfig());
+const loadConfig = (): Config => (cached ??= resolveConfig());
 
 /** The roots a rendered page or a resolved command receives. */
 export interface Facts {
@@ -156,12 +156,16 @@ export interface Facts {
 }
 
 /** Project-relative roots for template prose; absolute when outside the project. */
-export const paths = (config: Config): Facts => {
+const paths = (resolved: Config): Facts => {
   const display = (path: string): string => {
-    const rel = relative(config.root, path);
+    const rel = relative(resolved.root, path);
 
     return rel === '' ? '.' : rel.startsWith('..') || isAbsolute(rel) ? path : rel;
   };
 
-  return { adrs: display(config.adrs.path), okf: display(config.okf.path) };
+  return { adrs: display(resolved.adrs.path), okf: display(resolved.okf.path) };
 };
+
+const exists = (path: string): boolean => existsSync(resolve(loadConfig().root, path));
+
+export const config = { resolve: resolveConfig, load: loadConfig, paths, discover, exists };

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { stdin, stdout } from 'node:process';
 import { styleText } from 'node:util';
 
-import { agent, env, record } from '../core/prompts.js';
+import { prompts } from '../core/prompts.js';
 import { roots } from '../tools/loop/entries.js';
 import { type Harness, type Scope, HARNESS } from './args.js';
 import { antigravity, detect, type Spot } from './detect.js';
@@ -96,9 +96,12 @@ export const run = async (spot: Spot): Promise<number> => {
   const scope: Scope = answer;
 
   const dirs = roots();
-  const nunjucks = env(dirs);
-  const files = record(nunjucks, dirs);
-  const agents = Object.fromEntries(HARNESS.map(name => [name, agent(nunjucks, name)])) as Record<Harness, string>;
+  const nunjucks = prompts.env(dirs);
+  const files = prompts.render(nunjucks, dirs);
+  const agents = Object.fromEntries(HARNESS.map(name => [name, prompts.agent(nunjucks, name)])) as Record<
+    Harness,
+    string
+  >;
   const actions = plan({ harnesses: chosen, scope, agents }, spot, files);
 
   if (actions.every(action => action.state === 'same')) {
