@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import { loadConfig } from '../../config.js';
-import { type Ref, type Section, meta, refs, split } from '../../core/markdown.js';
-import { type Doc, ranker } from '../../core/ranker.js';
+import { config } from '../../config.js';
+import { type Ref, type Section, markdown } from '../../core/markdown.js';
+import { type RankedDoc, ranker } from '../../core/ranker.js';
 
 export interface Document {
   id: string;
@@ -29,7 +29,7 @@ export interface Index {
   root: string;
   records: Record[];
   documents: Document[];
-  docs: Doc[];
+  docs: RankedDoc[];
   at: Map<string, Record | Document>;
 }
 
@@ -39,9 +39,9 @@ const CLAIM = /^(\d+(?:-\d+)?|[0-9]{8}-\d+)-(.+)$/;
 const slug = (name: string): string => CLAIM.exec(name)?.[2] ?? name;
 
 const document = (file: string, record: string, root: string): Document => {
-  const { keys, body } = meta(readFileSync(file, 'utf8'));
+  const { keys, body } = markdown.meta(readFileSync(file, 'utf8'));
   const id = relative(root, file).replace(/\.md$/, '');
-  const sections = split(body);
+  const sections = markdown.split(body);
 
   return {
     id,
@@ -51,7 +51,7 @@ const document = (file: string, record: string, root: string): Document => {
     desc: keys.description ?? '',
     body,
     sections,
-    refs: refs(sections),
+    refs: markdown.refs(sections),
   };
 };
 
@@ -114,7 +114,7 @@ const flat = (records: Record[]): Document[] =>
     return [head, ...rec.documents];
   });
 
-const find = (): string => loadConfig().adrs.path;
+const find = (): string => config.load().adrs.path;
 
 let cache: { stamp: string; idx: Index } | undefined;
 
@@ -162,16 +162,4 @@ const resolve = (index: Index, input: string): Record | Document | undefined => 
   return index.at.get(id);
 };
 
-const trim = (path: string): string => path.trim().replace(/\/+$/, '');
-
-/** A reference covers a path when they are equal, the reference is a parent, or the path is a parent. */
-const covers = (ref: Ref, path: string): boolean => {
-  const a = trim(ref.path);
-  const b = trim(path);
-
-  return a === b || b.startsWith(`${a}/`) || a.startsWith(`${b}/`);
-};
-
-const exists = (path: string): boolean => existsSync(path);
-
-export const idx = { load, resolve, covers, exists };
+export const idx = { load, resolve };

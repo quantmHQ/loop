@@ -1,7 +1,7 @@
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { loadConfig } from '../../config.js';
+import { config } from '../../config.js';
 
 export const PATH_SCHEMA = z
   .object({})
@@ -10,10 +10,10 @@ export const PATH_SCHEMA = z
 
 /** Exposes the resolved roots so no caller guesses where records or the bundle live. */
 export const path: ToolCallback<typeof PATH_SCHEMA> = () => {
-  const config = loadConfig();
+  const { adrs, okf } = config.load();
 
   return {
-    content: [{ type: 'text', text: `adrs: ${config.adrs.path}\nokf: ${config.okf.path}` }],
-    structuredContent: { adrs: config.adrs.path, okf: config.okf.path },
+    content: [{ type: 'text', text: `adrs: ${adrs.path}\nokf: ${okf.path}` }],
+    structuredContent: { adrs: adrs.path, okf: okf.path },
   };
 };

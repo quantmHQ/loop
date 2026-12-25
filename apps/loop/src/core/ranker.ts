@@ -1,4 +1,4 @@
-export interface Doc {
+export interface RankedDoc {
   id: string;
   title: string[];
   desc: string[];
@@ -12,7 +12,7 @@ export interface Hit {
 }
 
 /** The fields the ranker reads; any page-shaped value satisfies it. */
-export interface Source {
+export interface RankerSource {
   id: string;
   title: string;
   desc: string;
@@ -42,7 +42,7 @@ const count = (tokens: string[], term: string): number => {
   return n;
 };
 
-const build = (pages: Source[]): Doc[] =>
+const build = (pages: RankerSource[]): RankedDoc[] =>
   pages.map(page => ({
     id: page.id,
     title: tokenize(page.title),
@@ -52,7 +52,7 @@ const build = (pages: Source[]): Doc[] =>
   }));
 
 /** Port of okf's `pkg/okf/search.go` ranking: IDF times capped, field-weighted term frequency. */
-const rank = (docs: Doc[], query: string, limit: number): Hit[] => {
+const rank = (docs: RankedDoc[], query: string, limit: number): Hit[] => {
   const terms = tokenize(query).slice(0, 50);
 
   if (terms.length === 0 || docs.length === 0) return [];
