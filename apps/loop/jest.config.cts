@@ -14,6 +14,7 @@ module.exports = {
   transform: {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
+  moduleNameMapper: { '^~/(.*)$': '<rootDir>/src/$1' },
   moduleFileExtensions: ['ts', 'js', 'html'],
   // The okf specs assert the rexun repo's ADR corpus, which this package does not carry.
   testPathIgnorePatterns: ['/tools/okf/(show|search|okfs|log)\\.spec\\.ts$'],

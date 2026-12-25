@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loops } from './loops.js';
-import type { Matches } from './schemas.js';
+import { loops } from './loops';
+import type { LoopsOutput } from './schemas';
 
 describe('loops', () => {
   const base = mkdtempSync(join(tmpdir(), 'quantm-loops-installed-'));
@@ -24,12 +24,12 @@ describe('loops', () => {
 
   afterAll(() => rmSync(base, { recursive: true, force: true }));
 
-  const tool = loops(async () => ({ dirs: [home] }));
+  const tool = loops.run(async () => ({ dirs: [home] }));
   const ctx = {} as Parameters<typeof tool>[1];
 
-  const run = async (text: string): Promise<Matches> =>
-    ((await tool({ query: text }, ctx)) as unknown as { structuredContent: { matches: Matches } }).structuredContent
-      .matches;
+  const run = async (text: string): Promise<LoopsOutput['matches']> =>
+    ((await tool({ query: text }, ctx)) as unknown as { structuredContent: { matches: LoopsOutput['matches'] } })
+      .structuredContent.matches;
 
   it('returns only calls that resolve', async () => {
     for (const { leap } of await run('charter')) {
@@ -47,6 +47,29 @@ describe('loops', () => {
     expect(workflows.length).toBeGreaterThan(0);
     expect(workflows).toContainEqual({ name: 'lab' });
     expect(workflows).toContainEqual({ name: 'okf', routine: 'classify' });
+  });
+
+  it('reads kind from frontmatter: only an exact inline opts out of agent', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'quantm-loops-kind-'));
+    const ctx = {} as Parameters<ReturnType<typeof loops.run>>[1];
+
+    for (const [name, front] of [
+      ['one', 'kind: inline'],
+      ['two', 'kind: interactive'],
+      ['three', 'title: three'],
+    ] as const) {
+      mkdirSync(join(root, 'workflows', name), { recursive: true });
+      writeFileSync(join(root, 'workflows', name, 'charter.md'), `---\ndescription: kind ${name}\n${front}\n---\n`);
+    }
+
+    const tool = loops.run(async () => ({ dirs: [root] }));
+    const { matches } = (await tool({ query: 'kind' }, ctx)).structuredContent as LoopsOutput;
+
+    expect(Object.fromEntries(matches.map(({ leap, kind }) => [(leap as { name: string }).name, kind]))).toEqual({
+      one: 'inline',
+      two: 'agent',
+      three: 'agent',
+    });
   });
 
   it('finds a loop by its full text', async () => {
@@ -71,10 +94,10 @@ describe('loops', () => {
     writeFileSync(join(root, 'references', 'bare.njk'), 'bare');
 
     try {
-      const fixture = loops(async () => ({ dirs: [root] }));
+      const fixture = loops.run(async () => ({ dirs: [root] }));
       const matches = (
         (await fixture({ query: 'glossary' }, ctx)) as unknown as {
-          structuredContent: { matches: Matches };
+          structuredContent: { matches: LoopsOutput['matches'] };
         }
       ).structuredContent.matches;
 
@@ -85,8 +108,11 @@ describe('loops', () => {
       });
       expect(matches.every(({ about }) => about !== '')).toBe(true);
       expect(
-        ((await fixture({ query: 'bare' }, ctx)) as unknown as { structuredContent: { matches: Matches } })
-          .structuredContent.matches,
+        (
+          (await fixture({ query: 'bare' }, ctx)) as unknown as {
+            structuredContent: { matches: LoopsOutput['matches'] };
+          }
+        ).structuredContent.matches,
       ).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -109,7 +135,7 @@ describe('loops', () => {
 
 describe('loops descriptions', () => {
   const root = mkdtempSync(join(tmpdir(), 'quantm-loops-'));
-  const ctx = {} as Parameters<ReturnType<typeof loops>>[1];
+  const ctx = {} as Parameters<ReturnType<typeof loops.run>>[1];
 
   beforeAll(() => {
     mkdirSync(join(root, 'references'), { recursive: true });
@@ -120,10 +146,10 @@ describe('loops descriptions', () => {
 
   afterAll(() => rmSync(root, { recursive: true, force: true }));
 
-  const search = async (text: string): Promise<Matches> =>
+  const search = async (text: string): Promise<LoopsOutput['matches']> =>
     (
-      (await loops(async () => ({ dirs: [root] }))({ query: text }, ctx)) as unknown as {
-        structuredContent: { matches: Matches };
+      (await loops.run(async () => ({ dirs: [root] }))({ query: text }, ctx)) as unknown as {
+        structuredContent: { matches: LoopsOutput['matches'] };
       }
     ).structuredContent.matches;
 

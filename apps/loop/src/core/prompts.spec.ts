@@ -2,8 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BUNDLE } from '../tools/loop/entries.js';
-import { prompts } from './prompts.js';
+import { BUNDLE, prompts } from './prompts';
 
 const dirs: string[] = [];
 
@@ -64,7 +63,7 @@ describe('render', () => {
     writeFileSync(join(root, 'skills', 'qtm', 'SKILL.md'), 'main');
     writeFileSync(join(root, 'skills', 'qtm', 'references', 'note.md'), '{{ 1 + 1 }}');
 
-    expect(prompts.render(prompts.env([root]), [root])).toEqual({
+    expect(prompts.render([root])).toEqual({
       'qtm/SKILL.md': 'main',
       'qtm/references/note.md': '2',
     });
@@ -80,7 +79,7 @@ describe('render', () => {
     writeFileSync(join(one, 'skills', 'qtm', 'SKILL.md'), 'one');
     writeFileSync(join(two, 'skills', 'qtm', 'SKILL.md'), 'two');
 
-    expect(prompts.render(prompts.env([one, two]), [one, two])['qtm/SKILL.md']).toBe('one');
+    expect(prompts.render([one, two])['qtm/SKILL.md']).toBe('one');
   });
 
   it('omits agents, workflows, and _os', () => {
@@ -95,7 +94,7 @@ describe('render', () => {
     writeFileSync(join(root, 'workflows', 'demo', 'charter.njk'), 'charter');
     writeFileSync(join(root, '_os', 'frag.njk'), 'fragment');
 
-    const files = prompts.render(prompts.env([root]), [root]);
+    const files = prompts.render([root]);
 
     expect(Object.keys(files)).toEqual(['qtm/SKILL.md']);
     expect(Object.keys(files).some(key => key.startsWith('_'))).toBe(false);
@@ -103,24 +102,22 @@ describe('render', () => {
 });
 
 describe('agent', () => {
-  const njk = prompts.env([BUNDLE]);
-
   it('gives opencode a subagent with quantm permissions', () => {
-    const text = prompts.agent(njk, 'opencode');
+    const text = prompts.agent('opencode', [BUNDLE]);
 
     expect(text).toContain('mode: subagent');
     expect(text).toContain('action: quantm_*');
   });
 
   it('scopes the server to the claude agent', () => {
-    const text = prompts.agent(njk, 'claude');
+    const text = prompts.agent('claude', [BUNDLE]);
 
     expect(text).toContain('tools: mcp__quantm__*');
     expect(text).toContain('command: npx');
   });
 
   it('keeps the cursor frontmatter minimal', () => {
-    const text = prompts.agent(njk, 'cursor');
+    const text = prompts.agent('cursor', [BUNDLE]);
 
     expect(text).toContain('name: flywheel');
     expect(text).not.toContain('mcpServers');
@@ -129,7 +126,7 @@ describe('agent', () => {
 
   it('renders the flywheel row: every runtime fragment, glossary last', () => {
     for (const harness of ['opencode', 'claude', 'cursor'] as const) {
-      const text = prompts.agent(njk, harness);
+      const text = prompts.agent(harness, [BUNDLE]);
 
       for (const mark of Object.values(FRAGMENT)) expect(text).toContain(mark);
       expect(text.trimEnd().endsWith('</note>')).toBe(true);

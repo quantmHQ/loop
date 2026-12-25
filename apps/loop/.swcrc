@@ -10,6 +10,8 @@
       "decoratorMetadata": true,
       "legacyDecorator": true
     },
+    "baseUrl": ".",
+    "paths": { "~/*": ["./src/*"] },
     "keepClassNames": true,
     "externalHelpers": true,
     "loose": true

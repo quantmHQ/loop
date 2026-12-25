@@ -1,11 +1,9 @@
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 
-import { prompts } from '../core/prompts.js';
-import { read } from '../install/edit.js';
-import { version } from '../install/version.js';
-import { BUNDLE } from '../tools/loop/entries.js';
+import { BUNDLE, files, prompts, type Drift, type Gap } from '~/core';
+import { edit, VERSION } from '~/install';
 
 const ROOT = process.cwd();
 const LIVE = join('.agents', 'quantm', 'workflows');
@@ -22,50 +20,36 @@ const LINKS = [
   join('.opencode', 'agents', 'flywheel.md'),
 ];
 
-export interface Mark {
+export interface Stamp {
   source: string;
   source_hash: string;
   hash: string;
 }
 
-export type Manifest = Record<string, Mark>;
+export type Manifest = Record<string, Stamp>;
 
-export interface Drift {
-  changed: string[];
-  added: string[];
-  gone: string[];
+interface Seed {
+  raw: Buffer;
+  out: Buffer;
 }
 
-export interface Audit {
-  stale: string[];
-  missing: string[];
+type Mirror = Record<string, Seed>;
+
+interface Plugin {
+  version: string;
 }
 
-export const posix = (path: string): string => path.split(sep).join('/');
+const posix = (path: string): string => path.split(sep).join('/');
 
-export const sha = (text: string | Buffer): string => createHash('sha256').update(text).digest('hex');
+const sha = (text: string | Buffer): string => createHash('sha256').update(text).digest('hex');
 
-// bytecode is copied as-is by the up sync but git-ignored — never named as pending promotion.
-export const skip = (rel: string): boolean => rel.split('/').includes('__pycache__') || /\.py[cod]$/.test(rel);
+const skip = (rel: string): boolean => rel.split('/').includes('__pycache__') || /\.py[cod]$/.test(rel);
 
-export const walk = (dir: string): Map<string, Buffer> => {
-  const files = new Map<string, Buffer>();
+const read = (dir: string): Map<string, Buffer> =>
+  new Map(files.tree(dir).map(file => [file.at.join('/'), readFileSync(file.path)]));
 
-  if (!existsSync(dir)) return files;
-
-  for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
-    if (!e.isFile()) continue;
-
-    const path = join(e.parentPath, e.name);
-
-    files.set(posix(relative(dir, path)), readFileSync(path));
-  }
-
-  return files;
-};
-
-export const load = (path: string): Manifest => {
-  const text = read(path);
+const load = (path: string): Manifest => {
+  const text = edit.read(path);
 
   return text === undefined ? {} : (JSON.parse(text) as Manifest);
 };
@@ -79,12 +63,12 @@ const save = (path: string, manifest: Manifest): void => {
   writeFileSync(path, `${JSON.stringify(sorted, null, 2)}\n`);
 };
 
-export const stamp = (path: string, marks: Record<string, Mark>): void => {
+const stamp = (path: string, marks: Manifest): void => {
   save(path, { ...load(path), ...marks });
 };
 
 const free = (path: string): void => {
-  if (existsSync(path) && lstatSync(path).isSymbolicLink()) unlinkSync(path);
+  if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) unlinkSync(path);
 };
 
 const write = (path: string, text: string | Buffer): void => {
@@ -92,11 +76,6 @@ const write = (path: string, text: string | Buffer): void => {
   writeFileSync(path, text);
   console.log(`wrote ${posix(relative(ROOT, path))}`);
 };
-
-interface Seed {
-  raw: Buffer;
-  text: Buffer;
-}
 
 const block = (setup: string): string => {
   const begin = setup.indexOf(BEGIN);
@@ -107,56 +86,55 @@ const block = (setup: string): string => {
   return `${setup.slice(begin + BEGIN.length, end).trimStart()}\n`;
 };
 
-const rendered = (): Record<string, Seed> => {
-  const nunjucks = prompts.env([BUNDLE]);
-  const files = prompts.render(nunjucks, [BUNDLE]);
-  const out: Record<string, Seed> = {};
+const rendered = (): Mirror => {
+  const out: Mirror = {};
 
-  for (const [name, text] of Object.entries(files))
+  for (const [name, text] of Object.entries(prompts.render([BUNDLE])))
     out[`skills/${name}`] = {
       raw: readFileSync(join(BUNDLE, 'skills', name)),
-      text: Buffer.from(text),
+      out: Buffer.from(text),
     };
 
   out['agents/flywheel.md'] = {
     raw: readFileSync(join(BUNDLE, 'agents', 'flywheel', 'opencode.njk')),
-    text: Buffer.from(prompts.agent(nunjucks, 'opencode')),
+    out: Buffer.from(prompts.agent('opencode', [BUNDLE])),
   };
 
   return out;
 };
 
-const compose = (files: Record<string, Seed>): Record<string, Seed> => {
-  const nunjucks = prompts.env([BUNDLE]);
-  const mirror: Record<string, Seed> = {};
+const compose = (files: Mirror): Mirror => {
+  const mirror: Mirror = {};
 
   for (const [rel, seed] of Object.entries(files)) if (rel.startsWith('skills/')) mirror[rel] = seed;
 
   mirror['agents/flywheel.md'] = {
     raw: readFileSync(join(BUNDLE, 'agents', 'flywheel', 'antigravity.njk')),
-    text: Buffer.from(prompts.agent(nunjucks, 'antigravity')),
+    out: Buffer.from(prompts.agent('antigravity', [BUNDLE])),
   };
+
+  const setup = readFileSync(join(BUNDLE, 'skills', 'qtm', 'references', 'setup.md'), 'utf8');
 
   mirror['rules/AGENTS.md'] = {
     raw: readFileSync(join(BUNDLE, 'skills', 'qtm', 'references', 'setup.md')),
-    text: Buffer.from(block(readFileSync(join(BUNDLE, 'skills', 'qtm', 'references', 'setup.md'), 'utf8'))),
+    out: Buffer.from(block(setup)),
   };
 
   const origin = join(BUNDLE, 'plugin');
-  const manifest = JSON.parse(readFileSync(join(origin, 'plugin.json'), 'utf8')) as Record<string, unknown>;
+  const manifest = JSON.parse(readFileSync(join(origin, 'plugin.json'), 'utf8')) as Plugin;
 
-  manifest.version = version();
+  manifest.version = VERSION;
 
-  for (const [rel, raw] of walk(origin))
+  for (const [rel, raw] of read(origin))
     mirror[rel] = {
       raw,
-      text: rel === 'plugin.json' ? Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`) : raw,
+      out: rel === 'plugin.json' ? Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`) : raw,
     };
 
   return mirror;
 };
 
-export const up = (): void => {
+const up = (): void => {
   const source = join(ROOT, LIVE);
   const target = join(ROOT, SEED);
 
@@ -165,10 +143,10 @@ export const up = (): void => {
     process.exit(1);
   }
 
-  const marks: Record<string, Mark> = {};
+  const marks: Manifest = {};
   let count = 0;
 
-  for (const [rel, text] of walk(source)) {
+  for (const [rel, text] of read(source)) {
     free(join(target, rel));
     write(join(target, rel), text);
     marks[`${posix(SEED)}/${rel}`] = {
@@ -183,111 +161,74 @@ export const up = (): void => {
   console.log(`${count} files synced to ${posix(SEED)}.`);
 };
 
-export const assemble = (root: string = ROOT): void => {
+const assemble = (root: string = ROOT): void => {
   const files = rendered();
   const mirror = compose(files);
   let count = 0;
 
   for (const [rel, seed] of Object.entries(files)) {
     free(join(root, DIST, rel));
-    write(join(root, DIST, rel), seed.text);
+    write(join(root, DIST, rel), seed.out);
     count++;
   }
 
   for (const [rel, seed] of Object.entries(mirror)) {
     free(join(root, PLUGIN, rel));
-    write(join(root, PLUGIN, rel), seed.text);
+    write(join(root, PLUGIN, rel), seed.out);
     count++;
   }
 
   console.log(`${count} files assembled into ${posix(DIST)}.`);
 };
 
-export const promotion = (root: string = ROOT): Drift => {
-  const live = walk(join(root, LIVE));
-  const seed = walk(join(root, SEED));
-  const drift: Drift = { changed: [], added: [], gone: [] };
+const clean = (tree: Map<string, Buffer>): Map<string, Buffer> => new Map([...tree].filter(([rel]) => !skip(rel)));
 
-  for (const [rel, text] of live) {
-    if (skip(rel)) continue;
+const fresh = (dir: string, want: Mirror): Gap =>
+  files.gap(new Map(Object.entries(want).map(([rel, seed]) => [rel, seed.out])), read(dir));
 
-    const old = seed.get(rel);
+const drift = (root: string = ROOT): Drift => files.drift(clean(read(join(root, LIVE))), clean(read(join(root, SEED))));
 
-    if (old === undefined) drift.added.push(rel);
-    else if (!old.equals(text)) drift.changed.push(rel);
-  }
+const audit = (root: string = ROOT): Gap => fresh(join(root, DIST), rendered());
 
-  for (const rel of seed.keys()) if (!skip(rel) && !live.has(rel)) drift.gone.push(rel);
-
-  return drift;
-};
-
-export const audit = (root: string = ROOT): Audit => {
-  const audit: Audit = { stale: [], missing: [] };
-  const present = walk(join(root, DIST));
-
-  for (const [rel, seed] of Object.entries(rendered())) {
-    const old = present.get(rel);
-
-    if (old === undefined) audit.missing.push(rel);
-    else if (!old.equals(seed.text)) audit.stale.push(rel);
-  }
-
-  return audit;
-};
-
-export const links = (root: string = ROOT): string[] =>
+const broken = (root: string = ROOT): string[] =>
   LINKS.filter(rel => {
     const path = join(root, rel);
-    const link = lstatSync(path, { throwIfNoEntry: false });
 
-    if (!link?.isSymbolicLink()) return true;
+    if (!lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) return true;
 
     return !existsSync(path);
   });
 
-export const assembled = (root: string = ROOT): Audit => {
-  const audit: Audit = { stale: [], missing: [] };
-  const present = walk(join(root, PLUGIN));
+const assembled = (root: string = ROOT): Gap => fresh(join(root, PLUGIN), compose(rendered()));
 
-  for (const [rel, seed] of Object.entries(compose(rendered()))) {
-    const old = present.get(rel);
-
-    if (old === undefined) audit.missing.push(rel);
-    else if (!old.equals(seed.text)) audit.stale.push(rel);
-  }
-
-  return audit;
-};
-
-export const uncovered = (root: string = ROOT): string[] => {
+const uncovered = (root: string = ROOT): string[] => {
   const manifest = load(join(root, MANIFEST));
 
-  return [...walk(join(root, SEED)).keys()].filter(
+  return [...read(join(root, SEED)).keys()].filter(
     rel => !skip(rel) && manifest[`${posix(SEED)}/${rel}`] === undefined,
   );
 };
 
-export const status = (): void => {
-  const drift = promotion();
+const status = (): void => {
+  const pending = drift();
   const state = audit();
-  const broken = links();
+  const dead = broken();
   const unstamped = uncovered();
 
   console.log('pending promotion (live → seed):');
-  if (drift.changed.length + drift.added.length + drift.gone.length === 0) console.log('  none');
-  for (const rel of drift.changed) console.log(`  changed ${posix(join(LIVE, rel))}`);
-  for (const rel of drift.added) console.log(`  added   ${posix(join(LIVE, rel))}`);
-  for (const rel of drift.gone) console.log(`  gone    ${posix(join(SEED, rel))}`);
+  if (pending.changed.length + pending.added.length + pending.gone.length === 0) console.log('  none');
+  for (const rel of pending.changed) console.log(`  changed ${posix(join(LIVE, rel))}`);
+  for (const rel of pending.added) console.log(`  added   ${posix(join(LIVE, rel))}`);
+  for (const rel of pending.gone) console.log(`  gone    ${posix(join(SEED, rel))}`);
 
   console.log(`rendered skills (seed → ${posix(DIST)}):`);
-  if (state.stale.length + state.missing.length === 0) console.log('  fresh');
-  for (const rel of state.stale) console.log(`  stale   ${rel}`);
-  for (const rel of state.missing) console.log(`  missing ${rel}`);
+  if (state.changed.length + state.added.length === 0) console.log('  fresh');
+  for (const rel of state.changed) console.log(`  stale   ${rel}`);
+  for (const rel of state.added) console.log(`  missing ${rel}`);
 
   console.log('links (.agents → dist):');
-  if (broken.length === 0) console.log('  resolved');
-  for (const rel of broken) console.log(`  broken  ${posix(rel)}`);
+  if (dead.length === 0) console.log('  resolved');
+  for (const rel of dead) console.log(`  broken  ${posix(rel)}`);
 
   console.log('manifest coverage:');
   if (unstamped.length === 0) console.log('  stamped');
@@ -298,13 +239,13 @@ export const status = (): void => {
   else {
     const mirror = assembled();
 
-    if (mirror.stale.length + mirror.missing.length === 0) console.log('  fresh');
-    for (const rel of mirror.stale) console.log(`  stale   ${rel}`);
-    for (const rel of mirror.missing) console.log(`  missing ${rel}`);
+    if (mirror.changed.length + mirror.added.length === 0) console.log('  fresh');
+    for (const rel of mirror.changed) console.log(`  stale   ${rel}`);
+    for (const rel of mirror.added) console.log(`  missing ${rel}`);
   }
 };
 
-const run = (action: string | undefined): void => {
+const go = (action: string | undefined): void => {
   if (action === 'loopback') up();
   else if (action === 'assemble') assemble();
   else if (action === 'status') status();
@@ -314,5 +255,6 @@ const run = (action: string | undefined): void => {
   }
 };
 
-// jest imports this module; dispatch only when tsx runs it as the entry.
-if (process.argv[1]?.endsWith('dx/sync.ts')) run(process.argv[2]);
+if (process.argv[1]?.endsWith('dx/sync.ts')) go(process.argv[2]);
+
+export const sync = { up, assemble, drift, audit, broken, assembled, uncovered, status, load, stamp, skip };

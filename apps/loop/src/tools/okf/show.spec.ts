@@ -1,13 +1,14 @@
-import { SHOW_SCHEMA, show } from './show.js';
+import { SHOW_SCHEMA, show } from './show';
 
-const ctx = {} as Parameters<typeof show>[1];
+const ctx = {} as Parameters<typeof show.run>[1];
 
 interface Shown {
   content: { text: string }[];
   isError?: boolean;
 }
 
-const run = (input: { page: string; section?: string; full?: boolean }): Shown => show(input, ctx) as unknown as Shown;
+const run = (input: { page: string; section?: string; full?: boolean }): Shown =>
+  show.run(input, ctx) as unknown as Shown;
 
 const text = (input: { page: string; section?: string; full?: boolean }): string => run(input).content[0]?.text ?? '';
 

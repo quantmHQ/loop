@@ -1,12 +1,14 @@
 import { existsSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve as absolute } from 'node:path';
 
-import { read, record, type Warn } from './core/datafile.js';
+import { datafile, type Warn } from '~/core';
+
+export type Scope = 'global' | 'project';
 
 export interface Padding {
   strategy: 'serial' | 'calendar';
-  record: number;
+  rec: number;
   doc: number;
 }
 
@@ -16,11 +18,8 @@ export interface Claim {
 }
 
 export interface Config {
-  /** Project root: the directory that carries `.agents`, or cwd when none exists. */
   root: string;
-  /** OKF bundle root. */
   okf: { path: string };
-  /** Records root: the parent of claim-named folders and documents. */
   adrs: { path: string };
   claim: Claim;
 }
@@ -28,27 +27,30 @@ export interface Config {
 export interface Options {
   cwd?: string;
   home?: string;
-  warn?: (message: string) => void;
+  root?: string;
+  warn?: Warn;
 }
 
-interface Part {
+export interface Sources {
   okf?: string;
   adrs?: string;
   source?: 'filesystem';
   strategy?: 'serial' | 'calendar';
-  record?: number;
+  rec?: number;
   doc?: number;
 }
 
-type Raw = Record<string, unknown>;
+export interface Facts {
+  adrs: string;
+  okf: string;
+}
 
 export const AGENT = join('.agents', 'quantm');
 
-const DEFAULTS: Padding = { strategy: 'calendar', record: 2, doc: 2 };
+export const WARN: Warn = message => console.error(`[config] ${message}`);
 
-const table = (value: unknown): Raw => record(value) ?? {};
+const DEFAULTS: Padding = { strategy: 'calendar', rec: 2, doc: 2 };
 
-/** Walks up from cwd to the directory that carries `.agents/quantm`; undefined when none exists. */
 const discover = (cwd: string): string | undefined => {
   for (let dir = cwd; ; dir = dirname(dir)) {
     if (statSync(join(dir, AGENT), { throwIfNoEntry: false })?.isDirectory()) return dir;
@@ -57,10 +59,10 @@ const discover = (cwd: string): string | undefined => {
   }
 };
 
-const resolvePath = (value: string, base: string, home: string): string => {
-  const expanded = value === '~' ? home : value.startsWith('~/') ? join(home, value.slice(2)) : value;
+const expand = (value: string, base: string, home: string): string => {
+  const at = value === '~' ? home : value.startsWith('~/') ? join(home, value.slice(2)) : value;
 
-  return isAbsolute(expanded) ? expanded : resolve(base, expanded);
+  return isAbsolute(at) ? at : absolute(base, at);
 };
 
 const width = (value: unknown, key: string, file: string, warn: Warn): number | undefined => {
@@ -73,60 +75,76 @@ const width = (value: unknown, key: string, file: string, warn: Warn): number | 
   return undefined;
 };
 
-const collect = (raw: unknown, file: string, base: string, home: string, warn: Warn): Part => {
-  const part: Part = {};
-  const raw0 = table(raw);
-  const okf = table(raw0.okf).path;
+const collect = (raw: unknown, file: string, warn: Warn): Sources => {
+  const out: Sources = {};
+  const top = datafile.table(raw);
+  const okf = datafile.table(top.okf).path;
 
   if (okf !== undefined) {
-    if (typeof okf === 'string' && okf.trim() !== '') part.okf = resolvePath(okf.trim(), base, home);
+    if (typeof okf === 'string' && okf.trim() !== '') out.okf = okf.trim();
     else warn(`${file}: okf.path must be a non-empty string`);
   }
 
-  const adrs = table(raw0.adrs);
+  const adrs = datafile.table(top.adrs);
   const path = adrs.path;
 
   if (path !== undefined) {
-    if (typeof path === 'string' && path.trim() !== '') part.adrs = resolvePath(path.trim(), base, home);
+    if (typeof path === 'string' && path.trim() !== '') out.adrs = path.trim();
     else warn(`${file}: adrs.path must be a non-empty string`);
   }
 
-  const claim = table(adrs.claim);
+  const claim = datafile.table(adrs.claim);
   const source = claim.source;
 
   if (source !== undefined) {
-    if (source === 'filesystem') part.source = 'filesystem';
+    if (source === 'filesystem') out.source = 'filesystem';
     else warn(`${file}: adrs.claim.source must be "filesystem"`);
   }
 
-  const padding = table(table(claim.filesystem).padding);
+  const padding = datafile.table(datafile.table(claim.filesystem).padding);
   const strategy = padding.strategy;
 
   if (strategy !== undefined) {
-    if (strategy === 'serial' || strategy === 'calendar') part.strategy = strategy;
+    if (strategy === 'serial' || strategy === 'calendar') out.strategy = strategy;
     else warn(`${file}: adrs.claim.filesystem.padding.strategy must be "serial" or "calendar"`);
   }
 
-  const record = width(padding.record, 'adrs.claim.filesystem.padding.record', file, warn);
+  const rec = width(padding.record, 'adrs.claim.filesystem.padding.record', file, warn);
   const doc = width(padding.doc, 'adrs.claim.filesystem.padding.doc', file, warn);
 
-  if (record !== undefined) part.record = record;
-  if (doc !== undefined) part.doc = doc;
+  if (rec !== undefined) out.rec = rec;
+  if (doc !== undefined) out.doc = doc;
 
-  return part;
+  return out;
 };
 
-const resolveConfig = (options: Options = {}): Config => {
-  const cwd = resolve(options.cwd ?? process.cwd());
-  const home = resolve(options.home ?? homedir());
-  const warn = options.warn ?? ((message: string) => console.error(`[config] ${message}`));
-  const root = discover(cwd) ?? cwd;
+const file = (base: string, scope: Scope): string =>
+  scope === 'global' ? join(base, '.config', 'quantm', 'config.toml') : join(base, 'quantm.toml');
 
-  const user = read(join(home, '.config', 'quantm'), 'config', warn);
-  const project = read(root, 'quantm', warn);
-  const merged = {
-    ...(user === undefined ? {} : collect(user.data, user.file, home, home, warn)),
-    ...(project === undefined ? {} : collect(project.data, project.file, root, home, warn)),
+const read = (path: string, base: string, home: string, warn: Warn): Sources => {
+  const hit = datafile.read(dirname(path), basename(path, '.toml'), warn);
+
+  if (hit === undefined) return {};
+
+  const part = collect(hit.data, hit.file, warn);
+  const okf = part.okf;
+  const adrs = part.adrs;
+
+  return {
+    ...part,
+    ...(okf === undefined ? {} : { okf: expand(okf, base, home) }),
+    ...(adrs === undefined ? {} : { adrs: expand(adrs, base, home) }),
+  };
+};
+
+const resolve = (options: Options = {}): Config => {
+  const cwd = absolute(options.cwd ?? process.cwd());
+  const home = absolute(options.home ?? homedir());
+  const warn = options.warn ?? WARN;
+  const root = options.root ?? discover(cwd) ?? cwd;
+  const merged: Sources = {
+    ...read(file(home, 'global'), home, home, warn),
+    ...read(file(root, 'project'), root, home, warn),
   };
 
   return {
@@ -137,7 +155,7 @@ const resolveConfig = (options: Options = {}): Config => {
       source: merged.source ?? 'filesystem',
       padding: {
         strategy: merged.strategy ?? DEFAULTS.strategy,
-        record: merged.record ?? DEFAULTS.record,
+        rec: merged.rec ?? DEFAULTS.rec,
         doc: merged.doc ?? DEFAULTS.doc,
       },
     },
@@ -146,16 +164,8 @@ const resolveConfig = (options: Options = {}): Config => {
 
 let cached: Config | undefined;
 
-/** Process configuration, read once. Never throws on a bad file. */
-const loadConfig = (): Config => (cached ??= resolveConfig());
+const load = (): Config => (cached ??= resolve());
 
-/** The roots a rendered page or a resolved command receives. */
-export interface Facts {
-  adrs: string;
-  okf: string;
-}
-
-/** Project-relative roots for template prose; absolute when outside the project. */
 const paths = (resolved: Config): Facts => {
   const display = (path: string): string => {
     const rel = relative(resolved.root, path);
@@ -166,6 +176,6 @@ const paths = (resolved: Config): Facts => {
   return { adrs: display(resolved.adrs.path), okf: display(resolved.okf.path) };
 };
 
-const exists = (path: string): boolean => existsSync(resolve(loadConfig().root, path));
+const exists = (path: string): boolean => existsSync(absolute(load().root, path));
 
-export const config = { resolve: resolveConfig, load: loadConfig, paths, discover, exists };
+export const config = { file, collect, read, resolve, load, paths, discover, exists };

@@ -1,9 +1,11 @@
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { LOG_SCHEMA, log } from './log.js';
-import { SEARCH_SCHEMA, search } from './search.js';
-import { SHOW_SCHEMA, show } from './show.js';
+import { rule } from '~/tools/rule';
+
+import { LOG_SCHEMA, log } from './log';
+import { SEARCH_SCHEMA, search } from './search';
+import { SHOW_SCHEMA, show } from './show';
 
 export const OKFS_SCHEMA = z
   .object({
@@ -12,24 +14,16 @@ export const OKFS_SCHEMA = z
     log: LOG_SCHEMA.optional(),
   })
   .strict()
-  .superRefine((raw, ctx) => {
-    const keys = [raw.search, raw.show, raw.log].filter(key => key !== undefined);
+  .superRefine(rule.one(['search', 'show', 'log'], 'Pass exactly one of search, show, log.'));
 
-    if (keys.length !== 1) {
-      ctx.addIssue({ code: 'custom', message: 'Pass exactly one of search, show, log.' });
-    }
-  });
+const run: ToolCallback<typeof OKFS_SCHEMA> = (input, ctx) => {
+  if (input.search !== undefined) return search.run(input.search, ctx);
 
-/**
- * Dispatches the archive's three modes — search, show, log — behind one tool entry.
- * Exactly one mode per call; the schema's refine is the guard.
- */
-export const okfs: ToolCallback<typeof OKFS_SCHEMA> = (input, ctx) => {
-  if (input.search !== undefined) return search(input.search, ctx);
+  if (input.show !== undefined) return show.run(input.show, ctx);
 
-  if (input.show !== undefined) return show(input.show, ctx);
-
-  if (input.log !== undefined) return log(input.log, ctx);
+  if (input.log !== undefined) return log.run(input.log, ctx);
 
   throw new Error('okfs: unreachable');
 };
+
+export const okfs = { run };

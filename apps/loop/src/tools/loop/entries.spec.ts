@@ -2,11 +2,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { markdown } from '../../core/markdown.js';
-import { renderer } from '../../core/renderer.js';
-import { BUNDLE, locate, name, roots, scan } from './entries.js';
-import { leap } from './leap.js';
-import { LEAP_SCHEMA } from './schemas.js';
+import { BUNDLE, markdown, prompts } from '~/core';
+
+import { entries } from './entries';
+import { leap } from './leap';
+import { LEAP_SCHEMA } from './schemas';
 
 interface Rendered {
   content: { text: string }[];
@@ -16,9 +16,9 @@ interface Rendered {
 describe('entries', () => {
   const base = mkdtempSync(join(tmpdir(), 'quantm-entries-'));
   const home = join(base, 'installed');
-  const njk = renderer(home);
+  const njk = prompts.env([home]);
   const values = { adrs: 'adrs/src', okf: 'adrs' };
-  const load = leap(async () => ({ njk, dirs: [home], facts: values }));
+  const load = leap.run(async () => ({ env: njk, dirs: [home], facts: values }));
   const ctx = {} as Parameters<typeof load>[1];
 
   mkdirSync(join(home, 'workflows', 'lab', 'steps'), { recursive: true });
@@ -32,10 +32,10 @@ describe('entries', () => {
 
   afterAll(() => rmSync(base, { recursive: true, force: true }));
 
-  const all = scan([home]);
+  const all = entries.scan([home]);
 
   it('serves no workflow from the bundled seed', () => {
-    expect(scan([BUNDLE]).filter(({ at }) => at[0] === 'workflows')).toEqual([]);
+    expect(entries.scan([BUNDLE]).filter(({ at }) => at[0] === 'workflows')).toEqual([]);
   });
 
   it('finds the authored charters', () => {
@@ -64,7 +64,7 @@ describe('entries', () => {
   });
 
   it('round-trips an at through its leap', () => {
-    for (const { at, leap } of all) expect(name(at)).toEqual(leap);
+    for (const { at, leap } of all) expect(entries.call(at)).toEqual(leap);
   });
 
   it('inverts a known workflow to its charter call', () => {
@@ -133,7 +133,7 @@ describe('roots', () => {
   const cwd = join(project, 'nested');
   const local = join(project, '.agents', 'quantm');
   const global = join(home, '.agents', 'quantm');
-  const ctx = {} as Parameters<ReturnType<typeof leap>>[1];
+  const ctx = {} as Parameters<ReturnType<typeof leap.run>>[1];
 
   beforeAll(() => {
     mkdirSync(join(local, 'workflows', 'demo'), { recursive: true });
@@ -148,7 +148,7 @@ describe('roots', () => {
   afterAll(() => rmSync(base, { recursive: true, force: true }));
 
   it('orders project, global, bundled', () => {
-    expect(roots({ cwd, home })).toEqual([local, global, BUNDLE]);
+    expect(entries.roots({ cwd, home })).toEqual([local, global, BUNDLE]);
   });
 
   it('places the protocol roots above the cwd walk', () => {
@@ -157,24 +157,28 @@ describe('roots', () => {
 
     mkdirSync(remote, { recursive: true });
 
-    expect(roots({ cwd, home, protocol: [other] })).toEqual([remote, global, BUNDLE]);
-    expect(locate([other, cwd])).toBe(remote);
+    expect(entries.roots({ cwd, home, protocol: [other] })).toEqual([remote, global, BUNDLE]);
+    expect(entries.locate([other, cwd])).toBe(remote);
   });
 
   it('walks candidates in order — the first carrying the marker wins', () => {
-    expect(locate([cwd, join(base, 'absent')])).toBe(local);
-    expect(locate([join(base, 'absent')])).toBeUndefined();
-    expect(locate([])).toBeUndefined();
+    expect(entries.locate([cwd, join(base, 'absent')])).toBe(local);
+    expect(entries.locate([join(base, 'absent')])).toBeUndefined();
+    expect(entries.locate([])).toBeUndefined();
   });
 
   it('keeps the first root for a duplicated entry', () => {
-    const demo = scan(roots({ cwd, home })).filter(({ at }) => at.join('/') === 'workflows/demo/charter');
+    const demo = entries
+      .scan(entries.roots({ cwd, home }))
+      .filter(({ at }) => at.join('/') === 'workflows/demo/charter');
 
     expect(demo).toHaveLength(1);
   });
 
   it('locates content outside workflows with the at form', () => {
-    const glossary = scan(roots({ cwd, home })).find(({ at }) => at.join('/') === 'references/glossary');
+    const glossary = entries
+      .scan(entries.roots({ cwd, home }))
+      .find(({ at }) => at.join('/') === 'references/glossary');
 
     expect(glossary).toEqual({
       at: ['references', 'glossary'],
@@ -185,9 +189,9 @@ describe('roots', () => {
   });
 
   it('renders the first root for a duplicated entry', async () => {
-    const merged = roots({ cwd, home });
-    const rendered = (await leap(async () => ({
-      njk: renderer(merged),
+    const merged = entries.roots({ cwd, home });
+    const rendered = (await leap.run(async () => ({
+      env: prompts.env(merged),
       dirs: merged,
       facts: { adrs: '', okf: '' },
     }))(LEAP_SCHEMA.parse({ name: 'demo' }), ctx)) as unknown as Rendered;
@@ -215,13 +219,13 @@ describe('extension priority', () => {
   afterAll(() => rmSync(base, { recursive: true, force: true }));
 
   it('prefers qtm, then md, then njk in one root', () => {
-    const demo = scan([one]).find(a => a.at.join('/') === 'workflows/demo/charter');
+    const demo = entries.scan([one]).find(a => a.at.join('/') === 'workflows/demo/charter');
 
     expect(demo?.file).toBe('workflows/demo/charter.qtm');
   });
 
   it('prefers the first root over the extension', () => {
-    const note = scan([one, two]).find(a => a.at.join('/') === 'references/note');
+    const note = entries.scan([one, two]).find(a => a.at.join('/') === 'references/note');
 
     expect(note?.root).toBe(one);
     expect(note?.file).toBe('references/note.md');

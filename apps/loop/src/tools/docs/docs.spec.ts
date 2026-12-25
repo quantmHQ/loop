@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { DOCS_SCHEMA, docs } from './docs.js';
+import { DOCS_SCHEMA, docs } from './docs';
 
 const base = mkdtempSync(join(tmpdir(), 'quantm-docs-dispatch-'));
 const root = join(base, 'docs');
@@ -16,7 +16,7 @@ writeFileSync(
 );
 process.chdir(base);
 
-const ctx = {} as Parameters<typeof docs>[1];
+const ctx = {} as Parameters<typeof docs.run>[1];
 
 describe('docs', () => {
   afterAll(() => {
@@ -30,7 +30,7 @@ describe('docs', () => {
   });
 
   it('dispatches one mode', () => {
-    const shown = docs({ show: { page: '261210-01-alpha' } }, ctx) as unknown as {
+    const shown = docs.run({ show: { page: '261210-01-alpha' } }, ctx) as unknown as {
       content: { text: string }[];
     };
 
@@ -38,7 +38,7 @@ describe('docs', () => {
   });
 
   it('returns the resolved roots', () => {
-    const roots = docs({ path: {} }, ctx) as unknown as { structuredContent: { adrs: string; okf: string } };
+    const roots = docs.run({ path: {} }, ctx) as unknown as { structuredContent: { adrs: string; okf: string } };
 
     expect(roots.structuredContent.adrs).toBe(join(process.cwd(), 'docs'));
     expect(roots.structuredContent.okf).toBe(join(process.cwd(), '.okfs'));

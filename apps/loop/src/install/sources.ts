@@ -1,43 +1,26 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname } from 'node:path';
 
-import { parse, stringify } from 'smol-toml';
+import { stringify } from 'smol-toml';
 
-import { record } from '../core/datafile.js';
-import type { Scope } from './args.js';
+import { config, type Sources, WARN } from '~/config';
+import { datafile, type Table } from '~/core';
 
-export interface Sources {
-  okf?: string;
-  adrs?: string;
-}
-
-type Table = Record<string, unknown>;
+import { edit } from './edit';
 
 const DEFAULT: Sources = { okf: '.okfs', adrs: 'docs' };
 
 const KEY = ['okf', 'adrs'] as const;
 
-const table = (value: unknown): Table => record(value) ?? {};
+const load = (file: string) => datafile.read(dirname(file), basename(file, '.toml'), WARN);
 
-/** The config file of a scope: user config under the home, project config at the root. */
-export const path = (base: string, scope: Scope): string =>
-  scope === 'global' ? join(base, '.config', 'quantm', 'config.toml') : join(base, 'quantm.toml');
+const read = (file: string): Sources => {
+  const part = config.collect(load(file)?.data, file, WARN);
 
-export const read = (path: string): Sources => {
-  if (!existsSync(path)) return {};
-
-  const raw = table(parse(readFileSync(path, 'utf8')));
-  const okf = table(raw.okf).path;
-  const adrs = table(raw.adrs).path;
-
-  return {
-    ...(typeof okf === 'string' ? { okf } : {}),
-    ...(typeof adrs === 'string' ? { adrs } : {}),
-  };
+  return { okf: part.okf, adrs: part.adrs };
 };
 
-export const diff = (path: string, next: Sources): Sources => {
-  const old = read(path);
+const diff = (file: string, next: Sources): Sources => {
+  const old = read(file);
   const out: Sources = {};
 
   for (const key of KEY) {
@@ -53,38 +36,33 @@ export const diff = (path: string, next: Sources): Sources => {
   return out;
 };
 
-/** The `[install]` version a config file carries, if any. */
-export const stamped = (file: string): string | undefined => {
-  if (!existsSync(file)) return undefined;
-
-  const found = table(table(parse(readFileSync(file, 'utf8'))).install).version;
+const stamped = (file: string): string | undefined => {
+  const found = datafile.table(datafile.table(load(file)?.data).install).version;
 
   return typeof found === 'string' ? found : undefined;
 };
 
-/** True when the file exists and carries this installer version in its `[install]` marker. */
-export const marked = (file: string, version: string): boolean => stamped(file) === version;
+const marked = (file: string, version: string): boolean => stamped(file) === version;
 
-export const write = (path: string, next: Sources, version: string): boolean => {
-  const change = diff(path, next);
+const write = (file: string, next: Sources, version: string): boolean => {
+  const change = diff(file, next);
 
-  if (Object.keys(change).length === 0 && marked(path, version)) return false;
+  if (Object.keys(change).length === 0 && marked(file, version)) return false;
 
-  const raw = existsSync(path) ? table(parse(readFileSync(path, 'utf8'))) : {};
+  const raw = datafile.table(load(file)?.data);
   const merged: Table = { ...raw };
 
   for (const key of KEY) {
     const value = change[key];
 
-    if (value !== undefined) merged[key] = { ...table(raw[key]), path: value };
+    if (value !== undefined) merged[key] = { ...datafile.table(raw[key]), path: value };
   }
 
-  merged.install = { ...table(raw.install), version };
+  merged.install = { ...datafile.table(raw.install), version };
 
-  if (existsSync(path)) copyFileSync(path, `${path}.bak`);
-
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, stringify(merged));
+  edit.put(file, stringify(merged));
 
   return true;
 };
+
+export const sources = { read, diff, stamped, marked, write };

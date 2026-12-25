@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { type Spot, antigravity, detect } from './detect.js';
+import { type Spot, detect } from './detect';
 
 const dirs: string[] = [];
 
@@ -21,7 +21,7 @@ afterAll(() => {
 
 describe('detect', () => {
   it('finds nothing in an empty home', () => {
-    expect(detect(fresh())).toEqual([]);
+    expect(detect.harness(fresh())).toEqual([]);
   });
 
   it('detects harnesses by directory', () => {
@@ -30,7 +30,7 @@ describe('detect', () => {
     mkdirSync(join(spot.home, '.claude'));
     mkdirSync(join(spot.home, '.cursor'));
 
-    expect(detect(spot)).toEqual(['claude', 'cursor']);
+    expect(detect.harness(spot)).toEqual(['claude', 'cursor']);
   });
 
   it('detects a harness by binary on PATH', () => {
@@ -40,13 +40,13 @@ describe('detect', () => {
     mkdirSync(bin);
     writeFileSync(join(bin, 'opencode'), '');
 
-    expect(detect({ ...spot, path: bin })).toEqual(['opencode']);
+    expect(detect.harness({ ...spot, path: bin })).toEqual(['opencode']);
   });
 });
 
 describe('antigravity', () => {
   it('finds nothing in an empty spot', () => {
-    expect(antigravity(fresh())).toBe(false);
+    expect(detect.agy(fresh())).toBe(false);
   });
 
   it('detects the agy binary on PATH', () => {
@@ -56,7 +56,7 @@ describe('antigravity', () => {
     mkdirSync(bin);
     writeFileSync(join(bin, 'agy'), '');
 
-    expect(antigravity({ ...spot, path: bin })).toBe(true);
+    expect(detect.agy({ ...spot, path: bin })).toBe(true);
   });
 
   it('detects the gemini config directory', () => {
@@ -64,6 +64,6 @@ describe('antigravity', () => {
 
     mkdirSync(join(spot.home, '.gemini', 'config'), { recursive: true });
 
-    expect(antigravity(spot)).toBe(true);
+    expect(detect.agy(spot)).toBe(true);
   });
 });

@@ -3,15 +3,22 @@ import { join } from 'node:path';
 
 import type { ServerContext, ToolCallback } from '@modelcontextprotocol/server';
 
-import { markdown } from '../../core/markdown.js';
-import { type RankerSource, ranker } from '../../core/ranker.js';
-import { scan } from './entries.js';
-import { kind } from './kind.js';
-import type { Space } from './leap.js';
-import { LOOPS_SCHEMA, type LoopsOutput } from './schemas.js';
+import { type Keys, markdown, ranker, type RankerSource } from '~/core';
 
-/** The searchable surface is the loop's full text: title and description weigh more, the body and the rest still match. */
-const source = (id: string, keys: Record<string, string>, body: string): RankerSource => ({
+import { entries, type Entry } from './entries';
+import type { Space } from './leap';
+import { type Kind, LOOPS_SCHEMA, type LoopsOutput } from './schemas';
+
+type Roots = (ctx: ServerContext) => Promise<Pick<Space, 'dirs'>>;
+
+interface Leaf {
+  id: string;
+  entry: Entry;
+  keys: Keys;
+  body: string;
+}
+
+const source = (id: string, keys: Keys, body: string): RankerSource => ({
   id,
   title: keys.title ?? '',
   desc: keys.description ?? '',
@@ -23,36 +30,25 @@ const source = (id: string, keys: Record<string, string>, body: string): RankerS
   ].join(' '),
 });
 
-/** Finds loops by ranking their full text with BM25; each match carries its description. */
-export const loops =
-  (space: (ctx: ServerContext) => Promise<Pick<Space, 'dirs'>>): ToolCallback<typeof LOOPS_SCHEMA> =>
+const kind = (keys: Keys): Kind => (keys.kind === 'inline' ? 'inline' : 'agent');
+
+const run =
+  (roots: Roots): ToolCallback<typeof LOOPS_SCHEMA> =>
   async ({ query }, ctx) => {
-    const all = scan((await space(ctx)).dirs);
-    const pages = all.flatMap(entry => {
+    const leaves: [string, Leaf][] = entries.scan((await roots(ctx)).dirs).flatMap(entry => {
       const id = entry.at.join('/');
       const { keys, body } = markdown.meta(readFileSync(join(entry.root, entry.file), 'utf8'));
 
-      // Frontmatter marks loop material — bare files (steps, notes) are never indexed.
-      if (Object.keys(keys).length === 0) return [];
-
-      return [{ entry, id, keys, body }];
+      return Object.keys(keys).length === 0 ? [] : [[id, { id, entry, keys, body }]];
     });
-    const docs = ranker.build(pages.map(({ id, keys, body }) => source(id, keys, body)));
-    const index = new Map(pages.map(({ entry }) => [entry.at.join('/'), entry]));
-    const about = new Map(pages.map(({ id, keys }) => [id, keys.description ?? '']));
-    const kinds = new Map(pages.map(({ id, keys }) => [id, kind(keys)]));
-    const matches = ranker.rank(docs, query, docs.length).flatMap(hit => {
-      const entry = index.get(hit.id);
+    const pages = new Map(leaves);
+    const docs = ranker.build([...pages.values()].map(({ id, keys, body }) => source(id, keys, body)));
+    const matches = ranker.rank(docs, query, pages.size).flatMap(hit => {
+      const leaf = pages.get(hit.id);
 
-      return entry === undefined
+      return leaf === undefined
         ? []
-        : [
-            {
-              leap: entry.leap,
-              about: about.get(hit.id) ?? '',
-              kind: kinds.get(hit.id) ?? 'agent',
-            },
-          ];
+        : [{ leap: leaf.entry.leap, about: leaf.keys.description ?? '', kind: kind(leaf.keys) }];
     });
 
     return {
@@ -60,3 +56,5 @@ export const loops =
       structuredContent: { matches } satisfies LoopsOutput,
     };
   };
+
+export const loops = { run };

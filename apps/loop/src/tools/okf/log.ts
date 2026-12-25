@@ -1,9 +1,9 @@
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { idx } from './idx.js';
+import { idx } from './idx';
 
-export interface Entry {
+export interface Change {
   date: string;
   adr: string;
   slug: string;
@@ -31,9 +31,8 @@ const clean = (value: string): string[] => {
     .filter(s => s !== '');
 };
 
-/** Parses the compiler's log entries — `## [date] compile | ADR-N` headers, `- key: value` bullets beneath. */
-const parse = (text: string): Entry[] => {
-  const out: Entry[] = [];
+const parse = (text: string): Change[] => {
+  const out: Change[] = [];
 
   for (const part of text.split(/^## \[/m).slice(1)) {
     const end = part.indexOf('\n');
@@ -45,8 +44,8 @@ const parse = (text: string): Entry[] => {
     const processed = clean(field(block, 'processed'));
 
     out.push({
-      date: match[1] ?? '',
-      adr: match[2] ?? '',
+      date: match[1],
+      adr: match[2],
       slug: processed[0] ?? '',
       created: clean(field(block, 'created')),
       updated: clean(field(block, 'updated')),
@@ -57,16 +56,15 @@ const parse = (text: string): Entry[] => {
   return out;
 };
 
-const match = (entry: Entry, adr: string | undefined): boolean => {
+const match = (entry: Change, adr: string | undefined): boolean => {
   if (adr === undefined) return true;
 
   const n = adr.trim().replace(/^ADR-?/i, '');
 
-  // The number must keep its zero padding — `00196` matches, `196` matches nothing.
   return entry.adr === n || entry.slug.startsWith(n);
 };
 
-const shape = (entry: Entry): string => {
+const shape = (entry: Change): string => {
   const lines = [`[${entry.date}] ADR-${entry.adr}  ${entry.slug}`];
 
   if (entry.created.length > 0) lines.push(`  created (${entry.created.length}): ${entry.created.join(', ')}`);
@@ -84,8 +82,7 @@ export const LOG_SCHEMA = z.object({
   limit: z.number().int().min(1).max(100).optional().describe('Maximum entries, default 10.'),
 });
 
-/** Renders compile history newest-first — the log file's own order is the sort; `limit` slices from the top. */
-export const log: ToolCallback<typeof LOG_SCHEMA> = ({ since, adr, limit }) => {
+const run: ToolCallback<typeof LOG_SCHEMA> = ({ since, adr, limit }) => {
   const entries = parse(idx.load().log)
     .filter(entry => match(entry, adr))
     .filter(entry => since === undefined || entry.date >= since)
@@ -95,3 +92,5 @@ export const log: ToolCallback<typeof LOG_SCHEMA> = ({ since, adr, limit }) => {
     content: [{ type: 'text', text: entries.length === 0 ? 'no changes' : entries.map(shape).join('\n\n') }],
   };
 };
+
+export const log = { run };

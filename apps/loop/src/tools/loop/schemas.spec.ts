@@ -1,4 +1,4 @@
-import { CMDS_SCHEMA, LEAP_SCHEMA, PROBES_SCHEMA } from './schemas.js';
+import { CMDS_SCHEMA, LEAP_SCHEMA, PROBES_SCHEMA } from './schemas';
 
 describe('LEAP_SCHEMA', () => {
   it('parses the workflow form', () => {

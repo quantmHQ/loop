@@ -1,37 +1,45 @@
-import { existsSync, readdirSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
-import type { Environment } from 'nunjucks';
+import nunjucks from 'nunjucks';
 
-import { renderer } from './renderer.js';
+import { files } from './files';
 
-const env = (dirs: string[]): Environment => renderer(dirs);
+export const BUNDLE = join(__dirname, '../prompts');
 
-const render = (env: Environment, dirs: string[]): Record<string, string> => {
-  const files: Record<string, string> = {};
+export type Tree = Record<string, string>;
+
+export type Client = 'opencode' | 'claude' | 'cursor' | 'antigravity';
+
+class Loader extends nunjucks.FileSystemLoader {
+  public override resolve(from: string, to: string) {
+    if (to.startsWith('./') || to.startsWith('../')) return resolve(dirname(from), to);
+
+    return super.resolve(from, to);
+  }
+}
+
+const env = (dirs: string[]): nunjucks.Environment =>
+  new nunjucks.Environment(new Loader(dirs, { noCache: true }), { autoescape: false });
+
+const render = (dirs: string[]): Tree => {
+  const njk = env(dirs);
+  const out: Tree = {};
 
   for (const root of dirs) {
     const base = join(root, 'skills');
 
-    if (!existsSync(base)) continue;
+    for (const file of files.tree(base)) {
+      const key = file.at.join('/');
 
-    for (const e of readdirSync(base, { recursive: true, withFileTypes: true })) {
-      if (!e.isFile()) continue;
+      if (key in out) continue;
 
-      const path = join(e.parentPath, e.name);
-      const key = relative(base, path).split(sep).join('/');
-
-      if (key in files) continue;
-
-      files[key] = env.render(`skills/${key}`);
+      out[key] = njk.render(`skills/${key}`);
     }
   }
 
-  return files;
+  return out;
 };
 
-export type Client = 'opencode' | 'claude' | 'cursor' | 'antigravity';
-
-const agent = (env: Environment, client: Client): string => env.render(`agents/flywheel/${client}.njk`);
+const agent = (client: Client, dirs: string[]): string => env(dirs).render(`agents/flywheel/${client}.njk`);
 
 export const prompts = { env, render, agent };

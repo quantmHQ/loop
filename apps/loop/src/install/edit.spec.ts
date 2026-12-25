@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { patch, put, state } from './edit.js';
+import { edit } from './edit';
 
 const base = mkdtempSync(join(tmpdir(), 'quantm-edit-'));
 
@@ -14,7 +14,7 @@ describe('edit', () => {
 
     writeFileSync(file, '{\n  // keep me\n  "mcp": { "servers": { "other": { "type": "local" } } }\n}\n');
 
-    expect(patch(file, ['mcp', 'servers', 'quantm'], { type: 'local' })).toBe('new');
+    expect(edit.patch(file, ['mcp', 'servers', 'quantm'], { type: 'local' })).toBe('new');
 
     const text = readFileSync(file, 'utf8');
 
@@ -29,24 +29,32 @@ describe('edit', () => {
 
     writeFileSync(file, '{ "a": 1 }\n');
 
-    expect(patch(file, ['a'], 1)).toBe('same');
+    expect(edit.patch(file, ['a'], 1)).toBe('same');
   });
 
   it('creates the file and its directory when missing', () => {
     const file = join(base, 'deep', 'new.json');
 
-    expect(patch(file, ['x'], 1)).toBe('new');
+    expect(edit.patch(file, ['x'], 1)).toBe('new');
     expect(readFileSync(file, 'utf8')).toContain('"x": 1');
   });
 
   it('reports file state', () => {
-    expect(state(join(base, 'none.md'), 'x')).toBe('new');
+    expect(edit.state(join(base, 'none.md'), 'x')).toBe('new');
 
     const file = join(base, 'one.md');
 
-    put(file, 'x');
+    edit.put(file, 'x');
 
-    expect(state(file, 'x')).toBe('same');
-    expect(state(file, 'y')).toBe('conflict');
+    expect(edit.state(file, 'x')).toBe('same');
+    expect(edit.state(file, 'y')).toBe('conflict');
+  });
+
+  it('compares tables and arrays by value, so a recorded server config reads as same', () => {
+    const recorded = { type: 'stdio', command: 'npx', args: ['-y', '@quantm.io/loop'] };
+
+    expect(edit.same(recorded, { args: ['-y', '@quantm.io/loop'], command: 'npx', type: 'stdio' })).toBe(true);
+    expect(edit.same(recorded, { ...recorded, args: ['-y', '@quantm.io/other'] })).toBe(false);
+    expect(edit.same(recorded, { ...recorded, args: 'npx' })).toBe(false);
   });
 });

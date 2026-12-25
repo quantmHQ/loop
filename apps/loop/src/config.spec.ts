@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { config } from './config.js';
+import { config } from './config';
 
 const base = mkdtempSync(join(tmpdir(), 'quantm-config-'));
 
@@ -43,7 +43,7 @@ describe('resolveConfig', () => {
     expect(resolved.okf.path).toBe(join(cwd, '.okfs'));
     expect(resolved.claim).toEqual({
       source: 'filesystem',
-      padding: { strategy: 'calendar', record: 2, doc: 2 },
+      padding: { strategy: 'calendar', rec: 2, doc: 2 },
     });
   });
 
@@ -64,7 +64,7 @@ describe('resolveConfig', () => {
     expect(resolved.adrs.path).toBe(join(root, 'docs'));
     expect(resolved.claim.padding).toEqual({
       strategy: 'calendar',
-      record: 2,
+      rec: 2,
       doc: 3,
     });
   });
@@ -126,7 +126,7 @@ describe('resolveConfig', () => {
 
     expect(resolved.claim.padding).toEqual({
       strategy: 'calendar',
-      record: 2,
+      rec: 2,
       doc: 2,
     });
     expect(warned).toHaveLength(2);

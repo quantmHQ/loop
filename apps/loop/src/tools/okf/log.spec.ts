@@ -1,9 +1,9 @@
-import { log } from './log.js';
+import { log } from './log';
 
-const ctx = {} as Parameters<typeof log>[1];
+const ctx = {} as Parameters<typeof log.run>[1];
 
 const run = (input: { since?: string; adr?: string; limit?: number }): string =>
-  (log(input, ctx) as unknown as { content: { text: string }[] }).content[0]?.text ?? '';
+  (log.run(input, ctx) as unknown as { content: { text: string }[] }).content[0]?.text ?? '';
 
 const entries = (text: string): string[] => text.split('\n\n').filter(block => block.startsWith('['));
 

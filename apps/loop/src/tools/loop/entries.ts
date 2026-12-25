@@ -2,10 +2,10 @@ import { readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { AGENT, config } from '../../config.js';
-import type { Leap } from './schemas.js';
+import { AGENT, config } from '~/config';
+import { BUNDLE } from '~/core';
 
-export const BUNDLE = join(__dirname, '../../prompts');
+import type { Leap } from './schemas';
 
 export interface Entry {
   at: string[];
@@ -17,23 +17,14 @@ export interface Entry {
 export interface RootOptions {
   cwd?: string;
   home?: string;
-  /** The client's declared workspace roots — the highest-precedence project source. */
   protocol?: string[];
 }
 
 const EXT = ['.qtm', '.md', '.njk'];
 
-/** Never throws — a missing path is simply absent. */
-const stat = (path: string) => {
-  try {
-    return statSync(path);
-  } catch {
-    return undefined;
-  }
-};
+const isdir = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isDirectory() === true;
 
-/** Nearest ancestor carrying a project `.agents/quantm` — candidates walked in order, so protocol roots outrank the cwd walk. */
-export const locate = (candidates: string[]): string | undefined => {
+const locate = (candidates: string[]): string | undefined => {
   for (const candidate of candidates) {
     const found = config.discover(candidate);
 
@@ -43,17 +34,14 @@ export const locate = (candidates: string[]): string | undefined => {
   return undefined;
 };
 
-/** Project, then global, then bundled — the first root wins an entry; the protocol's roots are the highest-precedence project source. */
-export const roots = ({ cwd = process.cwd(), home = homedir(), protocol = [] }: RootOptions = {}): string[] =>
+const roots = ({ cwd = process.cwd(), home = homedir(), protocol = [] }: RootOptions = {}): string[] =>
   [...new Set([locate([...protocol, cwd]), join(home, AGENT), BUNDLE])].filter(
-    (root): root is string => root !== undefined && stat(root)?.isDirectory() === true,
+    (root): root is string => root !== undefined && isdir(root),
   );
 
-/** The bundled root is the install source, never a runtime root — workflows resolve from installed homes only. */
-export const installed = (dirs: string[]): string[] => dirs.filter(dir => dir !== BUNDLE);
+const installed = (dirs: string[]): string[] => dirs.filter(dir => dir !== BUNDLE);
 
-/** Inverts resolution — files under `workflows/` become workflow calls (routine files included), the rest is `{at}` content. */
-export const name = (at: string[]): Leap => {
+const call = (at: string[]): Leap => {
   const [root, workflow, second, third, fourth] = at;
   const last = at[at.length - 1];
 
@@ -74,10 +62,6 @@ export const name = (at: string[]): Leap => {
   }
 };
 
-/**
- * Skips `_`-prefixed entries and unknown extensions. One entry per base name,
- * keeping the highest-priority extension: `.qtm`, then `.md`, then `.njk`.
- */
 const walk = (root: string, dir: string, at: string[]): Entry[] => {
   const files = new Map<string, { name: string; rank: number }>();
   const out: Entry[] = [];
@@ -89,7 +73,7 @@ const walk = (root: string, dir: string, at: string[]): Entry[] => {
 
     const path = join(dir, e.name);
 
-    if (stat(path)?.isDirectory()) {
+    if (isdir(path)) {
       out.push(...walk(root, path, [...at, e.name]));
       continue;
     }
@@ -110,7 +94,7 @@ const walk = (root: string, dir: string, at: string[]): Entry[] => {
 
     out.push({
       at: next,
-      leap: name(next),
+      leap: call(next),
       root,
       file: [...at, file.name].join('/'),
     });
@@ -119,8 +103,7 @@ const walk = (root: string, dir: string, at: string[]): Entry[] => {
   return out;
 };
 
-/** Enforces root precedence — the first root to list an entry keeps it; later roots cannot shadow it. */
-export const scan = (dirs: string[] = roots()): Entry[] => {
+const scan = (dirs: string[]): Entry[] => {
   const seen = new Set<string>();
   const entries: Entry[] = [];
 
@@ -137,3 +120,5 @@ export const scan = (dirs: string[] = roots()): Entry[] => {
 
   return entries;
 };
+
+export const entries = { locate, roots, installed, call, scan };
