@@ -3,32 +3,38 @@ import { join } from 'node:path';
 
 import type { ServerContext, ToolCallback } from '@modelcontextprotocol/server';
 import type { Environment } from 'nunjucks';
+import type { z } from 'zod';
 
-import { read } from '../../core/datafile.js';
+import { type Facts } from '../../config.js';
+import { read, record, type Warn } from '../../core/datafile.js';
 import { meta } from '../../core/markdown.js';
 import { type Entry, installed, name, scan } from './entries.js';
-import { AT_SCHEMA, CMDS_SCHEMA, LEAP_SCHEMA, PROBES_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
+import { CMDS_SCHEMA, LEAP_SCHEMA, PROBES_SCHEMA, WORKFLOW_SCHEMA } from './schemas.js';
 
 /** The server's render space — templates and roots resolved per connection, the cmds facts with them. */
 export interface Space {
   njk: Environment;
   dirs: string[];
-  facts: { adrs: string; okf: string };
+  facts: Facts;
 }
 
-interface Cmds {
-  name: string;
-  routine?: string;
-  step: string;
+type Workflow = z.infer<typeof WORKFLOW_SCHEMA>;
+type CmdsForm = z.infer<typeof CMDS_SCHEMA>;
+type ProbesForm = z.infer<typeof PROBES_SCHEMA>;
+type Level = ProbesForm['probes'];
+
+/** A table a resolver kept, the file it came from, and the folder that owns `_cmds/`. */
+interface Hit {
+  file: string;
+  dir: string;
+  table: Record<string, unknown>;
 }
 
-interface Probes {
-  name: string;
-  routine?: string;
-}
+/** Chooses the table a root's file must hold for that root to win; undefined defers to the next root. */
+type Keep = (data: Record<string, unknown>) => Record<string, unknown> | undefined;
 
 /** Leap call → candidate at arrays under `workflows/` — folder precedent: the routine's charter outranks its sibling file. */
-const seek = ({ name: workflow, routine, step }: { name: string; routine?: string; step?: string }): string[][] => {
+const seek = ({ name: workflow, routine, step }: Workflow): string[][] => {
   if (step && routine) return [['workflows', workflow, routine, 'steps', step]];
 
   if (step) return [['workflows', workflow, 'steps', step]];
@@ -42,105 +48,107 @@ const seek = ({ name: workflow, routine, step }: { name: string; routine?: strin
   return [['workflows', workflow, 'charter']];
 };
 
-/** The cmds resolver — the first root whose `[step]` table wins; no merge, no cross-level fallback. */
-const cmds = (
-  { name: workflow, routine, step }: Cmds,
-  dirs: string[],
-  context: Record<string, unknown> = {},
-): string => {
-  const warn = (message: string): void => console.error(`[cmds] ${message}`);
+/** The `[tag]` stderr warner — one closure behind every resolver. */
+const tagged =
+  (tag: string): Warn =>
+  message =>
+    console.error(`[${tag}] ${message}`);
 
-  for (const root of dirs) {
-    const base = join(root, 'workflows', workflow, ...(routine ? [routine] : []));
-    const hit = read(base, 'cmds', warn);
+/** Walks the installed roots for a ref's data file — the first whose table the resolver keeps wins; no merge, no cross-level fallback. */
+const walk = (ref: Level, file: string, dirs: string[], warn: Warn, keep: Keep): Hit | undefined => {
+  for (const root of installed(dirs)) {
+    const dir = join(root, 'workflows', ref.name, ...(ref.routine ? [ref.routine] : []));
+    const loaded = read(dir, file, warn);
 
-    if (hit === undefined) continue;
+    if (loaded === undefined) continue;
 
-    const map =
-      typeof hit.data === 'object' && hit.data !== null && !Array.isArray(hit.data)
-        ? (hit.data as Record<string, unknown>)
-        : undefined;
-    const table = map?.[step];
+    const data = record(loaded.data);
 
-    if (typeof table !== 'object' || table === null || Array.isArray(table)) continue;
+    if (data === undefined) continue;
 
-    const lines = Object.entries(table).flatMap(([cmd, command]) => {
-      if (typeof command === 'string') return [`${cmd}: ${command}`];
+    const table = keep(data);
 
-      if (command !== null && typeof command === 'object' && !Array.isArray(command)) {
-        const { command: lead, filename, args } = command as Record<string, unknown>;
-        const parts: string[] = [];
-
-        if (typeof lead === 'string' && lead !== '') parts.push(lead);
-        else warn(`${hit.file}: ${cmd} needs a string command`);
-
-        if (filename !== undefined) {
-          if (typeof filename === 'string' && filename !== '') {
-            const path = join(base, '_cmds', filename);
-
-            if (!existsSync(path)) warn(`${hit.file}: ${cmd}: _cmds/${filename} does not exist`);
-
-            parts.push(path);
-          } else {
-            warn(`${hit.file}: ${cmd} filename must be a string`);
-          }
-        }
-
-        if (args !== undefined) {
-          if (Array.isArray(args)) {
-            for (const arg of args) {
-              if (typeof arg !== 'string') warn(`${hit.file}: ${cmd} arg must be a string`);
-
-              let value = String(arg);
-
-              // {okf}/{adrs} are engine facts — the same source the pages receive; every other braced word is a hint.
-              if (typeof context.okf === 'string') value = value.replaceAll('{okf}', context.okf);
-              if (typeof context.adrs === 'string') value = value.replaceAll('{adrs}', context.adrs);
-
-              parts.push(value);
-            }
-          } else {
-            warn(`${hit.file}: ${cmd} args must be a list of strings`);
-          }
-        }
-
-        return [`${cmd}: ${parts.join(' ')}`.trimEnd()];
-      }
-
-      warn(`${hit.file}: ${cmd} must be a string or a command table`);
-
-      return [`${cmd}: ${JSON.stringify(command)}`];
-    });
-
-    return lines.join('\n') || 'no_commands';
+    if (table !== undefined) return { file: loaded.file, dir, table };
   }
 
-  return 'no_commands';
+  return undefined;
+};
+
+/** One table-shaped command — an anomaly warns and the line still returns, miss visible. */
+const line = (cmd: string, row: Record<string, unknown>, hit: Hit, facts: Facts, warn: Warn): string => {
+  const parts: string[] = [];
+  const command = row.command;
+
+  if (typeof command === 'string' && command !== '') parts.push(command);
+  else warn(`${hit.file}: ${cmd} needs a string command`);
+
+  const filename = row.filename;
+
+  if (filename !== undefined) {
+    if (typeof filename === 'string' && filename !== '') {
+      const path = join(hit.dir, '_cmds', filename);
+
+      if (!existsSync(path)) warn(`${hit.file}: ${cmd}: _cmds/${filename} does not exist`);
+
+      parts.push(path);
+    } else {
+      warn(`${hit.file}: ${cmd} filename must be a string`);
+    }
+  }
+
+  const args = row.args;
+
+  if (args !== undefined) {
+    if (Array.isArray(args)) {
+      for (const arg of args) {
+        if (typeof arg !== 'string') warn(`${hit.file}: ${cmd} arg must be a string`);
+
+        // {okf}/{adrs} are engine facts — the same source the pages receive; every other braced word is a hint.
+        parts.push(String(arg).replaceAll('{okf}', facts.okf).replaceAll('{adrs}', facts.adrs));
+      }
+    } else {
+      warn(`${hit.file}: ${cmd} args must be a list of strings`);
+    }
+  }
+
+  return `${cmd}: ${parts.join(' ')}`.trimEnd();
+};
+
+/** The cmds resolver — the first root whose `[step]` table wins; no merge, no cross-level fallback. */
+const cmds = ({ cmds: ref }: CmdsForm, dirs: string[], facts: Facts): string => {
+  const warn = tagged('cmds');
+  const hit = walk(ref, 'cmds', dirs, warn, data => record(data[ref.step]));
+
+  if (hit === undefined) return 'no_commands';
+
+  const lines = Object.entries(hit.table).map(([cmd, value]) => {
+    const row = record(value);
+
+    if (typeof value === 'string') return `${cmd}: ${value}`;
+    if (row !== undefined) return line(cmd, row, hit, facts, warn);
+
+    warn(`${hit.file}: ${cmd} must be a string or a command table`);
+
+    return `${cmd}: ${JSON.stringify(value)}`;
+  });
+
+  return lines.join('\n') || 'no_commands';
 };
 
 /** The probes resolver — the first root with a probes map wins; no merge, no cross-level fallback. */
-const probes = ({ name: workflow, routine }: Probes, dirs: string[]): string => {
-  const warn = (message: string): void => console.error(`[probes] ${message}`);
+const probes = ({ probes: ref }: ProbesForm, dirs: string[]): string => {
+  const warn = tagged('probes');
+  const hit = walk(ref, 'probes', dirs, warn, data => data);
 
-  for (const root of dirs) {
-    const hit = read(join(root, 'workflows', workflow, ...(routine ? [routine] : [])), 'probes', warn);
+  if (hit === undefined) return 'no_probes';
 
-    if (hit === undefined) continue;
+  const lines = Object.entries(hit.table).map(([probe, request]) => {
+    if (typeof request !== 'string') warn(`${hit.file}: ${probe} must be a string`);
 
-    if (typeof hit.data !== 'object' || hit.data === null || Array.isArray(hit.data)) continue;
+    return `${probe}: ${typeof request === 'string' ? request : JSON.stringify(request)}`;
+  });
 
-    const lines = Object.entries(hit.data).flatMap(([probe, request]) => {
-      if (typeof request === 'string') return [`${probe}: ${request}`];
-
-      console.error(`[probes] ${hit.file}: ${probe} must be a string`);
-
-      return [];
-    });
-
-    return lines.join('\n') || 'no_probes';
-  }
-
-  return 'no_probes';
+  return lines.join('\n') || 'no_probes';
 };
 
 /** Levenshtein edit distance — one rolling row. */
@@ -169,11 +177,11 @@ const score = (requested: string[], candidate: string[]): number =>
   Math.abs(requested.length - candidate.length);
 
 /** Closest entry to a missed call, or nothing when no entry exists. */
-const nearest = (at: string[], dirs: string[]): Entry | undefined => {
+const nearest = (at: string[], all: Entry[]): Entry | undefined => {
   let best: Entry | undefined;
   let rank = Infinity;
 
-  for (const entry of scan(dirs)) {
+  for (const entry of all) {
     const next = score(at, entry.at);
 
     if (next < rank) {
@@ -200,44 +208,18 @@ export const leap =
   (space: (ctx: ServerContext) => Promise<Space>): ToolCallback<typeof LEAP_SCHEMA> =>
   async (input, ctx) => {
     const { njk, dirs, facts } = await space(ctx);
-    const parsed =
-      'probes' in input
-        ? PROBES_SCHEMA.safeParse(input)
-        : 'cmds' in input
-          ? CMDS_SCHEMA.safeParse(input)
-          : 'at' in input
-            ? AT_SCHEMA.safeParse(input)
-            : WORKFLOW_SCHEMA.safeParse(input);
 
-    if (!parsed.success) {
-      return {
-        content: [
-          {
-            type: 'text',
-            text: parsed.error.issues.map(i => `${i.path.join('.') || 'input'}: ${i.message}`).join('\n'),
-          },
-        ],
-        isError: true,
-      };
-    }
+    if ('cmds' in input) return { content: [{ type: 'text', text: cmds(input, dirs, facts) }] };
 
-    const data = parsed.data;
+    if ('probes' in input) return { content: [{ type: 'text', text: probes(input, dirs) }] };
 
-    if ('cmds' in data) {
-      return { content: [{ type: 'text', text: cmds(data.cmds, installed(dirs), facts) }] };
-    }
-
-    if ('probes' in data) {
-      return { content: [{ type: 'text', text: probes(data.probes, installed(dirs)) }] };
-    }
-
-    const candidates = 'at' in data ? [data.at] : seek(data);
-    const params = 'params' in data ? data.params : undefined;
+    const candidates = 'at' in input ? [input.at] : seek(input);
+    const params = 'params' in input ? input.params : undefined;
     const all = scan(dirs);
     const index = new Map(all.map(entry => [entry.at.join('/'), entry]));
 
     for (const at of candidates) {
-      const hit: Entry | undefined = index.get(at.join('/'));
+      const hit = index.get(at.join('/'));
 
       if (hit === undefined) continue;
 
@@ -253,15 +235,8 @@ export const leap =
     }
 
     const preferred = candidates[0];
-
-    // candidates is never empty — seek and the at form always yield one;
-    // the guard only narrows the indexed access for the type checker.
-    if (preferred === undefined) {
-      return { content: [{ type: 'text', text: 'not_found' }], isError: true };
-    }
-
     const miss = JSON.stringify(name(preferred));
-    const hint = nearest(preferred, dirs);
+    const hint = nearest(preferred, all);
 
     return {
       content: [
