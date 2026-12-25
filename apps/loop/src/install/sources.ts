@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 
 import { parse, stringify } from 'smol-toml';
 
+import { record } from '../core/datafile.js';
 import type { Scope } from './args.js';
 
 export interface Sources {
@@ -16,8 +17,7 @@ const DEFAULT: Sources = { okf: '.okfs', adrs: 'docs' };
 
 const KEY = ['okf', 'adrs'] as const;
 
-const table = (value: unknown): Table =>
-  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Table) : {};
+const table = (value: unknown): Table => record(value) ?? {};
 
 /** The config file of a scope: user config under the home, project config at the root. */
 export const path = (base: string, scope: Scope): string =>

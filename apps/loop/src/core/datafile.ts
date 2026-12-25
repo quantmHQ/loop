@@ -9,7 +9,11 @@ export interface Loaded {
   data: unknown;
 }
 
-type Warn = (message: string) => void;
+export type Warn = (message: string) => void;
+
+/** Narrows a parsed value to its table; anything else — arrays included — is undefined. */
+export const record = (value: unknown): Record<string, unknown> | undefined =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
 
 const FORMATS = [
   { ext: '.toml', read: (text: string): unknown => parse(text) },

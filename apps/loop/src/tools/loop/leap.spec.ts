@@ -404,12 +404,12 @@ describe('leap probes', () => {
     expect(workflow.content[0]?.text).toBe('workflow: yes');
   });
 
-  it('skips non-string probes with a warning', async () => {
+  it('warns a non-string probe and still returns the line', async () => {
     const error = jest.spyOn(console, 'error').mockReturnValue(undefined);
     const rendered = await read({ probes: { name: 'mixed', routine: 'code' } });
 
     expect(error).toHaveBeenCalledWith(expect.stringContaining('count must be a string'));
-    expect(rendered.content[0]?.text).toBe('good: yes');
+    expect(rendered.content[0]?.text).toBe('good: yes\ncount: 3');
   });
 
   it('an empty file defers to a deeper root', async () => {

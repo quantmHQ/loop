@@ -3,6 +3,8 @@ import { dirname } from 'node:path';
 
 import { applyEdits, modify, parse } from 'jsonc-parser';
 
+import { record } from '../core/datafile.js';
+
 export type State = 'new' | 'same' | 'conflict' | 'unreadable' | 'shared';
 
 export const read = (path: string): string | undefined => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
@@ -13,9 +15,11 @@ export const entry = (text: string | undefined, keys: string[]): unknown => {
   let value: unknown = parse(text);
 
   for (const key of keys) {
-    if (typeof value !== 'object' || value === null) return undefined;
+    const table = record(value);
 
-    value = (value as Record<string, unknown>)[key];
+    if (table === undefined) return undefined;
+
+    value = table[key];
   }
 
   return value;
