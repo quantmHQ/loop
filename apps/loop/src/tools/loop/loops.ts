@@ -3,14 +3,15 @@ import { join } from 'node:path';
 
 import type { ServerContext, ToolCallback } from '@modelcontextprotocol/server';
 
-import { meta } from '../../core/markdown.js';
-import { type Source, ranker } from '../../core/ranker.js';
+import { markdown } from '../../core/markdown.js';
+import { type RankerSource, ranker } from '../../core/ranker.js';
 import { scan } from './entries.js';
 import { kind } from './kind.js';
+import type { Space } from './leap.js';
 import { LOOPS_SCHEMA, type LoopsOutput } from './schemas.js';
 
 /** The searchable surface is the loop's full text: title and description weigh more, the body and the rest still match. */
-const source = (id: string, keys: Record<string, string>, body: string): Source => ({
+const source = (id: string, keys: Record<string, string>, body: string): RankerSource => ({
   id,
   title: keys.title ?? '',
   desc: keys.description ?? '',
@@ -24,12 +25,12 @@ const source = (id: string, keys: Record<string, string>, body: string): Source 
 
 /** Finds loops by ranking their full text with BM25; each match carries its description. */
 export const loops =
-  (space: (ctx: ServerContext) => Promise<{ dirs: string[] }>): ToolCallback<typeof LOOPS_SCHEMA> =>
+  (space: (ctx: ServerContext) => Promise<Pick<Space, 'dirs'>>): ToolCallback<typeof LOOPS_SCHEMA> =>
   async ({ query }, ctx) => {
     const all = scan((await space(ctx)).dirs);
     const pages = all.flatMap(entry => {
       const id = entry.at.join('/');
-      const { keys, body } = meta(readFileSync(join(entry.root, entry.file), 'utf8'));
+      const { keys, body } = markdown.meta(readFileSync(join(entry.root, entry.file), 'utf8'));
 
       // Frontmatter marks loop material — bare files (steps, notes) are never indexed.
       if (Object.keys(keys).length === 0) return [];

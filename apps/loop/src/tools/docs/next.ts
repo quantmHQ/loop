@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { type Config, loadConfig } from '../../config.js';
+import { type Config, config } from '../../config.js';
 
 const SLUG = /^[a-z][a-z0-9-]*$/;
 const RECORD = /^[a-z0-9][a-z0-9-]*$/;
@@ -112,13 +112,13 @@ const take = async (
   throw new Error(`next: no free name in ${dir}`);
 };
 
-export const allocate = async (input: z.infer<typeof NEXT_SCHEMA>, config: Config): Promise<Result> => {
-  const home = input.record === undefined ? config.adrs.path : join(config.adrs.path, input.record);
+export const allocate = async (input: z.infer<typeof NEXT_SCHEMA>, resolved: Config): Promise<Result> => {
+  const home = input.record === undefined ? resolved.adrs.path : join(resolved.adrs.path, input.record);
 
   if (!(await dir(home))) return failure(`not_found: ${home}`);
 
   const files = await entries(home);
-  const { strategy, record, doc } = config.claim.padding;
+  const { strategy, record, doc } = resolved.claim.padding;
 
   if (input.record === undefined) {
     const date = day();
@@ -141,4 +141,4 @@ export const allocate = async (input: z.infer<typeof NEXT_SCHEMA>, config: Confi
   return success(name);
 };
 
-export const next: ToolCallback<typeof NEXT_SCHEMA> = input => allocate(input, loadConfig());
+export const next: ToolCallback<typeof NEXT_SCHEMA> = input => allocate(input, config.load());

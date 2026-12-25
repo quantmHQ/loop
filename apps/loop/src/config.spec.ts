@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { resolveConfig } from './config.js';
+import { config } from './config.js';
 
 const base = mkdtempSync(join(tmpdir(), 'quantm-config-'));
 
@@ -36,12 +36,12 @@ describe('resolveConfig', () => {
   it('uses the defaults when no file exists', () => {
     const cwd = fresh('empty');
     const home = fresh('empty-home');
-    const config = resolveConfig({ cwd, home, warn: () => {} });
+    const resolved = config.resolve({ cwd, home, warn: () => {} });
 
-    expect(config.root).toBe(cwd);
-    expect(config.adrs.path).toBe(join(cwd, 'docs'));
-    expect(config.okf.path).toBe(join(cwd, '.okfs'));
-    expect(config.claim).toEqual({
+    expect(resolved.root).toBe(cwd);
+    expect(resolved.adrs.path).toBe(join(cwd, 'docs'));
+    expect(resolved.okf.path).toBe(join(cwd, '.okfs'));
+    expect(resolved.claim).toEqual({
       source: 'filesystem',
       padding: { strategy: 'calendar', record: 2, doc: 2 },
     });
@@ -57,12 +57,12 @@ describe('resolveConfig', () => {
       `[okf]\npath = ".okfs"\n\n[adrs]\npath = "docs"\n\n[adrs.claim]\nsource = "filesystem"\n\n[adrs.claim.filesystem.padding]\nstrategy = "calendar"\nrecord = 2\ndoc = 3\n`,
     );
 
-    const config = resolveConfig({ cwd, home, warn: () => {} });
+    const resolved = config.resolve({ cwd, home, warn: () => {} });
 
-    expect(config.root).toBe(root);
-    expect(config.okf.path).toBe(join(root, '.okfs'));
-    expect(config.adrs.path).toBe(join(root, 'docs'));
-    expect(config.claim.padding).toEqual({
+    expect(resolved.root).toBe(root);
+    expect(resolved.okf.path).toBe(join(root, '.okfs'));
+    expect(resolved.adrs.path).toBe(join(root, 'docs'));
+    expect(resolved.claim.padding).toEqual({
       strategy: 'calendar',
       record: 2,
       doc: 3,
@@ -75,7 +75,7 @@ describe('resolveConfig', () => {
 
     writeUser(home, `[adrs]\npath = "records"\n`);
 
-    expect(resolveConfig({ cwd, home, warn: () => {} }).adrs.path).toBe(join(home, 'records'));
+    expect(config.resolve({ cwd, home, warn: () => {} }).adrs.path).toBe(join(home, 'records'));
   });
 
   it('merges the project over the user file per key', () => {
@@ -85,10 +85,10 @@ describe('resolveConfig', () => {
     writeUser(home, `[okf]\npath = "user-okf"\n\n[adrs]\npath = "user-adrs"\n`);
     write(cwd, `[adrs]\npath = "project-adrs"\n`);
 
-    const config = resolveConfig({ cwd, home, warn: () => {} });
+    const resolved = config.resolve({ cwd, home, warn: () => {} });
 
-    expect(config.okf.path).toBe(join(home, 'user-okf'));
-    expect(config.adrs.path).toBe(join(cwd, 'project-adrs'));
+    expect(resolved.okf.path).toBe(join(home, 'user-okf'));
+    expect(resolved.adrs.path).toBe(join(cwd, 'project-adrs'));
   });
 
   it('expands a leading tilde', () => {
@@ -97,7 +97,7 @@ describe('resolveConfig', () => {
 
     write(cwd, `[adrs]\npath = "~/records"\n`);
 
-    expect(resolveConfig({ cwd, home, warn: () => {} }).adrs.path).toBe(join(home, 'records'));
+    expect(config.resolve({ cwd, home, warn: () => {} }).adrs.path).toBe(join(home, 'records'));
   });
 
   it('warns and ignores a malformed project file', () => {
@@ -108,9 +108,9 @@ describe('resolveConfig', () => {
     writeUser(home, `[adrs]\npath = "from-user"\n`);
     write(cwd, `[adrs\npath = "broken"\n`);
 
-    const config = resolveConfig({ cwd, home, warn: m => warned.push(m) });
+    const resolved = config.resolve({ cwd, home, warn: m => warned.push(m) });
 
-    expect(config.adrs.path).toBe(join(home, 'from-user'));
+    expect(resolved.adrs.path).toBe(join(home, 'from-user'));
     expect(warned).toHaveLength(1);
     expect(warned[0]).toContain('quantm.toml');
   });
@@ -122,9 +122,9 @@ describe('resolveConfig', () => {
 
     write(cwd, `[adrs.claim.filesystem.padding]\nstrategy = "weekly"\nrecord = 0\n`);
 
-    const config = resolveConfig({ cwd, home, warn: m => warned.push(m) });
+    const resolved = config.resolve({ cwd, home, warn: m => warned.push(m) });
 
-    expect(config.claim.padding).toEqual({
+    expect(resolved.claim.padding).toEqual({
       strategy: 'calendar',
       record: 2,
       doc: 2,
@@ -139,10 +139,20 @@ describe('resolveConfig', () => {
 
     write(cwd, `[adrs]\npath = "docs"\nfuture = "value"\n\n[unknown]\nkey = 1\n`);
 
-    const config = resolveConfig({ cwd, home, warn: m => warned.push(m) });
+    const resolved = config.resolve({ cwd, home, warn: m => warned.push(m) });
 
-    expect(config.adrs.path).toBe(join(cwd, 'docs'));
+    expect(resolved.adrs.path).toBe(join(cwd, 'docs'));
     expect(warned).toEqual([]);
+  });
+
+  it('does not take a file at the marker for a project', () => {
+    const cwd = fresh('file-marker/nested');
+    const home = fresh('file-marker-home');
+
+    mkdirSync(join(base, 'file-marker', '.agents'), { recursive: true });
+    writeFileSync(join(base, 'file-marker', '.agents', 'quantm'), '');
+
+    expect(config.resolve({ cwd, home, warn: () => {} }).root).toBe(cwd);
   });
 
   it('does not throw on a bad file', () => {
@@ -151,7 +161,7 @@ describe('resolveConfig', () => {
 
     write(cwd, `not toml [[[`);
 
-    expect(() => resolveConfig({ cwd, home, warn: () => {} })).not.toThrow();
+    expect(() => config.resolve({ cwd, home, warn: () => {} })).not.toThrow();
   });
 
   it('reads quantm.yaml where no toml exists', () => {
@@ -160,7 +170,7 @@ describe('resolveConfig', () => {
 
     writeYaml(cwd, `okf:\n  path: from-yaml\n`);
 
-    expect(resolveConfig({ cwd, home, warn: () => {} }).okf.path).toBe(join(cwd, 'from-yaml'));
+    expect(config.resolve({ cwd, home, warn: () => {} }).okf.path).toBe(join(cwd, 'from-yaml'));
   });
 
   it('quantm.toml outranks quantm.yaml when both exist', () => {
@@ -170,6 +180,6 @@ describe('resolveConfig', () => {
     writeYaml(cwd, `adrs:\n  path: from-yaml\n`);
     write(cwd, `[adrs]\npath = "from-toml"\n`);
 
-    expect(resolveConfig({ cwd, home, warn: () => {} }).adrs.path).toBe(join(cwd, 'from-toml'));
+    expect(config.resolve({ cwd, home, warn: () => {} }).adrs.path).toBe(join(cwd, 'from-toml'));
   });
 });

@@ -1,6 +1,8 @@
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { config } from '../../config.js';
+import { markdown } from '../../core/markdown.js';
 import { ranker } from '../../core/ranker.js';
 import { type Index, idx } from './idx.js';
 
@@ -38,7 +40,7 @@ const find = (w: Index, query: string, limit: number, tag?: string): string => {
  */
 const cover = (w: Index, path: string, limit: number): string => {
   const found = w.records.flatMap(rec => {
-    const refs = rec.documents.flatMap(d => d.refs.filter(ref => idx.covers(ref, path)));
+    const refs = rec.documents.flatMap(d => d.refs.filter(ref => markdown.covers(ref, path)));
 
     return refs.length === 0 ? [] : [{ rec, refs }];
   });
@@ -52,7 +54,7 @@ const cover = (w: Index, path: string, limit: number): string => {
       const lines = [rec.id];
 
       for (const ref of refs.slice(0, 5)) {
-        const dead = idx.exists(ref.path) ? '' : ' (missing)';
+        const dead = config.exists(ref.path) ? '' : ' (missing)';
 
         lines.push(`- \`${ref.path}\`${dead}${ref.note === '' ? '' : ` — ${ref.note}`}`);
       }

@@ -1,7 +1,8 @@
 import { readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
+import { AGENT, config } from '../../config.js';
 import type { Leap } from './schemas.js';
 
 export const BUNDLE = join(__dirname, '../../prompts');
@@ -33,21 +34,18 @@ const stat = (path: string) => {
 
 /** Nearest ancestor carrying a project `.agents/quantm` — candidates walked in order, so protocol roots outrank the cwd walk. */
 export const locate = (candidates: string[]): string | undefined => {
-  for (const candidate of candidates)
-    for (let dir = candidate; ; dir = dirname(dir)) {
-      const path = join(dir, '.agents', 'quantm');
+  for (const candidate of candidates) {
+    const found = config.discover(candidate);
 
-      if (stat(path)?.isDirectory()) return path;
-
-      if (dirname(dir) === dir) break;
-    }
+    if (found !== undefined) return join(found, AGENT);
+  }
 
   return undefined;
 };
 
 /** Project, then global, then bundled — the first root wins an entry; the protocol's roots are the highest-precedence project source. */
 export const roots = ({ cwd = process.cwd(), home = homedir(), protocol = [] }: RootOptions = {}): string[] =>
-  [...new Set([locate([...protocol, cwd]), join(home, '.agents', 'quantm'), BUNDLE])].filter(
+  [...new Set([locate([...protocol, cwd]), join(home, AGENT), BUNDLE])].filter(
     (root): root is string => root !== undefined && stat(root)?.isDirectory() === true,
   );
 
