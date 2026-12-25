@@ -16,7 +16,7 @@
 </action>
 {% elif axis == 'behaviors' or axis == 'capabilities' %}
 <objective>
-  Decompose the request into independent, high-level work candidates along the `{{ axis }}` axis.
+  Decompose the request into independent, high-level work candidates along the `{{ axis }}` axis to enable fast execution.
 </objective>
 
 {% if axis == 'behaviors' %}
@@ -33,7 +33,7 @@
 <rules>
   Target: **capabilities** (shared supply-side foundations relied on by multiple consumers).
 
-  - **Supply side only:** Exclude user-visible outcomes ("user sees X") and single-consumer work; defer those to `behaviors`.
+  - **Supply side only:** Exclude user-visible outcomes ("user sees X").
   - **Capacity phrasing:** State what the capability enables other system parts to do (e.g., "a typed client for the billing API"; "a shared date-range selector usable across dashboards").
   - **Strict scope:** Trace every candidate to the request. Omit unrequested features, speculative abilities, and unrequested infrastructure.
 </rules>
