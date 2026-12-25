@@ -1,33 +1,31 @@
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import type { Document, Index, Record } from './idx.js';
-import { idx } from './idx.js';
+import { markdown, type Section } from '~/core';
 
-const record = (entry: Record | Document): entry is Record => (entry as Record).documents !== undefined;
+import type { Dossier, Document } from './idx';
+import { idx } from './idx';
 
-const sections = (entry: Document | Record): string => {
-  const list = record(entry) ? entry.documents.flatMap(d => d.sections) : entry.sections;
-  const lines = list.map(s => `  ${s.name} (${s.text.split(/\r?\n/).length} lines)`);
+type Page = Dossier | Document;
 
-  return ['Sections', ...(lines.length === 0 ? ['  (none)'] : lines)].join('\n');
-};
+const nested = (entry: Page): entry is Dossier => 'documents' in entry;
 
-const head = (entry: Record | Document): string =>
-  [`${entry.id}  [${record(entry) ? 'Record' : 'Document'}]`, `${entry.title} — ${entry.desc}`].join('\n');
+const all = (entry: Page): Section[] => (nested(entry) ? entry.documents.flatMap(d => d.sections) : entry.sections);
 
-/** A record lists its documents; a document lists its headings. */
-const outline = (entry: Record | Document): string =>
-  record(entry)
+const head = (entry: Page): string =>
+  [`${entry.id}  [${nested(entry) ? 'Record' : 'Document'}]`, `${entry.title} — ${entry.desc}`].join('\n');
+
+const outline = (entry: Page): string =>
+  nested(entry)
     ? [
         head(entry),
         ['Documents', ...entry.documents.map(d => `  ${d.id}`)].join('\n'),
-        ...entry.documents.map(d => `${d.id}\n${sections(d)}`),
+        ...entry.documents.map(d => `${d.id}\n${markdown.list(d.sections)}`),
       ].join('\n\n')
-    : [head(entry), sections(entry)].join('\n\n');
+    : [head(entry), markdown.list(all(entry))].join('\n\n');
 
-const whole = (w: Index, entry: Record | Document): string =>
-  record(entry)
+const whole = (entry: Page): string =>
+  nested(entry)
     ? [head(entry), ...entry.documents.map(d => `${d.id}\n${d.body.trim()}`)].join('\n\n')
     : [head(entry), entry.body.trim()].join('\n\n');
 
@@ -41,36 +39,23 @@ export const SHOW_SCHEMA = z
     error: 'Pass section or full, not both.',
   });
 
-/**
- * Serves one record page at three depths — outline by default, one `section`, or the `full` body.
- *
- * A record outline lists its documents; each document's outline is still addressable by id.
- */
-export const show: ToolCallback<typeof SHOW_SCHEMA> = ({ page, section, full }) => {
-  const w = idx.load();
-  const found = idx.resolve(w, page);
+const run: ToolCallback<typeof SHOW_SCHEMA> = ({ page, section, full }) => {
+  const index = idx.load();
+  const found = idx.resolve(index, page);
 
   if (found === undefined) return { content: [{ type: 'text', text: `not_found: ${page}` }], isError: true };
 
   if (section !== undefined) {
-    const list = record(found) ? found.documents.flatMap(d => d.sections) : found.sections;
-    const hit = list.find(s => s.name.toLowerCase() === section.toLowerCase());
+    const hit = all(found).find(s => s.name.toLowerCase() === section.toLowerCase());
 
-    if (hit === undefined)
-      return {
-        content: [
-          {
-            type: 'text',
-            text: `not_found: ${page}#${section} — sections: ${
-              list.length === 0 ? '(none)' : list.map(s => s.name).join(', ')
-            }`,
-          },
-        ],
-        isError: true,
-      };
+    if (hit === undefined) {
+      return { content: [{ type: 'text', text: markdown.miss(page, section, all(found)) }], isError: true };
+    }
 
     return { content: [{ type: 'text', text: hit.text }] };
   }
 
-  return { content: [{ type: 'text', text: full === true ? whole(w, found) : outline(found) }] };
+  return { content: [{ type: 'text', text: full === true ? whole(found) : outline(found) }] };
 };
+
+export const show = { run };

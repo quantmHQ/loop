@@ -1,5 +1,5 @@
-import type { Action } from './plan.js';
-import { panel } from './report.js';
+import type { Action } from './plan';
+import { report } from './report';
 
 const action = (over: Partial<Action>): Action => ({
   kind: 'server',
@@ -24,7 +24,7 @@ describe('panel', () => {
       action({ harness: undefined, kind: 'config' }),
     ];
 
-    const out = panel(list, ['skip', '✓', 'same', 'skip', '✓']);
+    const out = report.panel(list, ['skip', '✓', 'same', 'skip', '✓']);
 
     expect(out.code).toBe(0);
     expect(clean(out.lines)).toEqual([
@@ -38,7 +38,7 @@ describe('panel', () => {
   });
 
   it('exits 1 only when the server entry fails', () => {
-    expect(panel([action({ harness: 'opencode', state: 'unreadable' })], ['✗']).code).toBe(1);
-    expect(panel([action({ harness: 'opencode', kind: 'agent', state: 'unreadable' })], ['✗']).code).toBe(0);
+    expect(report.panel([action({ harness: 'opencode', state: 'unreadable' })], ['✗']).code).toBe(1);
+    expect(report.panel([action({ harness: 'opencode', kind: 'agent', state: 'unreadable' })], ['✗']).code).toBe(0);
   });
 });

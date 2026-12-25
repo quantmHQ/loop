@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { SEARCH_SCHEMA, search } from './search.js';
+import { SEARCH_SCHEMA, search } from './search';
 
 const base = mkdtempSync(join(tmpdir(), 'quantm-docs-search-'));
 const root = join(base, 'docs');
@@ -24,10 +24,10 @@ file(
 );
 process.chdir(base);
 
-const ctx = {} as Parameters<typeof search>[1];
+const ctx = {} as Parameters<typeof search.run>[1];
 
 const run = (input: { query?: string; path?: string; limit?: number }): string =>
-  (search(input, ctx) as unknown as { content: { text: string }[] }).content[0]?.text ?? '';
+  (search.run(input, ctx) as unknown as { content: { text: string }[] }).content[0]?.text ?? '';
 
 const hits = (text: string): string[] =>
   text

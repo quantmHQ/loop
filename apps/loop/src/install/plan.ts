@@ -1,28 +1,26 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { parse } from 'jsonc-parser';
 
-import { BUNDLE } from '../tools/loop/entries.js';
-import type { Harness, Scope } from './args.js';
-import { type State, entry, read, same, state as check } from './edit.js';
-import { type Sources, diff, marked, path } from './sources.js';
-import { version } from './version.js';
+import { config, type Scope, type Sources } from '~/config';
+import { BUNDLE, files, type Tree } from '~/core';
 
-export type Kind = 'server' | 'skill' | 'agent' | 'config' | 'workflows';
+import type { Harness } from './args';
+import { type Spot } from './detect';
+import { edit, type State } from './edit';
+import { sources } from './sources';
+import { VERSION } from './version';
+
+export type Target = 'server' | 'skill' | 'agent' | 'config' | 'workflows';
 
 export interface Action {
   harness?: Harness;
-  kind: Kind;
+  kind: Target;
   path: string;
   state: State;
   text?: string;
-  files?: Record<string, string>;
-}
-
-export interface Spot {
-  home: string;
-  cwd: string;
+  files?: Tree;
 }
 
 export interface Intent {
@@ -50,17 +48,16 @@ const EXT = ['opencode.json', 'opencode.jsonc'];
 
 const base = (intent: Intent, spot: Spot): string => (intent.scope === 'global' ? spot.home : spot.cwd);
 
-const config = (dir: string): string => {
+const file = (dir: string): string => {
   const direct = EXT.map(name => join(dir, name));
   const nested = EXT.map(name => join(dir, '.opencode', name));
-  const all = [...nested, ...direct];
 
-  return all.find(path => read(path) !== undefined) ?? direct[0] ?? join(dir, 'opencode.json');
+  return [...nested, ...direct].find(p => edit.read(p) !== undefined) ?? direct[0];
 };
 
 interface Paths {
   server?: string;
-  skill?: string; // undefined when the harness reads skills over the wire
+  skill?: string;
   agent: string;
 }
 
@@ -70,7 +67,7 @@ const paths = (harness: Harness, intent: Intent, spot: Spot): Paths => {
 
   if (harness === 'opencode')
     return {
-      server: global ? config(join(root, '.config', 'opencode')) : config(root),
+      server: global ? file(join(root, '.config', 'opencode')) : file(root),
       skill: join(root, '.agents', 'skills'),
       agent: global
         ? join(root, '.config', 'opencode', 'agents', 'flywheel.md')
@@ -94,33 +91,30 @@ const paths = (harness: Harness, intent: Intent, spot: Spot): Paths => {
 };
 
 const server = (harness: Harness, path: string, keys: string[], value: unknown): Action => {
-  const text = read(path);
-  const now = entry(text, keys);
+  const text = edit.read(path);
+  const now = edit.entry(text, keys);
   let state: State = 'new';
 
   if (text !== undefined && text.trim() !== '') {
-    if (now !== undefined) state = same(now, value) ? 'same' : 'conflict';
+    if (now !== undefined) state = edit.same(now, value) ? 'same' : 'conflict';
     else if (parse(text) === undefined) state = 'unreadable';
   }
 
   return { harness, kind: 'server', path, state };
 };
 
-const item = (harness: Harness, kind: Kind, path: string, text: string): Action => {
-  const state = check(path, text);
+const item = (harness: Harness, kind: Target, path: string, text: string): Action => ({
+  harness,
+  kind,
+  path,
+  state: edit.state(path, text),
+  text,
+});
 
-  return { harness, kind, path, state, text };
-};
+const fold = (path: string, files: Tree): State => {
+  const states = Object.entries(files).map(([name, text]) => edit.state(join(path, name), text));
 
-const folder = (harness: Harness, directory: string, files: Record<string, string>): Action => {
-  const states = Object.entries(files).map(([name, text]) => check(join(directory, name), text));
-  const state: State = states.every(s => s === 'same')
-    ? 'same'
-    : states.some(s => s === 'conflict')
-      ? 'conflict'
-      : 'new';
-
-  return { harness, kind: 'skill', path: directory, state };
+  return states.every(s => s === 'same') ? 'same' : states.some(s => s === 'conflict') ? 'conflict' : 'new';
 };
 
 const add = (list: Action[], action: Action): void => {
@@ -134,56 +128,35 @@ const add = (list: Action[], action: Action): void => {
   if (hit.state === 'new') hit.state = 'shared';
 };
 
-/** The bundled workflow tree, as-is — the install source, never rendered. */
-export const workflows = (): Record<string, string> => {
-  const root = join(BUNDLE, 'workflows');
-  const files: Record<string, string> = {};
-
-  if (!existsSync(root)) return files;
-
-  for (const e of readdirSync(root, { recursive: true, withFileTypes: true })) {
-    if (!e.isFile()) continue;
-
-    const path = join(e.parentPath, e.name);
-
-    files[relative(root, path).split(sep).join('/')] = readFileSync(path, 'utf8');
-  }
-
-  return files;
-};
+const tree = (): Tree =>
+  Object.fromEntries(
+    files.tree(join(BUNDLE, 'workflows')).map(file => [file.at.join('/'), readFileSync(file.path, 'utf8')]),
+  );
 
 const configure = (intent: Intent, spot: Spot): Action => {
-  const file = path(base(intent, spot), intent.scope);
-  const change = diff(file, intent.sources ?? {});
+  const file = config.file(base(intent, spot), intent.scope);
+  const change = sources.diff(file, intent.sources ?? {});
   const keys = Object.keys(change) as (keyof Sources)[];
-  const stamp = marked(file, version()) ? [] : [`install ${version()}`];
-  const lines = [...keys.map(key => `${key} ${change[key]}`), ...stamp];
+  const mark = sources.marked(file, VERSION) ? [] : [`install ${VERSION}`];
 
   return {
     kind: 'config',
     path: file,
-    state: lines.length === 0 ? 'same' : 'new',
+    state: keys.length + mark.length === 0 ? 'same' : 'new',
   };
 };
 
-/** The workflows copy — one action at the installed root; same only when every file matches, any difference is a conflict. */
-const workflowsCopy = (intent: Intent, spot: Spot): Action | undefined => {
-  const files = workflows();
+const copy = (intent: Intent, spot: Spot): Action | undefined => {
+  const files = tree();
 
   if (Object.keys(files).length === 0) return undefined;
 
   const path = join(base(intent, spot), '.agents', 'quantm', 'workflows');
-  const states = Object.entries(files).map(([name, text]) => check(join(path, name), text));
-  const state: State = states.every(s => s === 'same')
-    ? 'same'
-    : states.some(s => s === 'conflict')
-      ? 'conflict'
-      : 'new';
 
-  return { kind: 'workflows', path, state, files };
+  return { kind: 'workflows', path, state: fold(path, files), files };
 };
 
-export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>): Action[] => {
+const make = (intent: Intent, spot: Spot, skill: Tree): Action[] => {
   const list: Action[] = [];
 
   for (const harness of intent.harnesses) {
@@ -191,15 +164,18 @@ export const plan = (intent: Intent, spot: Spot, skill: Record<string, string>):
 
     if (target.server !== undefined) list.push(server(harness, target.server, KEYS[harness], VALUES[harness]));
 
-    if (target.skill !== undefined) add(list, folder(harness, target.skill, skill));
+    if (target.skill !== undefined)
+      add(list, { harness, kind: 'skill', path: target.skill, state: fold(target.skill, skill) });
     add(list, item(harness, 'agent', target.agent, intent.agents[harness]));
   }
 
   list.push(configure(intent, spot));
 
-  const copy = workflowsCopy(intent, spot);
+  const copied = copy(intent, spot);
 
-  if (copy !== undefined) list.push(copy);
+  if (copied !== undefined) list.push(copied);
 
   return list;
 };
+
+export const plan = { tree, make };

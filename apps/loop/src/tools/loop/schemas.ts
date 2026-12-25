@@ -3,7 +3,6 @@ import { z } from 'zod';
 const SLUG = /^[a-z][a-z0-9-]*$/;
 const SLUG_SCHEMA = z.string().regex(SLUG);
 
-/** The leap call contract — workflow form or free-form entry, exclusive. */
 export const WORKFLOW_SCHEMA = z
   .object({
     name: SLUG_SCHEMA.describe('Workflow name'),
@@ -50,10 +49,12 @@ export const LOOPS_SCHEMA = z.object({
   query: z.string().describe('Text to match against template entries'),
 });
 
+export const KIND = z.enum(['agent', 'inline']);
+
 export const LOOPS_OUTPUT_SCHEMA = z.object({
-  matches: z.array(z.object({ leap: LEAP_SCHEMA, about: z.string(), kind: z.enum(['agent', 'inline']) })),
+  matches: z.array(z.object({ leap: LEAP_SCHEMA, about: z.string(), kind: KIND })),
 });
 
-export type LoopsOutput = z.infer<typeof LOOPS_OUTPUT_SCHEMA>;
+export type Kind = z.infer<typeof KIND>;
 
-export type Matches = LoopsOutput['matches'];
+export type LoopsOutput = z.infer<typeof LOOPS_OUTPUT_SCHEMA>;

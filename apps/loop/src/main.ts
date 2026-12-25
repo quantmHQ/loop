@@ -6,22 +6,16 @@ import { McpServer, type ServerContext } from '@modelcontextprotocol/server';
 import { SkillsExtension, memorySkillFiles } from '@modelcontextprotocol/server/ext/skills';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 
-import { config } from './config.js';
-import { prompts } from './core/prompts.js';
-import { type Command, USAGE, parse } from './install/args.js';
-import { run, spot } from './install/run.js';
-import { DOCS_SCHEMA, docs } from './tools/docs/docs.js';
-import { locate, roots } from './tools/loop/entries.js';
-import { type Space, leap } from './tools/loop/leap.js';
-import { loops } from './tools/loop/loops.js';
-import { LEAP_SCHEMA, LOOPS_OUTPUT_SCHEMA, LOOPS_SCHEMA } from './tools/loop/schemas.js';
-import { OKFS_SCHEMA, okfs } from './tools/okf/okfs.js';
+import { config } from '~/config';
+import { prompts } from '~/core';
+import { args, type Command, run, USAGE } from '~/install';
+import { DOCS_SCHEMA, docs } from '~/tools/docs';
+import { entries, LEAP_SCHEMA, leap, LOOPS_OUTPUT_SCHEMA, LOOPS_SCHEMA, loops, type Space } from '~/tools/loop';
+import { OKFS_SCHEMA, okfs } from '~/tools/okf';
 
 const create = async () => {
-  const dirs = roots();
-  const nunjucks = prompts.env(dirs);
-  const files = prompts.render(nunjucks, dirs);
-  // the skills catalog loads once at boot — bundle content is the seed-rendered set every channel carries
+  const dirs = entries.roots();
+  const files = prompts.render(dirs);
   const skills = await SkillsExtension.load(memorySkillFiles(files), {
     prefix: 'quantm',
   });
@@ -45,7 +39,6 @@ const create = async () => {
 
       return client.map(root => fileURLToPath(root.uri));
     } catch {
-      // the client provides no roots (capability absent, or the era rejects push requests) — the cwd walk and the fail-loud gate remain
       return [];
     }
   };
@@ -53,15 +46,14 @@ const create = async () => {
   const resolve = (ctx: ServerContext): Promise<Space> =>
     (pending ??= (async () => {
       const client = await ask(ctx);
-      const found = locate([...client, process.cwd()]);
+      const found = entries.locate([...client, process.cwd()]);
 
       if (found === undefined)
         throw new Error('no project found — run qtm setup in the workspace to wire .agents/quantm');
 
-      const resolved = config.resolve({ cwd: dirname(found) });
-      const served = roots({ protocol: client });
+      const served = entries.roots({ protocol: client });
 
-      return { njk: prompts.env(served), dirs: served, facts: config.paths(resolved) };
+      return { env: prompts.env(served), dirs: served, facts: config.paths(config.resolve({ root: dirname(found) })) };
     })().catch(err => {
       pending = undefined;
       throw err;
@@ -74,7 +66,7 @@ const create = async () => {
         'Leap to one page of a loop only when ready to work it (after independent work per your charter, or on entering the step) — reading ahead biases the work. Never read template files or run commands to discover pages. not_found means the page is not authored: report and stop; never improvise.',
       inputSchema: LEAP_SCHEMA,
     },
-    leap(resolve),
+    leap.run(resolve),
   );
 
   server.registerTool(
@@ -84,7 +76,7 @@ const create = async () => {
       inputSchema: LOOPS_SCHEMA,
       outputSchema: LOOPS_OUTPUT_SCHEMA,
     },
-    loops(resolve),
+    loops.run(resolve),
   );
 
   server.registerTool(
@@ -93,7 +85,7 @@ const create = async () => {
       description: 'Knowledge graph tools.',
       inputSchema: OKFS_SCHEMA,
     },
-    okfs,
+    okfs.run,
   );
 
   server.registerTool(
@@ -102,7 +94,7 @@ const create = async () => {
       description: 'Records tools.',
       inputSchema: DOCS_SCHEMA,
     },
-    docs,
+    docs.run,
   );
 
   return server;
@@ -112,7 +104,7 @@ const boot = async (): Promise<void> => {
   let cmd: Command;
 
   try {
-    cmd = parse(process.argv.slice(2));
+    cmd = args.parse(process.argv.slice(2));
   } catch (err) {
     console.error((err as Error).message);
     console.error(USAGE);
@@ -122,7 +114,7 @@ const boot = async (): Promise<void> => {
   }
 
   if (cmd.kind === 'install') {
-    process.exitCode = await run(spot());
+    process.exitCode = await run.go(run.spot());
     return;
   }
 

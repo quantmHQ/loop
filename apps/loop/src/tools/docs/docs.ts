@@ -1,10 +1,12 @@
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { NEXT_SCHEMA, next } from './next.js';
-import { PATH_SCHEMA, path } from './path.js';
-import { SEARCH_SCHEMA, search } from './search.js';
-import { SHOW_SCHEMA, show } from './show.js';
+import { rule } from '~/tools/rule';
+
+import { NEXT_SCHEMA, next } from './next';
+import { PATH_SCHEMA, path } from './path';
+import { SEARCH_SCHEMA, search } from './search';
+import { SHOW_SCHEMA, show } from './show';
 
 export const DOCS_SCHEMA = z
   .object({
@@ -14,26 +16,18 @@ export const DOCS_SCHEMA = z
     show: SHOW_SCHEMA.optional(),
   })
   .strict()
-  .superRefine((raw, ctx) => {
-    const keys = [raw.next, raw.path, raw.search, raw.show].filter(key => key !== undefined);
+  .superRefine(rule.one(['next', 'path', 'search', 'show'], 'Pass exactly one of next, path, search, show.'));
 
-    if (keys.length !== 1) {
-      ctx.addIssue({ code: 'custom', message: 'Pass exactly one of next, path, search, show.' });
-    }
-  });
+const run: ToolCallback<typeof DOCS_SCHEMA> = (input, ctx) => {
+  if (input.next !== undefined) return next.run(input.next, ctx);
 
-/**
- * Dispatches the records tool's modes — next, path, search, show.
- * Exactly one mode per call; the schema's refine is the guard.
- */
-export const docs: ToolCallback<typeof DOCS_SCHEMA> = (input, ctx) => {
-  if (input.next !== undefined) return next(input.next, ctx);
+  if (input.path !== undefined) return path.run(input.path, ctx);
 
-  if (input.path !== undefined) return path(input.path, ctx);
+  if (input.search !== undefined) return search.run(input.search, ctx);
 
-  if (input.search !== undefined) return search(input.search, ctx);
-
-  if (input.show !== undefined) return show(input.show, ctx);
+  if (input.show !== undefined) return show.run(input.show, ctx);
 
   throw new Error('docs: unreachable');
 };
+
+export const docs = { run };

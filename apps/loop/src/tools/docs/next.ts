@@ -4,10 +4,12 @@ import { join } from 'node:path';
 import type { ToolCallback } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { type Config, config } from '../../config.js';
+import { config, type Config } from '~/config';
 
 const SLUG = /^[a-z][a-z0-9-]*$/;
 const RECORD = /^[a-z0-9][a-z0-9-]*$/;
+const CALENDAR = /^(\d{6}|\d{8})-(\d+)-/;
+const SERIAL = /^(\d+)(?:-|\.)/;
 
 export const NEXT_SCHEMA = z.object({
   record: z
@@ -34,6 +36,12 @@ interface Result {
   isError?: boolean;
 }
 
+interface Fault {
+  code?: string;
+}
+
+type Step = (n: number) => string;
+
 const success = (name: string): Result => ({
   content: [{ type: 'text', text: name }],
   structuredContent: { name },
@@ -43,11 +51,13 @@ const failure = (text: string): Result => ({ content: [{ type: 'text', text }], 
 
 const pad = (n: number, width: number): string => String(n).padStart(width, '0');
 
-/** Local date, not UTC. */
-const day = (d = new Date()): string =>
-  `${String(d.getFullYear()).slice(-2)}${pad(d.getMonth() + 1, 2)}${pad(d.getDate(), 2)}`;
+const day = (): string => {
+  const d = new Date();
 
-const dir = async (path: string): Promise<boolean> => {
+  return `${String(d.getFullYear()).slice(-2)}${pad(d.getMonth() + 1, 2)}${pad(d.getDate(), 2)}`;
+};
+
+const folder = async (path: string): Promise<boolean> => {
   try {
     return (await stat(path)).isDirectory();
   } catch {
@@ -63,69 +73,55 @@ const entries = async (dir: string): Promise<string[]> => {
   }
 };
 
-const CALENDAR = /^(\d{6}|\d{8})-(\d+)-/;
-const SERIAL = /^(\d+)(?:-|\.)/;
+const peak = (files: string[], strategy: 'serial' | 'calendar', date: string): number =>
+  files.reduce((max, file) => {
+    const calendar = CALENDAR.exec(file);
 
-const peak = {
-  /** Highest record sequence for the day. A calendar-shaped name never counts as serial. */
-  record: (files: string[], strategy: 'serial' | 'calendar', date: string): number =>
-    files.reduce((max, file) => {
-      const calendar = CALENDAR.exec(file);
+    if (strategy === 'calendar') {
+      return calendar?.[1] === date ? Math.max(max, Number(calendar[2])) : max;
+    }
 
-      if (strategy === 'calendar') {
-        return calendar?.[1] === date ? Math.max(max, Number(calendar[2])) : max;
-      }
+    if (calendar !== null) return max;
 
-      if (calendar !== null) return max;
+    const serial = SERIAL.exec(file);
 
-      const serial = SERIAL.exec(file);
+    return serial?.[1] === undefined ? max : Math.max(max, Number(serial[1]));
+  }, 0);
 
-      return serial?.[1] === undefined ? max : Math.max(max, Number(serial[1]));
-    }, 0),
+const top = (files: string[]): number =>
+  files.reduce((max, file) => {
+    const serial = SERIAL.exec(file);
 
-  /** Highest document sequence. Legacy `3.claim` files count. */
-  doc: (files: string[]): number =>
-    files.reduce((max, file) => {
-      const serial = SERIAL.exec(file);
+    return serial?.[1] === undefined ? max : Math.max(max, Number(serial[1]));
+  }, 0);
 
-      return serial?.[1] === undefined ? max : Math.max(max, Number(serial[1]));
-    }, 0),
-};
-
-/** The claim file is the lock: `wx` lets one process win a sequence. */
-const take = async (
-  dir: string,
-  start: number,
-  key: (n: number) => string,
-  form: (n: number) => string,
-): Promise<string> => {
+const take = async (dir: string, start: number, key: Step, form: Step): Promise<string> => {
   for (let n = start; n < start + 1000; n += 1) {
     try {
       await writeFile(join(dir, `${key(n)}.claim`), '', { flag: 'wx' });
 
       return form(n);
     } catch (err) {
-      if ((err as { code?: string }).code !== 'EEXIST') throw err;
+      if ((err as Fault).code !== 'EEXIST') throw err;
     }
   }
 
   throw new Error(`next: no free name in ${dir}`);
 };
 
-export const allocate = async (input: z.infer<typeof NEXT_SCHEMA>, resolved: Config): Promise<Result> => {
+const allocate = async (input: z.infer<typeof NEXT_SCHEMA>, resolved: Config): Promise<Result> => {
   const home = input.record === undefined ? resolved.adrs.path : join(resolved.adrs.path, input.record);
 
-  if (!(await dir(home))) return failure(`not_found: ${home}`);
+  if (!(await folder(home))) return failure(`not_found: ${home}`);
 
   const files = await entries(home);
-  const { strategy, record, doc } = resolved.claim.padding;
+  const { strategy, rec, doc } = resolved.claim.padding;
 
   if (input.record === undefined) {
     const date = day();
-    const key = (n: number): string => (strategy === 'calendar' ? `${date}-${pad(n, record)}` : pad(n, record));
-    const name = await take(home, peak.record(files, strategy, date) + 1, key, n => `${key(n)}-${input.name}`);
+    const key = (n: number): string => (strategy === 'calendar' ? `${date}-${pad(n, rec)}` : pad(n, rec));
+    const name = await take(home, peak(files, strategy, date) + 1, key, n => `${key(n)}-${input.name}`);
 
-    // The returned name is the record folder: it must exist for the documented follow-up call to resolve.
     await mkdir(join(home, name), { recursive: true });
 
     return success(name);
@@ -133,7 +129,7 @@ export const allocate = async (input: z.infer<typeof NEXT_SCHEMA>, resolved: Con
 
   const name = await take(
     home,
-    peak.doc(files) + 1,
+    top(files) + 1,
     n => pad(n, doc),
     n => `${pad(n, doc)}-${input.name}`,
   );
@@ -141,4 +137,6 @@ export const allocate = async (input: z.infer<typeof NEXT_SCHEMA>, resolved: Con
   return success(name);
 };
 
-export const next: ToolCallback<typeof NEXT_SCHEMA> = input => allocate(input, config.load());
+const run: ToolCallback<typeof NEXT_SCHEMA> = input => allocate(input, config.load());
+
+export const next = { run, allocate };

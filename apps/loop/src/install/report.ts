@@ -1,9 +1,9 @@
 import { styleText } from 'node:util';
 
-import type { Harness } from './args.js';
-import type { Action } from './plan.js';
+import type { Harness } from './args';
+import type { Action } from './plan';
 
-export type Mark = '✓' | '✗' | 'skip' | 'same';
+export type Glyph = '✓' | '✗' | 'skip' | 'same';
 
 export interface Outcome {
   lines: string[];
@@ -28,17 +28,17 @@ const CONFLICT = 'differs — resolve with qtm setup';
 
 const cell = (text: string): string => text.padEnd(14);
 
-export const panel = (list: Action[], done: Mark[]): Outcome => {
+const panel = (list: Action[], done: Glyph[]): Outcome => {
   const lines: string[] = [];
-
+  const zipped = list.map((action, i) => ({ action, mark: done[i] }));
   const seen: Harness[] = [];
 
-  for (const action of list) {
+  for (const { action } of zipped) {
     if (action.harness !== undefined && !seen.includes(action.harness)) seen.push(action.harness);
   }
 
   for (const name of seen) {
-    const mine = list.flatMap((action, i) => (action.harness === name ? [{ action, mark: done[i] ?? '✗' }] : []));
+    const mine = zipped.filter(({ action }) => action.harness === name);
     const wrote = [...new Set(mine.flatMap(({ action, mark }) => (mark === '✓' ? [LABEL[action.kind]] : [])))];
 
     if (wrote.length > 0) lines.push(`✓  ${cell(TITLE[name])}${wrote.join(' · ')}`);
@@ -49,7 +49,7 @@ export const panel = (list: Action[], done: Mark[]): Outcome => {
       );
   }
 
-  const plain = list.flatMap((action, i) => (action.harness === undefined ? [{ action, mark: done[i] ?? '✗' }] : []));
+  const plain = zipped.filter(({ action }) => action.harness === undefined);
 
   for (const { action, mark } of plain.filter(({ action }) => action.kind === 'workflows')) {
     if (mark === '✓') lines.push(`✓  ${cell('Workflows')}${Object.keys(action.files ?? {}).length} files`);
@@ -62,11 +62,15 @@ export const panel = (list: Action[], done: Mark[]): Outcome => {
 
   const names = [
     ...new Set(
-      list.flatMap((action, i) => (action.harness !== undefined && done[i] === '✓' ? [TITLE[action.harness]] : [])),
+      zipped.flatMap(({ action, mark }) =>
+        action.harness !== undefined && mark === '✓' ? [TITLE[action.harness]] : [],
+      ),
     ),
   ];
 
   if (names.length > 0) lines.push('', `Restart ${names.join(', ')}, then run qtm setup in a project to finish setup.`);
 
-  return { lines, code: list.some((action, i) => action.kind === 'server' && done[i] === '✗') ? 1 : 0 };
+  return { lines, code: zipped.some(({ action, mark }) => action.kind === 'server' && mark === '✗') ? 1 : 0 };
 };
+
+export const report = { panel };

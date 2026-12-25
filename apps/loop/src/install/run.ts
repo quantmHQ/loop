@@ -3,33 +3,34 @@ import { join } from 'node:path';
 import { stdin, stdout } from 'node:process';
 import { styleText } from 'node:util';
 
-import { prompts } from '../core/prompts.js';
-import { roots } from '../tools/loop/entries.js';
-import { type Harness, type Scope, HARNESS } from './args.js';
-import { antigravity, detect, type Spot } from './detect.js';
-import { patch, put } from './edit.js';
-import { type Action, KEYS, plan, VALUES } from './plan.js';
-import { type Mark, panel, TITLE } from './report.js';
-import { write } from './sources.js';
-import { version } from './version.js';
+import { prompts, type Tree } from '~/core';
+import { entries } from '~/tools/loop';
 
-export const spot = (): Spot => ({ home: homedir(), cwd: process.cwd(), path: process.env.PATH });
+import { type Harness, HARNESS } from './args';
+import { detect, type Spot } from './detect';
+import { edit } from './edit';
+import { type Action, KEYS, plan, VALUES } from './plan';
+import { report, TITLE, type Glyph } from './report';
+import { sources } from './sources';
+import { VERSION } from './version';
+
+const spot = (): Spot => ({ home: homedir(), cwd: process.cwd(), path: process.env.PATH });
 
 const tty = (): boolean => Boolean(stdin.isTTY && stdout.isTTY);
 
-const apply = (action: Action, skill: Record<string, string>): Mark => {
+const apply = (action: Action, skill: Tree): Glyph => {
   if (action.state === 'same') return 'same';
   if (action.state === 'conflict') return 'skip';
   if (action.state === 'unreadable') return '✗';
 
   if (action.kind === 'server' && action.harness !== undefined)
-    patch(action.path, KEYS[action.harness], VALUES[action.harness]);
+    edit.patch(action.path, KEYS[action.harness], VALUES[action.harness]);
   else if (action.kind === 'skill')
-    for (const [name, text] of Object.entries(skill)) put(join(action.path, name), text);
-  else if (action.kind === 'agent' && action.text !== undefined) put(action.path, action.text);
-  else if (action.kind === 'config') write(action.path, {}, version());
+    for (const [name, text] of Object.entries(skill)) edit.put(join(action.path, name), text);
+  else if (action.kind === 'agent' && action.text !== undefined) edit.put(action.path, action.text);
+  else if (action.kind === 'config') sources.write(action.path, {}, VERSION);
   else if (action.kind === 'workflows' && action.files !== undefined)
-    for (const [name, text] of Object.entries(action.files)) put(join(action.path, name), text);
+    for (const [name, text] of Object.entries(action.files)) edit.put(join(action.path, name), text);
 
   return '✓';
 };
@@ -38,9 +39,9 @@ const HINT = 'space toggle · a all · enter confirm';
 
 const POINTER = 'Antigravity detected — quantm ships as a plugin: agy plugin install';
 
-export const run = async (spot: Spot): Promise<number> => {
-  const found = detect(spot);
-  const agy = antigravity(spot);
+const go = async (where: Spot): Promise<number> => {
+  const found = detect.harness(where);
+  const agy = detect.agy(where);
 
   if (found.length === 0) {
     console.log('No supported harness detected.');
@@ -56,7 +57,7 @@ export const run = async (spot: Spot): Promise<number> => {
 
   const p = await import('@clack/prompts');
 
-  p.intro(`quantm installer — v${version()}`);
+  p.intro(`quantm installer — v${VERSION}`);
   p.log.info(`Detected: ${found.map(name => TITLE[name]).join(', ')}`);
   if (agy) console.log(styleText('dim', POINTER));
 
@@ -93,20 +94,15 @@ export const run = async (spot: Spot): Promise<number> => {
     return 0;
   }
 
-  const scope: Scope = answer;
-
-  const dirs = roots();
-  const nunjucks = prompts.env(dirs);
-  const files = prompts.render(nunjucks, dirs);
-  const agents = Object.fromEntries(HARNESS.map(name => [name, prompts.agent(nunjucks, name)])) as Record<
-    Harness,
-    string
-  >;
-  const actions = plan({ harnesses: chosen, scope, agents }, spot, files);
+  const scope = answer;
+  const dirs = entries.roots();
+  const files = prompts.render(dirs);
+  const agents = Object.fromEntries(HARNESS.map(name => [name, prompts.agent(name, dirs)])) as Record<Harness, string>;
+  const actions = plan.make({ harnesses: chosen, scope, agents }, where, files);
 
   if (actions.every(action => action.state === 'same')) {
     p.outro(
-      `quantm v${version()} is already installed for ${chosen.map(name => TITLE[name]).join(', ')} (${scope === 'global' ? 'machine' : 'project'}). To update or wire a project, run qtm setup inside your harness.`,
+      `quantm v${VERSION} is already installed for ${chosen.map(name => TITLE[name]).join(', ')} (${scope === 'global' ? 'machine' : 'project'}). To update or wire a project, run qtm setup inside your harness.`,
     );
     return 0;
   }
@@ -116,8 +112,10 @@ export const run = async (spot: Spot): Promise<number> => {
   const done = actions.map(action => apply(action, files));
   spin.clear();
 
-  const out = panel(actions, done);
+  const out = report.panel(actions, done);
   p.note(out.lines.join('\n'), 'Done');
 
   return out.code;
 };
+
+export const run = { spot, go };

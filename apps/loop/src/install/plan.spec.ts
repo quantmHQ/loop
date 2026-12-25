@@ -2,9 +2,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import type { Harness } from './args.js';
-import { type Spot, plan } from './plan.js';
-import { version } from './version.js';
+import type { Harness } from './args';
+import { type Spot } from './detect';
+import { plan } from './plan';
+import { VERSION } from './version';
 
 const dirs: string[] = [];
 
@@ -30,7 +31,7 @@ afterAll(() => {
 describe('plan', () => {
   it('plans the artifacts for each harness', () => {
     const spot = fresh();
-    const list = plan({ harnesses: ['opencode', 'claude'], scope: 'global', agents }, spot, {
+    const list = plan.make({ harnesses: ['opencode', 'claude'], scope: 'global', agents }, spot, {
       'qtm/SKILL.md': 'skill',
     });
 
@@ -49,7 +50,7 @@ describe('plan', () => {
 
   it('plans the claude project server at .mcp.json', () => {
     const spot = fresh();
-    const list = plan({ harnesses: ['claude'], scope: 'project', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+    const list = plan.make({ harnesses: ['claude'], scope: 'project', agents }, spot, { 'qtm/SKILL.md': 'skill' });
     const action = list.find(item => item.kind === 'server');
 
     expect(action?.path).toBe(join(spot.cwd, '.mcp.json'));
@@ -58,7 +59,7 @@ describe('plan', () => {
 
   it('plans the claude global server at .claude.json', () => {
     const spot = fresh();
-    const list = plan({ harnesses: ['claude'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+    const list = plan.make({ harnesses: ['claude'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
     const action = list.find(item => item.kind === 'server');
 
     expect(action?.path).toBe(join(spot.home, '.claude.json'));
@@ -74,7 +75,7 @@ describe('plan', () => {
       JSON.stringify({ mcpServers: { quantm: { type: 'stdio', command: 'npx', args: ['-y', '@quantm.io/loop'] } } }),
     );
 
-    const list = plan({ harnesses: ['claude'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+    const list = plan.make({ harnesses: ['claude'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
 
     expect(list.find(item => item.kind === 'server')?.state).toBe('same');
   });
@@ -85,7 +86,7 @@ describe('plan', () => {
 
     writeFileSync(file, JSON.stringify({ mcpServers: { quantm: { type: 'stdio', command: 'npx', args: ['other'] } } }));
 
-    const list = plan({ harnesses: ['claude'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+    const list = plan.make({ harnesses: ['claude'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
 
     expect(list.find(item => item.kind === 'server')?.state).toBe('conflict');
   });
@@ -96,14 +97,14 @@ describe('plan', () => {
 
     writeFileSync(file, 'not json');
 
-    const list = plan({ harnesses: ['claude'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+    const list = plan.make({ harnesses: ['claude'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
 
     expect(list.find(item => item.kind === 'server')?.state).toBe('unreadable');
   });
 
   it('plans one server action per harness', () => {
     const spot = fresh();
-    const list = plan({ harnesses: ['opencode', 'claude', 'cursor'], scope: 'global', agents }, spot, {
+    const list = plan.make({ harnesses: ['opencode', 'claude', 'cursor'], scope: 'global', agents }, spot, {
       'qtm/SKILL.md': 'skill',
     });
     const servers = list.filter(action => action.kind === 'server');
@@ -117,7 +118,7 @@ describe('plan', () => {
   });
 
   it('shares the skill path between opencode and cursor', () => {
-    const list = plan({ harnesses: ['opencode', 'cursor'], scope: 'global', agents }, fresh(), {
+    const list = plan.make({ harnesses: ['opencode', 'cursor'], scope: 'global', agents }, fresh(), {
       'qtm/SKILL.md': 'skill',
     });
     const skills = list.filter(action => action.kind === 'skill');
@@ -134,13 +135,13 @@ describe('plan', () => {
     writeFileSync(file, JSON.stringify({ mcp: { servers: { quantm: { type: 'local', command: ['other'] } } } }));
 
     expect(
-      plan({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' })[0]?.state,
+      plan.make({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' })[0]?.state,
     ).toBe('conflict');
   });
 
   it('plans a config action for changed sources', () => {
     const spot = fresh();
-    const list = plan({ harnesses: [], scope: 'global', sources: { okf: 'wiki' }, agents }, spot, {
+    const list = plan.make({ harnesses: [], scope: 'global', sources: { okf: 'wiki' }, agents }, spot, {
       'qtm/SKILL.md': 'skill',
     });
 
@@ -151,7 +152,7 @@ describe('plan', () => {
 
   it('plans the project config at quantm.toml', () => {
     const spot = fresh();
-    const list = plan({ harnesses: [], scope: 'project', sources: { adrs: 'records' }, agents }, spot, {
+    const list = plan.make({ harnesses: [], scope: 'project', sources: { adrs: 'records' }, agents }, spot, {
       'qtm/SKILL.md': 'skill',
     });
 
@@ -160,7 +161,7 @@ describe('plan', () => {
 
   it('plans the install marker on a fresh install', () => {
     const spot = fresh();
-    const list = plan({ harnesses: [], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+    const list = plan.make({ harnesses: [], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
     const action = list.find(item => item.kind === 'config');
 
     expect(action?.state).toBe('new');
@@ -171,18 +172,18 @@ describe('plan', () => {
     const file = join(spot.home, '.config', 'quantm', 'config.toml');
 
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `[install]\nversion = "${version()}"\n`);
+    writeFileSync(file, `[install]\nversion = "${VERSION}"\n`);
 
-    const action = plan({ harnesses: [], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' }).find(
-      item => item.kind === 'config',
-    );
+    const action = plan
+      .make({ harnesses: [], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' })
+      .find(item => item.kind === 'config');
 
     expect(action?.state).toBe('same');
   });
 
   it('plans one workflows action at the installed root', () => {
     const spot = fresh();
-    const list = plan({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+    const list = plan.make({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
     const action = list.find(item => item.kind === 'workflows');
 
     expect(action?.path).toBe(join(spot.home, '.agents', 'quantm', 'workflows'));
@@ -192,16 +193,18 @@ describe('plan', () => {
 
   it('plans project workflows at the project root', () => {
     const spot = fresh();
-    const list = plan({ harnesses: ['opencode'], scope: 'project', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+    const list = plan.make({ harnesses: ['opencode'], scope: 'project', agents }, spot, { 'qtm/SKILL.md': 'skill' });
 
     expect(list.find(item => item.kind === 'workflows')?.path).toBe(join(spot.cwd, '.agents', 'quantm', 'workflows'));
   });
 
   it('marks installed workflows same only when every file matches', () => {
     const spot = fresh();
-    const action = plan({ harnesses: ['opencode'], scope: 'global', agents }, spot, {
-      'qtm/SKILL.md': 'skill',
-    }).find(item => item.kind === 'workflows');
+    const action = plan
+      .make({ harnesses: ['opencode'], scope: 'global', agents }, spot, {
+        'qtm/SKILL.md': 'skill',
+      })
+      .find(item => item.kind === 'workflows');
 
     for (const [name, text] of Object.entries(action?.files ?? {})) {
       const path = join(action?.path ?? '', name);
@@ -211,9 +214,9 @@ describe('plan', () => {
     }
 
     expect(
-      plan({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' }).find(
-        item => item.kind === 'workflows',
-      )?.state,
+      plan
+        .make({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' })
+        .find(item => item.kind === 'workflows')?.state,
     ).toBe('same');
 
     const first = Object.keys(action?.files ?? {})[0];
@@ -221,15 +224,15 @@ describe('plan', () => {
     writeFileSync(join(action?.path ?? '', first ?? ''), 'edited');
 
     expect(
-      plan({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' }).find(
-        item => item.kind === 'workflows',
-      )?.state,
+      plan
+        .make({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' })
+        .find(item => item.kind === 'workflows')?.state,
     ).toBe('conflict');
   });
 
   it('carries the supplied agent text without rendering', () => {
     const spot = fresh();
-    const list = plan({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
+    const list = plan.make({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' });
     const action = list.find(item => item.kind === 'agent');
 
     expect(action?.text).toBe(agents.opencode);
@@ -237,16 +240,16 @@ describe('plan', () => {
     mkdirSync(join(spot.home, '.config', 'opencode', 'agents'), { recursive: true });
     writeFileSync(join(spot.home, '.config', 'opencode', 'agents', 'flywheel.md'), agents.opencode);
 
-    const same = plan({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' }).find(
-      item => item.kind === 'agent',
-    );
+    const same = plan
+      .make({ harnesses: ['opencode'], scope: 'global', agents }, spot, { 'qtm/SKILL.md': 'skill' })
+      .find(item => item.kind === 'agent');
 
     expect(same?.state).toBe('same');
   });
 
   it('targets the harness skills root and keeps the record prefix in the keys', () => {
     const spot = fresh();
-    const list = plan({ harnesses: ['opencode', 'claude', 'cursor'], scope: 'global', agents }, spot, {
+    const list = plan.make({ harnesses: ['opencode', 'claude', 'cursor'], scope: 'global', agents }, spot, {
       'qtm/SKILL.md': 'skill',
       'instruct/SKILL.md': 'skill',
     });
@@ -260,7 +263,7 @@ describe('plan', () => {
   });
 
   it('plans no skill copy for claude', () => {
-    const list = plan({ harnesses: ['claude'], scope: 'global', agents }, fresh(), { 'qtm/SKILL.md': 'skill' });
+    const list = plan.make({ harnesses: ['claude'], scope: 'global', agents }, fresh(), { 'qtm/SKILL.md': 'skill' });
 
     expect(list.map(action => action.kind)).toEqual(['server', 'agent', 'config', 'workflows']);
   });

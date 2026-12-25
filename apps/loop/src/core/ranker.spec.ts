@@ -1,4 +1,4 @@
-import { ranker } from './ranker.js';
+import { ranker } from './ranker';
 
 describe('ranker', () => {
   it('build tokenizes each field and takes the path from the id', () => {
@@ -9,7 +9,7 @@ describe('ranker', () => {
       id: 'alpha/one',
       title: ['alpha', 'one'],
       desc: ['first', 'ranker', 'pass'],
-      path: ['alpha', 'one'],
+      at: ['alpha', 'one'],
       body: ['body', 'text'],
     });
   });

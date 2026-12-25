@@ -9,22 +9,21 @@ export interface Loaded {
   data: unknown;
 }
 
+export type Table = Record<string, unknown>;
+
 export type Warn = (message: string) => void;
 
-/** Narrows a parsed value to its table; anything else — arrays included — is undefined. */
-export const record = (value: unknown): Record<string, unknown> | undefined =>
-  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
+const record = (value: unknown): Table | undefined =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Table) : undefined;
+
+const table = (value: unknown): Table => record(value) ?? {};
 
 const FORMATS = [
   { ext: '.toml', read: (text: string): unknown => parse(text) },
   { ext: '.yaml', read: (text: string): unknown => parseYaml(text) },
 ];
 
-/**
- * Reads `{dir}/{base}.toml`, then `.yaml` — toml outranks yaml and shadows it, malformed or not;
- * no file or an unreadable one warns and returns undefined.
- */
-export const read = (dir: string, base: string, warn: Warn): Loaded | undefined => {
+const read = (dir: string, base: string, warn: Warn): Loaded | undefined => {
   for (const format of FORMATS) {
     const file = join(dir, base + format.ext);
 
@@ -41,3 +40,5 @@ export const read = (dir: string, base: string, warn: Warn): Loaded | undefined 
 
   return undefined;
 };
+
+export const datafile = { read, record, table };

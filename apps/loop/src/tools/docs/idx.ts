@@ -1,162 +1,113 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
-import { config } from '../../config.js';
-import { type Ref, type Section, markdown } from '../../core/markdown.js';
-import { type RankedDoc, ranker } from '../../core/ranker.js';
+import { config } from '~/config';
+import { CLAIM, files, markdown, ranker, type RankedDoc, type Ref, type Sheet } from '~/core';
 
-export interface Document {
-  id: string;
-  path: string;
+export interface Document extends Omit<Sheet, 'keys'> {
   record: string;
-  title: string;
-  desc: string;
-  body: string;
-  sections: Section[];
-  refs: Ref[];
 }
 
-export interface Record {
+export interface Dossier {
   id: string;
   path: string;
   slug: string;
   title: string;
   desc: string;
   documents: Document[];
+  refs: Ref[];
 }
 
 export interface Index {
   root: string;
-  records: Record[];
+  records: Dossier[];
   documents: Document[];
   docs: RankedDoc[];
-  at: Map<string, Record | Document>;
+  at: Map<string, Dossier | Document>;
 }
-
-/** Claim-named folder or file: `261210-02-custom-config`, `00003-alpha`. */
-const CLAIM = /^(\d+(?:-\d+)?|[0-9]{8}-\d+)-(.+)$/;
 
 const slug = (name: string): string => CLAIM.exec(name)?.[2] ?? name;
 
-const document = (file: string, record: string, root: string): Document => {
-  const { keys, body } = markdown.meta(readFileSync(file, 'utf8'));
-  const id = relative(root, file).replace(/\.md$/, '');
-  const sections = markdown.split(body);
+const document = (file: string, record: string, root: string): Document => ({ ...markdown.page(file, root), record });
 
-  return {
-    id,
-    path: file,
-    record,
-    title: keys.title ?? /^# (.+)$/m.exec(body)?.[1] ?? id,
-    desc: keys.description ?? '',
-    body,
-    sections,
-    refs: markdown.refs(sections),
-  };
-};
+const entry = (dir: string, name: string): Dossier => ({
+  id: name,
+  path: join(dir, name),
+  slug: slug(name),
+  title: name,
+  desc: '',
+  documents: [],
+  refs: [],
+});
 
-const entry = (dir: string, name: string): Record => {
-  const path = join(dir, name);
-
-  return { id: name, path, slug: slug(name), title: name, desc: '', documents: [] };
-};
-
-/** A record is a claim-named folder with its documents, or a claim-named file standing alone. */
-const walk = (root: string): Record[] =>
+const shelf = (root: string): Dossier[] =>
   readdirSync(root, { withFileTypes: true })
     .filter(e => !e.name.startsWith('.'))
     .flatMap(e => {
       if (e.isDirectory()) {
         if (CLAIM.exec(e.name) === null) return [];
 
-        const rec = entry(root, e.name);
+        const dossier = entry(root, e.name);
 
-        rec.documents = readdirSync(join(root, e.name))
+        dossier.documents = readdirSync(join(root, e.name))
           .filter(f => f.endsWith('.md'))
           .sort()
-          .map(f => document(join(root, e.name, f), rec.id, root));
+          .map(f => document(join(root, e.name, f), dossier.id, root));
 
-        return [rec];
+        return [dossier];
       }
 
       if (!e.name.endsWith('.md') || CLAIM.exec(e.name.replace(/\.md$/, '')) === null) return [];
 
-      const rec = entry(root, e.name.replace(/\.md$/, ''));
+      const dossier = entry(root, e.name.replace(/\.md$/, ''));
 
-      rec.documents = [document(join(root, e.name), rec.id, root)];
+      dossier.documents = [document(join(root, e.name), dossier.id, root)];
 
-      return [rec];
+      return [dossier];
     })
-    .sort((a, b) => (a.id < b.id ? -1 : 1));
+    .sort((a, b) => a.id.localeCompare(b.id));
 
-/** A record speaks through its documents: first title and description win. */
-const describe = (records: Record[]): void => {
-  for (const rec of records) {
-    rec.title = rec.documents[0]?.title ?? rec.id;
-    rec.desc = rec.documents.find(d => d.desc !== '')?.desc ?? '';
+const fill = (records: Dossier[]): void => {
+  for (const dossier of records) {
+    dossier.title = dossier.documents[0]?.title ?? dossier.id;
+    dossier.desc = dossier.documents.find(d => d.desc !== '')?.desc ?? '';
+    dossier.refs = dossier.documents.flatMap(d => d.refs);
   }
 };
 
-/** Every record and document as one rankable page; the record ranks ahead of its documents. */
-const flat = (records: Record[]): Document[] =>
-  records.flatMap(rec => {
+const flat = (records: Dossier[]): Document[] =>
+  records.flatMap(dossier => {
     const head: Document = {
-      id: rec.id,
-      path: rec.path,
-      record: rec.id,
-      title: rec.title,
-      desc: rec.desc,
-      body: rec.documents.map(d => d.body).join('\n'),
+      id: dossier.id,
+      path: dossier.path,
+      record: dossier.id,
+      title: dossier.title,
+      desc: dossier.desc,
+      body: dossier.documents.map(d => d.body).join('\n'),
       sections: [],
-      refs: rec.documents.flatMap(d => d.refs),
+      refs: dossier.refs,
     };
 
-    return [head, ...rec.documents];
+    return [head, ...dossier.documents];
   });
 
-const find = (): string => config.load().adrs.path;
-
-let cache: { stamp: string; idx: Index } | undefined;
-
-const files = (dir: string): string[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap(e =>
-    e.isDirectory() ? files(join(dir, e.name)) : e.name.endsWith('.md') ? [join(dir, e.name)] : [],
-  );
-
-const stamp = (root: string): string =>
-  files(root)
-    .map(f => `${f}:${statSync(f).mtimeMs}`)
-    .join('|');
-
 const build = (root: string): Index => {
-  const records = walk(root);
+  const records = shelf(root);
 
-  describe(records);
+  fill(records);
 
   const documents = records.flatMap(r => r.documents);
-  const at = new Map<string, Record | Document>();
+  const at = new Map<string, Dossier | Document>();
 
-  for (const rec of records) at.set(rec.id, rec);
+  for (const dossier of records) at.set(dossier.id, dossier);
   for (const doc of documents) at.set(doc.id, doc);
 
   return { root, records, documents, docs: ranker.build(flat(records)), at };
 };
 
-/** Loads the records index, rebuilding when any file moved. */
-const load = (): Index => {
-  const root = find();
+const load = files.keep(() => config.load().adrs.path, 'records not found', build);
 
-  if (!existsSync(root)) throw new Error(`records not found: ${root}`);
-
-  const now = `${root}|${stamp(root)}`;
-
-  if (cache?.stamp !== now) cache = { stamp: now, idx: build(root) };
-
-  return cache.idx;
-};
-
-/** Resolves a record or document id; `.md` and a trailing slash are tolerated. */
-const resolve = (index: Index, input: string): Record | Document | undefined => {
+const resolve = (index: Index, input: string): Dossier | Document | undefined => {
   const id = input.trim().replace(/^\.\//, '').replace(/\.md$/, '').replace(/\/$/, '');
 
   return index.at.get(id);

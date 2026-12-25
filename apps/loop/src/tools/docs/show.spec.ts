@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { SHOW_SCHEMA, show } from './show.js';
+import { SHOW_SCHEMA, show } from './show';
 
 const base = mkdtempSync(join(tmpdir(), 'quantm-docs-show-'));
 const root = join(base, 'docs');
@@ -22,14 +22,15 @@ file('261210-01-alpha/02-plan.md', '---\ntitle: Alpha Plan\n---\n\n# Plan\n\n## 
 file('00002-beta.md', '---\ntitle: Beta Note\n---\n\n# Beta\n\n## Notes\n\nFlat record.\n');
 process.chdir(base);
 
-const ctx = {} as Parameters<typeof show>[1];
+const ctx = {} as Parameters<typeof show.run>[1];
 
 interface Shown {
   content: { text: string }[];
   isError?: boolean;
 }
 
-const run = (input: { page: string; section?: string; full?: boolean }): Shown => show(input, ctx) as unknown as Shown;
+const run = (input: { page: string; section?: string; full?: boolean }): Shown =>
+  show.run(input, ctx) as unknown as Shown;
 
 const text = (input: { page: string; section?: string; full?: boolean }): string => run(input).content[0]?.text ?? '';
 

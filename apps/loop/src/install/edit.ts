@@ -3,19 +3,19 @@ import { dirname } from 'node:path';
 
 import { applyEdits, modify, parse } from 'jsonc-parser';
 
-import { record } from '../core/datafile.js';
+import { datafile } from '~/core';
 
 export type State = 'new' | 'same' | 'conflict' | 'unreadable' | 'shared';
 
-export const read = (path: string): string | undefined => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
+const read = (path: string): string | undefined => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
 
-export const entry = (text: string | undefined, keys: string[]): unknown => {
+const entry = (text: string | undefined, keys: string[]): unknown => {
   if (text === undefined) return undefined;
 
   let value: unknown = parse(text);
 
   for (const key of keys) {
-    const table = record(value);
+    const table = datafile.record(value);
 
     if (table === undefined) return undefined;
 
@@ -25,18 +25,23 @@ export const entry = (text: string | undefined, keys: string[]): unknown => {
   return value;
 };
 
-export const same = (a: unknown, b: unknown): boolean => {
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return a === b;
+const same = (a: unknown, b: unknown): boolean => {
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => same(v, b[i]));
 
-  const left = Object.keys(a).sort();
-  const right = Object.keys(b).sort();
+  const left = datafile.record(a);
+  const right = datafile.record(b);
 
-  if (left.length !== right.length || left.some((key, i) => key !== right[i])) return false;
+  if (left === undefined || right === undefined) return a === b;
 
-  return left.every(key => same((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
+  const x = Object.keys(left).sort();
+  const y = Object.keys(right).sort();
+
+  if (x.length !== y.length || x.some((key, i) => key !== y[i])) return false;
+
+  return x.every(key => same(left[key], right[key]));
 };
 
-export const state = (path: string, text: string): State => {
+const state = (path: string, text: string): State => {
   const old = read(path);
 
   if (old === undefined) return 'new';
@@ -48,13 +53,13 @@ const backup = (path: string): void => {
   if (existsSync(path)) copyFileSync(path, `${path}.bak`);
 };
 
-export const put = (path: string, text: string): void => {
+const put = (path: string, text: string): void => {
   backup(path);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
 };
 
-export const patch = (path: string, keys: string[], value: unknown): State => {
+const patch = (path: string, keys: string[], value: unknown): State => {
   const text = read(path) ?? '{}\n';
 
   if (same(entry(text, keys), value)) return 'same';
@@ -65,9 +70,9 @@ export const patch = (path: string, keys: string[], value: unknown): State => {
 
   if (edits.length === 0) return 'same';
 
-  backup(path);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, applyEdits(text, edits));
+  put(path, applyEdits(text, edits));
 
   return 'new';
 };
+
+export const edit = { read, entry, same, state, put, patch };

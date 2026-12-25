@@ -1,9 +1,9 @@
-import { SEARCH_SCHEMA, search } from './search.js';
+import { SEARCH_SCHEMA, search } from './search';
 
-const ctx = {} as Parameters<typeof search>[1];
+const ctx = {} as Parameters<typeof search.run>[1];
 
 const run = (input: { query?: string; path?: string; limit?: number }): string =>
-  (search(input, ctx) as unknown as { content: { text: string }[] }).content[0]?.text ?? '';
+  (search.run(input, ctx) as unknown as { content: { text: string }[] }).content[0]?.text ?? '';
 
 const hits = (text: string): string[] =>
   text

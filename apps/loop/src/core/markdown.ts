@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { relative } from 'node:path';
+
 export interface Section {
   name: string;
   line: number;
@@ -10,24 +13,45 @@ export interface Ref {
   note: string;
 }
 
+export type Keys = Record<string, string>;
+
+export interface Meta {
+  keys: Keys;
+  body: string;
+}
+
+export interface Sheet {
+  id: string;
+  path: string;
+  keys: Keys;
+  body: string;
+  title: string;
+  desc: string;
+  sections: Section[];
+  refs: Ref[];
+}
+
+export const CLAIM = /^(\d+(?:-\d+)?)-(.+)$/;
+
 const FRONT = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 const BULLET = /^- `([^`]+)`/;
 const SUFFIX = /:(\d+(?:-\d+)?)$/;
 const NOTE = /^\s*[—-]\s*(.*)$/;
 const HEADING = /^## (.+)$/;
+const TITLE = /^# (.+)$/m;
 const FENCE = /^\s*(```|~~~)/;
+const MAX = 400;
 
 const strip = (value: string): string => value.replace(/^["']/, '').replace(/["']$/, '');
 
-/** Splits flat frontmatter keys from the body; block scalars degrade to empty values. */
-const meta = (text: string): { keys: Record<string, string>; body: string } => {
+const meta = (text: string): Meta => {
   const match = FRONT.exec(text);
 
   if (match === null) return { keys: {}, body: text };
 
-  const keys: Record<string, string> = {};
+  const keys: Keys = {};
 
-  for (const line of (match[1] ?? '').split(/\r?\n/)) {
+  for (const line of match[1].split(/\r?\n/)) {
     const at = line.indexOf(':');
 
     if (at < 0) continue;
@@ -38,38 +62,31 @@ const meta = (text: string): { keys: Record<string, string>; body: string } => {
   return { keys, body: text.slice(match[0].length) };
 };
 
-/** H2 sections outside code fences; each keeps its heading line. */
 const split = (body: string): Section[] => {
   const lines = body.split(/\r?\n/);
   const out: Section[] = [];
   let fence = false;
 
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i] ?? '';
-
+  for (const [i, line] of lines.entries()) {
     if (FENCE.test(line)) fence = !fence;
 
     const heading = fence ? null : HEADING.exec(line);
 
-    if (heading?.[1] !== undefined) out.push({ name: heading[1].trim(), line: i + 1, text: '' });
+    if (heading !== null) out.push({ name: heading[1].trim(), line: i + 1, text: '' });
   }
 
-  for (let i = 0; i < out.length; i += 1) {
-    const section = out[i];
-
-    if (section === undefined) continue;
-
+  for (const [i, section] of out.entries()) {
     const next = out[i + 1];
-    const start = section.line - 1;
-    const end = next === undefined ? lines.length : next.line - 1;
 
-    section.text = lines.slice(start, end).join('\n').trimEnd();
+    section.text = lines
+      .slice(section.line - 1, next === undefined ? lines.length : next.line - 1)
+      .join('\n')
+      .trimEnd();
   }
 
   return out;
 };
 
-/** Reads the `Implementation References` section — its name is the authoring contract; a renamed heading yields no refs. */
 const refs = (sections: Section[]): Ref[] => {
   const section = sections.find(s => s.name === 'Implementation References');
 
@@ -78,7 +95,7 @@ const refs = (sections: Section[]): Ref[] => {
   return section.text.split(/\r?\n/).flatMap(line => {
     const bullet = BULLET.exec(line);
 
-    if (bullet?.[1] === undefined) return [];
+    if (bullet === null) return [];
 
     const raw = bullet[1];
     const suffix = SUFFIX.exec(raw);
@@ -90,7 +107,6 @@ const refs = (sections: Section[]): Ref[] => {
 
 const trim = (path: string): string => path.trim().replace(/\/+$/, '');
 
-/** A reference covers a path when they are equal, the reference is a parent, or the path is a parent. */
 const covers = (ref: Ref, path: string): boolean => {
   const a = trim(ref.path);
   const b = trim(path);
@@ -98,4 +114,32 @@ const covers = (ref: Ref, path: string): boolean => {
   return a === b || b.startsWith(`${a}/`) || a.startsWith(`${b}/`);
 };
 
-export const markdown = { meta, split, refs, covers };
+const clip = (text: string): string => (text.length <= MAX ? text : `${text.slice(0, MAX).replace(/\s+\S*$/, '')}…`);
+
+const list = (all: Section[]): string => {
+  const lines = all.map(s => `  ${s.name} (${s.text.split(/\r?\n/).length} lines)`);
+
+  return ['Sections', ...(lines.length === 0 ? ['  (none)'] : lines)].join('\n');
+};
+
+const miss = (page: string, section: string, all: Section[]): string =>
+  `not_found: ${page}#${section} — sections: ${all.length === 0 ? '(none)' : all.map(s => s.name).join(', ')}`;
+
+const page = (file: string, root: string): Sheet => {
+  const { keys, body } = meta(readFileSync(file, 'utf8'));
+  const id = relative(root, file).replace(/\.md$/, '');
+  const sections = split(body);
+
+  return {
+    id,
+    path: file,
+    keys,
+    body,
+    title: keys.title ?? TITLE.exec(body)?.[1] ?? id,
+    desc: keys.description ?? '',
+    sections,
+    refs: refs(sections),
+  };
+};
+
+export const markdown = { meta, split, refs, covers, clip, list, miss, page };
