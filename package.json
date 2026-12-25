@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "worktree:ready": "pnpm install --frozen-lockfile --prefer-offline && pnpm exec nx build loop && test -e .opencode/agents/flywheel.md"
+    "worktree:ready": "pnpm install --frozen-lockfile --prefer-offline && pnpm exec nx build loop"
   },
   "dependencies": {},
   "devDependencies": {

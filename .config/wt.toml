@@ -1,1 +1,5 @@
-pre-start = "pnpm run worktree:ready"
+[pre-start]
+ready = "pnpm run worktree:ready"
+
+[post-switch]
+ready = "pnpm run worktree:ready"
