@@ -21,9 +21,9 @@ Six behaviours moved. They are listed under [What it cost](#what-it-cost).
 | Type resolution | `paths: { "~/*": ["./src/*"] }` in the project tsconfig; `tsconfig.app.json` and `tsconfig.spec.json` extend it | [tsconfig.json](../../apps/loop/tsconfig.json) |
 | Compile-time rewrite | `jsc.paths` with `baseUrl: "."` | [.swcrc:14](../../apps/loop/.swcrc#L14) |
 | Test resolution | `moduleNameMapper: { '^~/(.*)$': '<rootDir>/src/$1' }` | [jest.config.cts:17](../../apps/loop/jest.config.cts#L17) |
-| tsx commands | `tsx --tsconfig apps/loop/tsconfig.json …` | [project.json:32](../../apps/loop/project.json#L32) |
+| tsx commands | `tsx src/dx/sync.ts …`, run from the project root | [project.json:32](../../apps/loop/project.json#L32) |
 
-swc rewrites `~/core/prompts` to a relative `require` in `dist`, so the published package carries no alias at runtime. The alias is declared once, in the loop app's project tsconfig. tsx needs the flag: nx runs these commands from the workspace root, and tsx loads the tsconfig of its working directory.
+swc rewrites `~/core/prompts` to a relative `require` in `dist`, so the published package carries no alias at runtime. The alias is declared once, in the loop app's project tsconfig. The `build`, `loopback` and `sync-status` targets run from `apps/loop`, so tsx loads that tsconfig; `sync` derives the workspace root from its own location at [sync.ts:8](../../apps/loop/src/dx/sync.ts#L8).
 
 Siblings import each other directly. A module imports another directory through that directory's barrel. No barrel exists at `tools/`: `docs` and `okf` both export `search`, `show`, and `idx`. No barrel exists at `dx`: nothing outside it imports it.
 
@@ -130,6 +130,7 @@ No search score changes.
 - `edit.same` keeps an array branch at [edit.ts:28](../../apps/loop/src/install/edit.ts#L28). `datafile.record` rejects arrays. Replacing the guard with it would compare the recorded server `command` arrays by reference and report every server config as a conflict.
 - `prompts.agent` takes `(client, dirs)` and builds its own environment. No caller outside `main.ts` builds one.
 - `version()` is a module constant. It read one file once; the lazy cache guarded nothing.
+- `report.spec.ts` strips ANSI codes with `stripVTControlCharacters` from `node:util`. The hand-rolled regex held a control character and failed `no-control-regex`.
 - The docs index gains `refs` on `Dossier`. `hunt.cover` needs one cited unit per record.
 - `Space.njk` is `Space.env`. The environment has one name.
 
@@ -138,7 +139,7 @@ No search score changes.
 - The published package has no semver signal for the deep-import break. `main` in `package.json` is unchanged.
 - The okf specs do not run: Jest ignores them ([jest.config.cts:20](../../apps/loop/jest.config.cts#L20)). Their imports and calls were re-pointed and typecheck. Their behaviour is not asserted against this repository.
 - `nx test` passes with no test: `passWithNoTests: true` at [project.json:95](../../apps/loop/project.json#L95). In this environment nx also hides run-commands output. `--output-style=static` shows the Jest summary.
-- `.swcrc` sets `baseUrl: "."`, relative to `apps/loop`. The swc CLI must run from the project root, as the nx executor does.
+- `.swcrc` sets `baseUrl: "."`, relative to `apps/loop`. The swc CLI must run from the project root, as the nx executor does. `sync` writes under the workspace root it derives from its location; `dist/dx/sync.js` is not an entry and would derive the wrong root if it were run.
 - `localeCompare` depends on the host's ICU. Node ships full ICU by default.
 - `nx loopback` and the interactive `--install` flow were not run. Loopback is gated on a sanctioned eval.
 - `install/run.ts` imports `~/tools/loop` at [run.ts:7](../../apps/loop/src/install/run.ts#L7), one layer down. 04 recorded this edge.
@@ -147,12 +148,11 @@ No search score changes.
 ## Verification
 
 - `pnpm exec nx test loop`: 19 suites, 201 tests, uncached. The baseline was 20 suites, 201 tests. `kind.spec.ts` holds three tests; they are one test in `loops.spec.ts`. Two tests are new.
-- `pnpm exec nx run-many -t build`: green. `tsc --build --emitDeclarationOnly`: exit 0. `oxfmt --check`: clean. `oxlint`: one error, the pre-existing `no-control-regex` at [report.spec.ts:12](../../apps/loop/src/install/report.spec.ts#L12).
+- `pnpm exec nx run-many -t build`: green. `tsc --build --emitDeclarationOnly`: exit 0. `oxfmt --check`: clean. `nx lint` and `oxlint`: exit 0. `nx sync-status`: `none`, `fresh`, `resolved`, `stamped`, `fresh`.
 - `edit.same` on arrays has a test at [edit.spec.ts:53](../../apps/loop/src/install/edit.spec.ts#L53). It fails when the array branch is replaced by a reference check.
 - The installer's warning has a test at [sources.spec.ts:20](../../apps/loop/src/install/sources.spec.ts#L20). It fails when the warner is silenced.
 - The built server, started from the repository root and from `apps/loop`, lists its four tools and answers `loops`, `leap`, `docs`, and `okfs`. stderr stayed empty in both runs.
 - `dist/main.js` contains no `~/` specifier. `dist/plugin/plugin.json` carries the package version through `VERSION`.
-- `tsx --tsconfig apps/loop/tsconfig.app.json apps/loop/src/dx/sync.ts status` prints all five sections.
 - Each row of the audit's tables was checked against the tree: zero `.js` extensions, zero `../` imports, three comment lines, zero direct function exports.
 
 ## Opportunities
