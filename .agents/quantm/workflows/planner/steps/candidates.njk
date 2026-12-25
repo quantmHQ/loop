@@ -1,19 +1,50 @@
 <forbidden>
-  - never read code.
-  - never read docs other than the provided request.
-  - never produce an implemenation plan.
+  - Do not read source code.
+  - Do not read any documentation other than the provided request.
+  - Do not produce implementation plans, tasks, or file paths.
 </forbidden>
 
 <frame>
-  Assume a green field  project.
+  Assume a greenfield project.
 </frame>
 
-<objectives>
-  Produce a very high-level idenpendent division of labour as work canidates.
-</objectives>
+{% if not axis %}
+<action>
+  Select the best decomposition axis for this request, then immediately reload with `params: { axis: '<selected>' }`. Do not output candidates yet.
+    - `behaviors` — best partitioned into externally observable outcomes and scenarios ("when X happens, Y holds").
+    - `capabilities` — best partitioned into cohesive system abilities and building blocks ("the system can do X").
+</action>
+{% elif axis == 'behaviors' or axis == 'capabilities' %}
+<objective>
+  Decompose the request into independent, high-level work candidates along the `{{ axis }}` axis.
+</objective>
 
-<method>
-  - Split against natural seams.
-  - Form candidates so that each candidate can land in working state.
-  - Form a dependeny graph.
-</method>
+{% if axis == 'behaviors' %}
+<rules>
+  Target: **behaviors** (externally observable states a user or caller can trigger, see, or measure).
+
+  - **Observable impact:** Require a user- or caller-visible effect per candidate. Drop internal-only work or merge it into the behavior it enables.
+  - **Testable phrasing:** Write each candidate as a pass/fail condition (e.g., "failed logins return a re-authentication prompt"; "exports respect the requesting user's data scope").
+  - **No implementation:** Specify *what* must hold, never *how* or *where*. Exclude modules, components, functions, data structures, steps, layers, and owners.
+  - **Independent checks:** Give each candidate a distinct pass/fail check. Merge behaviors that can only be verified together.
+  - **Strict scope:** Omit unrequested features, incidental side effects, and speculative needs.
+</rules>
+{% elif axis == 'capabilities' %}
+<rules>
+  Target: **capabilities** (shared supply-side foundations relied on by multiple consumers).
+
+  - **Supply side only:** Exclude user-visible outcomes ("user sees X") and single-consumer work; defer those to `behaviors`.
+  - **Capacity phrasing:** State what the capability enables other system parts to do (e.g., "a typed client for the billing API"; "a shared date-range selector usable across dashboards").
+  - **Strict scope:** Trace every candidate to the request. Omit unrequested features, speculative abilities, and unrequested infrastructure.
+</rules>
+{% endif %}
+
+<output>
+  Emit only these three sections:
+
+  1. **Axis:** Declare this pass covers `{{ axis }}` only; {% if axis == 'behaviors' %}capabilities, tiers, tasks, and files{% else %}behaviors, tasks, and files{% endif %} are out of scope.
+  2. **Candidates:** Unnumbered bullets in non-sequential order. Each candidate must be one sentence and landable in a working state:
+     - `[slug]` <one-sentence {% if axis == 'behaviors' %}verifiable outcome{% else %}enabling capacity{% endif %}>
+  3. **Dependencies:** List strict prerequisite edges only as `[dependent] depends on [prerequisite]`. Do not invent edges; write `None` if all candidates are independent.
+</output>
+{% endif %}
