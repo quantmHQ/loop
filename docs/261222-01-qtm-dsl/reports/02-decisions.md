@@ -11,16 +11,16 @@ This record explains the consolidated `.qtm` design selected from the six 03-imp
 
 All six lenses converged on these points.
 
-| Area | Converged position |
-| --- | --- |
-| Source unit | One module owns workflow control, step bodies, and launch boundary; declaration/reference joins resolve before flight. |
-| Names | Step/condition/block joins are symbol references, not string conventions across files. |
-| Phases | Compile-time constructs resolve before delivery; prompt-time constructs remain charter statements read by the flight/control plane. |
-| Evaluator | No expression evaluator. `match` is exact equality over declared params; `guard`/`until`/`each`/`carry`/`resume`/`overflow`/`halt` remain prose statements. |
-| Blindness | Future step bodies stay just-in-time. Source locality does not inline future bodies into the charter. |
-| Variants | Modes/variants are declared (`param` + `match`/workflow selection), not duplicated `<workflow>` blocks or template branches. |
-| Boundary | Workflow `kind` and params are declared and validated at compile time. |
-| External files | `cmds` and `probes` remain sibling data files with existing runtime/eval contracts; `.qtm` does not replace their resolvers. |
+| Area           | Converged position                                                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source unit    | One module owns workflow control, step bodies, and launch boundary; declaration/reference joins resolve before flight.                                      |
+| Names          | Step/condition/block joins are symbol references, not string conventions across files.                                                                      |
+| Phases         | Compile-time constructs resolve before delivery; prompt-time constructs remain charter statements read by the flight/control plane.                         |
+| Evaluator      | No expression evaluator. `match` is exact equality over declared params; `guard`/`until`/`each`/`carry`/`resume`/`overflow`/`halt` remain prose statements. |
+| Blindness      | Future step bodies stay just-in-time. Source locality does not inline future bodies into the charter.                                                       |
+| Variants       | Modes/variants are declared (`param` + `match`/workflow selection), not duplicated `<workflow>` blocks or template branches.                                |
+| Boundary       | Workflow `kind` and params are declared and validated at compile time.                                                                                      |
+| External files | `cmds` and `probes` remain sibling data files with existing runtime/eval contracts; `.qtm` does not replace their resolvers.                                |
 
 ## Chosen direction
 
@@ -89,18 +89,18 @@ Rejected: `probe`/`cmd` DSL declarations ([05-maintainability.md](03-improved/05
 
 ## Omitted
 
-| Omitted | Why |
-| --- | --- |
-| Expression evaluator, boolean/arithmetic operators, computed paths | No closed world; values become uncheckable and unpriceable. |
-| Template interpolation/slots in prose | Makes charter cost and meaning depend on render-time substitution. |
-| Source `order` attributes | Duplicates position and reintroduces ordering drift. |
-| Numeric/boolean/structured params | No operation beyond exact equality; adds type surface without a consumer. |
-| Default/fallback param substitution for missing required params | Moves boundary failure into flight. |
-| `probe` and `cmd` declarations in `.qtm` | Couples prompt language to resolver-owned data and weakens flight-invisibility boundaries. |
-| Discarded charter fallback body for default steps | Dead prose; drifts from JIT prompt. |
-| Star imports / whole-module symbol merge | Hides dependencies and complicates collision diagnosis. |
-| Workflow import | Workflows are launch boundaries, not reusable fragments. |
-| Mixed-root module assembly | Breaks module atomicity and provenance. |
+| Omitted                                                            | Why                                                                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Expression evaluator, boolean/arithmetic operators, computed paths | No closed world; values become uncheckable and unpriceable.                                |
+| Template interpolation/slots in prose                              | Makes charter cost and meaning depend on render-time substitution.                         |
+| Source `order` attributes                                          | Duplicates position and reintroduces ordering drift.                                       |
+| Numeric/boolean/structured params                                  | No operation beyond exact equality; adds type surface without a consumer.                  |
+| Default/fallback param substitution for missing required params    | Moves boundary failure into flight.                                                        |
+| `probe` and `cmd` declarations in `.qtm`                           | Couples prompt language to resolver-owned data and weakens flight-invisibility boundaries. |
+| Discarded charter fallback body for default steps                  | Dead prose; drifts from JIT prompt.                                                        |
+| Star imports / whole-module symbol merge                           | Hides dependencies and complicates collision diagnosis.                                    |
+| Workflow import                                                    | Workflows are launch boundaries, not reusable fragments.                                   |
+| Mixed-root module assembly                                         | Breaks module atomicity and provenance.                                                    |
 
 ## Open questions
 

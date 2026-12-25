@@ -70,11 +70,11 @@ Proposed: `qtm` compiles a module and caller `params` into a charter prompt per 
 
 ### Delivery
 
-| Artifact | Contains | Delivery cost |
-| --- | --- | --- |
-| Charter prompt | Control map, reserved/declared blocks, inline step bodies, state anchors | Present for the whole flight |
-| JIT step prompt | Body of a step with `inline = false` | Loaded at that step |
-| Launch metadata | Workflow `kind`, `description`, exposed `params` | Never enters flight context |
+| Artifact        | Contains                                                                 | Delivery cost                |
+| --------------- | ------------------------------------------------------------------------ | ---------------------------- |
+| Charter prompt  | Control map, reserved/declared blocks, inline step bodies, state anchors | Present for the whole flight |
+| JIT step prompt | Body of a step with `inline = false`                                     | Loaded at that step          |
+| Launch metadata | Workflow `kind`, `description`, exposed `params`                         | Never enters flight context  |
 
 Source flow position is execution order. Emitted order is generated per container; source carries no `order` attribute. A branch pruned by `condition.match` emits nothing.
 
@@ -129,11 +129,11 @@ Cross-module references use `mod.<name>.<kind>.<symbol>`, such as `mod.os.block.
 
 Boundary: `param` is an immutable compile-time input supplied on launch. It must not be conflated with `state`.
 
-| Attribute     | Required | Type            | Compiler Behavior                                                                     |
-| :------------ | :------: | :-------------- | :------------------------------------------------------------------------------------ |
-| `description` |    No    | string          | Surfaced in launch metadata and LSP hover                                             |
-| `options`     |    No    | list of strings | Rejects values outside the list at compile time                                       |
-| `default`     |    No    | string          | Used when the caller omits an optional `param`; must belong to `options` when set     |
+| Attribute     | Required | Type            | Compiler Behavior                                                                 |
+| :------------ | :------: | :-------------- | :-------------------------------------------------------------------------------- |
+| `description` |    No    | string          | Surfaced in launch metadata and LSP hover                                         |
+| `options`     |    No    | list of strings | Rejects values outside the list at compile time                                   |
+| `default`     |    No    | string          | Used when the caller omits an optional `param`; must belong to `options` when set |
 
 Param values are strings. A param with `default` is optional; a param without `default` is required. The caller supplies only declared params, supplies every required param, and stays within `options`; missing required params, undeclared params, and out-of-domain values are compile errors.
 
@@ -181,14 +181,14 @@ Boundary: Every `step` defines either `prompt` or `blocks`, never both and never
 
 Placement: `halt` is a flow-entry lever, not a step attribute. Proposed syntax: `step.<name> { halt = "..." }`. A halt placement stops all subsequent steps, rounds, and outer flows, so a shared step can be halted at one placement and not another.
 
-| Failure Mode                                         | Construct                                                         |
-| :--------------------------------------------------- | :---------------------------------------------------------------- |
-| Control map separated from step instructions on disk | `prompt` or `blocks` lives inside `step`                          |
-| Future instructions appearing in the charter         | `inline = false` withholds step content from `<workflow>`         |
-| Over-fetching on trivial steps                       | `inline = true` embeds content directly in `<workflow>`           |
-| Ambiguous merging of `blocks` and `prompt`           | `step.prompt` and `step.blocks` are mutually exclusive            |
-| Copy-paste drift across step variants                | Shared `block` composition via `blocks`                           |
-| Referencing state or params without anchoring them   | Declared `requires = [ ... ]` checked against `workflow.requires` |
+| Failure Mode                                         | Construct                                                             |
+| :--------------------------------------------------- | :-------------------------------------------------------------------- |
+| Control map separated from step instructions on disk | `prompt` or `blocks` lives inside `step`                              |
+| Future instructions appearing in the charter         | `inline = false` withholds step content from `<workflow>`             |
+| Over-fetching on trivial steps                       | `inline = true` embeds content directly in `<workflow>`               |
+| Ambiguous merging of `blocks` and `prompt`           | `step.prompt` and `step.blocks` are mutually exclusive                |
+| Copy-paste drift across step variants                | Shared `block` composition via `blocks`                               |
+| Referencing state or params without anchoring them   | Declared `requires = [ ... ]` checked against `workflow.requires`     |
 | Post-halt fallthrough                                | Flow-entry `halt` stops all subsequent steps, rounds, and outer flows |
 
 ### `condition`
@@ -304,28 +304,28 @@ Boundary: One `.qtm` module may declare multiple `workflow` blocks sharing steps
 
 ## Static Invariants
 
-| Rule                                                                                                                 | Severity | Reason                                                            |
-| :------------------------------------------------------------------------------------------------------------------- | :------- | :---------------------------------------------------------------- |
-| Every `(kind, name)` pair is unique per module                                                                       | error    | Unambiguous resolution, rename, and `mod` namespacing             |
-| Every reference resolves to a declared symbol of the expected kind                                                   | error    | Prevent broken references in emitted prompts and GUI graphs       |
-| `mod` and `workflow` dependency graphs are acyclic                                                                   | error    | Guarantee compilation terminates                                  |
-| No `cycle` is reachable from another `cycle`, directly or transitively                                               | error    | Ensure each prompt contains at most one active cycle              |
-| `condition` forms are never mixed inside one declaration                                                             | error    | Keep prompt-time guards and compile-time matches distinct         |
-| Every branch of one `condition` produces the same kind, all `blocks` or all `flow`                                   | error    | Keep container output types consistent                            |
-| `cycle` defines `each` or `until`                                                                                    | error    | Prevent unbounded cycles with no exit condition                   |
-| `cycle` without `each` defines `until`, `limit`, and `overflow`                                                      | error    | Guarantee closure and runaway bounds when cursor is absent        |
-| `cycle` with `limit` defines `overflow`, and `overflow` requires `limit`                                             | error    | Keep limit and overflow action paired                             |
-| Every `step` defines non-empty `prompt` or non-empty `blocks`, never both                                            | error    | Prevent empty stubs and ambiguous composition                     |
-| `state.default` conforms to `state.type`                                                                             | error    | Reject invalid state defaults before emission                     |
-| `param.default` belongs to `param.options` when `options` is set                                                     | error    | Reject out-of-domain defaults before emission                     |
-| Caller supplies every param in `workflow.requires` that lacks `default`, supplies no undeclared params, and stays within `options` | error | Validate the launch boundary |
-| `condition.match` names a declared `param.*`, and every `when` key is a legal value of that param                    | error    | Prevent dead or out-of-domain match arms                          |
-| Every option of a required `param` with `options` has a `when` branch in any `condition` matching on it unless the condition has a `default` | error | Prevent unhandled required inputs |
-| Any `condition.match` `param.*` appears in `condition.requires` when set, and in every reaching `workflow.requires`  | error    | Guarantee matched params are declared at the workflow boundary    |
-| Any `cycle.carry` `state.*` appears in `cycle.requires` when set, and in every reaching `workflow.requires`          | error    | Guarantee carried state is anchored at the workflow boundary      |
-| Every `state.*` or `param.*` in `spawn.params` appears in `spawn.requires` and in every reaching `workflow.requires` | error    | Guarantee spawn arguments are anchored at the workflow boundary   |
-| Every entry in a reachable node's `requires` appears in every enclosing `workflow.requires`                          | error    | Guarantee node anchor dependencies close at the workflow boundary |
-| Flow items trailing an unconditional halt placement trigger a diagnostic                                              | warning  | Flag unreachable flow steps                                       |
+| Rule                                                                                                                                         | Severity | Reason                                                            |
+| :------------------------------------------------------------------------------------------------------------------------------------------- | :------- | :---------------------------------------------------------------- |
+| Every `(kind, name)` pair is unique per module                                                                                               | error    | Unambiguous resolution, rename, and `mod` namespacing             |
+| Every reference resolves to a declared symbol of the expected kind                                                                           | error    | Prevent broken references in emitted prompts and GUI graphs       |
+| `mod` and `workflow` dependency graphs are acyclic                                                                                           | error    | Guarantee compilation terminates                                  |
+| No `cycle` is reachable from another `cycle`, directly or transitively                                                                       | error    | Ensure each prompt contains at most one active cycle              |
+| `condition` forms are never mixed inside one declaration                                                                                     | error    | Keep prompt-time guards and compile-time matches distinct         |
+| Every branch of one `condition` produces the same kind, all `blocks` or all `flow`                                                           | error    | Keep container output types consistent                            |
+| `cycle` defines `each` or `until`                                                                                                            | error    | Prevent unbounded cycles with no exit condition                   |
+| `cycle` without `each` defines `until`, `limit`, and `overflow`                                                                              | error    | Guarantee closure and runaway bounds when cursor is absent        |
+| `cycle` with `limit` defines `overflow`, and `overflow` requires `limit`                                                                     | error    | Keep limit and overflow action paired                             |
+| Every `step` defines non-empty `prompt` or non-empty `blocks`, never both                                                                    | error    | Prevent empty stubs and ambiguous composition                     |
+| `state.default` conforms to `state.type`                                                                                                     | error    | Reject invalid state defaults before emission                     |
+| `param.default` belongs to `param.options` when `options` is set                                                                             | error    | Reject out-of-domain defaults before emission                     |
+| Caller supplies every param in `workflow.requires` that lacks `default`, supplies no undeclared params, and stays within `options`           | error    | Validate the launch boundary                                      |
+| `condition.match` names a declared `param.*`, and every `when` key is a legal value of that param                                            | error    | Prevent dead or out-of-domain match arms                          |
+| Every option of a required `param` with `options` has a `when` branch in any `condition` matching on it unless the condition has a `default` | error    | Prevent unhandled required inputs                                 |
+| Any `condition.match` `param.*` appears in `condition.requires` when set, and in every reaching `workflow.requires`                          | error    | Guarantee matched params are declared at the workflow boundary    |
+| Any `cycle.carry` `state.*` appears in `cycle.requires` when set, and in every reaching `workflow.requires`                                  | error    | Guarantee carried state is anchored at the workflow boundary      |
+| Every `state.*` or `param.*` in `spawn.params` appears in `spawn.requires` and in every reaching `workflow.requires`                         | error    | Guarantee spawn arguments are anchored at the workflow boundary   |
+| Every entry in a reachable node's `requires` appears in every enclosing `workflow.requires`                                                  | error    | Guarantee node anchor dependencies close at the workflow boundary |
+| Flow items trailing an unconditional halt placement trigger a diagnostic                                                                     | warning  | Flag unreachable flow steps                                       |
 
 ## Examples
 
@@ -474,6 +474,7 @@ A document exists as a load bearing artifact so that the next user can make info
 - Requirements and contents of the document shape the size of the document.
 - The contents of the discovery shape the document.
 - State the load-bearing fact once.
+
 </frame>
 
 <preset>
