@@ -1,3 +1,13 @@
+## 0.0.52 (2026-12-25)
+
+### 🚀 Features
+
+- **qtm:** add the learn reference ([761e149](https://github.com/quantmHQ/loop/commit/761e149))
+
+### ❤️ Thank You
+
+- Yousuf Jawwad
+
 ## 0.0.51 (2026-12-22)
 
 ### 🚀 Features
