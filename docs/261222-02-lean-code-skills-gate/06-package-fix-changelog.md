@@ -69,6 +69,7 @@ Two files are gone. `core/renderer.ts` is the `Loader` class and `env` in [promp
 | `markdown.clip`, `list`, `miss` | `clip`, the section list, the section-miss reply, each twice | [markdown.ts:125](../../apps/loop/src/core/markdown.ts#L125) |
 | `hunt.find`, `hunt.cover` | `find` and `cover`, each twice | [hunt.ts:43](../../apps/loop/src/tools/hunt.ts#L43) |
 | `rule.one(keys, error)` | the exactly-one refinements in search, show, `docs`, `okfs` | [rule.ts:9](../../apps/loop/src/tools/rule.ts#L9) |
+| `ROOTS` | the default roots declared in `config.resolve` and again in `sources.ts` | [config.ts:61](../../apps/loop/src/config.ts#L61) |
 | `edit.put` | the backup-and-mkdir writes in `patch` and `sources.write` | [edit.ts:56](../../apps/loop/src/install/edit.ts#L56), [sources.ts:63](../../apps/loop/src/install/sources.ts#L63) |
 
 `ranker.rank` weighs each term once per document and reads the frequency from those weighings ([ranker.ts:64](../../apps/loop/src/core/ranker.ts#L64)). `plan` folds state in one `fold` ([plan.ts:114](../../apps/loop/src/install/plan.ts#L114)). `loops` keeps one map by id ([loops.ts:44](../../apps/loop/src/tools/loop/loops.ts#L44)). `report.panel` zips the two arrays once ([report.ts:33](../../apps/loop/src/install/report.ts#L33)).
@@ -96,6 +97,22 @@ Repeated inline generics are named: `Table`, `Keys`, `Tree`, `Signatures`, `Mirr
 ### Comments
 
 Of 131 comment lines in 27 files, three remain: the guard ADR-261219-02 mandates at [plan.ts:78](../../apps/loop/src/install/plan.ts#L78). The `main.ts` shebang stays.
+
+### Lint
+
+[`apps/loop/.oxlintrc.json`](../../apps/loop/.oxlintrc.json) turns on `eslint/no-shadow` and `import/no-cycle`, and guards the layering with `eslint/no-restricted-imports`, one override per layer:
+
+| Layer | May not import |
+|---|---|
+| `config.ts` | `~/tools`, `~/install`, `~/dx` |
+| `core` | `~/config`, `~/tools`, `~/install`, `~/dx` |
+| `tools` | `~/install`, `~/dx` |
+| `install` | `~/tools`, `~/dx` |
+| `dx` | `~/tools` |
+
+Each group names the bare barrel beside its `/**`; `~/install/**` alone does not match `~/install`.
+
+`install/run.ts` no longer imports `tools`. `main.ts` resolves the roots and hands them to `run.go(spot, dirs)` at [main.ts:117](../../apps/loop/src/main.ts#L117).
 
 ## What it cost
 
@@ -133,6 +150,8 @@ No search score changes.
 - `report.spec.ts` strips ANSI codes with `stripVTControlCharacters` from `node:util`. The hand-rolled regex held a control character and failed `no-control-regex`.
 - The docs index gains `refs` on `Dossier`. `hunt.cover` needs one cited unit per record.
 - `Space.njk` is `Space.env`. The environment has one name.
+- The layering is a lint rule, not a convention. 04 and 05 recorded that nothing guarded it. The one edge that violated it, `install` importing `tools`, is removed rather than exempted.
+- `Config.okf`, `Config.adrs`, `Result.content` and `Result.structuredContent` name their shapes: `Root`, `Text`, `Named`.
 
 ## Risks
 
@@ -142,13 +161,12 @@ No search score changes.
 - `.swcrc` sets `baseUrl: "."`, relative to `apps/loop`. The swc CLI must run from the project root, as the nx executor does. `sync` writes under the workspace root it derives from its location; `dist/dx/sync.js` is not an entry and would derive the wrong root if it were run.
 - `localeCompare` depends on the host's ICU. Node ships full ICU by default.
 - `nx loopback` and the interactive `--install` flow were not run. Loopback is gated on a sanctioned eval.
-- `install/run.ts` imports `~/tools/loop` at [run.ts:7](../../apps/loop/src/install/run.ts#L7), one layer down. 04 recorded this edge.
 - Two knowledge pages are stale by name, as 04 recorded: [filesystem.md:95](../../.okfs/domains/knowledge-graphs/sources/filesystem.md#L95) and [control-plane.md:73](../../.okfs/domains/control-plane.md#L73). This change adds to that backlog.
 
 ## Verification
 
 - `pnpm exec nx test loop`: 19 suites, 201 tests, uncached. The baseline was 20 suites, 201 tests. `kind.spec.ts` holds three tests; they are one test in `loops.spec.ts`. Two tests are new.
-- `pnpm exec nx run-many -t build`: green. `tsc --build --emitDeclarationOnly`: exit 0. `oxfmt --check`: clean. `nx lint` and `oxlint`: exit 0. `nx sync-status`: `none`, `fresh`, `resolved`, `stamped`, `fresh`.
+- `pnpm exec nx run-many -t build`: green. `tsc --build --emitDeclarationOnly`: exit 0. `oxfmt --check`: clean. `nx lint` and `oxlint`: exit 0, with `no-shadow`, `no-cycle` and the layering overrides on. Each forbidden edge was probed with a deliberate violating file and reported; a same-layer import was probed and passed. `nx sync-status`: `none`, `fresh`, `resolved`, `stamped`, `fresh`.
 - `edit.same` on arrays has a test at [edit.spec.ts:53](../../apps/loop/src/install/edit.spec.ts#L53). It fails when the array branch is replaced by a reference check.
 - The installer's warning has a test at [sources.spec.ts:20](../../apps/loop/src/install/sources.spec.ts#L20). It fails when the warner is silenced.
 - The built server, started from the repository root and from `apps/loop`, lists its four tools and answers `loops`, `leap`, `docs`, and `okfs`. stderr stayed empty in both runs.
@@ -159,11 +177,8 @@ No search score changes.
 
 Observed and not implemented:
 
-- A repeated query term weighs twice: the frequency uses a set at [ranker.ts:64](../../apps/loop/src/core/ranker.ts#L64) and the score loop does not at [:92](../../apps/loop/src/core/ranker.ts#L92). The owner decides whether that is intended.
-- The default roots are declared twice: `config.resolve` and `DEFAULT` at [sources.ts:10](../../apps/loop/src/install/sources.ts#L10).
-- Three interface fields hold inline object types that the audit did not flag: `Result` at [next.ts:34](../../apps/loop/src/tools/docs/next.ts#L34) and `Config` at [config.ts:22](../../apps/loop/src/config.ts#L22).
+- A repeated query term weighs twice: the frequency uses a set at [ranker.ts:64](../../apps/loop/src/core/ranker.ts#L64) and the score loop does not at [:92](../../apps/loop/src/core/ranker.ts#L92). Changing it changes scores, so it is left as it is until the ranker's owner rules.
 - `okf/idx.ts` keeps a private `links` at [okf/idx.ts:32](../../apps/loop/src/tools/okf/idx.ts#L32), beside `sync.broken`. They answer different questions.
-- No lint rule guards the layering or shadowing. 04 and 05 recorded both.
 
 ## References
 

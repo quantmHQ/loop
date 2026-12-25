@@ -111,14 +111,14 @@ const item = (harness: Harness, kind: Target, path: string, text: string): Actio
   text,
 });
 
-const fold = (path: string, files: Tree): State => {
-  const states = Object.entries(files).map(([name, text]) => edit.state(join(path, name), text));
+const fold = (path: string, tree: Tree): State => {
+  const states = Object.entries(tree).map(([name, text]) => edit.state(join(path, name), text));
 
   return states.every(s => s === 'same') ? 'same' : states.some(s => s === 'conflict') ? 'conflict' : 'new';
 };
 
 const add = (list: Action[], action: Action): void => {
-  const hit = list.find(item => item.path === action.path);
+  const hit = list.find(other => other.path === action.path);
 
   if (hit === undefined) {
     list.push(action);
@@ -130,30 +130,30 @@ const add = (list: Action[], action: Action): void => {
 
 const tree = (): Tree =>
   Object.fromEntries(
-    files.tree(join(BUNDLE, 'workflows')).map(file => [file.at.join('/'), readFileSync(file.path, 'utf8')]),
+    files.tree(join(BUNDLE, 'workflows')).map(leaf => [leaf.at.join('/'), readFileSync(leaf.path, 'utf8')]),
   );
 
 const configure = (intent: Intent, spot: Spot): Action => {
-  const file = config.file(base(intent, spot), intent.scope);
-  const change = sources.diff(file, intent.sources ?? {});
+  const at = config.file(base(intent, spot), intent.scope);
+  const change = sources.diff(at, intent.sources ?? {});
   const keys = Object.keys(change) as (keyof Sources)[];
-  const mark = sources.marked(file, VERSION) ? [] : [`install ${VERSION}`];
+  const mark = sources.marked(at, VERSION) ? [] : [`install ${VERSION}`];
 
   return {
     kind: 'config',
-    path: file,
+    path: at,
     state: keys.length + mark.length === 0 ? 'same' : 'new',
   };
 };
 
 const copy = (intent: Intent, spot: Spot): Action | undefined => {
-  const files = tree();
+  const bundled = tree();
 
-  if (Object.keys(files).length === 0) return undefined;
+  if (Object.keys(bundled).length === 0) return undefined;
 
   const path = join(base(intent, spot), '.agents', 'quantm', 'workflows');
 
-  return { kind: 'workflows', path, state: fold(path, files), files };
+  return { kind: 'workflows', path, state: fold(path, bundled), files: bundled };
 };
 
 const make = (intent: Intent, spot: Spot, skill: Tree): Action[] => {

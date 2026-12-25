@@ -2,7 +2,86 @@
   "extends": ["../../.oxlintrc.json"],
   "plugins": ["jest"],
   "rules": {
+    "eslint/no-shadow": "error",
+    "import/no-cycle": "error",
     "jest/no-conditional-expect": "off",
     "jest/require-to-throw-message": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/config.ts"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["~/tools", "~/tools/**", "~/install", "~/install/**", "~/dx", "~/dx/**"],
+                "message": "config sits below core, tools, install and dx"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/core/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["~/config", "~/tools", "~/tools/**", "~/install", "~/install/**", "~/dx", "~/dx/**"],
+                "message": "core sits below config, tools, install and dx"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/tools/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["~/install", "~/install/**", "~/dx", "~/dx/**"],
+                "message": "tools sits below install and dx"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/install/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["~/tools/**", "~/dx/**"],
+                "message": "install sits below tools and dx; main hands it what comes from above"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/dx/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [{ "group": ["~/tools/**"], "message": "dx reads core and install only" }]
+          }
+        ]
+      }
+    }
+  ]
 }

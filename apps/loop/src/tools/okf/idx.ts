@@ -123,6 +123,6 @@ const resolve = (bundle: Bundle, input: string): Page | undefined => {
   return bundle.at.get(id) ?? bundle.at.get(`${id}/index`);
 };
 
-const label = (page: Page): string => (page.kind === '' ? 'Page' : page.kind);
+const label = (leaf: Page): string => (leaf.kind === '' ? 'Page' : leaf.kind);
 
 export const idx = { load, resolve, label };

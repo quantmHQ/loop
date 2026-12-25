@@ -4,7 +4,6 @@ import { stdin, stdout } from 'node:process';
 import { styleText } from 'node:util';
 
 import { prompts, type Tree } from '~/core';
-import { entries } from '~/tools/loop';
 
 import { type Harness, HARNESS } from './args';
 import { detect, type Spot } from './detect';
@@ -39,7 +38,7 @@ const HINT = 'space toggle · a all · enter confirm';
 
 const POINTER = 'Antigravity detected — quantm ships as a plugin: agy plugin install';
 
-const go = async (where: Spot): Promise<number> => {
+const go = async (where: Spot, dirs: string[]): Promise<number> => {
   const found = detect.harness(where);
   const agy = detect.agy(where);
 
@@ -95,7 +94,6 @@ const go = async (where: Spot): Promise<number> => {
   }
 
   const scope = answer;
-  const dirs = entries.roots();
   const files = prompts.render(dirs);
   const agents = Object.fromEntries(HARNESS.map(name => [name, prompts.agent(name, dirs)])) as Record<Harness, string>;
   const actions = plan.make({ harnesses: chosen, scope, agents }, where, files);

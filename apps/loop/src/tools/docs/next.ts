@@ -29,10 +29,19 @@ export const NEXT_OUTPUT_SCHEMA = z.object({
   name: z.string().describe('The allocated name. Use it verbatim.'),
 });
 
+interface Text {
+  type: 'text';
+  text: string;
+}
+
+interface Named {
+  name: string;
+}
+
 interface Result {
   [key: string]: unknown;
-  content: { type: 'text'; text: string }[];
-  structuredContent?: { name: string };
+  content: Text[];
+  structuredContent?: Named;
   isError?: boolean;
 }
 

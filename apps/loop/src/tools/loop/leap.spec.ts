@@ -285,8 +285,8 @@ describe('leap cmds', () => {
   });
 
   it('resolves {okf} and {adrs} from the paths the pages get and leaves other braces as hints', async () => {
-    const tool = leap.run(fixed(prompts.env([BUNDLE]), [project], { okf: '.okfs', adrs: 'docs' }));
-    const rendered = (await tool(
+    const configured = leap.run(fixed(prompts.env([BUNDLE]), [project], { okf: '.okfs', adrs: 'docs' }));
+    const rendered = (await configured(
       LEAP_SCHEMA.parse({ cmds: { name: 'tabled', routine: 'code', step: 'configured' } }),
       ctx,
     )) as unknown as Rendered;
