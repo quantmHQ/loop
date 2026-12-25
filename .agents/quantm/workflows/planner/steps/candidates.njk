@@ -1,0 +1,10 @@
+Produce the candidate work packages.
+
+- Read the design proposal and its split when present.
+- Split the work along its natural seams: subsystems, pipeline stages, delivery classes, and dependency boundaries.
+- Keep every candidate inside the proposal's scope; add nothing.
+- Order the candidates by dependency. Each carries its inputs, outputs, and green exit.
+- Ground the seams through `okfs` search where the proposal names a domain; the archive confirms a seam, it never widens the work.
+- Assign no tier, no domain, no budget. `phase` tiers and partitions; `calibrate` resizes.
+
+Return the candidate list in dependency order.
