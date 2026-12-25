@@ -11,14 +11,14 @@ description: 'Design for a .qtm workflow source language: problem, constraints, 
 
 The current workflow format splits one workflow across `charter.md`, `steps/*.md`, template includes, and sibling data files. The split creates joins that are only checked at flight time.
 
-| Problem | Effect |
-| --- | --- |
-| Step identity is a string join between `<step name="...">` and `steps/<name>.md` | Rename/mismatch fails mid-flight; discarded charter bodies drift from real step prompts |
+| Problem                                                                                                            | Effect                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Step identity is a string join between `<step name="...">` and `steps/<name>.md`                                   | Rename/mismatch fails mid-flight; discarded charter bodies drift from real step prompts    |
 | Preset/variant selection uses template expressions (`{% include 'presets/' + name + '.njk' %}`, `{% if %}` blocks) | Valid targets and modes are undeclared; wrong values fail late or render the wrong variant |
-| One charter per folder duplicates `<workflow>` blocks across modes | Shared flow drifts by copy; mode identity is implicit |
-| Launch boundary (`kind`, params) is undeclared | Wrong caller params fail in-flight, after context is loaded |
-| Cross-file joins (`cmds` step keys, probe `covers`/`writeAt` addresses) are string/integer conventions | Routine edits break bindings silently or late |
-| A workflow module can resolve from mixed roots by file | Charter, cmds, and probes can come from different owners |
+| One charter per folder duplicates `<workflow>` blocks across modes                                                 | Shared flow drifts by copy; mode identity is implicit                                      |
+| Launch boundary (`kind`, params) is undeclared                                                                     | Wrong caller params fail in-flight, after context is loaded                                |
+| Cross-file joins (`cmds` step keys, probe `covers`/`writeAt` addresses) are string/integer conventions             | Routine edits break bindings silently or late                                              |
+| A workflow module can resolve from mixed roots by file                                                             | Charter, cmds, and probes can come from different owners                                   |
 
 Sources: [01-compiler-design.md](03-improved/01-compiler-design.md), [02-language-design.md](03-improved/02-language-design.md), [03-prompt-engineering-token-economics.md](03-improved/03-prompt-engineering-token-economics.md), [04-distributed-systems.md](03-improved/04-distributed-systems.md), [05-maintainability.md](03-improved/05-maintainability.md), [06-dx.md](03-improved/06-dx.md).
 
@@ -44,16 +44,16 @@ The module path is the workflow address (`name`, `routine`). Root precedence sel
 
 Every declaration uses `kind "name" { ... }`.
 
-| Kind | Purpose |
-| --- | --- |
-| `workflow` | Launch boundary, params, charter composition, flow |
-| `step` | One instruction unit |
-| `condition` | Guarded or selected branch |
-| `cycle` | Bounded repetition |
-| `block` | Named charter prose section |
-| `param` | Workflow input contract (inside workflow) |
-| `spawn` | Declared delegation target and request |
-| `import` | Selected symbols from another module |
+| Kind        | Purpose                                            |
+| ----------- | -------------------------------------------------- |
+| `workflow`  | Launch boundary, params, charter composition, flow |
+| `step`      | One instruction unit                               |
+| `condition` | Guarded or selected branch                         |
+| `cycle`     | Bounded repetition                                 |
+| `block`     | Named charter prose section                        |
+| `param`     | Workflow input contract (inside workflow)          |
+| `spawn`     | Declared delegation target and request             |
+| `import`    | Selected symbols from another module               |
 
 `"name"` binds a declaration. A bare name references it.
 
@@ -102,6 +102,7 @@ workflow "review" {
 ```
 
 Rules:
+
 - `kind` is `"inline"` or `"agent"`. Default: `"agent"`.
 - `description` is required.
 - `param` is a string. `values` defines a closed domain; omitted `values` means open string. `default` makes the param optional; omitted `default` means required.
@@ -125,12 +126,12 @@ step "index-targets" {
 }
 ```
 
-| Lever | Meaning |
-| --- | --- |
-| `inline = true` | Seal body into the charter at this position; no JIT prompt file |
-| omitted/`false` | Emit body as JIT step prompt; charter carries name/position only |
-| `halt = "..."` | Placement lever; stop workflow after the step completes with this reason |
-| `description = "..."` | Author/tool metadata |
+| Lever                 | Meaning                                                                  |
+| --------------------- | ------------------------------------------------------------------------ |
+| `inline = true`       | Seal body into the charter at this position; no JIT prompt file          |
+| omitted/`false`       | Emit body as JIT step prompt; charter carries name/position only         |
+| `halt = "..."`        | Placement lever; stop workflow after the step completes with this reason |
+| `description = "..."` | Author/tool metadata                                                     |
 
 A step without a body is an error.
 
@@ -204,6 +205,7 @@ cycle "audit-files" {
 ```
 
 Rules:
+
 - Levers: `each`, `until`, `carry`, `resume`, `limit`, `overflow`.
 - `until` is required when `each` is absent.
 - `limit` requires `overflow`.
@@ -236,11 +238,11 @@ spawn "audit-child" {
 
 Compilation emits exactly three artifact classes.
 
-| Artifact | Contains | Cost |
-| --- | --- | --- |
-| Charter prompt | Control map, reserved/declared blocks, inline step bodies | Rent: present for the whole flight |
-| JIT step prompt | Body of a non-inline step | Once: loaded at that step |
-| Launch metadata | Workflow `kind`, `description`, params | Free: never enters flight context |
+| Artifact        | Contains                                                  | Cost                               |
+| --------------- | --------------------------------------------------------- | ---------------------------------- |
+| Charter prompt  | Control map, reserved/declared blocks, inline step bodies | Rent: present for the whole flight |
+| JIT step prompt | Body of a non-inline step                                 | Once: loaded at that step          |
+| Launch metadata | Workflow `kind`, `description`, params                    | Free: never enters flight context  |
 
 Position is order. The compiler assigns dense per-container order numbers during emission; source contains no `order` attribute. Match-pruned branches emit nothing. `cmds` and `probes` remain sibling data files and are not emitted into charter or step prompts.
 
@@ -250,15 +252,15 @@ The base is [04-distributed-systems.md](03-improved/04-distributed-systems.md) b
 
 Corrections applied from the other reports:
 
-| Decision | Source | Reason |
-| --- | --- | --- |
-| Quoted name binds, bare name refers | [02-language-design.md](03-improved/02-language-design.md) | Makes bind/use lexically distinct; supports rename and reference checks |
-| Position is order; no `order` attribute | [03-prompt-engineering-token-economics.md](03-improved/03-prompt-engineering-token-economics.md), [05-maintainability.md](03-improved/05-maintainability.md), [06-dx.md](03-improved/06-dx.md) | Removes ordering drift at source |
-| Params are strings with optional closed domain and optional default | [03-prompt-engineering-token-economics.md](03-improved/03-prompt-engineering-token-economics.md), [05-maintainability.md](03-improved/05-maintainability.md) | Exact equality is the only param operation; optional params remain expressible |
-| `match` prunes before delivery | [03-prompt-engineering-token-economics.md](03-improved/03-prompt-engineering-token-economics.md), [04-distributed-systems.md](03-improved/04-distributed-systems.md) | Unselected branches cost zero flight tokens and cannot leak structure |
-| `halt` is a placement lever | [02-language-design.md](03-improved/02-language-design.md), [06-dx.md](03-improved/06-dx.md) | Avoids surprising shared-definition behavior |
-| `cmds`/`probes` stay sibling data files; cmds step keys validated | [02-language-design.md](03-improved/02-language-design.md), [03-prompt-engineering-token-economics.md](03-improved/03-prompt-engineering-token-economics.md), [04-distributed-systems.md](03-improved/04-distributed-systems.md) | Preserves resolver and flight-invisibility contracts while making the step join checkable |
-| Artifact separation over one mega-charter | [01-compiler-design.md](03-improved/01-compiler-design.md) | Preserves JIT blindness without splitting authoring into stringly-joined files |
+| Decision                                                            | Source                                                                                                                                                                                                                           | Reason                                                                                    |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Quoted name binds, bare name refers                                 | [02-language-design.md](03-improved/02-language-design.md)                                                                                                                                                                       | Makes bind/use lexically distinct; supports rename and reference checks                   |
+| Position is order; no `order` attribute                             | [03-prompt-engineering-token-economics.md](03-improved/03-prompt-engineering-token-economics.md), [05-maintainability.md](03-improved/05-maintainability.md), [06-dx.md](03-improved/06-dx.md)                                   | Removes ordering drift at source                                                          |
+| Params are strings with optional closed domain and optional default | [03-prompt-engineering-token-economics.md](03-improved/03-prompt-engineering-token-economics.md), [05-maintainability.md](03-improved/05-maintainability.md)                                                                     | Exact equality is the only param operation; optional params remain expressible            |
+| `match` prunes before delivery                                      | [03-prompt-engineering-token-economics.md](03-improved/03-prompt-engineering-token-economics.md), [04-distributed-systems.md](03-improved/04-distributed-systems.md)                                                             | Unselected branches cost zero flight tokens and cannot leak structure                     |
+| `halt` is a placement lever                                         | [02-language-design.md](03-improved/02-language-design.md), [06-dx.md](03-improved/06-dx.md)                                                                                                                                     | Avoids surprising shared-definition behavior                                              |
+| `cmds`/`probes` stay sibling data files; cmds step keys validated   | [02-language-design.md](03-improved/02-language-design.md), [03-prompt-engineering-token-economics.md](03-improved/03-prompt-engineering-token-economics.md), [04-distributed-systems.md](03-improved/04-distributed-systems.md) | Preserves resolver and flight-invisibility contracts while making the step join checkable |
+| Artifact separation over one mega-charter                           | [01-compiler-design.md](03-improved/01-compiler-design.md)                                                                                                                                                                       | Preserves JIT blindness without splitting authoring into stringly-joined files            |
 
 ## Trade-offs and refusals
 
@@ -272,21 +274,21 @@ Corrections applied from the other reports:
 
 ## Validation
 
-| Rule | Severity |
-| --- | --- |
-| Declaration name unique within module across kinds | Error |
-| Reference resolves to expected kind | Error |
-| Import target resolves; import graph acyclic; selected symbol exists | Error |
-| Step has a body; workflow/cycle flow is non-empty | Error |
-| Condition uses one form; selecting condition has `default` | Error |
-| `match` key names a declared param; value is in param domain | Error |
-| Caller supplies required params; caller params are declared and in domain | Error |
-| `until` present when `each` absent; `limit` requires `overflow`; `halt` reason non-empty | Error |
-| No cycle nested in a cycle, directly or through references | Error |
-| `spawn.target` resolves to a workflow | Error |
-| Cmds step key names a declared step | Error |
-| Dead declaration never referenced | Warning |
-| `_cmds` filename referenced by cmds data is missing | Warning |
+| Rule                                                                                     | Severity |
+| ---------------------------------------------------------------------------------------- | -------- |
+| Declaration name unique within module across kinds                                       | Error    |
+| Reference resolves to expected kind                                                      | Error    |
+| Import target resolves; import graph acyclic; selected symbol exists                     | Error    |
+| Step has a body; workflow/cycle flow is non-empty                                        | Error    |
+| Condition uses one form; selecting condition has `default`                               | Error    |
+| `match` key names a declared param; value is in param domain                             | Error    |
+| Caller supplies required params; caller params are declared and in domain                | Error    |
+| `until` present when `each` absent; `limit` requires `overflow`; `halt` reason non-empty | Error    |
+| No cycle nested in a cycle, directly or through references                               | Error    |
+| `spawn.target` resolves to a workflow                                                    | Error    |
+| Cmds step key names a declared step                                                      | Error    |
+| Dead declaration never referenced                                                        | Warning  |
+| `_cmds` filename referenced by cmds data is missing                                      | Warning  |
 
 Diagnostics carry construct, symbol, location, and remedy.
 
@@ -372,6 +374,7 @@ workflow "review" {
 ```
 
 Compiled result:
+
 - charter prompt with control map, three blocks, and the inline `lint-docs` body;
 - JIT step prompts for `ingest`, `index-targets`, `inspect-file`, and `publish`;
 - launch metadata with `kind`, `description`, and `mode` param schema.

@@ -2,11 +2,11 @@
 
 Proposed: extend the ideal `.qtm` design to declare commands, probes, and checklists in source. Each surface belongs to one delivery class.
 
-| Surface | Delivery | Emitted artifact |
-| --- | --- | --- |
-| `command` | Runtime-resolved data; absent from charter, JIT prompts, and launch metadata | Command entries keyed by step and alias |
-| `probe` | Evaluation data; absent from flight context | Probe request with target workflow |
-| `checklist` | Prompt content, delivered like block prose | Rendered markdown checklist |
+| Surface     | Delivery                                                                     | Emitted artifact                        |
+| ----------- | ---------------------------------------------------------------------------- | --------------------------------------- |
+| `command`   | Runtime-resolved data; absent from charter, JIT prompts, and launch metadata | Command entries keyed by step and alias |
+| `probe`     | Evaluation data; absent from flight context                                  | Probe request with target workflow      |
+| `checklist` | Prompt content, delivered like block prose                                   | Rendered markdown checklist             |
 
 `command` and `probe` join the reserved kinds. `checklist` is a `block` payload, not a kind.
 
@@ -62,11 +62,11 @@ Choice: the command symbol name is the worker-facing alias. Commands are module-
 
 Step `requires = [ command.* ]` binds the declared command to that step. Workflow `requires` applies boundary closure: every command required by a reachable step appears in every reaching workflow's `requires`. Boundary: command references are module-local, because a `filename` belongs to its declaring module and a cross-module reference would split command definition from path ownership.
 
-| Failure Mode | Construct |
-| --- | --- |
-| Step rename orphans a command binding | Symbol references from `step.requires` |
+| Failure Mode                                | Construct                               |
+| ------------------------------------------- | --------------------------------------- |
+| Step rename orphans a command binding       | Symbol references from `step.requires`  |
 | Step command omitted from workflow boundary | Boundary closure on workflow `requires` |
-| Command lines leak into prompts | Command data is not a prompt artifact |
+| Command lines leak into prompts             | Command data is not a prompt artifact   |
 
 Static checks: `command` is non-empty, optional `filename` is non-empty, `args` are strings, and every `command.*` reference resolves to a declared local command.
 
@@ -87,12 +87,12 @@ probe "hello-world" {
 
 Boundary: probes are request-only. No fixture, rubric, oracle, threshold, or scoring instruction enters the declaration. Boundary: no prompt-producing construct accepts a `probe.*` reference, so invisibility is structural rather than a prompt rule. Probes emit data carrying the target workflow and request beside the prompt artifacts. Probe references are module-local for the same path-ownership reason as commands.
 
-| Failure Mode | Construct |
-| --- | --- |
-| Folder move disconnects a probe from its workflow | Required `workflow` reference |
-| Workflow rename leaves a probe targeting nothing | Compile-time target resolution |
-| Saved requests leak into flight context | Separate probe output; no prompt reference to `probe.*` |
-| Evaluation data becomes flight instructions | `request` field and request-only model |
+| Failure Mode                                      | Construct                                               |
+| ------------------------------------------------- | ------------------------------------------------------- |
+| Folder move disconnects a probe from its workflow | Required `workflow` reference                           |
+| Workflow rename leaves a probe targeting nothing  | Compile-time target resolution                          |
+| Saved requests leak into flight context           | Separate probe output; no prompt reference to `probe.*` |
+| Evaluation data becomes flight instructions       | `request` field and request-only model                  |
 
 Static checks: every probe `workflow` reference resolves to a declared local workflow, and every `request` is non-empty.
 
@@ -123,13 +123,14 @@ The compiler emits `- [ ] <text>` for a leaf check, indents nested checks two sp
 
 ```markdown
 <lint_checks>
+
 - [ ] The loop
   - [ ] The pages sit at the confirmed target folder: ...
   - [ ] Every confirmed step name is one page and one matching charter `name`.
   - [ ] The refinement landed: every correction visible, nothing else moved.
   - [ ] A removed step is gone: no page, no node.
 - [ ] The charter carries its confirmed description verbatim.
-</lint_checks>
+      </lint_checks>
 ```
 
 Compile-time `condition.match` gains a third branch kind alongside `blocks` and `flow`:
@@ -155,12 +156,12 @@ condition "loop_kind" {
 
 All branches of one condition produce the same kind: `blocks`, `flow`, or `checklist`. First-match resolution and `default` coverage are unchanged. A checklist-producing condition may appear wherever a checklist list accepts entries, including nested lists. This carries the `kind` branch inside the lint checklist without duplicating its shared checks.
 
-| Failure Mode | Construct |
-| --- | --- |
-| Checkbox syntax or indentation drifts | Compiler-owned renderer |
-| Shared checks drift across steps | Named `block` referenced from `blocks` |
-| Conditional checks duplicate a whole checklist | Checklist-producing `condition.match` |
-| Wrapper tag diverges from content | Existing `block.delimiter` rule |
-| Author overfits tree shape to object notation | String-or-one-key-map union |
+| Failure Mode                                   | Construct                              |
+| ---------------------------------------------- | -------------------------------------- |
+| Checkbox syntax or indentation drifts          | Compiler-owned renderer                |
+| Shared checks drift across steps               | Named `block` referenced from `blocks` |
+| Conditional checks duplicate a whole checklist | Checklist-producing `condition.match`  |
+| Wrapper tag diverges from content              | Existing `block.delimiter` rule        |
+| Author overfits tree shape to object notation  | String-or-one-key-map union            |
 
 Static checks: every `block` has non-empty `prompt` or `checklist`, never both; checklist lists, map text, and nested lists are non-empty; every checklist entry is a string, one-key map to a checklist list, or checklist-producing condition; condition branches share one kind; checklist-producing conditions occur only in checklist lists.
