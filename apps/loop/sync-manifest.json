@@ -226,8 +226,8 @@
   },
   "apps/loop/src/prompts/workflows/lean/pr/charter.md": {
     "source": ".agents/quantm/workflows/lean/pr/charter.md",
-    "source_hash": "810de8992a91610adb107dddc4f1c5860af2b2f798b8dabdf8877d3c7a2e0635",
-    "hash": "810de8992a91610adb107dddc4f1c5860af2b2f798b8dabdf8877d3c7a2e0635"
+    "source_hash": "d9a00d00441f1115eefbba593518a8756abffc872767b2908ad5694da08cc898",
+    "hash": "d9a00d00441f1115eefbba593518a8756abffc872767b2908ad5694da08cc898"
   },
   "apps/loop/src/prompts/workflows/okf/classify/charter.njk": {
     "source": ".agents/quantm/workflows/okf/classify/charter.njk",
