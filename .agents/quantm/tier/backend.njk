@@ -1,0 +1,24 @@
+Size backend units to protect agent focus without paying split overhead for thin plumbing. Packing multiple heavy problems into one unit stretches attention thin and degrades quality; splitting trivial glue across layers fragments context and wastes execution cycles.
+
+Use the backend progression — schema → contract → logic — to locate seams, not as a mandatory split list. A layer earns its own unit when it carries real standalone weight: non-trivial invariants, failure modes, or contracts that deserve undivided attention. Thin layers (a straightforward table, a pass-through endpoint, simple validation) travel with the unit they serve.
+
+Split within backend when any of these holds:
+- Heavy seam (even with one caller): two sides carry distinct, non-trivial mental models — for example, complex transactional or migration invariants vs. external integration or async workflow logic — so landing both at once dilutes focus.
+- Fan-out: a schema, API contract, or message/event shape has multiple independent callers or downstream units, so freezing it first unblocks them.
+- Independent risk gate: a destructive migration, data backfill, auth/guard change, or breaking wire contract must land and prove green alone.
+- Mixed concerns: unrelated domains, or a refactor mixed with a behavior change.
+
+Keep together when the work is one cohesive concern with thin layers: a simple migration, one endpoint, and straightforward service logic fit in one agent's head and are only meaningfully verified together.
+
+When you split, dependency direction is strict: schema before contracts, contracts before logic and callers. Never split just to mirror that order.
+
+Over-sizing looks like: one unit juggling a complex migration, an external integration with retries, and multi-endpoint business rules; a "setup" unit bundling unrelated schemas; a refactor mixed with a behavior change. Split these.
+
+Under-sizing looks like: splitting thin, single-purpose plumbing across layers (a simple table, its one endpoint, and trivial logic into three units) so each unit ships unexercised glue. Merge these.
+
+State each unit in one sentence naming a verifiable outcome:
+- Thin vertical slice (1 unit): "add feature-flag toggle (column migration, PATCH /flags/:id, service update)".
+- Heavy seam (2 units): "implement billing ledger schema and transactional balance invariants" → "add Stripe webhook reconciliation workflow against the ledger".
+- Fan-out (contract first): "define and expose the shared audit-event contract" → "wire order and auth flows to emit audit events".
+
+Only units the goal demands. No speculative tables, endpoints, or abstractions awaiting future callers.

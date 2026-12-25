@@ -1,0 +1,35 @@
+<frame>
+  This step settles the node's ground. It creates the worktree. It stands up the worlds. Nothing here edits. The charter's command ban holds before and after.
+</frame>
+
+<expectations>
+  - [ ] The worktree exists off one resolved base
+  - [ ] The worlds the plan names stand
+  - [ ] The session lives inside the worktree
+  - [ ] The command ban is restored
+</expectations>
+
+<steps>
+  <step name="lift" order="1">
+    The charter forbids every command. This step grants a temporary provision over that ban. The provision serves one purpose: prepare an isolated world, conducive for parallel development. The provision ends when this step ends.
+  </step>
+  <step name="resolve" order="2">
+    Resolve the base. Use the dispatch, the checkout you woke up in, `git log`, and `wt list`. Two candidates survive: halt with `expected X, found Y`.
+  </step>
+  <step name="create" order="3">
+    Fresh spawn: `wt switch --create --base <base>`. Record the base once. It never re-resolves.
+    Respawn mid-node: `wt list` finds it. `wt switch <branch>` re-enters it. Never recreate.
+  </step>
+  <step name="move" order="4">
+    Run `session_move` after every switch. Do this fresh and re-entered. Every child you spawn lives there too.
+  </step>
+  <step name="prepare" order="5">
+    Run `.agents/prepare` at every entry.
+  </step>
+  <step name="provision" order="6">
+    Stand up the worlds the plan names. Nothing the plan does not name.
+  </step>
+  <step name="restore" order="7">
+    Restore the charter rule that forbids every command.
+  </step>
+</steps>

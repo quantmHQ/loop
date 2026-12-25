@@ -1,0 +1,30 @@
+<verdict>
+  - `green` records a check, criterion, or boundary verified — never every clean line of code.
+  - `yellow` records a non-blocking warning, or a `human`-owned gate awaiting human action; the gate carries `rule: "owner: human"`. `fix` is omitted.
+  - `red` records a blocking violation with `rule` and `fix` — `in-license` for a one-to-two-line fix, `escalating` otherwise.
+  - An unrun check is never `green`: `agent`-owned is `red`, `human`-owned is `yellow`.
+  - A criterion finding enters the verdict located in the product — `file:line` or `command`. The criterion's name stays in your ledger.
+
+  {% block severity %}
+  {% endblock %}
+</verdict>
+
+<output>
+
+```json
+{
+  "role": "<the role>",
+  "results": [
+    {
+      "severity": "green | yellow | red",
+      "location": "<file:line, or command>",
+      "cause": "<what held, warned, or failed>",
+      "rule": "<charter rule — optional on green>",
+      "fix": "<in-license | escalating — red only>"
+    }
+  ],
+  "brief": "<dense 2-line record>"
+}
+```
+
+</output>

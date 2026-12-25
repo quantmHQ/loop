@@ -1,0 +1,12 @@
+{% if not deltas %}
+Pass `deltas`:
+{ "deltas": [{ "referent": "<the pointer the work hit>", "expected": "<what the dump said>", "found": "<what the work observed>" }] }
+{% else %}
+Resolve each delta against the amended dump.
+
+A delta that breaks the plan's premise is a blocked. Halt with the exact referent and the failed stage or assumption. Never absorb the gap.
+
+A delta that invalidates a provisioned world: re-provision.
+
+Move to `settled` when every delta has a resolution or a halt.
+{% endif %}

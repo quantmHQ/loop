@@ -1,0 +1,41 @@
+<frame>
+  This is the over-engineering filter and a much-needed sanity check on the raised plan.
+  Let’s ask a few fundamental questions to actually reason with this artifact:
+
+  - Given our governing goal and appetite, does the problem really justify everything this raise just piled on?
+  - Does this process exist to cover genuine edge cases, or is it just an excuse to show off our engineering prowess?
+  - Are we suddenly a billion-dollar company with unlimited resources, or do we just want to make our customers happy and release with confidence?
+  - Time to market is extremeley important (startup metality).
+</frame>
+
+<expectations>
+  - [ ] No regressions.
+  - [ ] Stable software.
+  - [ ] Cutting corners without sacrifcing quality.
+</expectations>
+
+<process>
+  Read the governing plan: the goal, total appetite, this phase's share, and what sibling phases own. (authorized exception against the charter)
+  After reading the governing proposal, walk each `cut` with the new `frame` in mind.
+  <cuts>
+    <cut name="appetite" order="1">drop anything exceeding the budget, drifting from the goal, or crossing into a sibling phase's ownership.</cut>
+    <cut name="operator" order="2">
+      Prefer a synthetic instrument over a live run.
+      Derive this stand-in from the contract the phase consumes, and use it to prove the logic under your direct control.
+      Reserve live runs for behavior only the live system can reveal.
+      Verify every seam with a single live observation once its producing phase lands.
+    </cut>
+    <cut name="complexity" order="3">weigh every added tool, verification step, or architectural layer against the change's actual size, blast radius, and reversibility. Keep it only when failure risk or irreversibility justifies its cost.</cut>
+    <cut name="duplication" order="4">drop anything already covered by <bench>.</cut>
+    <cut name="hygiene" order="5">drop any step prescribing linting or code-quality checks; the repository already enforces them.</cut>
+    <cut name="docs" order="6">drop any step prescribing wiki or documentation updates; repository knowledge-base automation already handles them.</cut>
+  </cuts>
+</process>
+
+<bench>
+The standing checks that run automatically on every node by default:
+- `quality` — format, lint, typecheck, build.
+- `blast-radius` — callers, contract drift, changed assumptions.
+- `reductionist` — islands, orphans, speculative code, duplication.
+- `conformist` — neighborhood patterns, SRP, YAGNI, repo skills.
+</bench>

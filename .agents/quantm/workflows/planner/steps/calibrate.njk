@@ -1,0 +1,79 @@
+<frame>
+This is the cost, complexity, and much-needed sanity check on the plan. This phase exists to settle a few basic questions:
+
+- Have we actually resolved the ambiguities and contradictions, or are we just hoping nobody notices?
+- Does the work in each phase really justify the *tokens*, *time*, and *attention* it costs the agents?
+- Does every phase actually exit green on the work it commissions?
+</frame>
+
+<expectations>
+- [ ] Zero ambiguities remain
+- [ ] Zero contradictions remain
+- [ ] Optimzied for *speed* and *cost*
+- [ ] An honest re-evaluation of phases under the lifted restriction (this workflow step only) with the given `frame`.
+</expectations>
+
+<costs>
+  <implementation>
+    Each phase uses at least 4 agents, approximately 300,000 tokens, and approximately 1 hour of execution time. Complex plans use more resources. Small phases with little value do not justify this minimum cost.
+  </implementation>
+  <merge>
+    An LLM needs narrow focus to produce good code. If a phase mixes unrelated domains or tiers, focus decreases and code quality drops.
+  </merge>
+</costs>
+
+<steps>
+  <step name="lift" order="1">
+    Your charter normally code reading, but steps 2 through 8 allow limited code reading to verify the plan.
+    Do not search the codebase freely.
+    Start only from the locations and boundaries that you found in the earlier wiki review.
+    Read only the smallest parts of the code that you need, so the context stays clean.
+    Read only to settle what the draft and the wiki left open:
+    - contradictions from earlier work.
+    - stale claims in the draft.
+    - ambiguities in the plan.
+    - green exit of each phase.
+  </step>
+  <step name="size" order="2">
+    For each phase, read only its hook points: call sites, declarations, configuration lines, or build steps.
+    Record the actual size of the phase as: one declaration, one flag, a function, a module, or a surface.
+    A phase that creates its material has no existing anchors: the contract it introduces is its surface.
+  </step>
+  <step name="dissolve" order="3">
+    If the code already includes the change for a phase, remove that phase from the plan.
+    Mark the related claim in the proposal as `stale`.
+  </step>
+  <step name="drop" order="4">
+    If a phase only runs checks, remove that phase from the plan.
+    The code quality pipeline and the release engineering pipeline already run those checks.
+  </step>
+  <step name="fold" order="5">
+    A phase with only one declaration or one flag is a task, not a full phase.
+    If the task has no gate of its own, move it into the phase that needs it.
+  </step>
+  <step name="merge" order="6">
+    Combine two related phases when all of these conditions are true:
+    - Neither phase has a separate gate.
+    - No independent contract requires separate checks between them.
+    - The combined diff is small enough for one clear focus.
+    - Both phases need the same technical skill, or one phase is too small to justify its own cost.
+    Do not keep two phases separate only because they are in different tiers or domains.
+    Do not combine large phases across different skills or domains, because that reduces focus.
+  </step>
+  <step name="hoist" order="7">
+    A phase may align with a Concept — or introduce a new capability or domain — when its work spans domains no single page owns.
+    Hoist it for delivery when the cost of attention justifies it: one page owning the phase keeps focus whole; a forced split divides it.
+    The phase cites the page it stands on; pages are classified into domains as the work earns them.
+  </step>
+  <step name="green" order="8">
+    Check the start and end of each phase in the revised plan.
+    All builds, callers, and contracts must pass before a phase starts and after it ends.
+    A phase must not break builds, callers, or contracts while waiting for a later phase.
+    If it does, move the boundary or combine the connected phases.
+  </step>
+  <step name="restore" order="9">
+    Restore the charter rule that forbids code reading.
+    Do not read any more code after this step.
+    Put only the updated phases, phase sizes, phase boundaries, and `stale` claim notes into the output plan.
+  </step>
+</steps>
