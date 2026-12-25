@@ -4,15 +4,15 @@
 
 `apps/loop/src/tools/loop/leap.ts` was produced with the `typescript` and `standards` skills loaded, and violates both. The audit ledger, 278 lines in:
 
-| Violation | Evidence |
-| --- | --- |
-| Inline object type in a function signature | [leap.ts:31](apps/loop/src/tools/loop/leap.ts#L31) |
-| Type casts where a guard would narrow | [leap.ts:61](apps/loop/src/tools/loop/leap.ts#L61), [leap.ts:71](apps/loop/src/tools/loop/leap.ts#L71) |
-| One function, seven responsibilities | [leap.ts:45](apps/loop/src/tools/loop/leap.ts#L45) |
-| Workflow-ref shape declared three times | [leap.ts:19](apps/loop/src/tools/loop/leap.ts#L19), [leap.ts:25](apps/loop/src/tools/loop/leap.ts#L25), [leap.ts:31](apps/loop/src/tools/loop/leap.ts#L31) |
-| Record guard hand-rolled six times repo-wide | [leap.ts:60](apps/loop/src/tools/loop/leap.ts#L60), [config.ts:50](apps/loop/src/config.ts#L50), [sources.ts:19](apps/loop/src/install/sources.ts#L19) |
-| ~25 lines re-parsing input the server already validated | [leap.ts:203](apps/loop/src/tools/loop/leap.ts#L203) |
-| Four invalid-data policies in one concept | [leap.ts:81](apps/loop/src/tools/loop/leap.ts#L81), [leap.ts:92](apps/loop/src/tools/loop/leap.ts#L92), [leap.ts:110](apps/loop/src/tools/loop/leap.ts#L110), [leap.ts:135](apps/loop/src/tools/loop/leap.ts#L135) |
+| Violation                                               | Evidence                                                                                                                                                                                                           |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Inline object type in a function signature              | [leap.ts:31](apps/loop/src/tools/loop/leap.ts#L31)                                                                                                                                                                 |
+| Type casts where a guard would narrow                   | [leap.ts:61](apps/loop/src/tools/loop/leap.ts#L61), [leap.ts:71](apps/loop/src/tools/loop/leap.ts#L71)                                                                                                             |
+| One function, seven responsibilities                    | [leap.ts:45](apps/loop/src/tools/loop/leap.ts#L45)                                                                                                                                                                 |
+| Workflow-ref shape declared three times                 | [leap.ts:19](apps/loop/src/tools/loop/leap.ts#L19), [leap.ts:25](apps/loop/src/tools/loop/leap.ts#L25), [leap.ts:31](apps/loop/src/tools/loop/leap.ts#L31)                                                         |
+| Record guard hand-rolled six times repo-wide            | [leap.ts:60](apps/loop/src/tools/loop/leap.ts#L60), [config.ts:50](apps/loop/src/config.ts#L50), [sources.ts:19](apps/loop/src/install/sources.ts#L19)                                                             |
+| ~25 lines re-parsing input the server already validated | [leap.ts:203](apps/loop/src/tools/loop/leap.ts#L203)                                                                                                                                                               |
+| Four invalid-data policies in one concept               | [leap.ts:81](apps/loop/src/tools/loop/leap.ts#L81), [leap.ts:92](apps/loop/src/tools/loop/leap.ts#L92), [leap.ts:110](apps/loop/src/tools/loop/leap.ts#L110), [leap.ts:135](apps/loop/src/tools/loop/leap.ts#L135) |
 
 The corrective plan produced in the same session shipped a camelCase name (`isRecord`) — the failure class recurs at plan altitude, not only at write altitude.
 

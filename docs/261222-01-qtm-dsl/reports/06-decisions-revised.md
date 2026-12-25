@@ -9,16 +9,16 @@ Selected base: [04-distributed-systems.md](03-improved/04-distributed-systems.md
 
 ## Convergence
 
-| Area | Converged position |
-| --- | --- |
-| Source unit | One module owns workflow control, step bodies, and launch boundary; declaration/reference joins resolve before flight. |
-| Names | Step/condition/block joins are symbol references, not string conventions across files. |
-| Phases | Compile-time selection is declared; prompt-time judgment stays as charter statements. |
-| Evaluator | No expression evaluator. `match` is exact equality over declared params; `guard`/`until`/`each`/`carry`/`resume`/`overflow`/`halt` remain prose statements. |
-| Blindness | Default step bodies load just in time. Source may contain bodies; delivery does not inline future bodies. |
-| Variants | Variants are declared (`param` + `match`), not duplicated workflow blocks or template branches. |
-| Boundary | Workflow `kind` and params are declared. |
-| External files | `cmds` and `probes` remain sibling data files with existing resolver/visibility contracts. |
+| Area           | Converged position                                                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source unit    | One module owns workflow control, step bodies, and launch boundary; declaration/reference joins resolve before flight.                                      |
+| Names          | Step/condition/block joins are symbol references, not string conventions across files.                                                                      |
+| Phases         | Compile-time selection is declared; prompt-time judgment stays as charter statements.                                                                       |
+| Evaluator      | No expression evaluator. `match` is exact equality over declared params; `guard`/`until`/`each`/`carry`/`resume`/`overflow`/`halt` remain prose statements. |
+| Blindness      | Default step bodies load just in time. Source may contain bodies; delivery does not inline future bodies.                                                   |
+| Variants       | Variants are declared (`param` + `match`), not duplicated workflow blocks or template branches.                                                             |
+| Boundary       | Workflow `kind` and params are declared.                                                                                                                    |
+| External files | `cmds` and `probes` remain sibling data files with existing resolver/visibility contracts.                                                                  |
 
 ## Chosen direction
 
@@ -87,17 +87,17 @@ Rejected: `probe`/`cmd` DSL declarations; warn-only unresolved `spawn.target`.
 
 ## Omitted
 
-| Omitted | Why |
-| --- | --- |
-| Expression evaluator, computed paths, template interpolation | No closed, checkable, previewable structure |
-| Source `order` attributes | Position already carries order |
-| Numeric/boolean/structured params | No operation beyond exact equality |
-| Default substitution for missing required params | Hides a boundary error |
-| `probe`/`cmd` DSL declarations | Breaks existing resolver/visibility contracts |
-| Discarded charter fallback body for default steps | Dead, drifting copy |
-| Star/whole-module imports | Hidden dependency surface |
-| Workflow import | Workflow is a launch boundary |
-| Mixed-owner module assembly | Breaks single-source reading/refactoring |
+| Omitted                                                      | Why                                           |
+| ------------------------------------------------------------ | --------------------------------------------- |
+| Expression evaluator, computed paths, template interpolation | No closed, checkable, previewable structure   |
+| Source `order` attributes                                    | Position already carries order                |
+| Numeric/boolean/structured params                            | No operation beyond exact equality            |
+| Default substitution for missing required params             | Hides a boundary error                        |
+| `probe`/`cmd` DSL declarations                               | Breaks existing resolver/visibility contracts |
+| Discarded charter fallback body for default steps            | Dead, drifting copy                           |
+| Star/whole-module imports                                    | Hidden dependency surface                     |
+| Workflow import                                              | Workflow is a launch boundary                 |
+| Mixed-owner module assembly                                  | Breaks single-source reading/refactoring      |
 
 ## Open questions
 

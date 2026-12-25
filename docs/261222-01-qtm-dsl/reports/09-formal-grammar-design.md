@@ -24,30 +24,30 @@ Status: Locked v1 specification for `.qtm` source files.
 
 ### Core Principles
 
-| Principle | Consequence |
-| :-- | :-- |
-| **One concrete grammar** | Lists, keyed groups, references, attachments, bare identifiers, and applied identifiers each have a single production. Semantics assigns roles (e.g., `flow` vs `checklist`, map vs checklist parent, type expression vs misplaced identifier). |
-| **Shape-based concrete nodes** | Syntax nodes are named for token shape (`Ident`, `AppliedIdent`, `KeyedGroup`), never for semantic roles (`TypeExpression`, `ChecklistGroup`). |
-| **Concrete syntax ≠ decoded values** | The lexer emits raw tokens with exact byte spans. Escape decoding, multiline dedenting, and numeric parsing run in a separate decoding step. |
-| **Trivia vs. newline tokens** | Horizontal whitespace and comments are skipped trivia. Physical line endings emit `NEWLINE` tokens consumed as separators in block contexts and ignored in lists and parenthesized arguments. |
-| **Zero lexically reserved words** | Every identifier-shaped word—including `true`, `false`, declaration kinds, and sub-block heads—lexes as `IDENT`. `true` and `false` normalize to `BoolLit` only when appearing as bare identifiers in value position. |
-| **No schema-directed parsing** | The parser never inspects an attribute name (such as `type`, `flow`, or `checklist`) to alter parsing rules. |
+| Principle                            | Consequence                                                                                                                                                                                                                                     |
+| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **One concrete grammar**             | Lists, keyed groups, references, attachments, bare identifiers, and applied identifiers each have a single production. Semantics assigns roles (e.g., `flow` vs `checklist`, map vs checklist parent, type expression vs misplaced identifier). |
+| **Shape-based concrete nodes**       | Syntax nodes are named for token shape (`Ident`, `AppliedIdent`, `KeyedGroup`), never for semantic roles (`TypeExpression`, `ChecklistGroup`).                                                                                                  |
+| **Concrete syntax ≠ decoded values** | The lexer emits raw tokens with exact byte spans. Escape decoding, multiline dedenting, and numeric parsing run in a separate decoding step.                                                                                                    |
+| **Trivia vs. newline tokens**        | Horizontal whitespace and comments are skipped trivia. Physical line endings emit `NEWLINE` tokens consumed as separators in block contexts and ignored in lists and parenthesized arguments.                                                   |
+| **Zero lexically reserved words**    | Every identifier-shaped word—including `true`, `false`, declaration kinds, and sub-block heads—lexes as `IDENT`. `true` and `false` normalize to `BoolLit` only when appearing as bare identifiers in value position.                           |
+| **No schema-directed parsing**       | The parser never inspects an attribute name (such as `type`, `flow`, or `checklist`) to alter parsing rules.                                                                                                                                    |
 
 ## Notation
 
 This specification uses W3C-style EBNF:
 
-| Syntax | Meaning |
-| :-- | :-- |
-| `"..."` / `'...'` | Literal character or terminal string |
-| `UPPER_CASE` | Lexer token or trivia rule |
-| `lower_case` | Syntactic production |
-| `A B` | Sequence |
-| `A \| B` | Alternation |
-| `A?` | Optional (0 or 1) |
-| `A*` | Zero or more |
-| `A+` | One or more |
-| `[a-z]` / `[^a-z]` | Character class / negated class |
+| Syntax             | Meaning                              |
+| :----------------- | :----------------------------------- |
+| `"..."` / `'...'`  | Literal character or terminal string |
+| `UPPER_CASE`       | Lexer token or trivia rule           |
+| `lower_case`       | Syntactic production                 |
+| `A B`              | Sequence                             |
+| `A \| B`           | Alternation                          |
+| `A?`               | Optional (0 or 1)                    |
+| `A*`               | Zero or more                         |
+| `A+`               | One or more                          |
+| `[a-z]` / `[^a-z]` | Character class / negated class      |
 
 ## Lexical Grammar
 
@@ -126,12 +126,12 @@ The scanning algorithm below is **normative** for `MULTILINE_STR`:
 
 Because step 1 consumes the opening `"""` before step 2 begins, closing runs have these outcomes:
 
-| Total consecutive quotes | Body quotes | Result |
-| :-- | :-- | :-- |
-| 6 | 0 | Empty literal (`""""""`) |
-| 7 | 1 | `"` (`"""""""`) |
-| 8 | 2 | `""` (`""""""""`) |
-| 9 or more | — | Lexical error |
+| Total consecutive quotes | Body quotes | Result                   |
+| :----------------------- | :---------- | :----------------------- |
+| 6                        | 0           | Empty literal (`""""""`) |
+| 7                        | 1           | `"` (`"""""""`)          |
+| 8                        | 2           | `""` (`""""""""`)        |
+| 9 or more                | —           | Lexical error            |
 
 Informative EBNF summary (the scanning algorithm above is authoritative):
 
@@ -167,12 +167,12 @@ Tokenization records raw source lexemes and exact byte spans. Value decoding run
 2. Replace each escape sequence with its corresponding character:
 
 | Escape | Decoded Character |
-| :-- | :-- |
-| `\"` | `"` (`U+0022`) |
-| `\\` | `\` (`U+005C`) |
-| `\n` | LF (`U+000A`) |
-| `\r` | CR (`U+000D`) |
-| `\t` | TAB (`U+0009`) |
+| :----- | :---------------- |
+| `\"`   | `"` (`U+0022`)    |
+| `\\`   | `\` (`U+005C`)    |
+| `\n`   | LF (`U+000A`)     |
+| `\r`   | CR (`U+000D`)     |
+| `\t`   | TAB (`U+0009`)    |
 
 ### `MULTILINE_STR` Decoding (Raw + Dedented)
 
@@ -282,37 +282,37 @@ bare_ident     = IDENT ;
 
 Every syntactic construct produces a shape-named concrete node carrying source spans:
 
-| Concrete Form | Fields | Source Example |
-| :-- | :-- | :-- |
-| `SourceFile` | `declarations: Declaration[]` | Entire `.qtm` file |
-| `Declaration` | `kind: Ident`, `name: QuotedStr`, `body: BodyItem[]` | `workflow "handoff" { ... }` |
-| `Attribute` | `name: Ident`, `value: ValueExpr` | `inline = true` |
-| `SubBlock` | `kind: Ident`, `label?: QuotedStr`, `body: BodyItem[]` | `when "refine" { ... }`, `default { ... }` |
-| `StringLit` | `style: Quoted \| Multiline`, `raw`, `decoded` | `"inline"`, `"""..."""` |
-| `NumberLit` | `raw`, `value` | `3`, `-1`, `0.5` |
-| `BoolLit` | `raw`, `value: bool` (normalized from `bare_ident`) | `true`, `false` |
-| `Ident` | `name` (any other `bare_ident`) | `string`, `bool`, `step` |
-| `AppliedIdent` | `head: Ident`, `arg: ValueExpr` | `list(string)`, `object({ path = string })` |
-| `List` | `items: ValueExpr[]` | `[ step.draft, step.finalize { halt = "..." } ]` |
-| `KeyedGroup` | `entries: KeyedEntry[]` where each entry has `(key: Ident \| QuotedStr, sep: "=" \| ":", value: ValueExpr)` | `{ diff = state.findings }`, `{ "The loop": [ ... ] }` |
-| `Reference` | `segments: Ident[]`, `attachment?: KeyedGroup` | `param.lens`, `mod.os.block.interpreter`, `step.finalize { halt = "..." }` |
+| Concrete Form  | Fields                                                                                                      | Source Example                                                             |
+| :------------- | :---------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
+| `SourceFile`   | `declarations: Declaration[]`                                                                               | Entire `.qtm` file                                                         |
+| `Declaration`  | `kind: Ident`, `name: QuotedStr`, `body: BodyItem[]`                                                        | `workflow "handoff" { ... }`                                               |
+| `Attribute`    | `name: Ident`, `value: ValueExpr`                                                                           | `inline = true`                                                            |
+| `SubBlock`     | `kind: Ident`, `label?: QuotedStr`, `body: BodyItem[]`                                                      | `when "refine" { ... }`, `default { ... }`                                 |
+| `StringLit`    | `style: Quoted \| Multiline`, `raw`, `decoded`                                                              | `"inline"`, `"""..."""`                                                    |
+| `NumberLit`    | `raw`, `value`                                                                                              | `3`, `-1`, `0.5`                                                           |
+| `BoolLit`      | `raw`, `value: bool` (normalized from `bare_ident`)                                                         | `true`, `false`                                                            |
+| `Ident`        | `name` (any other `bare_ident`)                                                                             | `string`, `bool`, `step`                                                   |
+| `AppliedIdent` | `head: Ident`, `arg: ValueExpr`                                                                             | `list(string)`, `object({ path = string })`                                |
+| `List`         | `items: ValueExpr[]`                                                                                        | `[ step.draft, step.finalize { halt = "..." } ]`                           |
+| `KeyedGroup`   | `entries: KeyedEntry[]` where each entry has `(key: Ident \| QuotedStr, sep: "=" \| ":", value: ValueExpr)` | `{ diff = state.findings }`, `{ "The loop": [ ... ] }`                     |
+| `Reference`    | `segments: Ident[]`, `attachment?: KeyedGroup`                                                              | `param.lens`, `mod.os.block.interpreter`, `step.finalize { halt = "..." }` |
 
 #### Contextual Boolean Normalization Rule
 
 There is no `BOOL_LIT` token in the lexer. During concrete-tree construction, `bare_ident` applies one schema-independent normalization:
 
-| Position | Constructed Node |
-| :-- | :-- |
-| Bare `IDENT` in `value_expr` with lexeme `"true"` or `"false"` | `BoolLit(raw, true \| false)` |
-| Declaration kind, attribute name, sub-block kind, keyed-entry key, reference segment, applied-ident head | `Ident` |
+| Position                                                                                                 | Constructed Node              |
+| :------------------------------------------------------------------------------------------------------- | :---------------------------- |
+| Bare `IDENT` in `value_expr` with lexeme `"true"` or `"false"`                                           | `BoolLit(raw, true \| false)` |
+| Declaration kind, attribute name, sub-block kind, keyed-entry key, reference segment, applied-ident head | `Ident`                       |
 
 ### Newline Sensitivity Rules
 
-| Position | `NEWLINE` Handling |
-| :-- | :-- |
-| Top level (`source_file`) and `block_body` | Required separator (`NEWLINE+`) between adjacent items; ignored (`NEWLINE*`) after `{`, before `}`, and at start/end of file. A block with zero or one item may sit on one line (`default { flow = [ step.a ] }`). |
-| `list_expr` (`[...]`) and `applied_ident` arguments (`(...)`) | Ignored freely (`NEWLINE*`). List items are always comma-separated with optional trailing comma. |
-| `keyed_group` / `attachment` (`{...}`) | Valid separator (`NEWLINE+`) between entries when `,` is omitted; ignored around `,` and at `{` / `}` boundaries. |
+| Position                                                                                                                                    | `NEWLINE` Handling                                                                                                                                                                                                                                               |
+| :------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Top level (`source_file`) and `block_body`                                                                                                  | Required separator (`NEWLINE+`) between adjacent items; ignored (`NEWLINE*`) after `{`, before `}`, and at start/end of file. A block with zero or one item may sit on one line (`default { flow = [ step.a ] }`).                                               |
+| `list_expr` (`[...]`) and `applied_ident` arguments (`(...)`)                                                                               | Ignored freely (`NEWLINE*`). List items are always comma-separated with optional trailing comma.                                                                                                                                                                 |
+| `keyed_group` / `attachment` (`{...}`)                                                                                                      | Valid separator (`NEWLINE+`) between entries when `,` is omitted; ignored around `,` and at `{` / `}` boundaries.                                                                                                                                                |
 | Construct heads: `IDENT "="`, `IDENT QUOTED_STR? "{"`, `IDENT "." IDENT`, `IDENT "("`, `key ("=" \| ":") value`, and `reference attachment` | **Disallowed.** Keeping `attachment`'s opening `{` on the same line as `reference` guarantees that a forgotten comma before a `{ "Parent": [...] }` checklist group fails as a missing comma rather than misparsing as an attachment on the preceding reference. |
 
 ## Parsing Model and Error Recovery
@@ -321,12 +321,12 @@ The grammar targets a straightforward, single-pass recursive-descent parser with
 
 ### Branch Dispatch
 
-| Production | Dispatch Rule |
-| :-- | :-- |
-| `body_item` | Starting at `IDENT`, inspect the immediate next token: `=` → `attribute`; `QUOTED_STR` or `{` → `sub_block`. |
-| `value_expr` | `QUOTED_STR` / `MULTILINE_STR` → `StringLit`; `NUMBER_LIT` → `NumberLit`; `[` → `List`; `{` → `KeyedGroup`; `IDENT` → inspect immediate next token: `.` → `reference_expr`, `(` → `applied_ident`, otherwise apply the contextual boolean normalization rule. |
-| `reference_expr` trailing `attachment` | Immediately after `reference` (without skipping `NEWLINE`), if next token is `{` → parse `attachment` (`keyed_group`). |
-| `keyed_group` loop | After parsing a `keyed_entry`, consume any `NEWLINE` tokens (recording whether at least one newline was seen). If `,` follows, consume `,` and subsequent `NEWLINE`s; then `}` ends the group (trailing comma) and anything else parses the next `keyed_entry`. If no `,` follows, `}` ends the group; otherwise a preceding newline is required before parsing the next `keyed_entry`. |
+| Production                             | Dispatch Rule                                                                                                                                                                                                                                                                                                                                                                           |
+| :------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `body_item`                            | Starting at `IDENT`, inspect the immediate next token: `=` → `attribute`; `QUOTED_STR` or `{` → `sub_block`.                                                                                                                                                                                                                                                                            |
+| `value_expr`                           | `QUOTED_STR` / `MULTILINE_STR` → `StringLit`; `NUMBER_LIT` → `NumberLit`; `[` → `List`; `{` → `KeyedGroup`; `IDENT` → inspect immediate next token: `.` → `reference_expr`, `(` → `applied_ident`, otherwise apply the contextual boolean normalization rule.                                                                                                                           |
+| `reference_expr` trailing `attachment` | Immediately after `reference` (without skipping `NEWLINE`), if next token is `{` → parse `attachment` (`keyed_group`).                                                                                                                                                                                                                                                                  |
+| `keyed_group` loop                     | After parsing a `keyed_entry`, consume any `NEWLINE` tokens (recording whether at least one newline was seen). If `,` follows, consume `,` and subsequent `NEWLINE`s; then `}` ends the group (trailing comma) and anything else parses the next `keyed_entry`. If no `,` follows, `}` ends the group; otherwise a preceding newline is required before parsing the next `keyed_entry`. |
 
 Keyed-group separators look past consecutive `NEWLINE` tokens before checking for `,` or `}`. This remains single-pass and backtracking-free.
 
@@ -343,16 +343,16 @@ Because all declarations share one uniform surface structure, recovery is local:
 
 The parser validates concrete form only. Construct schemas—which declaration kinds exist, which attributes and sub-blocks each kind permits, which separators are legal in which context, and all cross-declaration invariants—live entirely in the semantic analyzer.
 
-| Concrete Form | Enforced by Parser | Enforced by Semantic Analyzer |
-| :-- | :-- | :-- |
-| `Declaration` | `IDENT QUOTED_STR block_body` | `kind` is one of the 11 reserved kinds (`mod`, `param`, `state`, `block`, `step`, `condition`, `cycle`, `spawn`, `workflow`, `command`, `probe`); decoded name matches `IDENT`; `(kind, name)` is unique across the module |
-| `Attribute` / `SubBlock` | Well-formed `name = value` or `name label? { ... }` | Attribute or sub-block is supported on the enclosing `kind`; no duplicate attributes; required and mutually exclusive attributes (`step.prompt` vs `step.blocks`, `block.prompt` vs `block.checklist`, `condition` forms, `cycle` bounds) |
-| `List` | Comma-separated `value_expr` items | Element forms match the attribute's role (`options`, `forbidden`, `args`, `requires`, `blocks`, `flow`, `checklist`, `state.default`); non-emptiness where required |
-| `KeyedGroup` | Balanced `{ ... }`; entries with `=` or `:` | `spawn.params`, `state.default`, `object({...})`: all entries use `=`, keys/values match role. `checklist` parent: exactly 1 entry, `QUOTED_STR` key, `:` separator, non-empty `List` value |
-| `Reference` | Two or more `.`-separated `IDENT`s | Segment count is 2 (`kind.symbol`) or 4 (`mod.name.kind.symbol`, no chained `mod`); target exists and matches expected `kind`; locality rules (`command` and `probe` are module-local; `probe.*` never allowed in prompt-producing constructs) |
-| `Attachment` | Same-line `keyed_group` immediately following `Reference` | Allowed only on entries of a `flow` list; only `halt = string_lit` with `=` separator is permitted; post-halt reachability warning |
-| `Ident` / `AppliedIdent` | Bare `IDENT` (other than `true`/`false`) or `IDENT(value_expr)` | Interpreted as type expressions only under `state.type` (and nested within it): `Ident` must be `string`, `number`, `bool`, or `any`; `AppliedIdent` head must be `list`/`map`/`set` (with type arg) or `object` (with `=`-keyed `KeyedGroup` of types). Elsewhere, emits a direct diagnostic (e.g., *"expected a reference in `flow`, found bare identifier `step`"*). |
-| `NumberLit` | Valid decimal literal | Integer-only attributes (e.g., `cycle.limit`) require no `.` in raw lexeme and `value >= 1`; `state.default` must conform to `state.type` |
+| Concrete Form            | Enforced by Parser                                              | Enforced by Semantic Analyzer                                                                                                                                                                                                                                                                                                                                           |
+| :----------------------- | :-------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Declaration`            | `IDENT QUOTED_STR block_body`                                   | `kind` is one of the 11 reserved kinds (`mod`, `param`, `state`, `block`, `step`, `condition`, `cycle`, `spawn`, `workflow`, `command`, `probe`); decoded name matches `IDENT`; `(kind, name)` is unique across the module                                                                                                                                              |
+| `Attribute` / `SubBlock` | Well-formed `name = value` or `name label? { ... }`             | Attribute or sub-block is supported on the enclosing `kind`; no duplicate attributes; required and mutually exclusive attributes (`step.prompt` vs `step.blocks`, `block.prompt` vs `block.checklist`, `condition` forms, `cycle` bounds)                                                                                                                               |
+| `List`                   | Comma-separated `value_expr` items                              | Element forms match the attribute's role (`options`, `forbidden`, `args`, `requires`, `blocks`, `flow`, `checklist`, `state.default`); non-emptiness where required                                                                                                                                                                                                     |
+| `KeyedGroup`             | Balanced `{ ... }`; entries with `=` or `:`                     | `spawn.params`, `state.default`, `object({...})`: all entries use `=`, keys/values match role. `checklist` parent: exactly 1 entry, `QUOTED_STR` key, `:` separator, non-empty `List` value                                                                                                                                                                             |
+| `Reference`              | Two or more `.`-separated `IDENT`s                              | Segment count is 2 (`kind.symbol`) or 4 (`mod.name.kind.symbol`, no chained `mod`); target exists and matches expected `kind`; locality rules (`command` and `probe` are module-local; `probe.*` never allowed in prompt-producing constructs)                                                                                                                          |
+| `Attachment`             | Same-line `keyed_group` immediately following `Reference`       | Allowed only on entries of a `flow` list; only `halt = string_lit` with `=` separator is permitted; post-halt reachability warning                                                                                                                                                                                                                                      |
+| `Ident` / `AppliedIdent` | Bare `IDENT` (other than `true`/`false`) or `IDENT(value_expr)` | Interpreted as type expressions only under `state.type` (and nested within it): `Ident` must be `string`, `number`, `bool`, or `any`; `AppliedIdent` head must be `list`/`map`/`set` (with type arg) or `object` (with `=`-keyed `KeyedGroup` of types). Elsewhere, emits a direct diagnostic (e.g., _"expected a reference in `flow`, found bare identifier `step`"_). |
+| `NumberLit`              | Valid decimal literal                                           | Integer-only attributes (e.g., `cycle.limit`) require no `.` in raw lexeme and `value >= 1`; `state.default` must conform to `state.type`                                                                                                                                                                                                                               |
 
 Because schemas remain outside the parser, declarations with domain mistakes still produce complete parse trees:
 
