@@ -2,7 +2,19 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { read } from './datafile.js';
+import { read, record } from './datafile.js';
+
+describe('datafile record', () => {
+  it('narrows a parsed table and answers undefined for anything else, arrays included', () => {
+    const table = { pass: 'pnpm exec nx test loop' };
+
+    expect(record(table)).toBe(table);
+    expect(record(['a'])).toBeUndefined();
+    expect(record(null)).toBeUndefined();
+    expect(record('text')).toBeUndefined();
+    expect(record(undefined)).toBeUndefined();
+  });
+});
 
 describe('datafile read', () => {
   const dir = mkdtempSync(join(tmpdir(), 'quantm-datafile-'));

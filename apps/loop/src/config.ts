@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
-import { read } from './core/datafile.js';
+import { read, record, type Warn } from './core/datafile.js';
 
 export interface Padding {
   strategy: 'serial' | 'calendar';
@@ -41,14 +41,12 @@ interface Part {
 }
 
 type Raw = Record<string, unknown>;
-type Warn = (message: string) => void;
 
 const AGENT = join('.agents', 'quantm');
 
 const DEFAULTS: Padding = { strategy: 'calendar', record: 2, doc: 2 };
 
-const table = (value: unknown): Raw =>
-  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Raw) : {};
+const table = (value: unknown): Raw => record(value) ?? {};
 
 /** Walks up from cwd to the directory that carries `.agents`; cwd when none exists. */
 const locate = (cwd: string): string => {
@@ -151,8 +149,14 @@ let cached: Config | undefined;
 /** Process configuration, read once. Never throws on a bad file. */
 export const loadConfig = (): Config => (cached ??= resolveConfig());
 
+/** The roots a rendered page or a resolved command receives. */
+export interface Facts {
+  adrs: string;
+  okf: string;
+}
+
 /** Project-relative roots for template prose; absolute when outside the project. */
-export const paths = (config: Config): { adrs: string; okf: string } => {
+export const paths = (config: Config): Facts => {
   const display = (path: string): string => {
     const rel = relative(config.root, path);
 
