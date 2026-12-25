@@ -1,0 +1,33 @@
+Phase the work per the blocks below — tier first, then domain.
+
+<economics>
+A stage is a proposal concept; a phase is an execution concept. The proposal's stages say what must change; phases divide that change so agents can execute it. A phase is a focused execution unit bound to one tier and one competence area — one wiki domain owning all of its work. Within that boundary an agent loads the right skills and grounding, holds the entire change in mind, and lands it green.
+Keep dividing until each phase is one coherent body of work: when mastering one part is not required to land another correctly, they are separate phases, and the connection between them becomes an interface assumption. Several phases per stage is normal; the `{xx}` counter disambiguates them and the DAG sequences them. A stage mapping to a single phase is the exception, not the target.
+Why this shape: quality — every phase fully precise, no hand-waved parts; attention — one focused agent per phase; safety — each phase lands green alone and the full tree stays green between phases; speed — each phase raises and recon-cycles fast.
+</economics>
+
+<tier>
+Phase by tier: `prompt` | `code`.
+`prompt` work is one workflow or one skill per phase; it never gets a rubric phase.
+`code` work loads the backend tier instruction.
+Map each stage's work to its tier — the tier the work lands in. Work spanning both tiers belongs in separate phases. Preserve verbatim text.
+Ground the split through `okfs` search: the archive decides whether the work is prompt or code.
+</tier>
+
+<domain>
+Phase by domain: one domain per phase — the knowledge graph decides where the work divides. The proposal states what changed; the wiki states what that change is. Understand the work as a whole first, then ground it: read `adrs/index.md` to locate candidate domains, then open every domain page the work touches — and the subsystem pages wherever ownership could be contested — until you can state which pages claim the work and which disown it. Divide along the seams those pages draw. A phase's domain cites its page; a page's `donts:` boundary settles contested claims, and a page that disowns the work cannot host its phase. The index locates domains; it never assigns them. Phasing before the domains are known is failure. Never coin a domain from the proposal's phrasing.
+Work spanning multiple domains belongs in separate phases linked by interface assumptions.
+</domain>
+
+<partition>
+Exact partition required: zero omissions, zero overlaps. Every stage belongs to exactly one phase. Do not mirror proposal grouping without verification.
+The draft's Problem names the demand: every Problem line maps to a phase, or is flagged unmet in the plan.
+</partition>
+
+<green>
+Every phase is estimated green in, green out: it starts on the green tree its predecessors landed, and its `Done when` includes the full tree building and passing again — not just its own evidence. A phase that cannot go green alone is re-phased.
+</green>
+
+<scaffolding>
+CLIs and tools are for business usecases — never phase or plan scaffolding. A phase that cannot land without building its own tooling is two phases: the work, then a cleanup phase that deletes the scaffolding once delivered. Tooling with no business consumer never survives the plan.
+</scaffolding>

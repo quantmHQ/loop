@@ -1,0 +1,10 @@
+<frame>
+  The language frame for the current file. The discipline lives in the charter. The frame carries only what is language-specific: comment syntax, placement, tags, and what the signature already states.
+</frame>
+
+{% if not lang %}
+Pass `lang`:
+{ "lang": "<typescript | svelte>" }
+{% else %}
+{% include './lang/_' ~ lang ~ '.njk' %}
+{% endif %}
