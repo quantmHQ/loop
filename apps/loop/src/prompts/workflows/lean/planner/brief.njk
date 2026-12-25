@@ -1,0 +1,21 @@
+The purpose of a phase brief is to bound one phase for downstream consumers.
+The chosen format is a *full* Ryan Singer's Shape Up pitch, with a few modifications.
+
+## Additions
+
+Right after the main heading, list the load-bearing front matter:
+- Axis: behaviors | capabilities — only when the draft carried a split.
+- Tier: prompt | code
+- Domain: the ADR wiki domain
+- Dependency: predecessor phases, or `none`.
+- Governing Plan: link to the governing plan.
+
+## Modifications
+
+- `Appetite`: this phase's slice of the plan's overall appetite.
+- `Solution`: phase-level guidance within the phase's boundaries, aligned with the overall plan.
+- `No-gos`: clear exclusions, including adjacent phases and out-of-bounds work.
+
+## Removals
+
+- Omit open questions.

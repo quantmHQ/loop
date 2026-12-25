@@ -1,0 +1,8 @@
+{% if not deltas %}
+No deltas in hand. Return to `settle` and pass the payload.
+{% else %}
+Return when every line holds:
+{% for delta in deltas %}
+- [ ] {{ delta.referent }} — resolved on the amended dump, or halted as blocked. The resolution names the amended fact.
+{% endfor %}
+{% endif %}

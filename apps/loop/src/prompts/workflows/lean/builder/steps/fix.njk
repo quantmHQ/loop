@@ -1,0 +1,12 @@
+{% if not verdict %}
+Pass `verdict`, the relay exactly as it arrived:
+{ "role": "<the role>", "results": [{ "severity": "green | yellow | red", "location": "<file:line or command>", "cause": "<what held, warned, or failed>", "rule": "<charter rule, optional on green>", "fix": "<in-license | escalating, red only>" }], "brief": "<dense 2-line record>" }
+{% else %}
+Resolve each red result. The verdict is the mandate. Its `location` and `cause` name the defect. Its `fix` field names the license.
+
+An in-license fix lands where the verdict's location names. The plan's edit set does not bound it. Ledger the target: the file and the defect, in business terms.
+
+A fix that needs a migration, a codemod, an install beyond the node's named dependencies, new scope, or a choice between shapes is escalating. Return it to foreman. Never absorb it.
+
+Move to `fixed` when every red result has a resolution or an escalation.
+{% endif %}

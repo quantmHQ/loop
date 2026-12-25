@@ -1,0 +1,18 @@
+{% if not orders %}
+Pass `orders`:
+{ "orders": [{ "target": "<file>", "edit": "<the intended edit>", "move": "<the plan move it serves>" }] }
+{% else %}
+Implement the orders in the plan's order.
+
+The edit set is bounded by the plan. A file outside the set enters only through a verdict's location.
+
+Each new construct names its brief-mandated consumer before the first edit.
+
+Tier skills per the brief: `backend` for backend, `website` for frontend. Add recon-specified or filetype-matching repo skills.
+
+Use the utilities, patterns, and files the dump names.
+
+A pointer that is wrong, stale, or missing is a collision. Stop. Resume `recon` with the delta. Never resolve drift by exploring.
+
+Move to `implemented` when every order is built or halted.
+{% endif %}

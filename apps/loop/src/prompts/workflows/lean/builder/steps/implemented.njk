@@ -1,0 +1,8 @@
+{% if not orders %}
+No orders in hand. Return to `implement` and pass the payload.
+{% else %}
+Return when every line holds:
+{% for order in orders %}
+- [ ] {{ order.target }} — built as ordered, or halted. The edit matches the order. Every new construct names its consumer.
+{% endfor %}
+{% endif %}

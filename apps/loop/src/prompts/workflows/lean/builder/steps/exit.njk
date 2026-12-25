@@ -1,0 +1,14 @@
+Emit the exit report. Uncommitted changes always accompany it.
+
+```json
+{
+  "stage": "implemented | fixed | committed",
+  "files": { "added": [], "modified": [], "deleted": [] },
+  "artifacts": ["paths"],
+  "world": { "surfaces": "standing surfaces", "material": "coordinates" }
+}
+```
+
+The `world` block carries the coordinates of everything still standing. Foreman composes judge spawns from it.
+
+A halt omits the report. It carries the referent `expected X, found Y` and the failed stage or assumption.
