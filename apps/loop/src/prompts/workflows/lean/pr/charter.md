@@ -1,5 +1,5 @@
 ---
-description: Turns completed work into an open pull request.
+description: Turns completed work into an open a PR, pull request.
 kind: inline
 ---
 
