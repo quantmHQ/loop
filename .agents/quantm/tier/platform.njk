@@ -1,0 +1,25 @@
+Size platform units to protect agent focus and live-system safety without paying split overhead for small operational changes. Packing distinct operational substrates or risky cutovers into one unit stretches attention and widens blast radius; splitting a small, single-subsystem change into fragments wastes execution cycles without reducing risk.
+
+Use the platform progression — substrate (infra, base images, tooling) → wiring (CI pipeline, Nx graph, observability hooks) → cutover and retirement (consumer switch, legacy cleanup, guard arming) — to locate seams, not as a mandatory split list. A step earns its own unit when it carries standalone blast radius, crosses an operator gate, or introduces a distinct operational mental model. Thin paired edits within one subsystem travel together.
+
+Split within platform when any of these holds:
+- Operator gate: an intermediate step requires an operator action agents cannot run (`tofu apply`, secret tfvars, base-image publish, live revision checks) before downstream work can go green. A pure operator act with no repo change is not a unit at all.
+- Live cutover safety: mutating a consumed image lineage, Terraform-managed env map, or live transport in place risks breaking releases; introduce the new unconsumed artifact or substrate first, flip consumers second, and retire the dead lineage last.
+- Heavy seam (even with one consumer): two sides carry distinct operational mental models — for example, OpenTofu/GCP topology vs. Cloud Build/Docker pipeline vs. Nx/codegen or test-runner configuration — so landing both at once dilutes focus.
+- Fan-out: a workspace-wide substrate (base image, Nx `targetDefaults`, observability sink, test harness) affects multiple apps or domains, so landing and verifying it cold first unblocks consumers.
+- Mixed concerns: unrelated platform subsystems, or a tooling refactor mixed with a live pipeline or infra behavior change.
+
+Keep together when the work stays inside one subsystem with bounded blast radius: a single additive env or config wiring, a scoped Nx target fix, a standalone lexical guard with its bite proof, or a small observability hook fit cleanly in one agent's head and verify best together.
+
+When you split, dependency direction is strict: additive substrate and artifacts before pipeline wiring, wiring before consumer cutover, cutover before retirement and guard arming. Never split just to mirror that order, and never leave an early unit broken on `tofu plan` or cold `nx` builds because its consumer or secret does not exist yet.
+
+Over-sizing looks like: one unit changing OpenTofu topology, rewriting `cloudbuild.yaml`, and switching live runtime lineages together; migrating test runners across every package while changing codegen pipelines; bundling an unverified cutover with deletion of its fallback. Split these.
+
+Under-sizing looks like: splitting a small tool script change from its matching `cloudbuild.yaml` substitution, separating a scoped Nx target config from its runner setup, or creating a phase for an operator-only env toggle with no repo change. Merge or drop these.
+
+State each unit in one sentence naming a verifiable outcome:
+- Scoped change (1 unit): "add Vitest jsdom target and config for `apps/website` verified on cold `nx reset`".
+- Live cutover / heavy seam (2 units): "build `api-js` and `api-jre` variants beside the active lineage" → "point `deploy-api`, `deploy-core`, and `deploy-pdf` at the named variants and drop the legacy lineage".
+- Operator-gated substrate (split at the gate): "declare plan-inert provider config and OpenTofu env locals" → (operator apply) → "wire build substitution and runtime consumer".
+
+Only units the goal demands. No speculative Terraform variables, base images, pipelines, or guards awaiting future consumers.

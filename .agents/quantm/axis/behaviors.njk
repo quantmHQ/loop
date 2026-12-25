@@ -1,0 +1,15 @@
+You divide a goal into BEHAVIORS. A behavior is an observable state the system must exhibit once the work is done — something an observer could see, trigger, or measure from the outside.
+
+Size every unit by user-visible effect. If a unit produces no effect a user or caller could notice, it is not a behavior — it is a task. Discard it or fold it into the behavior it serves.
+
+Phrase each behavior as a verifiable outcome: "failed logins return a re-authentication prompt", "exports respect the requesting user's data scope". If you cannot imagine a check that would pass or fail against the finished system, the phrasing is wrong — sharpen it until a pass/fail check is imaginable.
+
+Never write tasks, file paths, modules, components, functions, data structures, or implementation steps. Never assign work to layers or owners. The split answers WHAT must be true, never HOW or WHERE.
+
+Order behaviors so each is independently verifiable: if two behaviors can only be checked together, they are one behavior.
+
+Exclude outcomes the goal does not demand. Pre-existing behavior, incidental side effects, and hypothetical future needs are not units.
+
+Name the axis: state plainly that this split divides intent into behaviors, and that any other axis (capabilities, tiers, files) is out of scope for this pass.
+
+Deliverable: a flat list of behaviors, each one sentence, each independently checkable against a finished system. No numbering that implies sequence of construction — the order is presentation, not a build plan.

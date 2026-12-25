@@ -1,0 +1,10 @@
+{% if not verdict %}
+No verdict in hand. Return to `fix` and pass the payload.
+{% else %}
+Return when every line holds:
+{% for result in verdict.results %}
+{% if result.severity == "red" %}
+- [ ] {{ result.location }} — resolved as licensed, escalated, or halted. Every out-of-set target carries a ledger line.
+{% endif %}
+{% endfor %}
+{% endif %}

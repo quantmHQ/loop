@@ -1,0 +1,13 @@
+<modes>
+  <mode name="fresh">
+    <adr state="new">
+      Claim the folder number `xxxxx` in `adrs/src` as `{xxxxx}-{record-slug}`. and then `01-{slug}` is your claim.
+    </adr>
+    <adr state="existing">
+      Claim `nn` in the given ADR folder. — `adrs/src/{record-slug}/`, never `adrs/src` itself..
+    </adr>
+  </mode>
+  <mode name="resumed">
+    Resumed — the session holds the ledger and the claimed `nn`: continue only what is missing; never re-claim, never re-phase.
+  </mode>
+</modes>

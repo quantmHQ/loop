@@ -1,0 +1,13 @@
+{% if not checks %}
+Pass `checks`:
+{ "checks": [{ "name": "<criterion>", "check": "<its Check>", "green": "<its Green>", "red": "<its Red>", "owner": "<agent | human>" }] }
+{% else %}
+Take the next criterion from the ledger's carry. Run its check against the worktree. Judge only with what you ran.
+
+A criterion whose Red is a circuit breaker gates the work it names.
+
+Return when every line holds:
+{% for check in checks %}
+- [ ] {{ check.name }} — ran, or is stated as unrun. Evidence: the command and its output, the observed value against the expected.
+{% endfor %}
+{% endif %}

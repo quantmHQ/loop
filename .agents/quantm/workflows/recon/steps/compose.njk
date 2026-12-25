@@ -1,0 +1,45 @@
+Write `<stem>.dump.md` beside the raise file, on this frame:
+
+<expectation>
+
+# Grounding: {brief-slug}
+
+## Documentation & Directives
+
+- **Compile scope:** what the wiki knows about this mandate, and what it does not. Stated first.
+- **Directives:** guidance from records and changelogs relevant to this slice.
+- **Boundaries & Exclusions:** boundaries noted in domain pages.
+- **Patterns to Avoid:** traps noted for this area, with the decision behind each.
+- **Historical Context:** edge cases, bug fixes, invariants established previously.
+
+## File References
+
+- `{Entity}`: `path/to/file.ext:start_line-end_line` — the exported symbol or contract.
+- `{Sibling/Consumer}`: `path/to/file.ext:start_line-end_line` — its role against the brief.
+
+## Conventions & Capabilities
+
+- `{Pattern/Primitive}`: `path/to/file.ext:start_line-end_line` — what it establishes.
+
+## Divergence & Observations
+
+- Brief assumptions against recorded knowledge and repo facts. Stated, never reconciled.
+
+One line per entry.
+
+</expectation>
+
+<tone>
+  The English standard must conform to ASD-STE100.
+</tone>
+
+<filter>
+  The dump serves the implementer and the bench as the ground.
+  Pointers, never contents: a snippet enters only as an exact signature, five lines at most.
+  Every fact carries its source and its history: the decision, and what it replaced.
+  It never designs, never guides, never reconciles a contradiction it finds.
+</filter>
+
+<resume>
+  Resume on a delta: amend the dump in place. Correct the pointer, resolve the gap. The amended dump is the only path back to work.
+</resume>
