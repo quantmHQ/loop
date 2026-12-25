@@ -2,12 +2,10 @@ import { basename, dirname } from 'node:path';
 
 import { stringify } from 'smol-toml';
 
-import { config, type Sources, WARN } from '~/config';
+import { config, ROOTS, type Sources, WARN } from '~/config';
 import { datafile, type Table } from '~/core';
 
 import { edit } from './edit';
-
-const DEFAULT: Sources = { okf: '.okfs', adrs: 'docs' };
 
 const KEY = ['okf', 'adrs'] as const;
 
@@ -28,7 +26,7 @@ const diff = (file: string, next: Sources): Sources => {
 
     if (value === undefined || value === old[key]) continue;
 
-    if (old[key] === undefined && value === DEFAULT[key]) continue;
+    if (old[key] === undefined && value === ROOTS[key]) continue;
 
     out[key] = value;
   }

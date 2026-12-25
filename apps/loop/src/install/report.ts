@@ -51,13 +51,15 @@ const panel = (list: Action[], done: Glyph[]): Outcome => {
 
   const plain = zipped.filter(({ action }) => action.harness === undefined);
 
-  for (const { action, mark } of plain.filter(({ action }) => action.kind === 'workflows')) {
+  for (const { action, mark } of plain) {
+    if (action.kind !== 'workflows') continue;
+
     if (mark === '✓') lines.push(`✓  ${cell('Workflows')}${Object.keys(action.files ?? {}).length} files`);
     if (mark === 'skip') lines.push(styleText('dim', `${cell('Workflows')}${CONFLICT}`));
   }
 
-  for (const { action, mark } of plain.filter(({ action }) => action.kind === 'config')) {
-    if (mark === '✓') lines.push(`✓  ${cell('Config')}${action.path}`);
+  for (const { action, mark } of plain) {
+    if (action.kind === 'config' && mark === '✓') lines.push(`✓  ${cell('Config')}${action.path}`);
   }
 
   const names = [

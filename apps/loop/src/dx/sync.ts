@@ -103,10 +103,10 @@ const rendered = (): Mirror => {
   return out;
 };
 
-const compose = (files: Mirror): Mirror => {
+const compose = (seeds: Mirror): Mirror => {
   const mirror: Mirror = {};
 
-  for (const [rel, seed] of Object.entries(files)) if (rel.startsWith('skills/')) mirror[rel] = seed;
+  for (const [rel, seed] of Object.entries(seeds)) if (rel.startsWith('skills/')) mirror[rel] = seed;
 
   mirror['agents/flywheel.md'] = {
     raw: readFileSync(join(BUNDLE, 'agents', 'flywheel', 'antigravity.njk')),
@@ -162,11 +162,11 @@ const up = (): void => {
 };
 
 const assemble = (root: string = ROOT): void => {
-  const files = rendered();
-  const mirror = compose(files);
+  const seeds = rendered();
+  const mirror = compose(seeds);
   let count = 0;
 
-  for (const [rel, seed] of Object.entries(files)) {
+  for (const [rel, seed] of Object.entries(seeds)) {
     free(join(root, DIST, rel));
     write(join(root, DIST, rel), seed.out);
     count++;

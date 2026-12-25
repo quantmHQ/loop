@@ -51,7 +51,7 @@ describe('loops', () => {
 
   it('reads kind from frontmatter: only an exact inline opts out of agent', async () => {
     const root = mkdtempSync(join(tmpdir(), 'quantm-loops-kind-'));
-    const ctx = {} as Parameters<ReturnType<typeof loops.run>>[1];
+    const kindCtx = {} as Parameters<ReturnType<typeof loops.run>>[1];
 
     for (const [name, front] of [
       ['one', 'kind: inline'],
@@ -62,8 +62,8 @@ describe('loops', () => {
       writeFileSync(join(root, 'workflows', name, 'charter.md'), `---\ndescription: kind ${name}\n${front}\n---\n`);
     }
 
-    const tool = loops.run(async () => ({ dirs: [root] }));
-    const { matches } = (await tool({ query: 'kind' }, ctx)).structuredContent as LoopsOutput;
+    const kindTool = loops.run(async () => ({ dirs: [root] }));
+    const { matches } = (await kindTool({ query: 'kind' }, kindCtx)).structuredContent as LoopsOutput;
 
     expect(Object.fromEntries(matches.map(({ leap, kind }) => [(leap as { name: string }).name, kind]))).toEqual({
       one: 'inline',

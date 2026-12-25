@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { BUNDLE, markdown, prompts } from '~/core';
 
 import { entries } from './entries';
-import { leap } from './leap';
+import { leap as fly } from './leap';
 import { LEAP_SCHEMA } from './schemas';
 
 interface Rendered {
@@ -18,7 +18,7 @@ describe('entries', () => {
   const home = join(base, 'installed');
   const njk = prompts.env([home]);
   const values = { adrs: 'adrs/src', okf: 'adrs' };
-  const load = leap.run(async () => ({ env: njk, dirs: [home], facts: values }));
+  const load = fly.run(async () => ({ env: njk, dirs: [home], facts: values }));
   const ctx = {} as Parameters<typeof load>[1];
 
   mkdirSync(join(home, 'workflows', 'lab', 'steps'), { recursive: true });
@@ -133,7 +133,7 @@ describe('roots', () => {
   const cwd = join(project, 'nested');
   const local = join(project, '.agents', 'quantm');
   const global = join(home, '.agents', 'quantm');
-  const ctx = {} as Parameters<ReturnType<typeof leap.run>>[1];
+  const ctx = {} as Parameters<ReturnType<typeof fly.run>>[1];
 
   beforeAll(() => {
     mkdirSync(join(local, 'workflows', 'demo'), { recursive: true });
@@ -190,7 +190,7 @@ describe('roots', () => {
 
   it('renders the first root for a duplicated entry', async () => {
     const merged = entries.roots({ cwd, home });
-    const rendered = (await leap.run(async () => ({
+    const rendered = (await fly.run(async () => ({
       env: prompts.env(merged),
       dirs: merged,
       facts: { adrs: '', okf: '' },

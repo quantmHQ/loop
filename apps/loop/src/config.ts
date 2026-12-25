@@ -17,10 +17,14 @@ export interface Claim {
   padding: Padding;
 }
 
+export interface Root {
+  path: string;
+}
+
 export interface Config {
   root: string;
-  okf: { path: string };
-  adrs: { path: string };
+  okf: Root;
+  adrs: Root;
   claim: Claim;
 }
 
@@ -48,6 +52,13 @@ export interface Facts {
 export const AGENT = join('.agents', 'quantm');
 
 export const WARN: Warn = message => console.error(`[config] ${message}`);
+
+export interface Roots {
+  okf: string;
+  adrs: string;
+}
+
+export const ROOTS: Roots = { okf: '.okfs', adrs: 'docs' };
 
 const DEFAULTS: Padding = { strategy: 'calendar', rec: 2, doc: 2 };
 
@@ -149,8 +160,8 @@ const resolve = (options: Options = {}): Config => {
 
   return {
     root,
-    okf: { path: merged.okf ?? join(root, '.okfs') },
-    adrs: { path: merged.adrs ?? join(root, 'docs') },
+    okf: { path: merged.okf ?? join(root, ROOTS.okf) },
+    adrs: { path: merged.adrs ?? join(root, ROOTS.adrs) },
     claim: {
       source: merged.source ?? 'filesystem',
       padding: {

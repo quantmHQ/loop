@@ -114,7 +114,7 @@ const boot = async (): Promise<void> => {
   }
 
   if (cmd.kind === 'install') {
-    process.exitCode = await run.go(run.spot());
+    process.exitCode = await run.go(run.spot(), entries.roots());
     return;
   }
 
