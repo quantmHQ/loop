@@ -32,6 +32,7 @@ Index:
 
 - `workflow` → `references/workflow.md` — write a loop
 - `refine` → `references/refine.md` — refine a loop
+- `learn` → `references/learn.md` — write loops from what the sessions repeat
 - `step` → `references/step.md` — run one step
 - `inline` → `references/inline.md` — fly a loop here
 - `agent` → `references/agent.md` — launch a flywheel
