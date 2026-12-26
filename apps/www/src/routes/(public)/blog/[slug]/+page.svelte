@@ -9,8 +9,6 @@
 
   import Pill from '../pill.svelte';
   import type { PageProps } from './$types';
-  import './prismjs.css';
-  import './style.css';
 </script>
 
 <script lang="ts">
@@ -37,7 +35,7 @@
   });
 </script>
 
-<div class="blog">
+<div class="post">
   <article bind:this={article}>
     <header>
       <div class="eyebrow">

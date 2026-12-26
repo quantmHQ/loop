@@ -5,7 +5,6 @@
   import { format } from '#lib/fns';
 
   import type { PageProps } from './$types';
-  import './blog.css';
   import Pill from './pill.svelte';
 </script>
 
