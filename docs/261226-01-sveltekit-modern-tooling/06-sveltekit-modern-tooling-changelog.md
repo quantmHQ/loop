@@ -4,19 +4,19 @@
 
 The workspace gains its first SvelteKit app. `sv create --template minimal --types ts --no-add-ons` (sv 1.12.1) scaffolds `apps/www` as package `@quantm.io/www`; the app consumes `@quantm.io/ui` through a pnpm workspace edge and resolves it as live source in every environment. The shell lifts verbatim from the old site.
 
-| Where | Content |
-| --- | --- |
-| `apps/www/**` | the minimal app scaffold: kit config in the `sveltekit({...})` options of `vite.config.ts`, adapter-auto, no `svelte.config.js`, no add-ons |
-| `apps/www/package.json` | `@quantm.io/www` (pnpm pkg set), `dependencies["@quantm.io/ui"] = "workspace:*"` (pnpm add), script-free (pnpm pkg delete), devDependencies at latest-at-install specs (pnpm update --latest), no `imports` map |
-| `apps/www/src/app.html` | lifted verbatim from `quantm/web` at `1196ea5`: two icon links, viewport meta, `%sveltekit.head%`, body wrapper, no script |
-| `apps/www/static/favicon.png`, `apps/www/static/favicon.svg` | lifted byte-identical from `quantm/web/apps/www/static/` |
-| `apps/www/src/routes/+page.svelte` | renders `Hello` from `@quantm.io/ui` — the edge proof |
-| `apps/www/vite.config.ts` | `environments.client.resolve.conditions` and `environments.ssr.resolve.conditions`: Vite's defaults restated (`browser` vs `node`), `@quantm/source` appended |
-| `apps/www/tsconfig.json` | extends `["../../tsconfig.base.json", "$app/tsconfig"]` — `customConditions: ["@quantm/source"]` flows from the base |
-| `apps/www/project.json` | the five targets `build`, `serve`, `check`, `lint`, `format` as `nx:run-commands` with `cwd: {projectRoot}`; `$schema` per the repo form |
-| `nx.json` | `@nx/js/typescript` exclusion extended with `apps/www/**/*` |
-| `tsconfig.json` (root) | solution reference `./apps/www`, written by `nx sync` |
-| `pnpm-lock.yaml` | the app's install, the workspace edge, the latest-deps resolution |
+| Where                                                        | Content                                                                                                                                                                                                         |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/www/**`                                                | the minimal app scaffold: kit config in the `sveltekit({...})` options of `vite.config.ts`, adapter-auto, no `svelte.config.js`, no add-ons                                                                     |
+| `apps/www/package.json`                                      | `@quantm.io/www` (pnpm pkg set), `dependencies["@quantm.io/ui"] = "workspace:*"` (pnpm add), script-free (pnpm pkg delete), devDependencies at latest-at-install specs (pnpm update --latest), no `imports` map |
+| `apps/www/src/app.html`                                      | lifted verbatim from `quantm/web` at `1196ea5`: two icon links, viewport meta, `%sveltekit.head%`, body wrapper, no script                                                                                      |
+| `apps/www/static/favicon.png`, `apps/www/static/favicon.svg` | lifted byte-identical from `quantm/web/apps/www/static/`                                                                                                                                                        |
+| `apps/www/src/routes/+page.svelte`                           | renders `Hello` from `@quantm.io/ui` — the edge proof                                                                                                                                                           |
+| `apps/www/vite.config.ts`                                    | `environments.client.resolve.conditions` and `environments.ssr.resolve.conditions`: Vite's defaults restated (`browser` vs `node`), `@quantm/source` appended                                                   |
+| `apps/www/tsconfig.json`                                     | extends `["../../tsconfig.base.json", "$app/tsconfig"]` — `customConditions: ["@quantm/source"]` flows from the base                                                                                            |
+| `apps/www/project.json`                                      | the five targets `build`, `serve`, `check`, `lint`, `format` as `nx:run-commands` with `cwd: {projectRoot}`; `$schema` per the repo form                                                                        |
+| `nx.json`                                                    | `@nx/js/typescript` exclusion extended with `apps/www/**/*`                                                                                                                                                     |
+| `tsconfig.json` (root)                                       | solution reference `./apps/www`, written by `nx sync`                                                                                                                                                           |
+| `pnpm-lock.yaml`                                             | the app's install, the workspace edge, the latest-deps resolution                                                                                                                                               |
 
 ## The source edge
 
@@ -43,16 +43,16 @@ The brief's quoted `pnpm add --filter @quantm.io/www @quantm.io/ui` returns 404 
 
 ## The gate
 
-| Criterion | Result |
-| --- | --- |
-| `nx graph` shows the dependency | `@quantm.io/www → @quantm.io/ui`, static edge, from the manifest entry |
-| affected inclusion | a change under `libs/ui` includes `@quantm.io/www` in `nx affected -t build` (`--explain` corroborates via the library's inputs) |
+| Criterion                            | Result                                                                                                                                                                                                                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nx graph` shows the dependency      | `@quantm.io/www → @quantm.io/ui`, static edge, from the manifest entry                                                                                                                                                                                              |
+| affected inclusion                   | a change under `libs/ui` includes `@quantm.io/www` in `nx affected -t build` (`--explain` corroborates via the library's inputs)                                                                                                                                    |
 | source resolution, both environments | all three specifiers — `@quantm.io/ui`, `./components`, `./styles` — resolve to `libs/ui/src/lib/**` in `client` and `ssr`; `@quantm/source` wins with `libs/ui/dist` present and unchosen; built output inlines the component server-side and hydrates client-side |
-| live edge | an edit to `hello.svelte` reaches the running dev server in 115 ms, in place, no build, no full reload; SSR auto-reloads on the same file |
-| shell fidelity | served HTML matches the old shell's elements, attributes and order; the only script is SvelteKit's dev bootstrap; favicons sha256-identical to `1196ea5` |
-| the quality gates | `nx run-many -t check,lint,format` 7/7; `apps/loop` `build,lint,typecheck` 4/4 |
-| the target surface | `nx show project @quantm.io/www` lists exactly `build`, `serve`, `check`, `lint`, `format` |
-| the build | `nx build @quantm.io/www` passes on the default adapter |
+| live edge                            | an edit to `hello.svelte` reaches the running dev server in 115 ms, in place, no build, no full reload; SSR auto-reloads on the same file                                                                                                                           |
+| shell fidelity                       | served HTML matches the old shell's elements, attributes and order; the only script is SvelteKit's dev bootstrap; favicons sha256-identical to `1196ea5`                                                                                                            |
+| the quality gates                    | `nx run-many -t check,lint,format` 7/7; `apps/loop` `build,lint,typecheck` 4/4                                                                                                                                                                                      |
+| the target surface                   | `nx show project @quantm.io/www` lists exactly `build`, `serve`, `check`, `lint`, `format`                                                                                                                                                                          |
+| the build                            | `nx build @quantm.io/www` passes on the default adapter                                                                                                                                                                                                             |
 
 ## Facts for the phases that follow
 
@@ -74,15 +74,15 @@ Run by the bench across two rounds, 2026-12-26, on the worktree off base `4b6a83
 
 After the closing steer set the dependencies to latest, the builder re-ran the gates on the final bytes: workspace in sync; `check,lint,format` 7/7; `apps/loop` `build,lint,typecheck` 4/4; `nx build @quantm.io/www` green; the `hello.svelte` probe round-tripped through the running dev server — edit visible, revert restored, `libs/ui` left clean.
 
-| # | Check | Result |
-| --- | --- | --- |
-| 1 | `nx run-many -t check,lint,format`, cache bypassed | 7/7, both rounds |
-| 2 | `nx run-many -t build,lint,typecheck -p @quantm.io/loop`, cache bypassed | 4/4, both rounds |
-| 3 | the graph edge and the affected inclusion | green, both rounds; counterfactual replay on the fixed state confirmed the five-target surface |
-| 4 | source resolution, both environments, all three specifiers | green — sourcemaps cite `libs/ui/src/lib/**`; `@quantm/source` wins with `dist` present |
-| 5 | the live edge | 115 ms in-place update, SSR auto-reload, no build, no full reload; re-proven on the final bytes by the builder's closing probe |
-| 6 | shell fidelity | elements, attributes and order identical to `1196ea5`; favicons sha256-identical |
-| 7 | `nx show project @quantm.io/www` | exactly five targets, script-free manifest |
+| #   | Check                                                                    | Result                                                                                                                         |
+| --- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | `nx run-many -t check,lint,format`, cache bypassed                       | 7/7, both rounds                                                                                                               |
+| 2   | `nx run-many -t build,lint,typecheck -p @quantm.io/loop`, cache bypassed | 4/4, both rounds                                                                                                               |
+| 3   | the graph edge and the affected inclusion                                | green, both rounds; counterfactual replay on the fixed state confirmed the five-target surface                                 |
+| 4   | source resolution, both environments, all three specifiers               | green — sourcemaps cite `libs/ui/src/lib/**`; `@quantm/source` wins with `dist` present                                        |
+| 5   | the live edge                                                            | 115 ms in-place update, SSR auto-reload, no build, no full reload; re-proven on the final bytes by the builder's closing probe |
+| 6   | shell fidelity                                                           | elements, attributes and order identical to `1196ea5`; favicons sha256-identical                                               |
+| 7   | `nx show project @quantm.io/www`                                         | exactly five targets, script-free manifest                                                                                     |
 
 ## References
 

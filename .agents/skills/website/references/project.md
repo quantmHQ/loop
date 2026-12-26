@@ -18,13 +18,13 @@ src/
 
 ## `$lib` Organization
 
-| Path                       | Purpose                                         | Import Example                                    |
-| -------------------------- | ----------------------------------------------- | ------------------------------------------------- |
-| `@quantm.io/ui/components` | Shared UI components (the library barrel)       | `import { Hello } from '@quantm.io/ui/components'` |
-| `@quantm.io/ui`            | Library root, re-exports the components barrel  | `import { Hello } from '@quantm.io/ui'`            |
-| `$lib/fns`                 | Pure utility functions                          | `import { format } from '$lib/fns'`                |
-| `$lib/types`               | Shared type definitions                         | `import type { Payload } from '$lib/types'`        |
-| `$modules/<domain>`        | Domain modules                                  | `import { ... } from '$modules/<domain>'`          |
+| Path                       | Purpose                                        | Import Example                                     |
+| -------------------------- | ---------------------------------------------- | -------------------------------------------------- |
+| `@quantm.io/ui/components` | Shared UI components (the library barrel)      | `import { Hello } from '@quantm.io/ui/components'` |
+| `@quantm.io/ui`            | Library root, re-exports the components barrel | `import { Hello } from '@quantm.io/ui'`            |
+| `$lib/fns`                 | Pure utility functions                         | `import { format } from '$lib/fns'`                |
+| `$lib/types`               | Shared type definitions                        | `import type { Payload } from '$lib/types'`        |
+| `$modules/<domain>`        | Domain modules                                 | `import { ... } from '$modules/<domain>'`          |
 
 UI components live in the shared library (`libs/ui`), never in the app. See [components.md](components.md) for the authoring conventions.
 

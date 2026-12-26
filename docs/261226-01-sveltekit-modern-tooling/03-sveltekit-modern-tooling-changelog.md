@@ -4,10 +4,10 @@
 
 The workspace root gains the Svelte tooling the coming phases scaffold against. `@rsvelte/cli` and `tsrs` are workspace-root devDependencies, both written by pnpm. No other surface moves.
 
-| Where | Content |
-| --- | --- |
-| [`package.json`](../../package.json), `devDependencies` | `@rsvelte/cli: ^0.9.0`, `tsrs: ^7.1.0` |
-| [`pnpm-lock.yaml`](../../pnpm-lock.yaml) | `@rsvelte/cli@0.9.0` with its five platform binaries (only `@rsvelte/cli-darwin-arm64@0.9.0` installs on this host), `tsrs@7.1.0` with `@tsrs/darwin-arm64@7.1.0`; eleven peer-suffix re-annotations, no version moves |
+| Where                                                   | Content                                                                                                                                                                                                                |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`package.json`](../../package.json), `devDependencies` | `@rsvelte/cli: ^0.9.0`, `tsrs: ^7.1.0`                                                                                                                                                                                 |
+| [`pnpm-lock.yaml`](../../pnpm-lock.yaml)                | `@rsvelte/cli@0.9.0` with its five platform binaries (only `@rsvelte/cli-darwin-arm64@0.9.0` installs on this host), `tsrs@7.1.0` with `@tsrs/darwin-arm64@7.1.0`; eleven peer-suffix re-annotations, no version moves |
 
 `rsvelte lint`, `rsvelte format` and `rsvelte typecheck` resolve from the workspace root — the three commands the later phases' `lint`, `format` and `check` targets run. The root `typescript` entry stays `~6.0.3`, so `apps/loop` keeps `tsc` 6 while `tsrs` runs beside it as the TypeScript 7.1 checker, the arrangement rexun carries.
 
@@ -15,11 +15,11 @@ No `project.json`, no `nx.json` inference exclusion, no `vite.config.ts`, no `sv
 
 ## What it cost
 
-| Paid by | Cost |
-| --- | --- |
-| the lockfile | two pnpm runs: `@rsvelte/cli` 10.4 s, `tsrs` 3.3 s, 99% reused from the store |
-| this host | about 28 MB of platform binaries: `@rsvelte/cli-darwin-arm64@0.9.0` (15.7 MB) and `@tsrs/darwin-arm64@7.1.0` (11.7 MB) |
-| every clean install | the four non-host `@rsvelte/cli` platform binaries are lockfile-only optional entries; the host-matching one installs |
+| Paid by             | Cost                                                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| the lockfile        | two pnpm runs: `@rsvelte/cli` 10.4 s, `tsrs` 3.3 s, 99% reused from the store                                          |
+| this host           | about 28 MB of platform binaries: `@rsvelte/cli-darwin-arm64@0.9.0` (15.7 MB) and `@tsrs/darwin-arm64@7.1.0` (11.7 MB) |
+| every clean install | the four non-host `@rsvelte/cli` platform binaries are lockfile-only optional entries; the host-matching one installs  |
 
 ## Decisions
 
@@ -31,14 +31,14 @@ No `project.json`, no `nx.json` inference exclusion, no `vite.config.ts`, no `sv
 
 ## The record's open items
 
-| Item in the record | Answer | Evidence |
-| --- | --- | --- |
-| does `rsvelte` resolve from the root | yes | bench: `pnpm exec rsvelte --version` → `rsvelte 0.9.0` |
-| does the root TypeScript entry move | no | bench: manifest byte-identical except the two insertions; lockfile `typescript@6.0.3` byte-identical; `tsc --version` → 6.0.3 |
-| does `rsvelte format` follow the workspace's `.oxfmtrc.json` | yes | bench scratch probe: single quotes, semicolons, 2-space indent, printWidth 120; second pass byte-identical |
-| is the tree stable under a clean install | yes | bench: node_modules wiped, plain `pnpm install` left manifest and lockfile byte-identical; frozen install passes supply-chain policies |
-| does `apps/loop` still build, lint and type check | yes | bench, cache bypassed: build 2/2, lint 1/1, typecheck 1/1 |
-| are the `glob@10`/`glob@13` deprecation warnings new | no | bench: pre-existing entries at base `bd1eac9`; this diff added none |
+| Item in the record                                           | Answer | Evidence                                                                                                                               |
+| ------------------------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| does `rsvelte` resolve from the root                         | yes    | bench: `pnpm exec rsvelte --version` → `rsvelte 0.9.0`                                                                                 |
+| does the root TypeScript entry move                          | no     | bench: manifest byte-identical except the two insertions; lockfile `typescript@6.0.3` byte-identical; `tsc --version` → 6.0.3          |
+| does `rsvelte format` follow the workspace's `.oxfmtrc.json` | yes    | bench scratch probe: single quotes, semicolons, 2-space indent, printWidth 120; second pass byte-identical                             |
+| is the tree stable under a clean install                     | yes    | bench: node_modules wiped, plain `pnpm install` left manifest and lockfile byte-identical; frozen install passes supply-chain policies |
+| does `apps/loop` still build, lint and type check            | yes    | bench, cache bypassed: build 2/2, lint 1/1, typecheck 1/1                                                                              |
+| are the `glob@10`/`glob@13` deprecation warnings new         | no     | bench: pre-existing entries at base `bd1eac9`; this diff added none                                                                    |
 
 ## Facts for the phases that follow
 
@@ -61,14 +61,14 @@ No `project.json`, no `nx.json` inference exclusion, no `vite.config.ts`, no `sv
 
 Run by the bench, rounds 1 and 2, 2026-12-26, on the worktree off base `bd1eac9`, pnpm 12.29.0:
 
-| # | Check | Result |
-| --- | --- | --- |
-| 1 | `pnpm exec rsvelte --version` from the workspace root | `rsvelte 0.9.0`, exit 0 |
-| 2 | `rsvelte lint` on a scratch `.svelte` file outside the tree | planted `no-unused-vars` violation reported, exit 1 |
-| 3 | `rsvelte format` on the same file | rewritten to `.oxfmtrc.json` settings; second pass byte-identical; scratch deleted after observation |
-| 4 | standing bench on `@quantm.io/loop`, cache bypassed | build 2/2, lint 1/1, typecheck 1/1 |
-| 5 | clean install: node_modules wiped, plain `pnpm install` | manifest and lockfile byte-identical before and after; supply-chain policies pass |
-| 6 | manifest and lockfile diff | manifest: two inserted devDependency entries, pnpm-sorted; lockfile: additions plus eleven peer-suffix re-annotations, no version moves; no config file anywhere in the diff |
+| #   | Check                                                       | Result                                                                                                                                                                       |
+| --- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `pnpm exec rsvelte --version` from the workspace root       | `rsvelte 0.9.0`, exit 0                                                                                                                                                      |
+| 2   | `rsvelte lint` on a scratch `.svelte` file outside the tree | planted `no-unused-vars` violation reported, exit 1                                                                                                                          |
+| 3   | `rsvelte format` on the same file                           | rewritten to `.oxfmtrc.json` settings; second pass byte-identical; scratch deleted after observation                                                                         |
+| 4   | standing bench on `@quantm.io/loop`, cache bypassed         | build 2/2, lint 1/1, typecheck 1/1                                                                                                                                           |
+| 5   | clean install: node_modules wiped, plain `pnpm install`     | manifest and lockfile byte-identical before and after; supply-chain policies pass                                                                                            |
+| 6   | manifest and lockfile diff                                  | manifest: two inserted devDependency entries, pnpm-sorted; lockfile: additions plus eleven peer-suffix re-annotations, no version moves; no config file anywhere in the diff |
 
 ## References
 

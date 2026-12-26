@@ -34,10 +34,10 @@ Hand-written is only what no generator produces: the Nx `project.json` targets a
 
 ### Two skeletons
 
-| Project | Path | Package |
-| --- | --- | --- |
-| SvelteKit library | `libs/ui` | `@quantm.io/ui` |
-| SvelteKit app | `apps/www` | `@quantm.io/www` |
+| Project           | Path       | Package          |
+| ----------------- | ---------- | ---------------- |
+| SvelteKit library | `libs/ui`  | `@quantm.io/ui`  |
+| SvelteKit app     | `apps/www` | `@quantm.io/www` |
 
 - The library is `sv create --template library`.
 - The app is `sv create --template minimal --types ts --no-add-ons`. The add-ons are declined because they include Prettier and ESLint.
@@ -66,11 +66,11 @@ Plugin inference exclusions in [nx.json](../../../nx.json) are added only where 
 
 `rsvelte` covers lint, format and type check for Svelte files ([rexun ADR-00209](/Users/ysf/Work/rexun/adrs/src/00209-rust-toolchain-migration/01-rust-toolchain-migration-plan.md)):
 
-| Concern | Command | What it runs |
-| --- | --- | --- |
-| Lint | `rsvelte lint` | oxlint on scripts, the `svelte/*` rules on whole `.svelte` files. |
-| Format | `rsvelte format` | oxfmt plus a Svelte formatter, reading `.oxfmtrc.json`. |
-| Type check | `svelte-kit sync && rsvelte typecheck` | `tsrs`, a TypeScript 7.1 checker. |
+| Concern    | Command                                | What it runs                                                      |
+| ---------- | -------------------------------------- | ----------------------------------------------------------------- |
+| Lint       | `rsvelte lint`                         | oxlint on scripts, the `svelte/*` rules on whole `.svelte` files. |
+| Format     | `rsvelte format`                       | oxfmt plus a Svelte formatter, reading `.oxfmtrc.json`.           |
+| Type check | `svelte-kit sync && rsvelte typecheck` | `tsrs`, a TypeScript 7.1 checker.                                 |
 
 `tsrs` is a peer of `@rsvelte/cli`, so no TypeScript entry changes at the root and `apps/loop` keeps `tsc` 6.
 
@@ -96,16 +96,16 @@ The lift waits on:
 
 ## Not lifted
 
-| From the old repository | Why |
-| --- | --- |
-| The waitlist form and its HubSpot call | Dropped. |
-| The legal pages | Dropped. |
-| reCAPTCHA and its verify endpoint | Only the waitlist form used it. |
-| `NOMAD_URL`, `@quantm.io/nomad`, the `api` submodule | The site is untied from the console and from any backend. |
-| The Firebase adapter and `firebase.json` | The default adapter is used. |
-| `apps/console`, `apps/cms`, `packages/firebase-fns` | Not the marketing site. |
-| The GCP logger and request middleware | Built for Cloud Functions. |
-| ESLint, Prettier, `.husky`, `.licensure.yml`, Turbo, Yarn | This workspace has its own tooling. |
+| From the old repository                                   | Why                                                       |
+| --------------------------------------------------------- | --------------------------------------------------------- |
+| The waitlist form and its HubSpot call                    | Dropped.                                                  |
+| The legal pages                                           | Dropped.                                                  |
+| reCAPTCHA and its verify endpoint                         | Only the waitlist form used it.                           |
+| `NOMAD_URL`, `@quantm.io/nomad`, the `api` submodule      | The site is untied from the console and from any backend. |
+| The Firebase adapter and `firebase.json`                  | The default adapter is used.                              |
+| `apps/console`, `apps/cms`, `packages/firebase-fns`       | Not the marketing site.                                   |
+| The GCP logger and request middleware                     | Built for Cloud Functions.                                |
+| ESLint, Prettier, `.husky`, `.licensure.yml`, Turbo, Yarn | This workspace has its own tooling.                       |
 
 ## Proposed design for the lifted site
 

@@ -6,9 +6,9 @@ Svelte 5 component authoring conventions for `@quantm.io/ui/components`. Adapted
 
 Every component is either **Simple** or **Complex**. All components live under `src/lib/components/` in `libs/ui`.
 
-| Tier        | Files                          | When                                                                                                                                     |
-| ----------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Simple**  | `name.svelte`, barrel entry    | Default. Props-driven, single responsibility.                                                                                            |
+| Tier        | Files                              | When                                                                                                                                     |
+| ----------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Simple**  | `name.svelte`, barrel entry        | Default. Props-driven, single responsibility.                                                                                            |
 | **Complex** | Multi-file, a folder per component | Either: (1) orchestrates complex business logic that drives UI, or (2) a contextual family where components work together via namespace. |
 
 ## File Naming
