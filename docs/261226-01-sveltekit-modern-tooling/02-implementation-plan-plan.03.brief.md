@@ -27,11 +27,11 @@ One phase. Four section components, `Logo`, `SwitchTheme`, and one registry of n
 
 Governing Plan, "Lifted items bring their imports".
 
-| Import | Used by | Goes to |
-| --- | --- | --- |
-| `Logo` from `packages/shared/components/svgs/logo.svelte` | header, footer | The library |
-| `SwitchTheme` and its store from `packages/shared/components/theme` | header | The library |
-| `@icons-pack/svelte-simple-icons`: SiDiscord, SiGithub, SiX | header | The library's dependencies, through pnpm |
+| Import                                                              | Used by        | Goes to                                  |
+| ------------------------------------------------------------------- | -------------- | ---------------------------------------- |
+| `Logo` from `packages/shared/components/svgs/logo.svelte`           | header, footer | The library                              |
+| `SwitchTheme` and its store from `packages/shared/components/theme` | header         | The library                              |
+| `@icons-pack/svelte-simple-icons`: SiDiscord, SiGithub, SiX         | header         | The library's dependencies, through pnpm |
 
 ### Leave two imports out
 

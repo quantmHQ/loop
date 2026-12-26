@@ -1,0 +1,14 @@
+{% if not checks %}
+Pass `checks`:
+{ "checks": [{ "name": "<criterion>", "check": "<its Check>", "requires_tool": true }] }
+
+{% elif checks | selectattr("requires_tool") | length %}
+<tools>
+{% for check in checks | selectattr("requires_tool") %}
+- [ ] {{ check.name }} — write the tool that runs its Check, and run it.
+{% endfor %}
+</tools>
+
+{% else %}
+No custom tooling required.
+{% endif %}

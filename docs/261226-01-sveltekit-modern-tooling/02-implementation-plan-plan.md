@@ -31,19 +31,19 @@ These are the planner's decisions on the situations the source leaves to the exe
 
 The source's "Lifted" list names components, not their dependencies. Grounding shows what they import.
 
-| Lifted item | Imports that the source does not list | Ruling |
-| --- | --- | --- |
-| `theme.scss` (whole file) | Element and class rules: `html`, `body`, headings, links, buttons, form controls, `.surface-1` to `.surface-4`; token groups the source does not name | Lifted, Phase 2, as the library's base stylesheet in plain CSS |
-| `header.svelte`, `footer.svelte` | `Logo` from `packages/shared/components/svgs` | Lifted into the library, Phase 3. "Brand, theme and design tokens belong to the library." |
-| `header.svelte` | `SwitchTheme` from `packages/shared/components/theme` (store and switch) | Lifted into the library, Phase 3. It belongs to the theme. |
-| `header.svelte` | `@icons-pack/svelte-simple-icons` (SiDiscord, SiGithub, SiX) | Lifted, Phase 3. It enters through pnpm. |
-| `theme.scss` | `@fontsource/lexend/latin.css` | Lifted, Phase 2. `--font-sans` is `'Lexend'`. It enters through pnpm. |
-| `theme.scss` | Its element and class rules (`html`, `body`, headings, links, buttons, form controls, `.surface-1` to `.surface-4`) and the token groups the source does not name | Lifted, Phase 2, as the library's base stylesheet in plain CSS. They are part of the file whose "token structure is kept". |
-| `header.svelte`, `hero.svelte` | `gtag` event calls (`social_click`, `banner_click`) | Not lifted in Phase 3. They are GA and belong to Phase 6, in the app. |
-| `footer.svelte` | `JoinWaitlist` | Not lifted. The waitlist form is on the "Not lifted" table. |
-| Blog pages | `lucide-svelte`, `open-props`, `prismjs.scss`, `style.scss` | Lifted, Phase 5. Styles become plain CSS. Dependencies enter through pnpm. |
-| `routes/layout.scss` | `open-props` | Lifted, Phase 5, as plain CSS. |
-| `+page.server.ts`, `+page.ts` | `routes/data.json` (hero and feature copy) | Lifted, Phase 5, as page content. |
+| Lifted item                      | Imports that the source does not list                                                                                                                             | Ruling                                                                                                                     |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `theme.scss` (whole file)        | Element and class rules: `html`, `body`, headings, links, buttons, form controls, `.surface-1` to `.surface-4`; token groups the source does not name             | Lifted, Phase 2, as the library's base stylesheet in plain CSS                                                             |
+| `header.svelte`, `footer.svelte` | `Logo` from `packages/shared/components/svgs`                                                                                                                     | Lifted into the library, Phase 3. "Brand, theme and design tokens belong to the library."                                  |
+| `header.svelte`                  | `SwitchTheme` from `packages/shared/components/theme` (store and switch)                                                                                          | Lifted into the library, Phase 3. It belongs to the theme.                                                                 |
+| `header.svelte`                  | `@icons-pack/svelte-simple-icons` (SiDiscord, SiGithub, SiX)                                                                                                      | Lifted, Phase 3. It enters through pnpm.                                                                                   |
+| `theme.scss`                     | `@fontsource/lexend/latin.css`                                                                                                                                    | Lifted, Phase 2. `--font-sans` is `'Lexend'`. It enters through pnpm.                                                      |
+| `theme.scss`                     | Its element and class rules (`html`, `body`, headings, links, buttons, form controls, `.surface-1` to `.surface-4`) and the token groups the source does not name | Lifted, Phase 2, as the library's base stylesheet in plain CSS. They are part of the file whose "token structure is kept". |
+| `header.svelte`, `hero.svelte`   | `gtag` event calls (`social_click`, `banner_click`)                                                                                                               | Not lifted in Phase 3. They are GA and belong to Phase 6, in the app.                                                      |
+| `footer.svelte`                  | `JoinWaitlist`                                                                                                                                                    | Not lifted. The waitlist form is on the "Not lifted" table.                                                                |
+| Blog pages                       | `lucide-svelte`, `open-props`, `prismjs.scss`, `style.scss`                                                                                                       | Lifted, Phase 5. Styles become plain CSS. Dependencies enter through pnpm.                                                 |
+| `routes/layout.scss`             | `open-props`                                                                                                                                                      | Lifted, Phase 5, as plain CSS.                                                                                             |
+| `+page.server.ts`, `+page.ts`    | `routes/data.json` (hero and feature copy)                                                                                                                        | Lifted, Phase 5, as page content.                                                                                          |
 
 ### Not lifted, by the same rule
 
@@ -68,23 +68,23 @@ The source says: "Plugin inference exclusions in nx.json are added only where `n
 
 The source cites one rexun file as a pattern. Grounding confirms it and shows three more that carry the same decisions.
 
-| Pattern | What it shows | Phase |
-| --- | --- | --- |
-| [apps/website/vite.config.ts](/Users/ysf/Work/rexun/apps/website/vite.config.ts), lines 24 to 31 | Restated conditions with the source condition appended | 4 |
-| [apps/website/project.json](/Users/ysf/Work/rexun/apps/website/project.json) | `nx:run-commands` targets with `cwd: {projectRoot}`; `check` is `svelte-kit sync && rsvelte typecheck` | 2, 4 |
-| [rsvelte.config.json](/Users/ysf/Work/rexun/rsvelte.config.json) | `rsvelte typecheck` reads a named tsconfig | 2, 4 |
-| ADR-00214: "Public pages prerender with `ssr = true` + `prerender = true`; head bytes reach the wire." | Head tags reach served HTML only when pages prerender | 5 |
+| Pattern                                                                                                | What it shows                                                                                          | Phase |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ----- |
+| [apps/website/vite.config.ts](/Users/ysf/Work/rexun/apps/website/vite.config.ts), lines 24 to 31       | Restated conditions with the source condition appended                                                 | 4     |
+| [apps/website/project.json](/Users/ysf/Work/rexun/apps/website/project.json)                           | `nx:run-commands` targets with `cwd: {projectRoot}`; `check` is `svelte-kit sync && rsvelte typecheck` | 2, 4  |
+| [rsvelte.config.json](/Users/ysf/Work/rexun/rsvelte.config.json)                                       | `rsvelte typecheck` reads a named tsconfig                                                             | 2, 4  |
+| ADR-00214: "Public pages prerender with `ssr = true` + `prerender = true`; head bytes reach the wire." | Head tags reach served HTML only when pages prerender                                                  | 5     |
 
 ### Unverified tooling claims
 
 The source lists its own unverified claims. Each is settled in the first phase that can observe it.
 
-| Unverified claim | Settled in |
-| --- | --- |
-| `rsvelte lint` reads the nearest `svelte.config.js`; `libs/ui` has none above it | Phase 2 |
-| Which `@nx/*` plugins misfire on a SvelteKit project | Phases 2 and 4 |
-| `npx sv@<version>` failed; unpinned `npx sv` resolved | Phases 2 and 4 |
-| API changes: SvelteKit 2 to 3, mdsvex 0.12 to 1.2 | Phases 3, 5 and 6 |
+| Unverified claim                                                                 | Settled in        |
+| -------------------------------------------------------------------------------- | ----------------- |
+| `rsvelte lint` reads the nearest `svelte.config.js`; `libs/ui` has none above it | Phase 2           |
+| Which `@nx/*` plugins misfire on a SvelteKit project                             | Phases 2 and 4    |
+| `npx sv@<version>` failed; unpinned `npx sv` resolved                            | Phases 2 and 4    |
+| API changes: SvelteKit 2 to 3, mdsvex 0.12 to 1.2                                | Phases 3, 5 and 6 |
 
 The `devtools` add-on is declined in every phase: "What it installs is unknown; it is declined."
 

@@ -4,11 +4,11 @@
 
 The library gains the site's illustration cargo and its registry. Nine Svelte components port from `quantm/web` at `1196ea5` — the hero image and the four feature pairs — as static imports behind one typed registry, exported through the existing `.` entry.
 
-| Where | Content |
-| --- | --- |
+| Where                              | Content                                                                                                                                                                                                                     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `libs/ui/src/lib/illustrations/**` | the nine ported components (`hero-image`, and the `merge-queue` / `changeset` / `immutable-infra` / `progressive-rollouts` `--image` / `--icon` pairs), kebab-case names, two-script pattern, house-formatted — 4,116 lines |
-| `libs/ui/src/lib/illustrations.ts` | the typed registry: `Illustration`, `FeatureIllustration`, `Illustrations`, `illustrations` — `hero` plus the four old feature keys, every member required |
-| `libs/ui/src/lib/index.ts` | one line: the registry star-export rides the existing `.` entry |
+| `libs/ui/src/lib/illustrations.ts` | the typed registry: `Illustration`, `FeatureIllustration`, `Illustrations`, `illustrations` — `hero` plus the four old feature keys, every member required                                                                  |
+| `libs/ui/src/lib/index.ts`         | one line: the registry star-export rides the existing `.` entry                                                                                                                                                             |
 
 No dependency enters. `theme.css`, `package.json`, `project.json`, `nx.json` and the lockfile are byte-identical to Phase 2 — nothing outside `libs/ui` changed.
 
@@ -25,12 +25,12 @@ The port landed byte-exact from `1196ea5` — line counts 773/525/1744/1339/1131
 
 ## The record's open items
 
-| Item in the record | Answer | Evidence |
-| --- | --- | --- |
-| Section fidelity | yes | bench (Porting engineer, two rounds): element tree 9/9 identical; markup identity normalized-blank-lines-only byte-identical pre-format; 1,363 markup events, zero diffs post-format |
-| a missing illustration is a type error | yes | bench (Type-system designer, two rounds): the probe (registry minus `ChangesetImage`) exits 1 — `TS2741` names the missing key; baseline and byte-exact restore exit 0 |
-| dependency direction and export surface | yes | bench (Dependency auditor, two rounds): import graph clean over all 19 files, zero forbidden imports, entry unchanged, nothing outside `libs/ui` |
-| the quality gates | yes | bench: `check,lint,format` 3/3 live `--skip-nx-cache`; `apps/loop` `build,lint,typecheck` 4/4 |
+| Item in the record                      | Answer | Evidence                                                                                                                                                                             |
+| --------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Section fidelity                        | yes    | bench (Porting engineer, two rounds): element tree 9/9 identical; markup identity normalized-blank-lines-only byte-identical pre-format; 1,363 markup events, zero diffs post-format |
+| a missing illustration is a type error  | yes    | bench (Type-system designer, two rounds): the probe (registry minus `ChangesetImage`) exits 1 — `TS2741` names the missing key; baseline and byte-exact restore exit 0               |
+| dependency direction and export surface | yes    | bench (Dependency auditor, two rounds): import graph clean over all 19 files, zero forbidden imports, entry unchanged, nothing outside `libs/ui`                                     |
+| the quality gates                       | yes    | bench: `check,lint,format` 3/3 live `--skip-nx-cache`; `apps/loop` `build,lint,typecheck` 4/4                                                                                        |
 
 ## Facts for the phases that follow
 
@@ -47,13 +47,13 @@ The port landed byte-exact from `1196ea5` — line counts 773/525/1744/1339/1131
 
 Run by the bench across two rounds, 2026-12-26, on the worktree off base `1251409`, pnpm 12.29.0 — every check below was run by the judges, none trusted from the builder's reports; the builder's own gate runs in the fixed report were live with `--skip-nx-cache`:
 
-| # | Check | Result |
-| --- | --- | --- |
-| 1 | `nx run-many -t check,lint,format -p @quantm.io/ui`, cache bypassed | 3/3, both rounds |
-| 2 | `nx run-many -t build,lint,typecheck -p @quantm.io/loop`, cache bypassed | 4/4, both rounds |
-| 3 | format idempotence | proven by the builder's run and re-proven by the judge's: the cargo's sha is identical across further format passes |
-| 4 | the missing-entry probe | exit 1, `TS2741` naming the missing key; byte-exact restore exits 0 |
-| 5 | markup fidelity through the format pass | 1,363 markup events, zero diffs |
+| #   | Check                                                                    | Result                                                                                                              |
+| --- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| 1   | `nx run-many -t check,lint,format -p @quantm.io/ui`, cache bypassed      | 3/3, both rounds                                                                                                    |
+| 2   | `nx run-many -t build,lint,typecheck -p @quantm.io/loop`, cache bypassed | 4/4, both rounds                                                                                                    |
+| 3   | format idempotence                                                       | proven by the builder's run and re-proven by the judge's: the cargo's sha is identical across further format passes |
+| 4   | the missing-entry probe                                                  | exit 1, `TS2741` naming the missing key; byte-exact restore exits 0                                                 |
+| 5   | markup fidelity through the format pass                                  | 1,363 markup events, zero diffs                                                                                     |
 
 ## References
 

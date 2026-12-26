@@ -4,21 +4,21 @@
 
 The workspace gains its SvelteKit library. `sv create --template library` (sv 1.12.1, unpinned `npx`) scaffolded `libs/ui` as `@quantm.io/ui`, wired into the root pnpm workspace. The library carries the theme as plain CSS, declares the five Nx targets, and exports one component per the re-scope ruling.
 
-| Where | Content |
-| --- | --- |
-| `libs/ui/**` | the sv 1.12.1 scaffold, settled per below; `project.json` with `build`, `serve`, `check`, `lint`, `format` as `nx:run-commands` with `cwd: {projectRoot}`; `src/lib/theme.css` — the whole 561-line `theme.scss` lift in plain CSS with nesting; `src/lib/components/hello.svelte` + barrel — the re-scoped component cargo; `src/lib/style.d.ts` |
-| [`nx.json`](../../nx.json) | one entry: `"exclude": ["libs/ui/**/*"]` under `@nx/js/typescript` — the shown misfire (a disabled `typecheck` echo), scoped to this project alone |
-| [`pnpm-lock.yaml`](../../pnpm-lock.yaml) | `@fontsource/lexend@5.3.1`, the svelte-family devDependencies, and the workspace wiring — all through pnpm |
-| `.agents/skills/website/**` | the website skill rebuilt as in-place cargo: `project.md` points components at `@quantm.io/ui/components`; new `references/styling.md` and `references/components.md` adapted from rexun's styles and components skills; the `SKILL.md` index gains both |
+| Where                                    | Content                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `libs/ui/**`                             | the sv 1.12.1 scaffold, settled per below; `project.json` with `build`, `serve`, `check`, `lint`, `format` as `nx:run-commands` with `cwd: {projectRoot}`; `src/lib/theme.css` — the whole 561-line `theme.scss` lift in plain CSS with nesting; `src/lib/components/hello.svelte` + barrel — the re-scoped component cargo; `src/lib/style.d.ts` |
+| [`nx.json`](../../nx.json)               | one entry: `"exclude": ["libs/ui/**/*"]` under `@nx/js/typescript` — the shown misfire (a disabled `typecheck` echo), scoped to this project alone                                                                                                                                                                                                |
+| [`pnpm-lock.yaml`](../../pnpm-lock.yaml) | `@fontsource/lexend@5.3.1`, the svelte-family devDependencies, and the workspace wiring — all through pnpm                                                                                                                                                                                                                                        |
+| `.agents/skills/website/**`              | the website skill rebuilt as in-place cargo: `project.md` points components at `@quantm.io/ui/components`; new `references/styling.md` and `references/components.md` adapted from rexun's styles and components skills; the `SKILL.md` index gains both                                                                                          |
 
 The build is real: `nx build @quantm.io/ui` runs `vite build && svelte-kit sync && svelte-package && publint` and produces `dist/src/**` + `dist/types/**` (@sveltejs/package v4 layout), declared in `project.json` outputs. The workspace consumes source: the `@quantm/source` condition arm sits first in every exports entry, so the app gets `src/` with no build in between, while published consumers get `dist/`.
 
 ## What it cost
 
-| Paid by | Cost |
-| --- | --- |
-| the lockfile | `sv create`'s install plus four pnpm runs (workspace wiring, the font, the version bumps, the removals) |
-| every build | `vite build` of the demo app plus `svelte-package` + `publint` — about 2.4 s, cached by Nx on the declared outputs |
+| Paid by      | Cost                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| the lockfile | `sv create`'s install plus four pnpm runs (workspace wiring, the font, the version bumps, the removals)            |
+| every build  | `vite build` of the demo app plus `svelte-package` + `publint` — about 2.4 s, cached by Nx on the declared outputs |
 
 ## Decisions
 
@@ -37,14 +37,14 @@ Every manifest delta from `sv` output is a settlement, steered by the human or o
 
 ## The record's open items
 
-| Item in the record | Answer | Evidence |
-| --- | --- | --- |
-| does `nx run-many -t check,lint,format` pass on `@quantm.io/ui` | yes | bench three rounds, cache bypassed: 3/3 each time; builder's gates live with `--skip-nx-cache` |
-| does `nx show project @quantm.io/ui` show a plugin misfire | no | bench: five declared targets + `nx-release-publish` (standing `@nx/js` inference, identical on the control); the one misfire — `@nx/js/typescript`'s disabled `typecheck` — removed by the single exclusion, shown by scratch-worktree replay |
-| does `apps/loop` build, lint and type check as before | yes | bench, cache bypassed: 4/4, repeated per round |
-| does the theme port hold parity | yes | bench (Migration auditor, two rounds fresh): property ledgers equal — base 113/113, dark 18/18, light 15/15; selector ledgers equal, 38 rules; all six theme-switching blocks carried; the only byte-level differences are the 17 SCSS `//` comment conversions |
-| does a fresh Svelte app import the library cold | yes | bench (Build engineer, round 3): a fresh SvelteKit app in the rexun repo, `pnpm add file:…/libs/ui`, imports `@quantm.io/ui/styles` (the production CSS chunk carries the tokens and the Lexend `@font-face`, 18 font assets) and `import { Hello } from '@quantm.io/ui'` — both resolve and build with zero library changes |
-| does `nx build @quantm.io/ui` run a real build | yes | bench: raw chain end-to-end, `publint` "All good!", `dist/` reproduced byte-identically |
+| Item in the record                                              | Answer | Evidence                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| does `nx run-many -t check,lint,format` pass on `@quantm.io/ui` | yes    | bench three rounds, cache bypassed: 3/3 each time; builder's gates live with `--skip-nx-cache`                                                                                                                                                                                                                               |
+| does `nx show project @quantm.io/ui` show a plugin misfire      | no     | bench: five declared targets + `nx-release-publish` (standing `@nx/js` inference, identical on the control); the one misfire — `@nx/js/typescript`'s disabled `typecheck` — removed by the single exclusion, shown by scratch-worktree replay                                                                                |
+| does `apps/loop` build, lint and type check as before           | yes    | bench, cache bypassed: 4/4, repeated per round                                                                                                                                                                                                                                                                               |
+| does the theme port hold parity                                 | yes    | bench (Migration auditor, two rounds fresh): property ledgers equal — base 113/113, dark 18/18, light 15/15; selector ledgers equal, 38 rules; all six theme-switching blocks carried; the only byte-level differences are the 17 SCSS `//` comment conversions                                                              |
+| does a fresh Svelte app import the library cold                 | yes    | bench (Build engineer, round 3): a fresh SvelteKit app in the rexun repo, `pnpm add file:…/libs/ui`, imports `@quantm.io/ui/styles` (the production CSS chunk carries the tokens and the Lexend `@font-face`, 18 font assets) and `import { Hello } from '@quantm.io/ui'` — both resolve and build with zero library changes |
+| does `nx build @quantm.io/ui` run a real build                  | yes    | bench: raw chain end-to-end, `publint` "All good!", `dist/` reproduced byte-identically                                                                                                                                                                                                                                      |
 
 ## Facts for the phases that follow
 
@@ -70,16 +70,16 @@ Every manifest delta from `sv` output is a settlement, steered by the human or o
 
 Run by the bench across three rounds, 2026-12-26, on the worktree off base `f12bafc`, pnpm 12.29.0 — every check below was run by the judges, none trusted from the builder's reports; the builder's own gate runs were live with `--skip-nx-cache`:
 
-| # | Check | Result |
-| --- | --- | --- |
-| 1 | `nx run-many -t check,lint,format -p @quantm.io/ui`, cache bypassed | 3/3, every round |
-| 2 | `nx build @quantm.io/ui`, cache bypassed | raw chain, `publint` "All good!", `dist/` byte-identical across runs |
-| 3 | `nx run-many -t build,lint,typecheck -p @quantm.io/loop`, cache bypassed | 4/4, every round |
-| 4 | export resolution from a consumer-style location, all arms | `@quantm/source` → source, `types`/`svelte`/`default` → dist; no-conditions → refused (deliberate) |
-| 5 | the human's criterion: fresh rexun SvelteKit app, styles + named component import | both proven, zero library changes |
-| 6 | token parity, source vs port, two fresh ledger runs | equal on every ledger; the port is a machine copy, one hash across `src` and `dist` |
-| 7 | `pnpm install --frozen-lockfile` | passes supply-chain policies |
-| 8 | scaffold provenance: manifest vs `sv` output | every delta mapped to a settlement above |
+| #   | Check                                                                             | Result                                                                                             |
+| --- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 1   | `nx run-many -t check,lint,format -p @quantm.io/ui`, cache bypassed               | 3/3, every round                                                                                   |
+| 2   | `nx build @quantm.io/ui`, cache bypassed                                          | raw chain, `publint` "All good!", `dist/` byte-identical across runs                               |
+| 3   | `nx run-many -t build,lint,typecheck -p @quantm.io/loop`, cache bypassed          | 4/4, every round                                                                                   |
+| 4   | export resolution from a consumer-style location, all arms                        | `@quantm/source` → source, `types`/`svelte`/`default` → dist; no-conditions → refused (deliberate) |
+| 5   | the human's criterion: fresh rexun SvelteKit app, styles + named component import | both proven, zero library changes                                                                  |
+| 6   | token parity, source vs port, two fresh ledger runs                               | equal on every ledger; the port is a machine copy, one hash across `src` and `dist`                |
+| 7   | `pnpm install --frozen-lockfile`                                                  | passes supply-chain policies                                                                       |
+| 8   | scaffold provenance: manifest vs `sv` output                                      | every delta mapped to a settlement above                                                           |
 
 ## Corrections (R14, R15)
 
