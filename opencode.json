@@ -1,10 +1,5 @@
 {
   "mcp": {
-    "nx-mcp": {
-      "type": "local",
-      "command": ["npx", "nx", "mcp"],
-      "enabled": true
-    },
     "quantm": {
       "type": "local",
       "command": ["sh", "-c", "pnpm nx build @quantm.io/loop 1>&2 && exec node apps/loop/dist/main.js"],
@@ -13,5 +8,6 @@
   },
   "experimental": {
     "subagent_depth": 3
-  }
+  },
+  "plugins": ["github:nrwl/nx-ai-agents-config#main::path:plugins/nx"]
 }
