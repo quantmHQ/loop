@@ -9,6 +9,8 @@
 </script>
 
 <script lang="ts">
+  // title and content come from data.json at build time and may carry inline
+  // markup, hence {@html}; never feed user input through it.
   let { title = '', content = '', image: Image }: Props = $props();
 </script>
 

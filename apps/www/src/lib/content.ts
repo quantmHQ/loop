@@ -5,6 +5,9 @@ interface Entry {
   metadata: Omit<PostMeta, 'slug'>;
 }
 
+// Posts compile at build: mdsvex turns each content/*.md into a Svelte
+// component and the eager glob inlines them all. Listing and reading a post
+// never touch the filesystem at runtime — the site has no server.
 const entries = import.meta.glob<Entry>('../content/*.md', { eager: true });
 
 /**

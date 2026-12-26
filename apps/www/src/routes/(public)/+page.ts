@@ -26,6 +26,8 @@ export const load: PageLoad = () => {
     hero,
     features,
     title: 'Release 15x faster. Rollback in Minutes! | Quantm',
+    // hero.content carries inline markup and renders with {@html}; the meta
+    // description needs the same copy as plain text.
     description: copy.hero.content.replace(/<[^>]*>/g, ''),
   };
 };

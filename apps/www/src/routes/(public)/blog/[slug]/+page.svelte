@@ -22,6 +22,8 @@
     article?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // mdsvex gives headings their ids at build but exposes no heading list, so
+  // the TOC is scraped from the rendered DOM after mount.
   onMount(() => {
     const elms = content?.querySelectorAll('h1, h2, h3, h4, h5, h6') ?? [];
 
