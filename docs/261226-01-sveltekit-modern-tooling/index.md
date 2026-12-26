@@ -6,3 +6,4 @@ Stages: 01 Sveltekit Modern Tooling
 | Document                                                                    | Summary                                                              |
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | [01-sveltekit-modern-tooling.md](01-sveltekit-modern-tooling.md) | Migrating the quantm.io website to SvelteKit with modern tooling.    |
+| [03-sveltekit-modern-tooling-changelog.md](03-sveltekit-modern-tooling-changelog.md) | Change record for phase 1: rsvelte and tsrs at the workspace root. |
