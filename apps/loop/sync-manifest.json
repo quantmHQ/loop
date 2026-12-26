@@ -69,15 +69,50 @@
     "source_hash": "f6e72279f0291507b3bb2a1e8a405b5a9a47626796fe521c1672e289eb44f331",
     "hash": "f6e72279f0291507b3bb2a1e8a405b5a9a47626796fe521c1672e289eb44f331"
   },
+  "apps/loop/src/prompts/workflows/lean/_contracts/bench-to-foreman.njk": {
+    "source": ".agents/quantm/workflows/lean/_contracts/bench-to-foreman.njk",
+    "source_hash": "405141ba1dbdb6043d587aa279248c520fda1047224a916a5db46439ab30c4ef",
+    "hash": "405141ba1dbdb6043d587aa279248c520fda1047224a916a5db46439ab30c4ef"
+  },
+  "apps/loop/src/prompts/workflows/lean/_contracts/builder-to-foreman.njk": {
+    "source": ".agents/quantm/workflows/lean/_contracts/builder-to-foreman.njk",
+    "source_hash": "ea15e783549ba6e0873c6dd8fc6f07a0b02151e25c55d7298fc52ea31a1f395d",
+    "hash": "ea15e783549ba6e0873c6dd8fc6f07a0b02151e25c55d7298fc52ea31a1f395d"
+  },
+  "apps/loop/src/prompts/workflows/lean/_contracts/foreman-to-bench.njk": {
+    "source": ".agents/quantm/workflows/lean/_contracts/foreman-to-bench.njk",
+    "source_hash": "02f031539096430c0d68a647bf9667929835f3c600d41a6db359d2cb60b4c10e",
+    "hash": "02f031539096430c0d68a647bf9667929835f3c600d41a6db359d2cb60b4c10e"
+  },
+  "apps/loop/src/prompts/workflows/lean/_contracts/foreman-to-builder.njk": {
+    "source": ".agents/quantm/workflows/lean/_contracts/foreman-to-builder.njk",
+    "source_hash": "78c0de3cf594ccdbdfa9bc683d0b2853678179e516b49812953ade927bb863bf",
+    "hash": "78c0de3cf594ccdbdfa9bc683d0b2853678179e516b49812953ade927bb863bf"
+  },
   "apps/loop/src/prompts/workflows/lean/bench/_base.njk": {
     "source": ".agents/quantm/workflows/lean/bench/_base.njk",
-    "source_hash": "99c5fb83560d86bcffd454517a28fc60ac2d6f34971b029f3f44736aa62068db",
-    "hash": "99c5fb83560d86bcffd454517a28fc60ac2d6f34971b029f3f44736aa62068db"
+    "source_hash": "3c9a09b69432747791694fb86793a699b98d95f4e8df9255691867de1028c73b",
+    "hash": "3c9a09b69432747791694fb86793a699b98d95f4e8df9255691867de1028c73b"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/_kinds/quality.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/_kinds/quality.njk",
+    "source_hash": "39133776784932f5e0032962f3aa4f89aeec0d23839c49d70d64f487ec71faf0",
+    "hash": "39133776784932f5e0032962f3aa4f89aeec0d23839c49d70d64f487ec71faf0"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/_kinds/review.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/_kinds/review.njk",
+    "source_hash": "50438436498d7d5bbf8f800ac681e78e98948619432c54417cf6844e860f043a",
+    "hash": "50438436498d7d5bbf8f800ac681e78e98948619432c54417cf6844e860f043a"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/_kinds/runner.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/_kinds/runner.njk",
+    "source_hash": "8e655637ab3bdcbb0c7fa7694b052fe41d7df442b18d0fc09b9d31ca844e51db",
+    "hash": "8e655637ab3bdcbb0c7fa7694b052fe41d7df442b18d0fc09b9d31ca844e51db"
   },
   "apps/loop/src/prompts/workflows/lean/bench/_output.njk": {
     "source": ".agents/quantm/workflows/lean/bench/_output.njk",
-    "source_hash": "0072f0a8d86205079c4d66714f350697d101cf39b9030bf16bbb2cd47deb053a",
-    "hash": "0072f0a8d86205079c4d66714f350697d101cf39b9030bf16bbb2cd47deb053a"
+    "source_hash": "a3f93ce2c53030b951e470eb624a045ac22d593847d25f73c0a4c2f96a2532bd",
+    "hash": "a3f93ce2c53030b951e470eb624a045ac22d593847d25f73c0a4c2f96a2532bd"
   },
   "apps/loop/src/prompts/workflows/lean/bench/blast-radius/charter.njk": {
     "source": ".agents/quantm/workflows/lean/bench/blast-radius/charter.njk",
@@ -111,8 +146,13 @@
   },
   "apps/loop/src/prompts/workflows/lean/bench/build.njk": {
     "source": ".agents/quantm/workflows/lean/bench/build.njk",
-    "source_hash": "1cdadccc9392382ebc152af2821a9a874e09f59f659824da8d614b475cb66378",
-    "hash": "1cdadccc9392382ebc152af2821a9a874e09f59f659824da8d614b475cb66378"
+    "source_hash": "0ca6000d8bf0393d57438b73b503919271b602e05d852fd8bd777891c9610306",
+    "hash": "0ca6000d8bf0393d57438b73b503919271b602e05d852fd8bd777891c9610306"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/charter.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/charter.njk",
+    "source_hash": "1ce94a5c848014dce5691af7b0e0ac29090d9dfd209257fef3bdfb618c7c2c8e",
+    "hash": "1ce94a5c848014dce5691af7b0e0ac29090d9dfd209257fef3bdfb618c7c2c8e"
   },
   "apps/loop/src/prompts/workflows/lean/bench/conformist/charter.njk": {
     "source": ".agents/quantm/workflows/lean/bench/conformist/charter.njk",
@@ -259,6 +299,56 @@
     "source_hash": "aa39d3ef9b3842ed7c616113c14541c521130fd54202074aa0ee3175f52a3a71",
     "hash": "aa39d3ef9b3842ed7c616113c14541c521130fd54202074aa0ee3175f52a3a71"
   },
+  "apps/loop/src/prompts/workflows/lean/bench/steps/check.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/steps/check.njk",
+    "source_hash": "979c8f1e4786bc975cb1947f6eb743b69f15d54ecadd80e3f8f51d83bf56e9bd",
+    "hash": "979c8f1e4786bc975cb1947f6eb743b69f15d54ecadd80e3f8f51d83bf56e9bd"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/steps/checklist.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/steps/checklist.njk",
+    "source_hash": "8fc428601a274e5ebdda60e1d0ba8578a6a14034407075dc8cbccd85a7bf2204",
+    "hash": "8fc428601a274e5ebdda60e1d0ba8578a6a14034407075dc8cbccd85a7bf2204"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/steps/output.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/steps/output.njk",
+    "source_hash": "dbc25e3fc6e1fe4081a53b8e86489627351306a784982613ba4f1b0d04585f4f",
+    "hash": "dbc25e3fc6e1fe4081a53b8e86489627351306a784982613ba4f1b0d04585f4f"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/steps/read.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/steps/read.njk",
+    "source_hash": "35ecdf5dad33c26afc66cd5030416875c7c4ec5241f34ebae5587420d355968d",
+    "hash": "35ecdf5dad33c26afc66cd5030416875c7c4ec5241f34ebae5587420d355968d"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/steps/reality.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/steps/reality.njk",
+    "source_hash": "2ff98dce6b9ad474f157c995fe06811f274b35acfbdf4e689e8b1012030ea4fb",
+    "hash": "2ff98dce6b9ad474f157c995fe06811f274b35acfbdf4e689e8b1012030ea4fb"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/steps/record.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/steps/record.njk",
+    "source_hash": "fad0706a0401a55eefee6b8932e7dab056a26cd88355fa88485c2e00d8c57ddc",
+    "hash": "fad0706a0401a55eefee6b8932e7dab056a26cd88355fa88485c2e00d8c57ddc"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/steps/run.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/steps/run.njk",
+    "source_hash": "3561b7ccb3a323ce0c179850442c91ea83d5a073d6536072e32ce23531fe4e46",
+    "hash": "3561b7ccb3a323ce0c179850442c91ea83d5a073d6536072e32ce23531fe4e46"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/steps/scope.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/steps/scope.njk",
+    "source_hash": "37d5d1ba1f97c7501fb7e5e8702176ed92b86bac17413d429a29d0641474da2f",
+    "hash": "37d5d1ba1f97c7501fb7e5e8702176ed92b86bac17413d429a29d0641474da2f"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/steps/tools.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/steps/tools.njk",
+    "source_hash": "52001d6ed9f30fc63182ed3b0c1ecd294b5a5527be35e0dd1327193cf832495e",
+    "hash": "52001d6ed9f30fc63182ed3b0c1ecd294b5a5527be35e0dd1327193cf832495e"
+  },
+  "apps/loop/src/prompts/workflows/lean/bench/steps/world.njk": {
+    "source": ".agents/quantm/workflows/lean/bench/steps/world.njk",
+    "source_hash": "aa39d3ef9b3842ed7c616113c14541c521130fd54202074aa0ee3175f52a3a71",
+    "hash": "aa39d3ef9b3842ed7c616113c14541c521130fd54202074aa0ee3175f52a3a71"
+  },
   "apps/loop/src/prompts/workflows/lean/bugfix/charter.njk": {
     "source": ".agents/quantm/workflows/lean/bugfix/charter.njk",
     "source_hash": "4b70b3acafd637faf7df254ba819b219f126edf8871c34b71595eea04dbef29a",
@@ -291,13 +381,13 @@
   },
   "apps/loop/src/prompts/workflows/lean/builder/charter.njk": {
     "source": ".agents/quantm/workflows/lean/builder/charter.njk",
-    "source_hash": "23a7df43487f4a9cba06381f727dd4eed3c04b61b3193b6ed896e2048cceded3",
-    "hash": "23a7df43487f4a9cba06381f727dd4eed3c04b61b3193b6ed896e2048cceded3"
+    "source_hash": "14ab83dccd8c8ceb158d6ab4a6a2fde3e508b1d76f419b219d6bcc8fcfccafb1",
+    "hash": "14ab83dccd8c8ceb158d6ab4a6a2fde3e508b1d76f419b219d6bcc8fcfccafb1"
   },
   "apps/loop/src/prompts/workflows/lean/builder/steps/bootstrap.njk": {
     "source": ".agents/quantm/workflows/lean/builder/steps/bootstrap.njk",
-    "source_hash": "5d1643971b422343646f97520b6da00c24a9c6be5d0254b3bbbc5b50c1224f0f",
-    "hash": "5d1643971b422343646f97520b6da00c24a9c6be5d0254b3bbbc5b50c1224f0f"
+    "source_hash": "bd64ae65c37fb1b66232e2d7dd8064e0ec80272cc5adf7275b4cd4ac67674a1d",
+    "hash": "bd64ae65c37fb1b66232e2d7dd8064e0ec80272cc5adf7275b4cd4ac67674a1d"
   },
   "apps/loop/src/prompts/workflows/lean/builder/steps/changelog.njk": {
     "source": ".agents/quantm/workflows/lean/builder/steps/changelog.njk",
@@ -311,8 +401,8 @@
   },
   "apps/loop/src/prompts/workflows/lean/builder/steps/exit.njk": {
     "source": ".agents/quantm/workflows/lean/builder/steps/exit.njk",
-    "source_hash": "4a710447ca9dfd2ce55ab16fbbc1edf55856d5fba979ceb3e739bd1ac0987048",
-    "hash": "4a710447ca9dfd2ce55ab16fbbc1edf55856d5fba979ceb3e739bd1ac0987048"
+    "source_hash": "f4645fb3b3c465d83e6f5630714a9130fbb0654f69689e87194c11dfc140c21b",
+    "hash": "f4645fb3b3c465d83e6f5630714a9130fbb0654f69689e87194c11dfc140c21b"
   },
   "apps/loop/src/prompts/workflows/lean/builder/steps/finalize.njk": {
     "source": ".agents/quantm/workflows/lean/builder/steps/finalize.njk",
@@ -321,13 +411,13 @@
   },
   "apps/loop/src/prompts/workflows/lean/builder/steps/fix.njk": {
     "source": ".agents/quantm/workflows/lean/builder/steps/fix.njk",
-    "source_hash": "5d1bbabfe3ab2e3d5e5b2291a199c59d5605c284a1c68eda212a98781a74a7ec",
-    "hash": "5d1bbabfe3ab2e3d5e5b2291a199c59d5605c284a1c68eda212a98781a74a7ec"
+    "source_hash": "5e2f2d8787915e5298ad30ce07d3c197577d5c040cda16ee52d7505291a6816e",
+    "hash": "5e2f2d8787915e5298ad30ce07d3c197577d5c040cda16ee52d7505291a6816e"
   },
   "apps/loop/src/prompts/workflows/lean/builder/steps/fixed.njk": {
     "source": ".agents/quantm/workflows/lean/builder/steps/fixed.njk",
-    "source_hash": "9fda882a2760ceb22993625a09b2aad3f20cd79c4dba9f3c62b5b1dea545ac18",
-    "hash": "9fda882a2760ceb22993625a09b2aad3f20cd79c4dba9f3c62b5b1dea545ac18"
+    "source_hash": "b8cb586ba815aa8b5cab8d6800f9a8e9d5d7e3b357c1d02b80c99514453470d6",
+    "hash": "b8cb586ba815aa8b5cab8d6800f9a8e9d5d7e3b357c1d02b80c99514453470d6"
   },
   "apps/loop/src/prompts/workflows/lean/builder/steps/implement.njk": {
     "source": ".agents/quantm/workflows/lean/builder/steps/implement.njk",
@@ -461,8 +551,8 @@
   },
   "apps/loop/src/prompts/workflows/lean/foreman/charter.njk": {
     "source": ".agents/quantm/workflows/lean/foreman/charter.njk",
-    "source_hash": "e184121f04c7dc3f38615d27d0f18239e5685991967b0a0e45f5a9980759c1ca",
-    "hash": "e184121f04c7dc3f38615d27d0f18239e5685991967b0a0e45f5a9980759c1ca"
+    "source_hash": "d7b2cca68c60f9638dd8cfec4373b1e6dd6db37482309844fd381aa6f99a5e42",
+    "hash": "d7b2cca68c60f9638dd8cfec4373b1e6dd6db37482309844fd381aa6f99a5e42"
   },
   "apps/loop/src/prompts/workflows/lean/foreman/steps/finalize.njk": {
     "source": ".agents/quantm/workflows/lean/foreman/steps/finalize.njk",
@@ -536,8 +626,8 @@
   },
   "apps/loop/src/prompts/workflows/lean/planner/steps/briefs.njk": {
     "source": ".agents/quantm/workflows/lean/planner/steps/briefs.njk",
-    "source_hash": "20e585ead2e163159f35a1510439d914de5ed5954f89c026f6b54b7f29ee520e",
-    "hash": "20e585ead2e163159f35a1510439d914de5ed5954f89c026f6b54b7f29ee520e"
+    "source_hash": "31bd76c3da62a1714cec6ca3a89823694d5a2689e194e7372a64472eaf73bb18",
+    "hash": "31bd76c3da62a1714cec6ca3a89823694d5a2689e194e7372a64472eaf73bb18"
   },
   "apps/loop/src/prompts/workflows/lean/planner/steps/calibrate.njk": {
     "source": ".agents/quantm/workflows/lean/planner/steps/calibrate.njk",
@@ -566,8 +656,8 @@
   },
   "apps/loop/src/prompts/workflows/lean/planner/steps/plan.njk": {
     "source": ".agents/quantm/workflows/lean/planner/steps/plan.njk",
-    "source_hash": "84ee1d059db8fa69f449e0dcb8ca4e418a530f7adba6ab1716123d36ef58587f",
-    "hash": "84ee1d059db8fa69f449e0dcb8ca4e418a530f7adba6ab1716123d36ef58587f"
+    "source_hash": "ecee2b05669729a8f921a25eb44975e8a752de1255f491d095ff010e651892f1",
+    "hash": "ecee2b05669729a8f921a25eb44975e8a752de1255f491d095ff010e651892f1"
   },
   "apps/loop/src/prompts/workflows/lean/planner/steps/raise.njk": {
     "source": ".agents/quantm/workflows/lean/planner/steps/raise.njk",
@@ -626,13 +716,13 @@
   },
   "apps/loop/src/prompts/workflows/lean/rubric/steps/calibrate.njk": {
     "source": ".agents/quantm/workflows/lean/rubric/steps/calibrate.njk",
-    "source_hash": "a41debe8955e61797bb3b420ba92fbc5b60a6e5c8976356c8a5e444e7e963dab",
-    "hash": "a41debe8955e61797bb3b420ba92fbc5b60a6e5c8976356c8a5e444e7e963dab"
+    "source_hash": "d35e7aeec6f72797986c6e56258a46c0289c2aa98e04643dc1f7620f3f76ee9e",
+    "hash": "d35e7aeec6f72797986c6e56258a46c0289c2aa98e04643dc1f7620f3f76ee9e"
   },
   "apps/loop/src/prompts/workflows/lean/rubric/steps/compose.njk": {
     "source": ".agents/quantm/workflows/lean/rubric/steps/compose.njk",
-    "source_hash": "c5b341f0f9626f79f61e3966c8cd9db436d19d9446f896dd674f9dfe9e31d306",
-    "hash": "c5b341f0f9626f79f61e3966c8cd9db436d19d9446f896dd674f9dfe9e31d306"
+    "source_hash": "e8a80602e654ecef3aaec9946ae6c016b701b35a177386b9ccce280421eb94ec",
+    "hash": "e8a80602e654ecef3aaec9946ae6c016b701b35a177386b9ccce280421eb94ec"
   },
   "apps/loop/src/prompts/workflows/lean/rubric/steps/draft.njk": {
     "source": ".agents/quantm/workflows/lean/rubric/steps/draft.njk",
