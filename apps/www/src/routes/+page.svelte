@@ -1,7 +1,16 @@
-<script lang="ts">
-  // Proves the from-source edge: @quantm.io/ui resolves from src/ through the
-  // @quantm/source condition (vite.config.ts). The lifted homepage replaces it.
-  import { Hello } from '@quantm.io/ui';
+<script module lang="ts">
+  import type { PageProps } from './$types';
+  import { Feature } from './feature';
+  import Hero from './hero.svelte';
+  import './landing.css';
 </script>
 
-<Hello name="quantm" />
+<script lang="ts">
+  let { data }: PageProps = $props();
+</script>
+
+<Hero {...data.hero} />
+
+{#each data.features as feature, i (feature.name)}
+  <Feature dark={i % 2 === 0} data={feature} />
+{/each}
