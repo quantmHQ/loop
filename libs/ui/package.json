@@ -7,7 +7,8 @@
   "files": [
     "dist",
     "!dist/**/*.test.*",
-    "!dist/**/*.spec.*"
+    "!dist/**/*.spec.*",
+    "src/lib"
   ],
   "type": "module",
   "sideEffects": [
@@ -23,17 +24,17 @@
     "./package.json": "./package.json",
     ".": {
       "@quantm/source": "./src/lib/index.ts",
-      "types": "./dist/types/index.d.ts",
+      "types": "./src/lib/index.ts",
       "svelte": "./dist/src/index.js"
     },
     "./styles": {
-      "types": "./dist/types/style.d.ts",
+      "types": "./src/lib/style.d.ts",
       "@quantm/source": "./src/lib/theme.css",
       "default": "./dist/src/theme.css"
     },
     "./components": {
       "@quantm/source": "./src/lib/components/index.ts",
-      "types": "./dist/types/components/index.d.ts",
+      "types": "./src/lib/components/index.ts",
       "svelte": "./dist/src/components/index.js"
     }
   },

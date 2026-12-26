@@ -53,6 +53,32 @@
 }
 
 /**
+ * Scale
+ **/
+
+:root {
+  --size-1: 0.25rem;
+  --size-2: 0.5rem;
+  --size-3: 1rem;
+  --size-4: 1.25rem;
+  --size-5: 1.5rem;
+  --size-6: 1.75rem;
+  --size-7: 2rem;
+  --size-8: 3rem;
+  --size-9: 4rem;
+  --size-10: 5rem;
+  --size-11: 7.5rem;
+  --size-12: 10rem;
+
+  --size-content-2: 45ch;
+  --size-content-3: 60ch;
+
+  --radius-2: 5px;
+
+  --color-1: oklch(95% 0.06 var(--color-hue, 0));
+}
+
+/**
  * Color Palette
  **/
 
