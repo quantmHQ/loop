@@ -2,9 +2,15 @@
   "extends": "./tsconfig.base.json",
   "compileOnSave": false,
   "files": [],
+  // The Nx typescript sync aligns the references with projects that carry a root
+  // tsconfig.json. libs/ui is the exception: its tsconfig extends $app/tsconfig
+  // alone, and joining the solution is a change under libs/ui, not here.
   "references": [
     {
       "path": "./apps/loop"
+    },
+    {
+      "path": "./apps/www"
     }
   ]
 }

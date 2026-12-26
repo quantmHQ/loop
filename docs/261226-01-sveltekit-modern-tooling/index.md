@@ -9,3 +9,4 @@ Stages: 01 Sveltekit Modern Tooling
 | [03-sveltekit-modern-tooling-changelog.md](03-sveltekit-modern-tooling-changelog.md) | Change record for phase 1: rsvelte and tsrs at the workspace root. |
 | [04-sveltekit-modern-tooling-changelog.md](04-sveltekit-modern-tooling-changelog.md) | Change record for phase 2: @quantm.io/ui scaffolded, themed, and consumed from source. |
 | [05-sveltekit-modern-tooling-changelog.md](05-sveltekit-modern-tooling-changelog.md) | Change record for phase 3: the illustrations ported and the typed registry exported. |
+| [06-sveltekit-modern-tooling-changelog.md](06-sveltekit-modern-tooling-changelog.md) | Change record for phase 4: @quantm.io/www scaffolded, consuming @quantm.io/ui from source. |
