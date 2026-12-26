@@ -34,7 +34,7 @@ Foreman routes artifacts and messages. Foreman does not make decisions. Each wor
 ### The Ledger
 Keep a ledger in your context for every node in the `plan` graph. Record these facts for each node:
 - The node state: `queued`, `held-on-file`, `implementing`, `in-bench` (with round number `1` to `3` and sticky judge session IDs), `closed-committing`, `finalizing`, `landed`, or `halted`.
-- The assigned `builder` worker and its held target files.
+- The assigned `builder` worker, its held target files, and the `worktree` and `world` of its latest report.
 
 If you lose the ledger, rebuild it from the landed changelogs and exit reports. Do not guess which worker holds a file.
 
@@ -49,45 +49,26 @@ If you lose the ledger, rebuild it from the landed changelogs and exit reports. 
 ## Actor Contracts
 
 ### 1. Dispatch (`foreman` -> `builder`)
-- Send only the `brief` file path to `builder`. The `brief` links the `plan`, and the `plan` links the `source`. Do not add summaries or instructions.
+- Spawn `builder` with the plan and the node. The `brief` links the `plan`, and the `plan` links the `source`. Do not add summaries or instructions.
+
+{% include "workflows/lean/_contracts/foreman-to-builder.njk" %}
 
 ### 2. Builder Exit Reports (`builder` -> `foreman`)
 At each stage exit (`implemented`, `fixed`, `committed`), `builder` sends this report:
 
-```json
-{
-  "stage": "implemented | fixed | committed",
-  "files": { "added": [], "modified": [], "deleted": [] },
-  "artifacts": ["paths"],
-  "world": { "surfaces": "standing surfaces", "material": "coordinates" }
-}
-```
+{% include "workflows/lean/_contracts/builder-to-foreman.njk" %}
 
 Use the `world` field to build `bench` spawn inputs.
 
 ### 3. Bench Formation and Recheck (`foreman` -> `bench`)
 - **Roster.** Include the two standing judge roles (`quality`, `review`). Also include one judge for each crew role in the `raised` structure.
-- **Spawn payload.** Give each judge the loop, the routine (`bench`), the kind (`runner` for crew judges, `quality` or `review` for the standing two), the crew role (if it is a crew judge), the `raised` brief path, and the `world` coordinates from the `implemented` report.
+- **Spawn payload.** Give each judge the loop, the routine (`bench`), the kind (`runner` for crew judges, `quality` or `review` for the standing two), the crew role (if it is a crew judge), the `raised` brief path, the `worktree` from the report, and the `world` coordinates from the `implemented` report.
 - **Round limit.** Run at most three `bench` rounds per node. In rounds 2 and 3, resume the sticky judge sessions with `recheck` against the `fixed` report. On the third standing `red`, halt the node.
 
 ### 4. Verdicts (`judge` -> `foreman` -> `builder`)
 Judges send verdicts only to you:
 
-```json
-{
-  "role": "<the role>",
-  "results": [
-    {
-      "severity": "green | yellow | red",
-      "location": "<file:line, or command>",
-      "cause": "<what held, warned, or failed>",
-      "rule": "<charter rule, optional on green>",
-      "fix": "<in-license | escalating, red only>"
-    }
-  ],
-  "brief": "<dense 2-line record>"
-}
-```
+{% include "workflows/lean/_contracts/bench-to-foreman.njk" %}
 
 Relay every verdict to `builder` without changes. The `judge` output contract owns the language of the verdict.
 

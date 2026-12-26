@@ -11,20 +11,6 @@
 
 <output>
 
-```json
-{
-  "role": "<the role>",
-  "results": [
-    {
-      "severity": "green | yellow | red",
-      "location": "<file:line, or command>",
-      "cause": "<what held, warned, or failed>",
-      "rule": "<charter rule — optional on green>",
-      "fix": "<in-license | escalating — red only>"
-    }
-  ],
-  "brief": "<dense 2-line record>"
-}
-```
+{% include "workflows/lean/_contracts/bench-to-foreman.njk" %}
 
 </output>
