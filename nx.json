@@ -19,7 +19,7 @@
   "plugins": [
     {
       "plugin": "@nx/js/typescript",
-      "exclude": ["libs/ui/**/*"],
+      "exclude": ["libs/ui/**/*", "apps/www/**/*"],
       "options": {
         "typecheck": {
           "targetName": "typecheck"
