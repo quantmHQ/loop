@@ -1,0 +1,561 @@
+@import '@fontsource/lexend/latin.css';
+
+/**
+ * Typography
+ **/
+
+:root {
+  --font-sans: 'Lexend', sans-serif;
+  /* --font-mono: 'JetBrains Mono', monospace; */
+
+  --font-size-00: 0.8rem;
+  --font-size-0: 0.889rem;
+  --font-size-1: 1rem;
+  --font-size-2: 1.125rem;
+  --font-size-3: 1.266rem;
+  --font-size-4: 1.424rem;
+  --font-size-5: 1.604rem;
+  --font-size-6: 1.805rem;
+  --font-size-7: 2.031rem;
+  --font-size-8: 2.295rem;
+
+  --size-header-1: calc(var(--font-size-5) + var(--font-size-4));
+  --size-header-2: calc(var(--font-size-4) + var(--font-size-3));
+  --size-header-3: calc(var(--font-size-3) + var(--font-size-2));
+
+  --font-size-fluid-0: clamp(1rem, 1vw + 0.25rem, 1.25rem);
+  --font-size-fluid-1: clamp(1.25rem, 1.5vw + 0.5rem, 1.563rem);
+  --font-size-fluid-2: clamp(1.563rem, 2vw + 0.5rem, 1.953rem);
+  --font-size-fluid-3: clamp(1.953rem, 2.5vw + 0.5rem, 2.441rem);
+
+  --font-weight-1: 100;
+  --font-weight-2: 200;
+  --font-weight-3: 300;
+  --font-weight-4: 400;
+  --font-weight-5: 500;
+  --font-weight-6: 600;
+  --font-weight-7: 700;
+  --font-weight-8: 800;
+  --font-weight-9: 900;
+
+  --font-letterspacing-0: 0em;
+  --font-letterspacing-1: 0.01em;
+  --font-letterspacing-2: 0.0125em;
+  --font-letterspacing-3: 0.025em;
+  --font-letterspacing-4: 0.05em;
+
+  --font-lineheight-00: 1;
+  --font-lineheight-0: 1.25;
+  --font-lineheight-1: 1.5;
+  --font-lineheight-2: 1.75;
+  --font-lineheight-3: 2;
+  --font-lineheight-4: 2.5;
+}
+
+/**
+ * Color Palette
+ **/
+
+:root {
+  --quantm-blue-100: #0f1c2d;
+  --quantm-blue-200: #1e314a;
+  --quantm-blue-300: #2c4a8c;
+  --quantm-blue-400: #4a5a7a;
+  --quantm-blue-500: #637392;
+  --quantm-blue-600: #7d8cc1;
+  --quantm-blue-700: #98a6f0;
+  --quantm-blue-800: #b3c2ff;
+  --quantm-blue-900: #d0d9ff;
+
+  --quantm-green-500: #3ce9e5;
+
+  --quantm-gray-900: #f9fafc;
+  --quantm-gray-800: #e7e9f1;
+  --quantm-gray-700: #d8d8d8;
+  --quantm-gray-600: #c8cdd9;
+  --quantm-gray-500: #b8c3dd;
+
+  --quantm-blue: var(--quantm-blue-300);
+  --quantm-green: var(--quantm-green-500);
+  --quantm-neutral: var(--quantm-gray-500);
+
+  --brand-dark: var(--quantm-green-500);
+  --text-1-dark: var(--quantm-gray-900);
+  --text-2-dark: var(--quantm-gray-500);
+  --surface-1-dark: var(--quantm-blue-100);
+  --surface-2-dark: var(--quantm-blue-200);
+  --surface-3-dark: var(--quantm-blue-300);
+  --surface-4-dark: var(--quantm-blue-400);
+  --border-dark: var(--quantm-blue-400);
+
+  --brand-light: var(--quantm-blue-300);
+  --text-1-light: var(--quantm-blue-100);
+  --text-2-light: var(--quantm-blue-200);
+  --surface-1-light: var(--quantm-gray-900);
+  --surface-2-light: var(--quantm-gray-800);
+  --surface-3-light: var(--quantm-gray-700);
+  --surface-4-light: var(--quantm-gray-600);
+  --border-light: var(--quantm-gray-500);
+
+  --quantm-error: #cc0033; /* Red */
+  --quantm-warn: #ff9900; /* Yellow */
+
+  /* theme-aware error text: light value on light surfaces, lifted on dark */
+  --error-dark: #f07178; /* 4.6:1 on dark surfaces */
+  --error-light: #cc0033; /* 4.8:1 on light surfaces */
+
+  /* Interaction tokens (previously referenced but never defined) */
+  --gray-7: var(--quantm-blue-500);
+  --ease-2: cubic-bezier(0.25, 0, 0.3, 1);
+
+  --link-dark: var(--quantm-green-500);
+  --link-light: var(--quantm-blue-300);
+  --highlight-dark: color-mix(in srgb, var(--quantm-green-500) 80%, white);
+  --highlight-light: color-mix(in srgb, var(--quantm-blue-300) 75%, black);
+  --link-visited-dark: color-mix(in srgb, var(--quantm-green-500) 70%, var(--quantm-blue-700));
+  --link-visited-light: color-mix(in srgb, var(--quantm-blue-300) 70%, white);
+  --background-dark: var(--quantm-blue-100);
+  --background-light: var(--quantm-gray-900);
+  --focus-dark: var(--quantm-green-500);
+  --focus-light: var(--quantm-blue-300);
+  --border-hover-dark: var(--quantm-blue-600);
+  --border-hover-light: var(--quantm-blue-300);
+
+  /* Semantic Colors */
+  --color-primary: var(--quantm-blue-300);
+  --color-primary-light: var(--quantm-blue-200);
+  --color-primary-dark: var(--quantm-blue-400);
+
+  --color-accent: var(--quantm-green-500);
+  --color-accent-light: color-mix(in srgb, var(--quantm-green-500) 85%, white);
+  --color-accent-dark: color-mix(in srgb, var(--quantm-green-500) 85%, black);
+
+  --color-success: #2ecc71;
+  --color-info: var(--quantm-blue-600);
+  --color-warning: var(--quantm-warn);
+  --color-error: var(--quantm-error);
+
+  /* Interactive States */
+  --color-hover: color-mix(in srgb, var(--brand) 90%, white);
+  --color-active: color-mix(in srgb, var(--brand) 90%, black);
+  --color-focus-ring: color-mix(in srgb, var(--brand) 25%, transparent);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.12);
+
+  /* Z-index Scale */
+  --z-negative: -1;
+  --z-elevate: 1;
+  --z-sticky: 100;
+  --z-drawer: 200;
+  --z-modal: 300;
+  --z-popover: 400;
+  --z-toast: 500;
+}
+
+/**
+ * Theme
+ **/
+
+:root {
+  color-scheme: dark;
+
+  --brand: var(--brand-dark);
+  --text-1: var(--text-1-dark);
+  --text-2: var(--text-2-dark);
+  --surface-1: var(--surface-1-dark);
+  --surface-2: var(--surface-2-dark);
+  --surface-3: var(--surface-3-dark);
+  --surface-4: var(--surface-4-dark);
+  --background: var(--background-dark);
+  --border: var(--border-dark);
+  --link: var(--link-dark);
+  --highlight: var(--highlight-dark);
+  --link-visited: var(--link-visited-dark);
+  --focus: var(--focus-dark);
+  --border-hover: var(--border-hover-dark);
+  --error: var(--error-dark);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --brand: var(--brand-light);
+    --text-1: var(--text-1-light);
+    --text-2: var(--text-2-light);
+    --surface-1: var(--surface-1-light);
+    --surface-2: var(--surface-2-light);
+    --surface-3: var(--surface-3-light);
+    --surface-4: var(--surface-4-light);
+    --background: var(--background-light);
+    --border: var(--border-light);
+    --link: var(--link-light);
+    --highlight: var(--highlight-light);
+    --link-visited: var(--link-visited-light);
+    --focus: var(--focus-light);
+    --border-hover: var(--border-hover-light);
+    --error: var(--error-light);
+  }
+}
+
+[color-scheme='dark'] {
+  color-scheme: dark;
+
+  --brand: var(--brand-dark);
+  --text-1: var(--text-1-dark);
+  --text-2: var(--text-2-dark);
+  --surface-1: var(--surface-1-dark);
+  --surface-2: var(--surface-2-dark);
+  --surface-3: var(--surface-3-dark);
+  --surface-4: var(--surface-4-dark);
+  --background: var(--background-dark);
+  --border: var(--border-dark);
+  --link: var(--link-dark);
+  --highlight: var(--highlight-dark);
+  --link-visited: var(--link-visited-dark);
+  --focus: var(--focus-dark);
+  --border-hover: var(--border-hover-dark);
+  --error: var(--error-dark);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.16);
+}
+
+[color-scheme='light'] {
+  color-scheme: light;
+
+  --brand: var(--brand-light);
+  --text-1: var(--text-1-light);
+  --text-2: var(--text-2-light);
+  --surface-1: var(--surface-1-light);
+  --surface-2: var(--surface-2-light);
+  --surface-3: var(--surface-3-light);
+  --surface-4: var(--surface-4-light);
+  --background: var(--background-light);
+  --border: var(--border-light);
+  --link: var(--link-light);
+  --highlight: var(--highlight-light);
+  --link-visited: var(--link-visited-light);
+  --focus: var(--focus-light);
+  --border-hover: var(--border-hover-light);
+  --error: var(--error-light);
+}
+
+/**
+ * Global Styles
+ **/
+
+html {
+  color: var(--text-1);
+  accent-color: var(--link);
+  background-color: var(--surface-1);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: var(--font-lineheight-3);
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-1);
+  font-weight: var(--font-weight-4);
+  letter-spacing: var(--font-letterspacing-2);
+  line-height: var(--font-lineheight-1);
+  background-color: var(--background);
+  color: var(--text-1);
+  margin: 0;
+  padding: 0;
+}
+
+/**
+ * Typography Enhancements
+ **/
+
+h1 {
+  font-size: var(--font-size-7);
+  letter-spacing: var(--font-letterspacing-0);
+  font-weight: var(--font-weight-7);
+  line-height: var(--font-lineheight-0);
+  margin-bottom: var(--size-6);
+  color: var(--text-1);
+}
+
+h2 {
+  font-size: var(--font-size-6);
+  letter-spacing: var(--font-letterspacing-1);
+  font-weight: var(--font-weight-6);
+  line-height: var(--font-lineheight-1);
+  margin-bottom: var(--size-4);
+  color: var(--text-1);
+}
+
+h3 {
+  font-size: var(--font-size-5);
+  letter-spacing: var(--font-letterspacing-1);
+  font-weight: var(--font-weight-6);
+  line-height: var(--font-lineheight-1);
+  margin-bottom: var(--size-3);
+  color: var(--text-1);
+}
+
+h4 {
+  font-size: var(--font-size-4);
+  letter-spacing: var(--font-letterspacing-1);
+  font-weight: var(--font-weight-6);
+  line-height: var(--font-lineheight-1);
+  margin-bottom: var(--size-3);
+  color: var(--text-1);
+}
+
+h5 {
+  font-size: var(--font-size-2);
+  letter-spacing: var(--font-letterspacing-2);
+  font-weight: var(--font-weight-6);
+  line-height: var(--font-lineheight-1);
+  margin-bottom: var(--size-2);
+  color: var(--text-1);
+}
+
+h6 {
+  font-size: var(--font-size-1);
+  letter-spacing: var(--font-letterspacing-2);
+  font-weight: var(--font-weight-6);
+  line-height: var(--font-lineheight-1);
+  margin-bottom: var(--size-2);
+  color: var(--text-2);
+  text-transform: uppercase;
+}
+
+p {
+  font-size: var(--font-size-1);
+  letter-spacing: var(--font-letterspacing-1);
+  line-height: var(--font-lineheight-3);
+  margin-bottom: var(--size-3);
+  color: var(--text-2);
+  /* max-width: 70ch; */
+}
+
+/**
+ * Link Enhancements
+ **/
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid transparent;
+
+  /* &:hover {
+     color: var(--color-primary-dark);
+     border-bottom-color: currentColor;
+  } */
+
+  /* &:focus-visible {
+     outline: 2px solid var(--color-focus-ring);
+     outline-offset: 2px;
+     border-radius: 2px;
+  } */
+
+  /* &:active {
+     color: var(--color-primary-dark);
+  } */
+
+  /* &:visited {
+     color: var(--color-primary-light);
+  } */
+}
+
+/**
+ * List Enhancements
+ **/
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--size-3);
+
+  li {
+    position: relative;
+    padding-left: var(--size-4);
+    margin-bottom: var(--size-2);
+    line-height: var(--font-lineheight-2);
+  }
+}
+
+ol {
+  counter-reset: list-counter;
+}
+
+/**
+ * Links
+ **/
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--highlight);
+}
+
+a[href]:visited {
+  color: var(--link-visited);
+}
+
+/**
+ * Buttons
+ **/
+
+buttons {
+  text-shadow: none;
+}
+
+button {
+  background-color: var(--brand);
+  color: var(--surface-1);
+  border: none;
+  border-radius: var(--radius-2);
+  padding: var(--size-2) var(--size-4);
+  font-weight: var(--font-weight-6);
+  font-size: var(--font-size-1);
+  line-height: var(--font-lineheight-1);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+
+  &:hover {
+    background-color: var(--color-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  &:active {
+    background-color: var(--color-active);
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/**
+ * Underline Styles
+ **/
+
+a,
+u,
+ins,
+abbr {
+  text-underline-offset: 1px;
+}
+
+/**
+ * Images
+ **/
+
+img {
+  border-radius: var(--size-2);
+  max-width: 100%;
+  height: auto;
+}
+
+/**
+ * Input Styles
+ **/
+
+:where(input, button, textarea, select),
+:where(input[type='file'])::-webkit-file-upload-button {
+  color: inherit;
+  font: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+
+::placeholder {
+  color: var(--gray-7);
+  opacity: 0.75;
+}
+
+:where(input:not([type='range']), textarea) {
+  padding-block: var(--size-1);
+  padding-inline: var(--size-2);
+}
+
+:where(select) {
+  padding-block: 0.75ch;
+  padding-inline: var(--size-relative-4) 0;
+}
+
+:where(textarea, select, input:not([type='button'], [type='submit'], [type='reset'])) {
+  background-color: var(--surface-2);
+  border-radius: var(--radius-2);
+}
+
+:where(textarea) {
+  resize: block;
+}
+
+:where(input[type='checkbox'], input[type='radio']) {
+  block-size: var(--size-3);
+  inline-size: var(--size-3);
+}
+
+:where(:focus-visible) {
+  transition: outline-offset 145ms var(--ease-2);
+}
+
+:where(:not(:active):focus-visible) {
+  transition-duration: 0.25s;
+  outline-offset: 5px;
+}
+
+/**
+ * Surfaces
+ **/
+
+.surface-1 {
+  background-color: var(--surface-1);
+  color: var(--text-2);
+}
+
+.surface-2 {
+  background-color: var(--surface-2);
+  color: var(--text-2);
+}
+
+.surface-3 {
+  background-color: var(--surface-3);
+  color: var(--text-1);
+}
+
+.surface-4 {
+  background-color: var(--surface-4);
+  color: var(--text-1);
+}
+
+/**
+ * Placeholder Styles
+ **/
+
+::placeholder {
+  color: var(--text-2);
+  opacity: 0.75;
+}
