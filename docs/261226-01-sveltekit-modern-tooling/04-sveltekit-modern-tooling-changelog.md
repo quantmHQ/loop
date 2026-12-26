@@ -81,6 +81,15 @@ Run by the bench across three rounds, 2026-12-26, on the worktree off base `f12b
 | 7   | `pnpm install --frozen-lockfile`                                                  | passes supply-chain policies                                                                       |
 | 8   | scaffold provenance: manifest vs `sv` output                                      | every delta mapped to a settlement above                                                           |
 
+## Corrections (R14, R15)
+
+Two planner rulings landed on the library lineage after Phase 4, recorded in `02-implementation-plan-plan.resolutions.md`:
+
+- **R14 — type resolution.** The `types` conditions of `.`, `./styles` and `./components` now resolve to source files (`src/lib/index.ts`, `src/lib/style.d.ts`, `src/lib/components/index.ts`). `dist/` is gitignored and never travels through git, so a types arm pointing at it is TS2882 in any fresh checkout — node 5's app hit exactly that on `@quantm.io/ui/styles`. `./styles` and `.` were named by the ruling; `./components` carries the identical defect and was amended the same way. `files` gained `src/lib`, so the published package carries what the map references and `publint` stays green inside the build. Grounding: the old `packages/shared` solved this by putting every code entry's `types` at `.ts` source and giving `./styles` no types arm at all — TypeScript never resolved it there (SCSS did, through a custom importer); the new TS-side styles import needs the arm, and it lands at source per rexun's `./src/style.d.ts` pattern. No app-side ambient declaration.
+- **R15 — the open-props scale.** `theme.css` gained a Scale section declaring every name the node 5 styles reference: `--size-1` through `--size-12`, `--size-content-2`, `--size-content-3`, `--radius-2`, `--color-1` — with the values open-props gives those names, read from `open-props@1.7.13` (the version pinned in `quantm/web`'s `yarn.lock` at `1196ea5`, read from the installed package; `--color-1` is open-props' oklch form, `oklch(95% 0.06 var(--color-hue, 0))`). No open-props dependency enters either project. The existing Phase 2 names and values are unchanged; the app-side references stay as written; the scale is a floor the theming system may re-map. Recorded discrepancy for the bench: the ruling's parenthetical ("`--size-2: 0.25rem` through `--size-12: 1.75rem`", rexun's scale) does not match open-props' actual values (`--size-2: 0.5rem` through `--size-12: 10rem`); the operative directive — "the values are the ones open-props gives those names, read from the package" — was followed.
+
+Gates after the corrections, live with `--skip-nx-cache`: `check,lint,format` 3/3 on `@quantm.io/ui`; `nx build` 1/1 with `publint` green; `apps/loop` 4/4. All three specifiers resolve on the source condition and every types-arm target exists in the source tree.
+
 ## References
 
 - [01-sveltekit-modern-tooling.md](01-sveltekit-modern-tooling.md) — the governing proposal
