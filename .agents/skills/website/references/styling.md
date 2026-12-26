@@ -40,11 +40,11 @@ Manually written `.card-header` blurs whether it's a block called `card-header` 
 
 Svelte scopes all styles to the component. The only reason to add a class is disambiguation between sibling elements of the same tag.
 
-| Scenario                                                      | Approach                                               |
-| ------------------------------------------------------------- | ------------------------------------------------------ |
+| Scenario                                                     | Approach                                               |
+| ------------------------------------------------------------ | ------------------------------------------------------ |
 | Unique element in scope (`<nav>`, `<aside>`, `<ul>`, `<h1>`) | Element selector: `nav {}`, `h1 {}`                    |
-| Multiple siblings of same tag with different styles           | Modifier classes: `button { &.primary {} &.ghost {} }` |
-| Generic container (`div`, `span`)                             | Block class: `.card {}`, `.uploadzone {}`              |
+| Multiple siblings of same tag with different styles          | Modifier classes: `button { &.primary {} &.ghost {} }` |
+| Generic container (`div`, `span`)                            | Block class: `.card {}`, `.uploadzone {}`              |
 
 ## CSS Custom Properties (Tokens)
 

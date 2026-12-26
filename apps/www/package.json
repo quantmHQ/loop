@@ -3,16 +3,23 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "devDependencies": {
+    "@mdsvex/plugin-anchors": "^0.1.0",
     "@sveltejs/adapter-auto": "^10.0.0",
     "@sveltejs/kit": "^3.7.0",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "mdsvex": "^1.0.0",
+    "postcss-nested": "^9.0.1",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },
   "dependencies": {
-    "@quantm.io/ui": "workspace:*"
+    "@quantm.io/ui": "workspace:*",
+    "lucide-svelte": "^1.0.1"
   }
 }
