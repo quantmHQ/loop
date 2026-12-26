@@ -49,9 +49,7 @@ If you lose the ledger, rebuild it from the landed changelogs and exit reports. 
 ## Actor Contracts
 
 ### 1. Dispatch (`foreman` -> `builder`)
-- Spawn `builder` with the plan and the node. The `brief` links the `plan`, and the `plan` links the `source`. Do not add summaries or instructions.
-
-{% include "workflows/lean/_contracts/foreman-to-builder.njk" %}
+- Send only the `brief` file path to `builder`. The `brief` links the `plan`, and the `plan` links the `source`. Do not add summaries or instructions.
 
 ### 2. Builder Exit Reports (`builder` -> `foreman`)
 At each stage exit (`implemented`, `fixed`, `committed`), `builder` sends this report:
