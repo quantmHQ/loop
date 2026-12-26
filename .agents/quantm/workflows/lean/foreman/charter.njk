@@ -66,8 +66,8 @@ At each stage exit (`implemented`, `fixed`, `committed`), `builder` sends this r
 Use the `world` field to build `bench` spawn inputs.
 
 ### 3. Bench Formation and Recheck (`foreman` -> `bench`)
-- **Roster.** Include the four standing judge roles (`quality`, `blast-radius`, `conformist`, `reductionist`). Also include one judge for each crew role in the `raised` structure.
-- **Spawn payload.** Give each judge the loop, the routine (`runner` for crew judges, the role's own name for the standing four), the crew role (if it is a crew judge), the `raised` brief path, and the `world` coordinates from the `implemented` report.
+- **Roster.** Include the two standing judge roles (`quality`, `review`). Also include one judge for each crew role in the `raised` structure.
+- **Spawn payload.** Give each judge the loop, the routine (`bench`), the kind (`runner` for crew judges, `quality` or `review` for the standing two), the crew role (if it is a crew judge), the `raised` brief path, and the `world` coordinates from the `implemented` report.
 - **Round limit.** Run at most three `bench` rounds per node. In rounds 2 and 3, resume the sticky judge sessions with `recheck` against the `fixed` report. On the third standing `red`, halt the node.
 
 ### 4. Verdicts (`judge` -> `foreman` -> `builder`)

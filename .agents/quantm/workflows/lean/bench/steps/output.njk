@@ -1,0 +1,21 @@
+{% extends "../_output.njk" %}
+
+{% block severity %}
+{% if kind == "quality" %}
+For this role:
+
+- `green` for each passing check.
+- `yellow` for each tool warning.
+- `red` for each error diagnostic, and for each check that could not run — name the check, the command, and what happened.
+{% elif kind == "review" %}
+For this role:
+
+- `red` for every finding. Its `rule` cites a skill in the skill's words where a skill owns it.
+- `green` for each check that tests the diff and found nothing.
+{% elif kind == "runner" %}
+For this role, one result per criterion:
+
+- `green` for a criterion that shows its Green, with the evidence attached.
+- `red` for a criterion that shows its Red, or that could not be verified.
+{% endif %}
+{% endblock %}

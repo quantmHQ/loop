@@ -1,0 +1,143 @@
+{% if kind == "review" %}
+{% if not check %}
+Pass `check`: { "check": "<key>" }
+
+{% elif check == "diff" %}
+<frame>
+The diff is the trigger.
+</frame>
+
+- [ ] Read the diff — every file in the exit report.
+
+{% elif check == "surface" %}
+<frame>
+A construct missing from this list is never judged.
+</frame>
+
+- [ ] List every construct the diff adds, changes, or removes.
+  - [ ] Exports, endpoints, and schemas
+  - [ ] Parameters, options, props, and types
+  - [ ] Config keys, defaults, and fallbacks
+
+{% elif check == "skills" %}
+<frame>
+The skills own the rules; a finding cites them in their words.
+</frame>
+
+- [ ] Load `standards`, `typescript`, and `nameit`.
+
+{% elif check == "names" %}
+<frame>
+A name is judged by the skills, not by preference.
+</frame>
+
+- [ ] Test every new identifier and filename against the naming rules.
+  - [ ] Form — `standards`, `typescript`
+  - [ ] Meaning — `nameit`
+
+{% elif check == "types" %}
+<frame>
+Every new type answers to the type rules.
+</frame>
+
+- [ ] Test every new type declaration and signature.
+  - [ ] `interface`, `type`, and `class` declarations
+  - [ ] Function signatures
+  - [ ] Nullable fields
+
+{% elif check == "comments" %}
+<frame>
+The diff carries what the work needs and nothing left over.
+</frame>
+
+- [ ] Test the added lines.
+  - [ ] Against the comment rule
+  - [ ] For unused variables and parameters
+  - [ ] For removed-code markers and compatibility shims
+
+{% elif check == "responsibility" %}
+<frame>
+One unit, one concern.
+</frame>
+
+- [ ] Test each new and modified unit.
+  - [ ] Functions and methods
+  - [ ] Classes
+  - [ ] Modules and files
+
+{% elif check == "trace" %}
+<frame>
+A construct missing from this map is never tested.
+</frame>
+
+- [ ] Find the consumers of every construct on the list, each at `file:line`.
+  - [ ] Inside the diff
+  - [ ] Outside it
+
+{% elif check == "yagni" %}
+<frame>
+What the diff adds earns its place by a consumer outside the diff or a requirement in the work order. Imports, sibling constructs from this work, and self-reference are scaffolding, not consumers.
+</frame>
+
+- [ ] Test everything the diff adds for a mandate.
+  - [ ] Constructs — by the map
+  - [ ] Branches and configuration values — by the work order
+
+{% elif check == "blast" %}
+<frame>
+What the diff can break outside itself.
+</frame>
+
+- [ ] Test every consumer of a changed or removed construct against the post-diff behavior.
+  - [ ] Changed signature or shape
+  - [ ] Removed construct
+  - [ ] Changed default or fallback
+
+{% elif check == "patterns" %}
+<frame>
+The standard is how the neighborhood is written, not abstract best practice.
+</frame>
+
+- [ ] Read the neighborhood and test the diff against its established way, area by area.
+  - [ ] Error handling
+  - [ ] File placement
+  - [ ] State
+  - [ ] Structure
+
+{% elif check == "duplication" %}
+<frame>
+One capability, one home.
+</frame>
+
+- [ ] Test each capability the diff carries for a single home.
+  - [ ] What the repo already offers
+  - [ ] Sibling modules solving the same kind of problem
+  - [ ] The pieces of the diff itself
+
+{% elif check == "simpler" %}
+<frame>
+A construct must remove more complexity than it adds.
+</frame>
+
+- [ ] Test every added construct that kept its place.
+  - [ ] Abstractions with a single caller
+  - [ ] Wrappers and pass-throughs
+  - [ ] Options and configuration that carry one value
+  - [ ] Orphans — pre-existing constructs the map shows without a consumer
+{% endif %}
+
+{% elif kind == "runner" %}
+{% if not checks %}
+Pass `checks`:
+{ "checks": [{ "name": "<criterion>", "check": "<its Check>", "green": "<its Green>", "red": "<its Red>", "owner": "<agent | human>" }] }
+{% else %}
+Take the next criterion from the ledger's carry. Run its check against the worktree. Judge only with what you ran.
+
+A criterion whose Red is a circuit breaker gates the work it names.
+
+Return when every line holds:
+{% for check in checks %}
+- [ ] {{ check.name }} — ran, or is stated as unrun. Evidence: the command and its output, the observed value against the expected.
+{% endfor %}
+{% endif %}
+{% endif %}
