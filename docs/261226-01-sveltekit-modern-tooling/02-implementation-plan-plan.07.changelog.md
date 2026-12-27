@@ -30,3 +30,15 @@
 - No `shell.css` file. The website skill mandates component styles in scoped `<style lang="postcss">` blocks; the container sits in the layout's style block, the shell styles in their components.
 - `--ease-1`, named in the analysis's missing-token list, is not declared: the reference serves no such token at either pin. Declaring it would add a token the reference does not define.
 - The waitlist inputs carry `autocomplete` and `aria-describedby` hint wiring from `b4f6c85`'s default state; the error states and their machinery are not lifted.
+
+## Verdict fix: the feature-card background
+
+### What changed
+
+- `libs/ui/src/lib/theme.css` — the vendored `--color-1` declaration is removed. Light `.feature` cards on the landing page no longer paint pink; the background resolves to transparent, the value the reference renders.
+
+### Decisions
+
+- `--color-1` stays undeclared, and `landing.css:97` keeps its reference to the name. The reference site does the same: `feature.svelte` uses `var(--color-1)` and no stylesheet in `quantm/web` defines it. The declaration is invalid at computed-value time, so the background computes to transparent. This is the 1:1 state.
+- Do not declare the token again. The Open Props value `oklch(95% 0.06 var(--color-hue, 0))` needs a consumer to set `--color-hue`. No stylesheet in either repo sets it. The fallback hue 0 sits on the OKLCH pink axis; it painted the cards pink.
+- This supersedes the R15 line that the token stylesheet declares `--color-1` (resolutions). For this name the reference resolves nothing. The declaration broke parity; the removal restores it.

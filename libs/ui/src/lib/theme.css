@@ -74,8 +74,6 @@
   --size-content-3: 60ch;
 
   --radius-2: 5px;
-
-  --color-1: oklch(95% 0.06 var(--color-hue, 0));
 }
 
 /**
