@@ -88,6 +88,14 @@
       color: var(--brand);
     }
 
+    /* mdsvex emits class-less code inside a classed pre: the prism base rules
+       match the pre but not the code element, so the in-pre population takes
+       its colors here and prose inline code stays plain link-colored */
+    pre code {
+      color: var(--code-text);
+      background: var(--code-bg);
+    }
+
     /* content heading ramp: title 38 → h2 23 → h3 18 → body 16 */
     h2 {
       margin-block-start: var(--size-6);
@@ -153,6 +161,31 @@
         color: var(--highlight);
       }
     }
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-4);
+
+    margin-top: var(--size-4);
+  }
+
+  .action {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    padding: var(--size-2) var(--size-3);
+    border-radius: var(--size-2);
+    background-color: var(--quantm-green);
+    color: var(--quantm-blue);
+
+    cursor: pointer;
+    text-decoration: none;
+
+    font-weight: var(--font-weight-6);
   }
 
   .header {

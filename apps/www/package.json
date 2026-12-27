@@ -19,6 +19,7 @@
     "vite": "^8.4.6"
   },
   "dependencies": {
+    "@icons-pack/svelte-simple-icons": "^7.2.0",
     "@quantm.io/ui": "workspace:*",
     "lucide-svelte": "^1.0.1"
   }

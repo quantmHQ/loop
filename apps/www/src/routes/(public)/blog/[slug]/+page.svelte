@@ -1,6 +1,7 @@
 <script module lang="ts">
   import IconCalendar from 'lucide-svelte/icons/calendar';
   import IconChevronUp from 'lucide-svelte/icons/chevron-up';
+  import IconPhoneOutgoing from 'lucide-svelte/icons/phone-outgoing';
   import IconAuthor from 'lucide-svelte/icons/user-pen';
   import { onMount } from 'svelte';
 
@@ -74,6 +75,12 @@
           {heading.text}
         </a>
       {/each}
+    </div>
+    <div class="actions">
+      <a href="#" class="action">
+        <span>Talk to An Expert</span>
+        <IconPhoneOutgoing size={24} strokeWidth={2} aria-hidden="true" />
+      </a>
     </div>
   </aside>
 </div>

@@ -13,16 +13,32 @@
   // decision is undefined, so the served HTML carries the banner but never the
   // GA script.
   import { consent } from '../../lib/stores/consent.svelte';
+  import { theme } from '../../lib/stores/theme.svelte';
   import type { LayoutProps } from './$types';
   import ConsentBanner from './consent-banner.svelte';
+  import Footer from './footer.svelte';
   import GoogleAnalytics from './google-analytics.svelte';
+  import Header from './header.svelte';
 
   let { children }: LayoutProps = $props();
 
-  onMount(() => consent.init());
+  onMount(() => {
+    consent.init();
+    theme.init();
+  });
 </script>
 
-{@render children()}
+<div class="layout">
+  <a class="skip-link" href="#main"> Skip to content </a>
+
+  <Header />
+
+  <main id="main">
+    {@render children()}
+  </main>
+
+  <Footer />
+</div>
 
 {#if PUBLIC_GA_ID}
   {#if consent.decision === 'accepted'}
@@ -31,3 +47,45 @@
     <ConsentBanner />
   {/if}
 {/if}
+
+<style lang="postcss">
+  .layout {
+    height: 100%;
+    max-inline-size: 1440px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    margin-inline: auto;
+    padding-inline: var(--size-8);
+  }
+
+  main {
+    padding-block: var(--size-8);
+  }
+
+  .skip-link {
+    position: absolute;
+    top: var(--size-2);
+    left: var(--size-2);
+    z-index: var(--z-toast);
+    padding: var(--size-2) var(--size-4);
+    background-color: var(--surface-3);
+    color: var(--text-1);
+    border-radius: var(--radius-2);
+    font-weight: var(--font-weight-6);
+    text-decoration: none;
+    transform: translateY(-200%);
+
+    &:focus-visible {
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .layout {
+      display: block;
+      padding: var(--size-4);
+      padding-top: 0;
+      padding-bottom: calc(var(--size-4) + env(safe-area-inset-bottom));
+    }
+  }
+</style>
