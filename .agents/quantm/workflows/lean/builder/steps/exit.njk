@@ -1,14 +1,5 @@
-Emit the exit report. Uncommitted changes always accompany it.
+Emit the report to foreman. Uncommitted changes always accompany it.
 
-```json
-{
-  "stage": "implemented | fixed | committed",
-  "files": { "added": [], "modified": [], "deleted": [] },
-  "artifacts": ["paths"],
-  "world": { "surfaces": "standing surfaces", "material": "coordinates" }
-}
-```
+{% include "workflows/lean/_contracts/builder-to-foreman.njk" %}
 
-The `world` block carries the coordinates of everything still standing. Foreman composes judge spawns from it.
-
-A halt omits the report. It carries the referent `expected X, found Y` and the failed stage or assumption.
+A `blocked` report names the failed stage or assumption in `found`.

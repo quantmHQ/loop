@@ -1,0 +1,10 @@
+---
+description: Judges a node on the bench — quality, review, or runner.
+---
+
+{% if not kind %}
+Pass `kind`: { "kind": "<quality | review | runner>" }
+
+{% else %}
+{% include './_kinds/' ~ kind ~ '.njk' %}
+{% endif %}

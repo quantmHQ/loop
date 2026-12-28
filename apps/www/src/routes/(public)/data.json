@@ -1,0 +1,84 @@
+{
+  "hero": {
+    "title": "Ship <strong>15x</strong> faster.<strong><br/>Rollback</strong> in minutes!",
+    "content": "<p>Automate <strong>proven best practices</strong> for <strong>Site Reliability Engineering</strong>. Accelerate <strong>code to customer</strong> velocity, gain <strong>rapid customer insights</strong>, all <strong>without compromise</strong>!"
+  },
+  "features": [
+    {
+      "name": "Merge Queue",
+      "description": "Facilitate faster code submissions",
+      "highlights": [
+        {
+          "title": "Automated Rebasing",
+          "description": "Automatically rebase pull requests with the latest changes from the main branch to minimize conflicts and ensure a smooth merge."
+        },
+        {
+          "title": "Maintain a green main branch",
+          "description": "Automatically run CI checks on the main branch during rebasing to ensure it always remains stable."
+        },
+        {
+          "title": "Probabilistic Merging",
+          "description": "Potentially merge pull requests out of order based on the likelihood of success, enabling faster delivery."
+        }
+      ],
+      "key": "mergequeue"
+    },
+    {
+      "name": "Changesets",
+      "description": "Smart Rollouts with Dependency Management",
+      "highlights": [
+        {
+          "title": "Code Snapshots",
+          "description": "Changesets capture a snapshot of the entire codebase at a specific point in time."
+        },
+        {
+          "title": "Dependency Management",
+          "description": "Identify and manage dependencies across the entire stack, ensuring consistent and reliable builds."
+        },
+        {
+          "title": "Structured Rollouts",
+          "description": "Changesets enable the deployment of all changes together, guaranteeing consistent and dependable deployments."
+        }
+      ],
+      "key": "changesets"
+    },
+    {
+      "name": "Immutable Infrastructure",
+      "description": "Versioned infra across dependencies",
+      "highlights": [
+        {
+          "title": "Isolated Deployments",
+          "description": "Each changeset is deployed to a separate, isolated environment, guaranteeing clean and reliable deployments."
+        },
+        {
+          "title": "Reduced Risk",
+          "description": "Run integration tests in the new environment before routing traffic to ensure a smooth transition."
+        },
+        {
+          "title": "Simplified Experimentation",
+          "description": "Immutable infrastructure encourages experimentation without the risk of disrupting production, fostering innovation and faster iteration cycles."
+        }
+      ],
+      "key": "immutableinfra"
+    },
+    {
+      "name": "Progressive Rollouts",
+      "description": "Deliver code to customers faster",
+      "highlights": [
+        {
+          "title": "Early Issue Detection",
+          "description": "Rolling out changes to a small group of users allows for early detection of issues before they impact the entire user base."
+        },
+        {
+          "title": "Shorter Release Cycles",
+          "description": "Push out updates more frequently without the fear of widespread disruptions, accelerating innovation and adaptation."
+        },
+        {
+          "title": "Quick Rollbacks",
+          "description": "In case of major issues, quickly rollback the changeset with configuration changes within minutes, minimizing impact on the user base."
+        }
+      ],
+      "key": "progressiverollouts"
+    }
+  ]
+}
