@@ -1,0 +1,103 @@
+<script module lang="ts">
+  // One shape carries every button on the site; routes compose this instead of
+  // styling buttons in place.
+  //
+  // Props are typed as button attributes, but `href` renders an anchor: the same
+  // class vocabulary and rest props spread onto it, so callers write one prop
+  // set for either element.
+  //
+  // Non-goals: no second shape; no loading, icons, tonal kinds, or xs — each
+  // waits for a consumer.
+  import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
+
+  export interface Props extends HTMLButtonAttributes {
+    kind?: 'primary' | 'secondary' | 'ghost';
+    size?: 'sm' | 'md' | 'lg';
+    href?: string;
+    disabled?: boolean;
+  }
+</script>
+
+<script lang="ts">
+  let { kind = 'primary', size = 'md', href, children, class: className, ...rest }: Props = $props();
+
+  const cls = $derived([
+    'q-btn',
+    `q-btn--${kind}`,
+    size !== 'md' && `q-btn--${size}`,
+    className,
+  ]);
+
+  const link = $derived(href ? (rest as HTMLAnchorAttributes) : undefined);
+</script>
+
+{#if href}
+  <a class={cls} {href} {...link}>{@render children?.()}</a>
+{:else}
+  <button class={cls} {...rest}>{@render children?.()}</button>
+{/if}
+
+<style lang="postcss">
+  .q-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--q-control-h-md);
+    padding: 0 var(--q-space-lg);
+    border: 1px solid transparent;
+    border-radius: var(--q-r-md);
+    background: transparent;
+    color: var(--q-text);
+    font: inherit;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--q-dur-fast) var(--q-ease),
+      color var(--q-dur-fast) var(--q-ease),
+      box-shadow var(--q-dur-fast) var(--q-ease),
+      transform var(--q-dur-fast) var(--q-ease);
+  }
+
+  .q-btn:disabled {
+    cursor: not-allowed;
+  }
+
+  .q-btn--primary {
+    font-weight: 600;
+    background: var(--q-accent);
+    color: var(--q-text-on-accent);
+  }
+
+  .q-btn--primary:hover {
+    background: var(--q-accent-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--q-shadow-1);
+  }
+
+  .q-btn--primary:active {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .q-btn--secondary {
+    border-color: var(--q-border-strong);
+  }
+
+  .q-btn--ghost {
+    color: var(--q-text-muted);
+  }
+
+  .q-btn--ghost:hover {
+    color: var(--q-text);
+  }
+
+  .q-btn--sm {
+    height: var(--q-control-h-sm);
+    padding-inline: var(--q-space-md);
+  }
+
+  .q-btn--lg {
+    height: var(--q-control-h-lg);
+  }
+</style>
