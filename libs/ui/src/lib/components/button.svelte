@@ -4,13 +4,14 @@
   //
   // Props are typed as button attributes, but `href` renders an anchor: the same
   // class vocabulary and rest props spread onto it, so callers write one prop
-  // set for either element.
+  // set for either element. `disabled` only bites the button branch — an anchor
+  // cannot be disabled.
   //
   // Non-goals: no second shape; no loading, icons, tonal kinds, or xs — each
   // waits for a consumer.
   import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
-  export interface Props extends HTMLButtonAttributes {
+  export interface Props extends HTMLButtonAttributes, Pick<HTMLAnchorAttributes, 'target' | 'rel'> {
     kind?: 'primary' | 'secondary' | 'ghost';
     size?: 'sm' | 'md' | 'lg';
     href?: string;
@@ -21,12 +22,7 @@
 <script lang="ts">
   let { kind = 'primary', size = 'md', href, children, class: className, ...rest }: Props = $props();
 
-  const cls = $derived([
-    'q-btn',
-    `q-btn--${kind}`,
-    size !== 'md' && `q-btn--${size}`,
-    className,
-  ]);
+  const cls = $derived(['q-btn', `q-btn--${kind}`, size !== 'md' && `q-btn--${size}`, className]);
 
   const link = $derived(href ? (rest as HTMLAnchorAttributes) : undefined);
 </script>
@@ -69,6 +65,7 @@
     color: var(--q-text-on-accent);
   }
 
+  /* hover lift and press settle: the DESIGN.md physics contract */
   .q-btn--primary:hover {
     background: var(--q-accent-hover);
     transform: translateY(-1px);

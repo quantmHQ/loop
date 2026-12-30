@@ -1,4 +1,6 @@
 <script module lang="ts">
+  import { Button, Field } from '@quantm.io/ui';
+
   import Logo from './logo.svelte';
 </script>
 
@@ -7,31 +9,41 @@
     <div class="content-intro">
       <Logo width="232px" />
 
-      <p>
+      <p class="q-body q-muted">
         With durable delivery, you focus on what matters most. <strong>Your customers!</strong>
       </p>
-      <p>
+      <p class="q-body q-muted">
         Leave the complexity of distributed systems and cloud to us as we help you achieve
         <strong>high availability</strong> and <strong>high performance</strong>.
       </p>
 
-      <h4>Join the Waitlist!</h4>
+      <h4 class="q-heading">Join the Waitlist!</h4>
       <!-- Inert by design: the HubSpot call and reCAPTCHA were not lifted, so
            the form anchors the layout and never submits. The reCAPTCHA small
            print below is stale copy from the old site. -->
       <form id="join-waitlist" onsubmit={event => event.preventDefault()}>
         <fieldset>
-          <div class="field">
-            <label for="email">Your Work Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-hint" />
-            <small id="email-hint" class="hint">Enter your company email.</small>
-          </div>
-          <div class="field">
-            <label for="full_name">Your Name</label>
-            <input id="full_name" name="full_name" type="text" autocomplete="name" aria-describedby="name-hint" />
-            <small id="name-hint" class="hint">Your full name.</small>
-          </div>
-          <button type="submit">Join the Waitlist!</button>
+          <!-- the form owns aria-describedby: each id must match the helper its Field renders -->
+          <Field label="Your Work Email" helper="Enter your company email.">
+            <Field.Input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              aria-describedby="your-work-email-helper"
+            />
+          </Field>
+          <Field label="Your Name" helper="Your full name.">
+            <Field.Input
+              id="full_name"
+              name="full_name"
+              type="text"
+              autocomplete="name"
+              aria-describedby="your-name-helper"
+            />
+          </Field>
+          <!-- the primitive carries no margins; composition owns spacing -->
+          <Button type="submit" kind="primary" style="margin-top: var(--q-size-4)">Join the Waitlist!</Button>
         </fieldset>
         <small>
           This site is protected by reCAPTCHA and the Google
@@ -67,12 +79,6 @@
       flex-direction: row;
       gap: var(--q-size-8);
       margin-bottom: var(--q-size-8);
-
-      p {
-        font-size: var(--q-fs-3);
-        font-weight: 400;
-        color: var(--q-text-muted);
-      }
     }
 
     .content-intro {
@@ -83,9 +89,6 @@
     }
 
     h4 {
-      font-size: var(--q-fs-5);
-      line-height: var(--q-lh-5);
-      font-weight: 500;
       color: var(--q-text);
     }
 
@@ -110,52 +113,6 @@
       padding: 0;
     }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: var(--q-size-1);
-
-      label {
-        font-size: var(--q-fs-1);
-        font-weight: 400;
-        color: var(--q-text-muted);
-      }
-
-      input {
-        color: var(--q-text);
-        background-color: var(--q-surface-sunken);
-        border: 1px solid var(--q-border-strong);
-        font-weight: 400;
-        font-size: var(--q-fs-3);
-        letter-spacing: var(--q-tracking-normal);
-        padding-block: var(--q-size-2);
-        padding-inline: var(--q-size-2);
-        border-radius: var(--q-r-sm);
-      }
-    }
-
-    button {
-      margin-top: var(--q-size-4);
-      background-color: var(--q-accent);
-      color: var(--q-text-on-accent);
-      border: none;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: border-color 0.25s;
-      box-shadow: none;
-      text-shadow: none;
-      padding: var(--q-size-2) var(--q-size-4);
-      border-radius: var(--q-r-md);
-      font-weight: 600;
-      font-size: var(--q-fs-3);
-      line-height: var(--q-lh-2);
-      cursor: pointer;
-
-      &:hover {
-        background-color: var(--q-accent-hover);
-      }
-    }
-
     .legal {
       display: flex;
       flex-direction: row;
@@ -170,7 +127,7 @@
         margin-left: var(--q-size-2);
         padding: var(--q-size-2) 0;
         text-decoration: underline;
-        transition: color 0.3s;
+        transition: color var(--q-dur-fast) var(--q-ease);
       }
     }
 

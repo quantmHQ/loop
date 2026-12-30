@@ -1,4 +1,5 @@
 <script module lang="ts">
+  // Route-local by design: the kit ships no Switch primitive, so the switch is styled in place.
   import Moon from 'lucide-svelte/icons/moon';
   import Sun from 'lucide-svelte/icons/sun';
 
@@ -25,15 +26,17 @@
 <style lang="postcss">
   button {
     position: relative;
-    border-radius: 12px;
+    border-radius: var(--q-r-sm);
     display: block;
+    /* local literal: the sheet carries no width token */
     width: 40px;
     max-width: 40px;
-    height: 24px;
-    max-height: 24px;
+    height: var(--q-control-h-xs);
+    max-height: var(--q-control-h-xs);
     flex-shrink: 0;
     border: 2px solid var(--q-text);
-    transition: border-color 0.25s;
+    transition: border-color var(--q-dur-fast) var(--q-ease);
+    /* !important: the sheet's base element rules also style bare <button>s */
     background: none !important;
     box-shadow: none;
     padding: 0;
@@ -57,7 +60,7 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    transition: transform 0.25s ease;
+    transition: transform var(--q-dur-fast) var(--q-ease);
 
     &.checked {
       transform: translateX(16px);

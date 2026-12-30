@@ -5,6 +5,7 @@
   gap: var(--q-size-4);
   align-items: center;
 
+  /* the page breakpoint repeats per block — media queries cannot read custom properties */
   @media (max-width: 768px) {
     display: block;
   }
@@ -31,42 +32,6 @@
 
     @media (max-width: 768px) {
       flex-direction: column;
-    }
-
-    a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      text-decoration: none;
-      color: var(--q-text);
-      font-weight: 700;
-      font-size: var(--q-fs-4);
-      letter-spacing: var(--q-tracking-normal);
-      padding-inline: var(--q-size-6);
-      padding-block: var(--q-size-3);
-      white-space: nowrap;
-      text-align: center;
-      transition: border-color 0.25s;
-      border-radius: var(--q-r-md);
-
-      &.bordered {
-        border: 2px solid var(--q-text);
-        padding-block: calc(var(--q-size-3) - 2px);
-      }
-
-      &.primary {
-        background-color: var(--q-accent);
-        color: var(--q-text-on-accent);
-      }
-    }
-
-    @media (max-width: 768px) {
-      button,
-      a {
-        white-space: normal;
-        padding-inline: var(--q-size-4);
-      }
     }
   }
 
@@ -100,7 +65,7 @@
 
   @media (max-width: 768px) {
     display: block;
-    padding: 12px;
+    padding: var(--q-size-3);
   }
 
   &.dark {
@@ -137,24 +102,12 @@
       flex-direction: column;
 
       h2 {
-        font-size: var(--q-fs-6);
-        font-weight: 500;
-        line-height: var(--q-lh-6);
         color: var(--q-text);
-
-        @media (max-width: 768px) {
-          font-size: 1.52rem;
-        }
       }
 
       p {
-        font-size: var(--q-fs-4);
-        font-weight: 400;
-        line-height: var(--q-lh-4);
-        color: var(--q-text-muted);
-
         @media (max-width: 768px) {
-          font-size: 1rem;
+          font-size: var(--q-fs-3);
         }
       }
     }
@@ -191,17 +144,11 @@
       flex-direction: column;
 
       h3 {
-        font-size: var(--q-fs-4);
-        font-weight: 400;
-        line-height: var(--q-lh-4);
         color: var(--q-text);
       }
 
       p {
         margin-block: var(--q-size-2);
-        font-size: var(--q-fs-3);
-        font-weight: 400;
-        color: var(--q-text-muted);
       }
     }
   }

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  // .featurelist-* layout styles live in ../landing.css; this component ships no <style>.
   import FeatureListIcon from './feature-list-icon.svelte';
   import type { FeatureData } from './types';
 
@@ -17,8 +18,8 @@
       <data.icon width="64px" />
     </div>
     <div class="featurelist-info-data">
-      <h2>{data.name}</h2>
-      <p>{data.description}</p>
+      <h2 class="q-title">{data.name}</h2>
+      <p class="q-lead q-muted">{data.description}</p>
     </div>
   </div>
   <div class="featurelist-highlights">
@@ -28,8 +29,8 @@
           <FeatureListIcon width="24px" />
         </div>
         <div class="featurelist-highlight-data">
-          <h3>{highlight.title}</h3>
-          <p>{highlight.description}</p>
+          <h3 class="q-lead">{highlight.title}</h3>
+          <p class="q-body q-muted">{highlight.description}</p>
         </div>
       </div>
     {/each}
