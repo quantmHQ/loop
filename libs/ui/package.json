@@ -61,8 +61,5 @@
       "version": "^24.16.0",
       "onFail": "download"
     }
-  },
-  "dependencies": {
-    "@fontsource/lexend": "^5.3.1"
   }
 }

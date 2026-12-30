@@ -1,8 +1,10 @@
 // Theme mode store. The whole token map in @quantm.io/ui's theme.css keys off
-// the `color-scheme` attribute on <html>, so reflect() is the single lever
-// between the two layers. init() runs from the layout's onMount — it reads
-// localStorage, which is client-only — so the served HTML carries no attribute
-// and every page ships the CSS default until hydration.
+// the `data-theme` attribute on <html>, so reflect() is the single lever
+// between the two layers: explicit choices pin the attribute, `system` removes
+// it so the sheet's prefers-color-scheme fallback applies. init() runs from
+// the layout's onMount — it reads localStorage, which is client-only — so the
+// inline script in app.html applies the stored choice before first paint and
+// the served HTML never renders unthemed.
 type Mode = 'light' | 'dark' | 'system';
 
 class Theme {
@@ -33,7 +35,11 @@ class Theme {
   }
 
   private reflect() {
-    document.documentElement.setAttribute('color-scheme', this.mode);
+    if (this.mode === 'system') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', this.mode);
+    }
   }
 }
 

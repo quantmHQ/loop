@@ -76,21 +76,21 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: var(--size-8);
+    gap: var(--q-size-8);
 
     @media (max-width: 768px) {
       flex-wrap: wrap;
       row-gap: 0;
-      padding: var(--size-3) 0 0;
+      padding: var(--q-size-3) 0 0;
 
       .logo a {
         display: inline-block;
-        padding-block: var(--size-3);
+        padding-block: var(--q-size-3);
       }
     }
 
     nav {
-      padding-block: var(--size-4);
+      padding-block: var(--q-size-4);
       display: flex;
       justify-content: center;
       flex: 1;
@@ -105,20 +105,22 @@
 
     .navigation {
       display: flex;
-      gap: var(--size-7);
+      gap: var(--q-size-7);
       margin-block: 0;
+      list-style: none;
+      padding: 0;
 
       @media (max-width: 768px) {
         margin: 0;
-        gap: var(--size-6);
+        gap: var(--q-size-6);
       }
 
       a {
         display: inline-block;
-        padding: var(--size-2) 0;
+        padding: var(--q-size-2) 0;
 
         @media (max-width: 768px) {
-          padding: var(--size-3) 0;
+          padding: var(--q-size-3) 0;
         }
       }
     }
@@ -131,7 +133,7 @@
     .icons {
       display: flex;
       align-items: center;
-      gap: var(--size-4);
+      gap: var(--q-size-4);
 
       @media (max-width: 768px) {
         justify-content: end;
@@ -139,7 +141,7 @@
         a {
           display: inline-flex;
           align-items: center;
-          padding: var(--size-2);
+          padding: var(--q-size-2);
         }
       }
     }

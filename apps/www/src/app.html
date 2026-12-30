@@ -2,6 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // Applies the stored theme before first paint — SSR ships no data-theme
+      // attribute and the sheet defaults to light. Mirrors theme.svelte.ts by
+      // hand (app.html cannot import it); keep the 'qtm.theme' key in sync.
+      try {
+        const stored = JSON.parse(localStorage.getItem('qtm.theme') ?? 'null');
+        if (stored === 'dark' || stored === 'light') {
+          document.documentElement.setAttribute('data-theme', stored);
+        }
+      } catch {}
+    </script>
     <link rel="icon" href="%sveltekit.assets%/favicon.png" type="image/png" />
     <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -14,10 +14,16 @@ li {
 
 html {
   scroll-behavior: smooth;
-  font-family: var(--font-sans);
+  font-family: var(--q-font-sans);
 
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  /* the sheet's base rule no longer carries min-height; the layout's 1fr main
+     row needs a viewport-tall body to pin the footer */
+  min-height: 100vh;
 }
 
 /* visually hidden but available to screen readers */

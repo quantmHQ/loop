@@ -55,23 +55,25 @@
     display: grid;
     grid-template-rows: auto 1fr auto;
     margin-inline: auto;
-    padding-inline: var(--size-8);
+    padding-inline: var(--q-size-8);
   }
 
   main {
-    padding-block: var(--size-8);
+    padding-block: var(--q-size-8);
   }
 
   .skip-link {
     position: absolute;
-    top: var(--size-2);
-    left: var(--size-2);
-    z-index: var(--z-toast);
-    padding: var(--size-2) var(--size-4);
-    background-color: var(--surface-3);
-    color: var(--text-1);
-    border-radius: var(--radius-2);
-    font-weight: var(--font-weight-6);
+    top: var(--q-size-2);
+    left: var(--q-size-2);
+    /* local literal — the sheet ships no z-scale; value carries over from the
+       old --z-toast token */
+    z-index: 500;
+    padding: var(--q-size-2) var(--q-size-4);
+    background-color: var(--q-surface-raised);
+    color: var(--q-text);
+    border-radius: var(--q-r-md);
+    font-weight: 600;
     text-decoration: none;
     transform: translateY(-200%);
 
@@ -83,9 +85,9 @@
   @media (max-width: 768px) {
     .layout {
       display: block;
-      padding: var(--size-4);
+      padding: var(--q-size-4);
       padding-top: 0;
-      padding-bottom: calc(var(--size-4) + env(safe-area-inset-bottom));
+      padding-bottom: calc(var(--q-size-4) + env(safe-area-inset-bottom));
     }
   }
 </style>

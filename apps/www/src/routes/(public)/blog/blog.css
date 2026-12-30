@@ -10,9 +10,9 @@
   }
 
   article {
-    padding: var(--size-4) 0;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: var(--size-2);
+    padding: var(--q-size-4) 0;
+    border-bottom: 1px solid var(--q-border);
+    margin-bottom: var(--q-size-2);
   }
 
   header {
@@ -21,37 +21,37 @@
   }
 
   .eyebrow {
-    margin-bottom: var(--size-3);
+    margin-bottom: var(--q-size-3);
   }
 
   h2 {
-    margin-bottom: var(--size-1);
-    font-size: var(--font-size-4);
-    font-weight: var(--font-weight-6);
-    line-height: var(--font-lineheight-0);
-    color: var(--text-1);
+    margin-bottom: var(--q-size-1);
+    font-size: var(--q-fs-5);
+    font-weight: 600;
+    line-height: var(--q-lh-5);
+    color: var(--q-text);
   }
 
   .meta {
     display: flex;
 
-    gap: var(--size-4);
-    color: var(--text-2);
+    gap: var(--q-size-4);
+    color: var(--q-text-muted);
 
     &-date,
     &-author {
       display: flex;
       align-items: center;
 
-      gap: var(--size-2);
-      font-size: var(--font-size-0);
+      gap: var(--q-size-2);
+      font-size: var(--q-fs-1);
     }
   }
 
   .excerpt {
-    margin-top: var(--size-4);
-    margin-bottom: var(--size-2);
+    margin-top: var(--q-size-4);
+    margin-bottom: var(--q-size-2);
 
-    color: var(--text-1);
+    color: var(--q-text);
   }
 }

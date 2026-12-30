@@ -1,14 +1,36 @@
 .post {
+  /* Token reads the shared sheet does not carry. prismjs.css consumes the
+     --code-* names verbatim, so this block owns their definitions; the syntax
+     palette stays fixed literals on the terminal ground — code panels are
+     always-dark (DESIGN.md) and ignore theme switching. --brand, --highlight
+     and --surface-1 are this article's emphasis and surface names, re-pointed
+     into the sheet's ramps. */
+  --code-bg: var(--q-ground);
+  --code-text: #c3cee3;
+  --code-selection: #363636;
+  --code-muted: #98a6f0; /* comments: 5.6:1 on --code-bg (was #546e7a at 2.4:1) */
+  --code-cyan: #80cbc4;
+  --code-red: #f07178;
+  --code-orange: #fd9170;
+  --code-yellow: #f2ff00;
+  --code-green: #c3e88d;
+  --code-purple: #c792ea;
+  --code-blue: #89ddff;
+  --code-amber: #ffcb6b;
+  --brand: var(--q-accent-text);
+  --highlight: var(--q-accent-text);
+  --surface-1: var(--q-surface);
+
   display: flex;
   flex-direction: row;
   justify-content: space-between;
 
-  gap: var(--size-8);
-  padding: var(--size-4) 0;
+  gap: var(--q-size-8);
+  padding: var(--q-size-4) 0;
 
   @media (max-width: 768px) {
     flex-direction: column;
-    gap: var(--size-6);
+    gap: var(--q-size-6);
   }
 
   article {
@@ -25,63 +47,81 @@
   }
 
   .eyebrow {
-    margin-bottom: var(--size-3);
+    margin-bottom: var(--q-size-3);
   }
 
   h1 {
-    margin-bottom: var(--size-1);
-    font-size: var(--size-header-3);
-    font-weight: var(--font-weight-7);
-    line-height: var(--font-lineheight-0);
-    color: var(--text-1);
+    margin-bottom: var(--q-size-1);
+    font-size: var(--q-fs-display-2);
+    font-weight: 700;
+    line-height: var(--q-lh-7);
+    color: var(--q-text);
   }
 
   .meta {
     display: flex;
 
-    gap: var(--size-4);
-    color: var(--text-2);
+    gap: var(--q-size-4);
+    color: var(--q-text-muted);
 
     &-date,
     &-author {
       display: flex;
       align-items: center;
 
-      gap: var(--size-2);
-      font-size: var(--font-size-0);
+      gap: var(--q-size-2);
+      font-size: var(--q-fs-1);
     }
   }
 
   .content {
-    margin-top: var(--size-4);
-    margin-bottom: var(--size-2);
+    margin-top: var(--q-size-4);
+    margin-bottom: var(--q-size-2);
 
-    color: var(--text-1);
+    color: var(--q-text);
 
     img {
       display: block;
-      margin-block: var(--size-4) auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-2);
-      padding: var(--size-2);
+      margin-block: var(--q-size-4) auto;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--q-border);
+      border-radius: var(--q-r-sm);
+      padding: var(--q-size-2);
+    }
+
+    /* prose list rules ported from the sheet's old element rules (renders
+       marker-less, as before) */
+    ul,
+    ol {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 var(--q-size-3);
+
+      li {
+        position: relative;
+        padding-left: var(--q-size-4);
+        margin-bottom: var(--q-size-2);
+        line-height: var(--q-lh-3);
+      }
     }
 
     blockquote {
-      border-left: var(--size-2) solid var(--quantm-green);
-      padding: var(--size-2) var(--size-4);
-      margin: var(--size-4) 0;
+      border-left: var(--q-size-2) solid var(--q-accent);
+      padding: var(--q-size-2) var(--q-size-4);
+      margin: var(--q-size-4) 0;
       background: var(--surface-1);
-      background: color-mix(in srgb, var(--surface-1), var(--surface-2) 25%);
+      background: color-mix(in srgb, var(--surface-1), var(--q-surface-sunken) 25%);
 
       p {
-        font-size: var(--font-size-2);
-        line-height: var(--font-lineheight-3);
+        font-size: var(--q-fs-4);
+        line-height: var(--q-lh-4);
       }
     }
 
     p {
-      color: var(--text-2);
-      margin-block: var(--size-2);
+      color: var(--q-text-muted);
+      margin-block: var(--q-size-2);
     }
 
     code {
@@ -98,28 +138,28 @@
 
     /* content heading ramp: title 38 → h2 23 → h3 18 → body 16 */
     h2 {
-      margin-block-start: var(--size-6);
-      font-size: var(--font-size-4);
-      font-weight: var(--font-weight-6);
-      line-height: var(--font-lineheight-0);
-      color: var(--text-1);
+      margin-block-start: var(--q-size-6);
+      font-size: var(--q-fs-5);
+      font-weight: 600;
+      line-height: var(--q-lh-5);
+      color: var(--q-text);
     }
 
     h3 {
-      margin-block-start: var(--size-4);
-      font-size: var(--font-size-2);
-      font-weight: var(--font-weight-6);
-      line-height: var(--font-lineheight-0);
-      color: var(--text-1);
+      margin-block-start: var(--q-size-4);
+      font-size: var(--q-fs-4);
+      font-weight: 600;
+      line-height: var(--q-lh-4);
+      color: var(--q-text);
     }
 
     h4,
     h5,
     h6 {
-      margin-block-start: var(--size-3);
-      font-size: var(--font-size-1);
-      font-weight: var(--font-weight-6);
-      color: var(--text-1);
+      margin-block-start: var(--q-size-3);
+      font-size: var(--q-fs-3);
+      font-weight: 600;
+      color: var(--q-text);
     }
   }
 
@@ -128,16 +168,16 @@
     flex-direction: column;
 
     position: sticky;
-    top: var(--size-4);
+    top: var(--q-size-4);
     align-self: flex-start;
     margin-left: auto;
     flex: 0 0 auto;
 
-    background-color: var(--surface-2);
-    border-radius: var(--size-2);
-    padding: var(--size-4);
+    background-color: var(--q-surface);
+    border-radius: var(--q-r-md);
+    padding: var(--q-size-4);
 
-    min-inline-size: var(--size-content-2);
+    min-inline-size: var(--q-size-content-2);
     overflow-y: auto;
 
     @media (max-width: 768px) {
@@ -146,15 +186,15 @@
   }
 
   .toc {
-    color: var(--text-2);
-    margin: var(--size-4) 0;
+    color: var(--q-text-muted);
+    margin: var(--q-size-4) 0;
 
     a {
       display: block;
-      padding-block: var(--size-1);
-      font-size: var(--font-size-1);
-      font-weight: var(--font-weight-4);
-      line-height: var(--font-lineheight-2);
+      padding-block: var(--q-size-1);
+      font-size: var(--q-fs-3);
+      font-weight: 400;
+      line-height: var(--q-lh-3);
       text-decoration: underline;
 
       &:hover {
@@ -166,9 +206,9 @@
   .actions {
     display: flex;
     flex-direction: column;
-    gap: var(--size-4);
+    gap: var(--q-size-4);
 
-    margin-top: var(--size-4);
+    margin-top: var(--q-size-4);
   }
 
   .action {
@@ -177,41 +217,41 @@
     align-items: center;
     justify-content: space-between;
 
-    padding: var(--size-2) var(--size-3);
-    border-radius: var(--size-2);
-    background-color: var(--quantm-green);
-    color: var(--quantm-blue);
+    padding: var(--q-size-2) var(--q-size-3);
+    border-radius: var(--q-r-md);
+    background-color: var(--q-accent);
+    color: var(--q-text-on-accent);
 
     cursor: pointer;
     text-decoration: none;
 
-    font-weight: var(--font-weight-6);
+    font-weight: 600;
   }
 
   .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: var(--size-4);
+    margin-bottom: var(--q-size-4);
   }
 
   .toc-title {
     margin: 0;
-    font-size: var(--font-size-2);
-    letter-spacing: var(--font-letterspacing-2);
-    font-weight: var(--font-weight-6);
-    line-height: var(--font-lineheight-1);
-    color: var(--text-1);
+    font-size: var(--q-fs-4);
+    letter-spacing: var(--q-tracking-normal);
+    font-weight: 600;
+    line-height: var(--q-lh-4);
+    color: var(--q-text);
   }
 
   .scroll-to-top {
     display: flex;
 
-    color: var(--text-2);
+    color: var(--q-text-muted);
     align-items: center;
-    padding: var(--size-3);
-    background-color: var(--surface-3);
-    border-radius: var(--size-2);
+    padding: var(--q-size-3);
+    background-color: var(--q-surface-raised);
+    border-radius: var(--q-r-md);
     cursor: pointer;
     text-decoration: none;
 

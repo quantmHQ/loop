@@ -2,26 +2,15 @@
   /* Theme Name: Quantm
      Theme Author: Quantm */
 
-  /* Quantm code theme primitives — always dark, like an editor surface */
-  --code-bg: #263238;
-  --code-text: #c3cee3;
-  --code-selection: #363636;
-  --code-muted: #98a6f0; /* comments: 5.6:1 on --code-bg (was #546e7a at 2.4:1) */
-  --code-cyan: #80cbc4;
-  --code-red: #f07178;
-  --code-orange: #fd9170;
-  --code-yellow: #f2ff00;
-  --code-green: #c3e88d;
-  --code-purple: #c792ea;
-  --code-blue: #89ddff;
-  --code-amber: #ffcb6b;
+  /* The --code-* token reads resolve on .post (style.css), which owns the
+     palette; this file carries selectors only. */
 
   pre[class*='language-'] {
     overflow: auto;
     position: relative;
     margin: 0.5em 0;
     padding: 1em 0.5em; /* Reduced padding */
-    max-width: calc(100% - var(--size-8)); /* Set max-width to prevent overflowing layout */
+    max-width: calc(100% - var(--q-size-8)); /* Set max-width to prevent overflowing layout */
   }
 
   code[class*='language-'],

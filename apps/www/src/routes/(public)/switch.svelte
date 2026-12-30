@@ -32,11 +32,12 @@
     height: 24px;
     max-height: 24px;
     flex-shrink: 0;
-    border: 2px solid var(--text-1);
+    border: 2px solid var(--q-text);
     transition: border-color 0.25s;
     background: none !important;
     box-shadow: none;
     padding: 0;
+    cursor: pointer;
   }
 
   .icon {
@@ -46,7 +47,7 @@
     height: 18px;
     border-radius: 50%;
     overflow: hidden;
-    color: var(--text-1);
+    color: var(--q-text);
   }
 
   .check {
