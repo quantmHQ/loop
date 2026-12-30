@@ -2,7 +2,7 @@
 
 Date: 2026-12-30. Status: plan.
 
-Source pitch: [01-design-system-adoption.md](../261230-01-design-system-adoption/01-design-system-adoption.md). Contract: [DESIGN.md](../../DESIGN.md) at the workspace root. On any conflict, `DESIGN.md` wins.
+Source pitch: [01-design-system-adoption.md](./01-design-system-adoption.md). Contract: [DESIGN.md](../../DESIGN.md) at the workspace root. On any conflict, `DESIGN.md` wins.
 
 ## Problem
 
@@ -69,7 +69,7 @@ The pitch's website-skill section is unmet by ruling: prompts and skills are out
 
 ## Solution
 
-The kit becomes the single styling authority. One sheet, built from the record's reference stylesheet [assets/colors-and-type.css](../261230-01-design-system-adoption/assets/colors-and-type.css): primitives, nine ramps, light and dark blocks, type ladder, spacing, radius, motion, base rules, `.q-*` utilities, and the two Google Fonts `@font-face` blocks. Light is the default; dark is `data-theme="dark"` on `<html>`; the OS preference applies when the attribute is absent; a pre-paint script applies the stored choice. Old names leave with no aliases.
+The kit becomes the single styling authority. One sheet, built from the record's reference stylesheet [assets/colors-and-type.css](./assets/colors-and-type.css): primitives, nine ramps, light and dark blocks, type ladder, spacing, radius, motion, base rules, `.q-*` utilities, and the two Google Fonts `@font-face` blocks. Light is the default; dark is `data-theme="dark"` on `<html>`; the OS preference applies when the attribute is absent; a pre-paint script applies the stored choice. Old names leave with no aliases.
 
 Three primitives carry all interactive styling. `Button` — one shape, `--q-r-md`, kinds `primary`/`secondary`/`ghost`, sizes `sm`/`md`/`lg`, `href` renders an anchor. `Input` — the shared control-height ladder, `invalid` renders the error border and `aria-invalid`, validates nothing. `Field` — label, control, helper or error in one stack; the form owns `aria-describedby`. Shaped after the rexun `Button` and `FormField`; only the slice the site consumes. Routes compose them; no in-place button or input styling remains on the homepage. The blog styles its own prose on the same tokens.
 

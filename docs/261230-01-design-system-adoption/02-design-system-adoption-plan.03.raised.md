@@ -6,7 +6,7 @@ Tier: code. The phase covers the homepage in `apps/www` and nothing else. The kn
 
 Dependency: Phase .01 landed the token sheet and the alias swap; Phase .02 landed `Button`, `Input`, and `Field` in `libs/ui`. This phase is structural adoption only and changes no kit.
 
-Contract: [DESIGN.md](../../../DESIGN.md) at the workspace root wins on any conflict. Governing plan: [01-design-system-adoption-plan.md](./01-design-system-adoption-plan.md).
+Contract: [DESIGN.md](../../DESIGN.md) at the workspace root wins on any conflict. Governing plan: [02-design-system-adoption-plan.md](./02-design-system-adoption-plan.md).
 
 Appetite: the third slice of the plan's two weeks; the raised checks fit inside it.
 
