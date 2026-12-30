@@ -1,27 +1,27 @@
-# numbers: product and workflow
+# numbers
 
-## Product numbers
+## Competitors
 
-Capability numbers, attributed to their sources. Quantm runs the same Open Knowledge Format v0.3 the okf-memory benchmarks measure; attribute, never claim as our own.
-
-### okf-memory.dev benchmarks
+### okf-memory.dev
 
 - 80% fewer prompt tokens through progressive disclosure (in-memory BM25).
 - 80.1% prompt token billing reduction on remote cloud APIs.
 - Up to 5.2× faster time to first token on local models (Ollama, LM Studio, Qwen, Mistral).
-- Knowledge search under 300µs; example run: 268.4µs.
+- Knowledge search under 300µs; example run 268.4µs.
 - Cold start under 4ms (pure Go binary, zero runtime dependencies).
 - OpenAI cloud test, September 2026, `gpt-5.6-sol`:
   - 75.7% prompt context overhead reduction: 3,771 tokens → 917 tokens.
   - 2.4× faster time to first token: 11,565ms vs 27,213ms.
   - Total turn 43.0s vs 84.9s: 41.9s saved, 2.0× faster.
   - 100% policy adherence: 9 of 9 checks passed.
-- Monolith context dump baseline: 3,771 tokens, 11.5KB documentation corpus per turn.
+- Monolith context dump baseline: 3,771 tokens per turn.
 - Vector-database alternatives (Mem0, Letta), per the same comparison: search latency 150–800ms; cold start 1.5–3.0s.
 - Local models: monolith prefill latency 18s+ on Metal GPU; OKF query plus 300-token concept ingestion under 50ms.
 - Architecture: 5 layers; OKF v0.3; Convention v0.1; release v0.9.2; MIT license.
 
-### heybrain.io decision study, November 2026
+### heybrain.io
+
+Decision study, November 2026:
 
 - Setup: Claude Code (Sonnet 5.5) and Codex (`gpt-6.2-sol`); six Python projects, 400–800 lines each; two chains of four sessions per project; 36 sessions per arm per agent; five arms per agent.
 - Fresh session keeps earlier decisions: Claude Code 1 of 36 (97% broke); Codex 2 of 36 (94% broke).
@@ -35,7 +35,7 @@ Capability numbers, attributed to their sources. Quantm runs the same Open Knowl
 - Stated lesson: pushing memory into the session beat offering a tool the agent must remember to call.
 - Stated limits: small projects, simulated user, one run per configuration, local test server, specs reviewed by the study agent, run by the team that builds HeyBrain.
 
-### heybrain.io marketing claims
+Marketing claims:
 
 - 92% fewer tokens per answer; 12× cheaper per question.
 - Example: full history 167,862 tokens → 12,993 tokens; $0.339 → $0.029 per question.
@@ -43,9 +43,30 @@ Capability numbers, attributed to their sources. Quantm runs the same Open Knowl
 - Long AI chats cost up to 12× more without prompt caching.
 - 1,400+ teams; 14-day free trial; 9 connectors; 5.0 Product Hunt rating.
 
+## Quantm
+
+Compiled charter budget, `review.qtm` worked example (~4 chars per token):
+
+- Full code-mode flight: ~425 unique tokens; charter ~366 of them.
+- Just-in-time pages, paid once at their step: `ingest` ~13; `index-targets` ~14; `inspect-file` ~15 per audit round; `draft-remediation` ~17.
+- Launch metadata: ~56 tokens, never delivered.
+- Charter, decomposed: map skeleton ~200; cycle vocabulary ~50; inline bodies ~60; `halt` reasons ~29; guards ~22; title ~3.
+- Dead prose emitted: zero; the grammar-faithful XML charter carries ~60.
+- Docs-only flight, halting at `lint-docs`: ~366 tokens, no page loaded.
+- Code diff, 5 files, confirmed findings: ~485 tokens.
+- All-inline counterfactual: ~59 tokens of page prose become rent — ~2.4k token-reads over 40 messages.
+- A 300-token charter over a 40-message flight: 12k token-reads.
+- Leap overhead per page fetch: ~60–100 tokens (estimate).
+
+First eval flight, `lean/code` on "write a hello world program":
+
+- 92s; 8 steps.
+- ~2,100 reasoning tokens resolving the test guard's two readings.
+- Two soft failures; the full chain flew on an already-satisfied request; zero diff.
+
 ## Workflow numbers
 
-Telemetry from one run: PRD to pull request, 2026. A receipt for the capability, never the capability itself.
+Telemetry from one run: PRD to pull request.
 
 ### End to end
 
@@ -61,6 +82,7 @@ Telemetry from one run: PRD to pull request, 2026. A receipt for the capability,
 
 - 18 minutes wall; 3 agents: 1 planner, 2 criteria authors in parallel.
 - 17.7k output tokens across 6 artifacts: decision record, phased plan, 2 briefs, 2 criteria sets.
+- 2,949 output tokens per artifact (derived).
 - 9 criteria authored, each with an owner, a runnable check, a green clause, and a red clause.
 - 2 live steering inputs from the operator, both answered immediately.
 
@@ -112,14 +134,42 @@ Telemetry from one run: PRD to pull request, 2026. A receipt for the capability,
 - Response time: planning inputs immediate; phase 1 rulings ~5 minutes each; phase 2 ruling window ~14 minutes, including the builder's fix in flight.
 - Every ruling relayed verbatim.
 
-### Economics
+### Token breakdown
 
-- Billing: zero per-token cost on this run's capacity; token volume is the real spend.
+Recorded, by leg and token kind:
+
 - Planning, 3 agents: 213,104 input; 17,693 output; 78,658 reasoning; 6,639,488 cache reads.
 - Execution, 21 agents: 1,802,317 input; 317,829 output; 657,822 reasoning; 66,570,432 cache reads.
 - Total, 24 agents: 2,015,421 input; 335,522 output; 736,480 reasoning; 73,209,920 cache reads.
+
+Derived, non-cache tokens (input + output + reasoning):
+
+- Total non-cache: 3,087,423 — planning 309,455 (10%), execution 2,777,968 (90%).
+- Composition: input 2,015,421 (65.3%); reasoning 736,480 (23.9%); output 335,522 (10.9%).
+- Per agent, all 24: ~128,643 non-cache — input ~83,976, reasoning ~30,687, output ~13,980.
+- Per agent, planning: ~103,152 non-cache — input ~71,035, reasoning ~26,219, output ~5,898.
+- Per agent, execution: ~132,284 non-cache — input ~85,825, reasoning ~31,325, output ~15,135.
+- Output per agent, planning vs execution: ~5,898 vs ~15,135.
+
+Derived, cache:
+
+- Cache reads per non-cache token: ~23.7 (73,209,920 over 3,087,423).
+- Cache reads per agent: ~3,050,413.
+- Execution carries 90.9% of all cache reads.
+
+Derived, rates:
+
+- Execution non-cache tokens per wall-minute (181): ~15,347.
+- Execution non-cache tokens per agent-minute (288): ~9,646.
+- Execution cache reads per wall-minute: ~367,794.
+
+Not in the record: per-agent and per-step token ledgers. They exist in the run's 24 session transcripts and are not published.
+
+### Other economics
+
+- Billing: zero per-token cost on this run's capacity; token volume is the real spend.
 - Orchestrator reasoning dropped 4.5× from phase 1 to phase 2: 53.6k → 12.0k tokens.
-- Resumed reviewer sessions: review cost per round fell each round.
+- Resumed reviewer sessions: review cost per round fell each round; round 2 checks reused context instead of re-reading the workspace.
 
 ### Wall time, decomposed
 
@@ -139,5 +189,7 @@ Telemetry from one run: PRD to pull request, 2026. A receipt for the capability,
 
 - okf-memory.dev, benchmarks page and FAQ, release v0.9.2.
 - heybrain.io, "AI Coding Agents Broke Earlier Decisions in Up to 97% of Sessions", November 30, 2026; homepage claims.
-- `apps/loop/README.md` — product counts.
+- `docs/261222-01-qtm-dsl/reports/03-improved/examples/03-prompt-engineering-token-economics/budget.md` — compiled charter budget.
+- `docs/261222-01-qtm-dsl/reports/02-corrupt/03-prompt-engineering-token-economics.md` — leap overhead estimate.
+- `docs/261214-02-loop-eval/04-eval-changelog.md` — first eval flight.
 - The flight record — workflow telemetry.
