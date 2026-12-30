@@ -2,7 +2,7 @@
 
 ## Boundary
 
-Phase 1 of 3 in the [adoption plan](./01-design-system-adoption-plan.md). The first slice of its two-week appetite, roughly half. This phase owns the sheet swap, the theme mechanism (plan, R2), and the mechanical swap of all ten consumer files (plan, R1). Phase 2 owns primitives, the gallery, and `Hello`'s removal; phase 3 owns homepage structure, `.q-*` adoption, and literal-value removal. Untouched by ruling: skill references (plan, R8), illustrations, z-index, prism colors. No copy, `data.json`, analytics, or logo change. No aliases, no component classes in the sheet, no new tokens (plan, R4); `toggle()` semantics are fixed (plan, R6). The file ceiling holds: `libs/ui/src/lib/theme.css`, `apps/www`, and the ten listed files. `DESIGN.md` at the workspace root wins every conflict. The archive claims no page here (plan, R7).
+Phase 1 of 3 in the [adoption plan](./02-design-system-adoption-plan.md). The first slice of its two-week appetite, roughly half. This phase owns the sheet swap, the theme mechanism (plan, R2), and the mechanical swap of all ten consumer files (plan, R1). Phase 2 owns primitives, the gallery, and `Hello`'s removal; phase 3 owns homepage structure, `.q-*` adoption, and literal-value removal. Untouched by ruling: skill references (plan, R8), illustrations, z-index, prism colors. No copy, `data.json`, analytics, or logo change. No aliases, no component classes in the sheet, no new tokens (plan, R4); `toggle()` semantics are fixed (plan, R6). The file ceiling holds: `libs/ui/src/lib/theme.css`, `apps/www`, and the ten listed files. `DESIGN.md` at the workspace root wins every conflict. The archive claims no page here (plan, R7).
 
 ## Goal
 

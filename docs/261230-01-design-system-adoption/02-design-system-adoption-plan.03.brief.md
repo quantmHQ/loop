@@ -3,9 +3,9 @@
 - Tier: code
 - Domain: none — the knowledge archive is engine-scoped and claims no page here (governing plan, R7)
 - Dependency: Phases .01, .02
-- Governing plan: [01-design-system-adoption-plan.md](./01-design-system-adoption-plan.md)
+- Governing plan: [02-design-system-adoption-plan.md](./02-design-system-adoption-plan.md)
 
-Contract: [DESIGN.md](../../../DESIGN.md) at the workspace root. On any conflict, `DESIGN.md` wins.
+Contract: [DESIGN.md](../../DESIGN.md) at the workspace root. On any conflict, `DESIGN.md` wins.
 
 ## Problem
 

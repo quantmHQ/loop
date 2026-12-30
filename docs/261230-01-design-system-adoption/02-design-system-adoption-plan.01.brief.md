@@ -3,9 +3,9 @@
 - Tier: code
 - Domain: none — the knowledge archive is engine-scoped and claims no page here (governing plan, R7)
 - Dependency: none
-- Governing plan: [01-design-system-adoption-plan.md](./01-design-system-adoption-plan.md)
+- Governing plan: [02-design-system-adoption-plan.md](./02-design-system-adoption-plan.md)
 
-Contract: [DESIGN.md](../../../DESIGN.md) at the workspace root. On any conflict, `DESIGN.md` wins.
+Contract: [DESIGN.md](../../DESIGN.md) at the workspace root. On any conflict, `DESIGN.md` wins.
 
 ## Problem
 
@@ -17,7 +17,7 @@ The first slice of the plan's two weeks — roughly half.
 
 ## Solution
 
-Replace the sheet with the reference stylesheet [assets/colors-and-type.css](../261230-01-design-system-adoption/assets/colors-and-type.css) from the source pitch's record, keeping its structure: the primitives, the nine ramps, the light and dark blocks, the type ladder, spacing, radius, motion, the base rules, the `.q-*` utilities, and the two `@font-face` blocks from the Google Fonts CDN. Old tokens leave with no aliases.
+Replace the sheet with the reference stylesheet [assets/colors-and-type.css](./assets/colors-and-type.css) from this record, keeping its structure: the primitives, the nine ramps, the light and dark blocks, the type ladder, spacing, radius, motion, the base rules, the `.q-*` utilities, and the two `@font-face` blocks from the Google Fonts CDN. Old tokens leave with no aliases.
 
 Theme follows `DESIGN.md`: light is the default; dark is `data-theme="dark"` on `<html>`; the OS preference applies when the attribute is absent. The store writes that attribute, and a small inline script in `apps/www/src/app.html` applies the stored choice before first paint. The store comment naming `color-scheme` as the sheet's key is updated in the same edit (plan, R6).
 
