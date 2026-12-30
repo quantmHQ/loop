@@ -4,192 +4,175 @@
 
 ### okf-memory.dev
 
-- 80% fewer prompt tokens through progressive disclosure (in-memory BM25).
+- 80% fewer prompt tokens via progressive disclosure.
 - 80.1% prompt token billing reduction on remote cloud APIs.
-- Up to 5.2× faster time to first token on local models (Ollama, LM Studio, Qwen, Mistral).
-- Knowledge search under 300µs; example run 268.4µs.
-- Cold start under 4ms (pure Go binary, zero runtime dependencies).
+- Up to 5.2× faster first token on local models.
+- Knowledge search under 300µs (example: 268.4µs).
+- Cold start under 4ms.
 - OpenAI cloud test, September 2026, `gpt-5.6-sol`:
-  - 75.7% prompt context overhead reduction: 3,771 tokens → 917 tokens.
-  - 2.4× faster time to first token: 11,565ms vs 27,213ms.
-  - Total turn 43.0s vs 84.9s: 41.9s saved, 2.0× faster.
-  - 100% policy adherence: 9 of 9 checks passed.
-- Monolith context dump baseline: 3,771 tokens per turn.
-- Vector-database alternatives (Mem0, Letta), per the same comparison: search latency 150–800ms; cold start 1.5–3.0s.
-- Local models: monolith prefill latency 18s+ on Metal GPU; OKF query plus 300-token concept ingestion under 50ms.
-- Architecture: 5 layers; OKF v0.3; Convention v0.1; release v0.9.2; MIT license.
+  - Prompt context 3,771 → 917 tokens.
+  - First token 11,565ms vs 27,213ms (2.4×).
+  - Turn 43.0s vs 84.9s.
+  - Policy adherence 9/9 checks.
+- Mem0/Letta, same comparison: search 150–800ms; cold start 1.5–3.0s.
+- Local models: monolith prefill 18s+ on Metal GPU; under 50ms with OKF.
+- OKF v0.3; Convention v0.1; release v0.9.2; MIT.
 
 ### heybrain.io
 
-Decision study, November 2026:
+Decision study, November 2026. Claude Code (Sonnet 5.5) and Codex (`gpt-6.2-sol`); six projects, 400–800 lines; 36 sessions per arm per agent; five arms.
 
-- Setup: Claude Code (Sonnet 5.5) and Codex (`gpt-6.2-sol`); six Python projects, 400–800 lines each; two chains of four sessions per project; 36 sessions per arm per agent; five arms per agent.
-- Fresh session keeps earlier decisions: Claude Code 1 of 36 (97% broke); Codex 2 of 36 (94% broke).
-- Vendor's own resume keeps decisions: Claude Code 35 of 36; Codex 36 of 36.
-- HeyBrain brief at session start: Codex 36 of 36; Claude Code 33 of 36.
-- Agent-maintained notes file: Claude Code 32 of 36; Codex 29 of 36.
-- HeyBrain search tool: Claude Code 17 of 36; Codex 16 of 36; 17 tool calls in 36 sessions per agent.
-- Feature tests alone passed 31–36 of 36 sessions in every arm.
-- Token cost of the brief vs a fresh session: Codex +3% (range −5% to +7%); Claude Code +37% (range +4% to +91%).
-- Brief vs warm-cache resume: Claude Code +38%; Codex +172%.
-- Stated lesson: pushing memory into the session beat offering a tool the agent must remember to call.
-- Stated limits: small projects, simulated user, one run per configuration, local test server, specs reviewed by the study agent, run by the team that builds HeyBrain.
+Decisions kept, of 36 (Claude Code, Codex):
+
+- Fresh session: 1, 2.
+- Vendor resume: 35, 36.
+- HeyBrain brief at session start: 33, 36.
+- Agent-maintained notes file: 32, 29.
+- HeyBrain search tool: 17, 16 (17 calls in 36 sessions).
+
+- Feature tests alone passed in 31–36 of 36, every arm.
+- Brief vs fresh session tokens: Codex +3%; Claude Code +37%.
+- Brief vs warm resume tokens: Claude Code +38%; Codex +172%.
+- Limits, theirs: small projects, simulated user, one run per arm, run by HeyBrain.
 
 Marketing claims:
 
 - 92% fewer tokens per answer; 12× cheaper per question.
-- Example: full history 167,862 tokens → 12,993 tokens; $0.339 → $0.029 per question.
-- RAG vs long context: 89% fewer tokens at 92% accuracy, 60,000-character evidence budget.
-- Long AI chats cost up to 12× more without prompt caching.
-- 1,400+ teams; 14-day free trial; 9 connectors; 5.0 Product Hunt rating.
+- Full history 167,862 → 12,993 tokens; $0.339 → $0.029 per question.
+- RAG vs long context: 89% fewer tokens at 92% accuracy.
+- 1,400+ teams; 14-day trial; 9 connectors.
 
-## Quantm
+## Quantm Workflow Numbers
 
-Compiled charter budget, `review.qtm` worked example (~4 chars per token):
-
-- Full code-mode flight: ~425 unique tokens; charter ~366 of them.
-- Just-in-time pages, paid once at their step: `ingest` ~13; `index-targets` ~14; `inspect-file` ~15 per audit round; `draft-remediation` ~17.
-- Launch metadata: ~56 tokens, never delivered.
-- Charter, decomposed: map skeleton ~200; cycle vocabulary ~50; inline bodies ~60; `halt` reasons ~29; guards ~22; title ~3.
-- Dead prose emitted: zero; the grammar-faithful XML charter carries ~60.
-- Docs-only flight, halting at `lint-docs`: ~366 tokens, no page loaded.
-- Code diff, 5 files, confirmed findings: ~485 tokens.
-- All-inline counterfactual: ~59 tokens of page prose become rent — ~2.4k token-reads over 40 messages.
-- A 300-token charter over a 40-message flight: 12k token-reads.
-- Leap overhead per page fetch: ~60–100 tokens (estimate).
-
-First eval flight, `lean/code` on "write a hello world program":
-
-- 92s; 8 steps.
-- ~2,100 reasoning tokens resolving the test guard's two readings.
-- Two soft failures; the full chain flew on an already-satisfied request; zero diff.
-
-## Workflow numbers
-
-Telemetry from one run: PRD to pull request.
+One run, PRD to pull request.
 
 ### End to end
 
-- 3 hours 20 minutes from requirements document to landed pull request (07:10 to 10:12).
-- 2 phases, 7 commits, 6 review rounds, 5 operator inputs, 24 agents.
-- Peak 9 agents in flight.
-- 34 first-round blocking findings converged to zero standing.
-- No failed agents, no rollbacks, no restarts.
-- Plan committed 07:10:25; execution loop spawned 36 seconds later.
-- Phase 2 dispatched only after phase 1 landed; phase 1's lint gate gated phase 2's own landing.
+- 3h20m, 07:10 to 10:12.
+- 2 phases, 7 commits, 6 review rounds, 5 operator inputs, 24 agents, peak 9 in flight.
+- 34 round-1 blocking findings → 0.
+- 0 failed agents, rollbacks, or restarts.
+- Plan committed 07:10:25; execution spawned 36s later.
 
 ### Planning leg
 
-- 18 minutes wall; 3 agents: 1 planner, 2 criteria authors in parallel.
-- 17.7k output tokens across 6 artifacts: decision record, phased plan, 2 briefs, 2 criteria sets.
-- 2,949 output tokens per artifact (derived).
-- 9 criteria authored, each with an owner, a runnable check, a green clause, and a red clause.
-- 2 live steering inputs from the operator, both answered immediately.
+- 18 min wall; 3 agents (1 planner, 2 criteria authors).
+- 17.7k output tokens, 6 artifacts.
+- 9 criteria, each with owner, runnable check, green clause, red clause.
+- 2 operator inputs, both immediate.
 
 ### Phase 1: freshness gate
 
-- 86 minutes wall; 11 agents.
-- 4 review rounds: 3 designed, 1 operator-sanctioned.
+- 86 min wall; 11 agents.
+- 4 review rounds (1 operator-sanctioned).
 - Blocking findings by round: 19 → 1 → 3 → 0.
-- Escalations: 2 windows, 5 items ruled (4 items, then the last standing finding).
-- Timeline: build 15m (07:11); review round 1, 7 reviewers in parallel, 22m (07:31); fix pass with 4 escalations, 13m (07:54); rounds 2–3, 17m (08:10); operator rules on last finding, 6m (08:23); single-finding recheck, 6m (08:30); docs, commit, land, 5m (08:32).
+- Escalations: 2 windows, 5 items.
+- Build 15m (07:11); review 1, 7 reviewers, 22m (07:31); fix, 13m (07:54); reviews 2–3, 17m (08:10); ruling, 6m (08:23); recheck, 6m (08:30); land, 5m (08:32).
 - Criteria: backfill truth, convergence contract, armed gate, verdict names its mode.
 
 ### Phase 2: landing pipeline
 
-- 95 minutes wall; 10 agents.
+- 95 min wall; 10 agents.
 - 2 review rounds, closed under the cap.
 - Blocking findings by round: 15 → 0.
-- Escalations: 1 window, 3 plan-level items ruled.
-- Timeline: build + research 32m (08:37); review round 1, 7 reviewers in parallel, 15m (09:09); fix pass with 3 escalations, 34m (09:24); review round 2, zero findings, 8m (09:58); closure, docs, land, 6m (10:06).
+- Escalations: 1 window, 3 items.
+- Build + research 32m (08:37); review 1, 7 reviewers, 15m (09:09); fix, 34m (09:24); review 2, zero findings, 8m (09:58); land, 6m (10:06).
 - Criteria: captured baseline, no body drift, record agreement, no ghost URLs, gate coverage.
 
-### The fleet
+### Fleet
 
-- 24 agents on one machine; 3 on planning, 21 on execution.
-- 1 planner, alive 18 minutes.
-- 1 orchestrator, alive 181 minutes.
-- 2 builders, 46 minutes active.
-- 2 research agents, 13 minutes active.
-- 14 reviewers, 177 minutes active: 4 standing reviewers by concern (mechanical checks, consumer impact, convention conformance, code reduction) plus role-matched reviewers.
-- 2 documentation agents, 6 minutes active.
-- 51 dispatches during execution.
-- 24 sticky resumes: a reviewer's existing context reused per recheck round.
-- 6 verbatim relays: verdicts, rulings, and closure signals moved word for word.
-- Builder: 14 states under 7 entry conditions; re-entered through 7 declared guards across 4 event types.
+- 24 agents, one machine: 3 planning, 21 execution.
+- 1 planner, 18 min.
+- 1 orchestrator, 181 min.
+- 2 builders, 46 min active.
+- 2 research agents, 13 min active.
+- 14 reviewers, 177 min active: 4 standing (mechanical checks, consumer impact, convention conformance, code reduction), rest role-matched.
+- 2 documentation agents, 6 min active.
+- 51 dispatches; 24 sticky resumes; 6 verbatim relays.
+- Builder: 14 states, 7 entry conditions, 7 guards, 4 event types.
 
 ### Review scrutiny
 
-- 7 reviewers per panel, each on its own criteria slice.
-- 34 round-1 blocking findings across both phases, every one located at file and line, with cause and fix classification.
-- Duplication: the same stale-date fact appeared in up to 6 of 7 phase-1 verdicts; absent consolidation cost roughly 5 minutes of fix-churn.
-- 1 contradiction: two reviewers classified the same construct in license vs escalating.
-- 1 instrument race: two reviewer instruments wrote to the same workspace; cost 1 false lead and 1 discard order.
+- 7 reviewers per panel, one criteria slice each.
+- 34 round-1 blocking findings, each at file and line.
+- Duplication: one fact in up to 6 of 7 phase-1 verdicts; ~5 min fix-churn.
+- 1 reviewer contradiction; 1 instrument race (1 false lead, 1 discard order).
 
 ### Steering
 
-- 5 operator inputs total: 2 live answers during planning, 3 rulings during execution.
-- All 3 execution escalations were escalations on confusion: scope calls, policy calls, 1 ambiguous contract.
-- 8 decision items answered in total: 4 + 1 in phase 1, 3 in phase 2.
-- Response time: planning inputs immediate; phase 1 rulings ~5 minutes each; phase 2 ruling window ~14 minutes, including the builder's fix in flight.
-- Every ruling relayed verbatim.
+- 5 operator inputs: 2 planning, 3 execution.
+- 8 decision items: 5 in phase 1, 3 in phase 2.
+- Response: planning immediate; phase 1 ~5 min per ruling; phase 2 ~14 min.
 
 ### Token breakdown
 
-Recorded, by leg and token kind:
+#### Recorded
 
 - Planning, 3 agents: 213,104 input; 17,693 output; 78,658 reasoning; 6,639,488 cache reads.
 - Execution, 21 agents: 1,802,317 input; 317,829 output; 657,822 reasoning; 66,570,432 cache reads.
 - Total, 24 agents: 2,015,421 input; 335,522 output; 736,480 reasoning; 73,209,920 cache reads.
 
-Derived, non-cache tokens (input + output + reasoning):
+#### Derived
 
-- Total non-cache: 3,087,423 — planning 309,455 (10%), execution 2,777,968 (90%).
-- Composition: input 2,015,421 (65.3%); reasoning 736,480 (23.9%); output 335,522 (10.9%).
-- Per agent, all 24: ~128,643 non-cache — input ~83,976, reasoning ~30,687, output ~13,980.
-- Per agent, planning: ~103,152 non-cache — input ~71,035, reasoning ~26,219, output ~5,898.
-- Per agent, execution: ~132,284 non-cache — input ~85,825, reasoning ~31,325, output ~15,135.
-- Output per agent, planning vs execution: ~5,898 vs ~15,135.
+- Per agent, all 24: input ~83,976; output ~13,980; reasoning ~30,687; cache reads ~3,050,413.
+- Per agent, planning: input ~71,035; output ~5,898; reasoning ~26,219; cache reads ~2,213,163.
+- Per agent, execution: input ~85,825; output ~15,135; reasoning ~31,325; cache reads ~3,170,021.
+- Execution share, per kind: input 89.4%; output 94.7%; reasoning 89.3%; cache reads 90.9%.
+- Execution per wall-minute (181): input ~9,958; output ~1,756; reasoning ~3,634; cache reads ~367,794.
+- Execution per agent-minute (288): input ~6,258; output ~1,104; reasoning ~2,284; cache reads ~231,147.
+- Orchestrator reasoning 53.6k → 12.0k between phases (4.5×).
 
-Derived, cache:
+#### Not in the record
 
-- Cache reads per non-cache token: ~23.7 (73,209,920 over 3,087,423).
-- Cache reads per agent: ~3,050,413.
-- Execution carries 90.9% of all cache reads.
+- Per-agent and per-step token ledgers; they exist in the run's 24 session transcripts.
 
-Derived, rates:
+### Economics
 
-- Execution non-cache tokens per wall-minute (181): ~15,347.
-- Execution non-cache tokens per agent-minute (288): ~9,646.
-- Execution cache reads per wall-minute: ~367,794.
+- Billing: $0 per-token on this run's capacity.
+- Reviewer cost per round fell with sticky resumes.
 
-Not in the record: per-agent and per-step token ledgers. They exist in the run's 24 session transcripts and are not published.
+Priced at list, 2026-12-30: standard tier, no batch discount; `input` uncached; reasoning at the output rate; cache writes excluded (not in the record); OpenAI short-context tier; Hydrogen cache read at 5% of input (row not rendered). Billed output = output + reasoning. Planning on the flagship, execution on the tier below.
 
-### Other economics
+#### Anthropic: Fable 5.2 plans, Opus 5.6 executes
 
-- Billing: zero per-token cost on this run's capacity; token volume is the real spend.
-- Orchestrator reasoning dropped 4.5× from phase 1 to phase 2: 53.6k → 12.0k tokens.
-- Resumed reviewer sessions: review cost per round fell each round; round 2 checks reused context instead of re-reading the workspace.
+- Fable 5.2: $8 input / $40 output / $0.20 cache read per MTok.
+- Opus 5.6: $4 / $20 / $0.20.
+- Planning: input $1.70; output $3.85; cache reads $1.33 → $6.89.
+- Execution: input $7.21; output $19.51; cache reads $13.31 → $40.03.
+- Run: $46.92.
 
-### Wall time, decomposed
+#### Google: Neon plans, Hydrogen executes
 
-- ~63 minutes of review-panel gates across 6 rounds.
-- ~25 minutes of human ruling latency across 3 windows.
-- ~93 minutes of build, fix, orchestration, and relays.
-- 288 agent-minutes inside 181 minutes of wall.
+- Neon: $3 / $15 / $0.15.
+- Hydrogen: $1.50 / $7.50 / $0.075.
+- Planning: $0.64; $1.45; $1.00 → $3.08.
+- Execution: $2.70; $7.32; $4.99 → $15.01.
+- Run: $18.09.
 
-### Limits of this run
+#### OpenAI: GPT-6.3 Astra plans, GPT-6.2 Sol executes
 
-- Sample size one; one model tier; one small plan.
-- The 4.5× orchestrator reasoning drop is one data point.
-- Human escalation latency dominated the phase 1 tail.
-- Round-1 finding duplication is structural to independent reviewers; consolidation savings are estimated, not measured.
+- GPT-6.3 Astra: $8 / $40 / $0.40.
+- GPT-6.2 Sol: $2 / $10 / $0.10.
+- Planning: $1.70; $3.85; $2.66 → $8.21.
+- Execution: $3.60; $9.76; $6.66 → $20.02.
+- Run: $28.23.
+
+### Wall time
+
+- Review gates: ~63 min across 6 rounds.
+- Human ruling latency: ~25 min across 3 windows.
+- Build, fix, orchestration, relays: ~93 min.
+- 288 agent-minutes in 181 min of wall.
+
+### Limits
+
+- n=1; one model tier; one small plan.
+- Escalation latency dominated the phase-1 tail.
+- Consolidation savings estimated, not measured.
 
 ## References
 
-- okf-memory.dev, benchmarks page and FAQ, release v0.9.2.
-- heybrain.io, "AI Coding Agents Broke Earlier Decisions in Up to 97% of Sessions", November 30, 2026; homepage claims.
-- `docs/261222-01-qtm-dsl/reports/03-improved/examples/03-prompt-engineering-token-economics/budget.md` — compiled charter budget.
-- `docs/261222-01-qtm-dsl/reports/02-corrupt/03-prompt-engineering-token-economics.md` — leap overhead estimate.
-- `docs/261214-02-loop-eval/04-eval-changelog.md` — first eval flight.
+- okf-memory.dev, benchmarks and FAQ, v0.9.2.
+- heybrain.io, "AI Coding Agents Broke Earlier Decisions in Up to 97% of Sessions", 2026-11-30; homepage.
 - The flight record — workflow telemetry.
+- platform.claude.com/docs/en/about-claude/pricing; ai.google.dev/gemini-api/docs/pricing; platform.openai.com/docs/pricing — list prices, 2026-12-30.

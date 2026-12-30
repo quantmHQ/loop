@@ -4,6 +4,23 @@
       "type": "local",
       "command": ["sh", "-c", "pnpm nx build @quantm.io/loop 1>&2 && exec node apps/loop/dist/main.js"],
       "enabled": true
+    },
+    "servers": {
+      "open-design": {
+        "type": "local",
+        "command": [
+          "/Users/ysf/Library/Application Support/Open Design/launcher/channels/stable/namespaces/release-stable/versions/0.27.4/payload/Open Design.app/Contents/Frameworks/Open Design Helper.app/Contents/MacOS/Open Design Helper",
+          "/Users/ysf/Library/Application Support/Open Design/launcher/channels/stable/namespaces/release-stable/versions/0.27.4/payload/Open Design.app/Contents/Resources/app/prebundled/daemon/daemon-cli.mjs",
+          "mcp"
+        ],
+        "environment": {
+          "OD_DATA_DIR": "/Users/ysf/Library/Application Support/Open Design/namespaces/release-stable/data",
+          "OD_SIDECAR_CLIENT_ENDPOINT": "/var/folders/gj/l79vwmhx2sv6xck6x7d4z6r80000gn/T/od-sidecar-501/2c8aed90933f3fe8a7d97ce765ace5d3.sock",
+          "OD_MCP_BOOTSTRAP_COMMAND": "/usr/bin/open",
+          "OD_MCP_BOOTSTRAP_ARGS": "[\"-g\",\"-j\",\"/Applications/Open Design.app\",\"--args\",\"--headless\"]",
+          "ELECTRON_RUN_AS_NODE": "1"
+        }
+      }
     }
   },
   "experimental": {
