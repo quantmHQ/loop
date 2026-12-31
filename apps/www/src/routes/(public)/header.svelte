@@ -77,13 +77,22 @@
     gap: var(--q-size-8);
     min-height: var(--q-size-9);
 
+    .logo {
+      display: flex;
+      align-items: center;
+
+      a {
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+
     @media (max-width: 768px) {
       flex-wrap: wrap;
       row-gap: 0;
       padding: var(--q-size-3) 0 0;
 
       .logo a {
-        display: inline-block;
         padding-block: var(--q-size-3);
       }
     }
@@ -132,12 +141,18 @@
       align-items: center;
       gap: var(--q-size-4);
 
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
       @media (max-width: 768px) {
         justify-content: end;
 
         a {
-          display: inline-flex;
-          align-items: center;
+          min-width: 44px;
+          min-height: 44px;
           padding: var(--q-size-2);
         }
       }

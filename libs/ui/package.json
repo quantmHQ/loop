@@ -65,5 +65,9 @@
       "version": "^24.16.0",
       "onFail": "download"
     }
+  },
+  "dependencies": {
+    "@fontsource-variable/lexend": "^6.0.1",
+    "@fontsource/courier-prime": "^6.0.0"
   }
 }

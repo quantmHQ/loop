@@ -3,6 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "targets": {
     "build": {
+      "dependsOn": ["^build"],
       "executor": "nx:run-commands",
       "options": {
         "command": "vite build",
@@ -11,6 +12,7 @@
       "outputs": ["{projectRoot}/build"]
     },
     "serve": {
+      "dependsOn": ["^build"],
       "executor": "nx:run-commands",
       "options": {
         "command": "vite dev",

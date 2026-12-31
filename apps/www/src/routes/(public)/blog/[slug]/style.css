@@ -6,17 +6,17 @@
      and --surface-1 are this article's emphasis and surface names, re-pointed
      into the sheet's ramps. */
   --code-bg: var(--q-ground);
-  --code-text: #c3cee3;
-  --code-selection: #363636;
-  --code-muted: #98a6f0; /* comments: 5.6:1 on --code-bg (was #546e7a at 2.4:1) */
-  --code-cyan: #80cbc4;
-  --code-red: #f07178;
-  --code-orange: #fd9170;
-  --code-yellow: #f2ff00;
-  --code-green: #c3e88d;
-  --code-purple: #c792ea;
-  --code-blue: #89ddff;
-  --code-amber: #ffcb6b;
+  --code-text: var(--q-neutral-80);
+  --code-selection: var(--q-neutral-22);
+  --code-muted: var(--q-secondary-70);
+  --code-cyan: var(--q-primary-85);
+  --code-red: var(--q-crimson-70);
+  --code-orange: var(--q-amber-70);
+  --code-yellow: var(--q-amber-90);
+  --code-green: var(--q-emerald-80);
+  --code-purple: var(--q-tertiary-80);
+  --code-blue: var(--q-sky-80);
+  --code-amber: var(--q-amber-80);
   --brand: var(--q-accent-text);
   --highlight: var(--q-accent-text);
   --surface-1: var(--q-surface);
@@ -36,9 +36,8 @@
   article {
     display: flex;
     flex-direction: column;
-
-    /* readable measure: the sheet's 65ch prose bound */
-    max-inline-size: var(--q-measure);
+    flex: 1;
+    min-width: 0;
   }
 
   header {

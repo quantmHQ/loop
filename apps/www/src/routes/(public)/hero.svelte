@@ -29,8 +29,8 @@
 
 <section class="hero">
   <div class="hero-content">
-    <span><h1>{@html title}</h1></span>
-    <span class="hero-prose">{@html content}</span>
+    <h1>{@html title}</h1>
+    <div class="hero-prose">{@html content}</div>
     <div class="hero-actions">
       <Button
         kind="secondary"

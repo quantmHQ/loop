@@ -59,6 +59,7 @@
   }
 
   main {
+    min-width: 0;
     padding-block: var(--q-size-8);
   }
 

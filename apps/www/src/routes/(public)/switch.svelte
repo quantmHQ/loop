@@ -42,11 +42,20 @@
     box-shadow: none;
     padding: 0;
     cursor: pointer;
+
+    /* expands pointer/touch hit area to 44x44 without altering the 40x24 visual pill */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -10px -2px;
+    }
   }
 
   .icon {
     position: relative;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 18px;
     height: 18px;
     border-radius: 50%;
@@ -61,7 +70,7 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    transition: transform var(--q-dur-fast) var(--q-ease);
+    transition: transform var(--q-dur-move) var(--q-ease);
 
     &.checked {
       transform: translateX(16px);

@@ -35,7 +35,7 @@
   });
 </script>
 
-<div class="post q-container">
+<div class="post">
   <article bind:this={article}>
     <header>
       <div class="eyebrow">

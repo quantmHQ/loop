@@ -13,17 +13,24 @@ li {
 }
 
 html {
-  scroll-behavior: smooth;
   font-family: var(--q-font-sans);
+  overflow-x: clip;
 
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   /* the sheet's base rule no longer carries min-height; the layout's 1fr main
      row needs a viewport-tall body to pin the footer */
   min-height: 100vh;
+  overflow-x: clip;
 }
 
 /* visually hidden but available to screen readers */
