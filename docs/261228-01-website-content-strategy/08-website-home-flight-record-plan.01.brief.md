@@ -28,19 +28,19 @@ One phase, one page, one surface. The phase creates its material; there are no e
 
 ### Scope
 
-| Proposal section | Published as |
-| --- | --- |
-| Title and the three lede paragraphs | Page title and lede |
-| `## Result` | Section with four bullets |
-| `## The run at a glance` | Gantt mermaid block and the four-row summary table |
-| `## The fleet` | Fleet paragraph, state-diagram mermaid block, role table, dispatch paragraph |
-| `## What ran it: grammar and three primitives` | Paragraph, three grammar bullets, primitives paragraph, lever table |
-| `## Three state machines` | Orchestrator, Builder (with state-diagram block), Reviewer |
-| `## The scrutiny, shown` | Quoted finding, mechanics paragraph, sequence mermaid block, round table, criteria paragraph, three investigation bullets |
-| `## Steering: automated via OKF, zero human stops in execution` | Lead paragraph, steering table, closing paragraph |
-| `## The economics` | Lead line, token table, `### List-price cost equivalents` with its paragraph and cost table, two reading paragraphs, wall-time paragraph |
-| `## What held; what one run cannot prove` | Held list, caveats list |
-| `## References` | Plain text lines |
+| Proposal section                                                | Published as                                                                                                                             |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Title and the three lede paragraphs                             | Page title and lede                                                                                                                      |
+| `## Result`                                                     | Section with four bullets                                                                                                                |
+| `## The run at a glance`                                        | Gantt mermaid block and the four-row summary table                                                                                       |
+| `## The fleet`                                                  | Fleet paragraph, state-diagram mermaid block, role table, dispatch paragraph                                                             |
+| `## What ran it: grammar and three primitives`                  | Paragraph, three grammar bullets, primitives paragraph, lever table                                                                      |
+| `## Three state machines`                                       | Orchestrator, Builder (with state-diagram block), Reviewer                                                                               |
+| `## The scrutiny, shown`                                        | Quoted finding, mechanics paragraph, sequence mermaid block, round table, criteria paragraph, three investigation bullets                |
+| `## Steering: automated via OKF, zero human stops in execution` | Lead paragraph, steering table, closing paragraph                                                                                        |
+| `## The economics`                                              | Lead line, token table, `### List-price cost equivalents` with its paragraph and cost table, two reading paragraphs, wall-time paragraph |
+| `## What held; what one run cannot prove`                       | Held list, caveats list                                                                                                                  |
+| `## References`                                                 | Plain text lines                                                                                                                         |
 
 Done when: the page builds, every proposal section is present in proposal order, the three `[TK]` brackets are absent, and the full site builds and passes.
 

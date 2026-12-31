@@ -39,12 +39,12 @@ gantt
  Closure, docs, land :done, d2, 10:06, 6m
 ```
 
-|                   | Planning               | Phase 1: freshness gate                | Phase 2: landing pipeline       |
-| ----------------- | ---------------------- | -------------------------------------- | ------------------------------- |
-| Wall time         | 18 min                 | 86 min                                 | 95 min                          |
-| Agents            | 3                      | 11                                     | 10                              |
-| Review rounds     | —                      | 4 (3 designed, 1 architect-sanctioned) | 2 (closed under the cap)        |
-| Blocking findings | —                      | 19 → 0                                 | 15 → 0                          |
+|                   | Planning               | Phase 1: freshness gate                | Phase 2: landing pipeline         |
+| ----------------- | ---------------------- | -------------------------------------- | --------------------------------- |
+| Wall time         | 18 min                 | 86 min                                 | 95 min                            |
+| Agents            | 3                      | 11                                     | 10                                |
+| Review rounds     | —                      | 4 (3 designed, 1 architect-sanctioned) | 2 (closed under the cap)          |
+| Blocking findings | —                      | 19 → 0                                 | 15 → 0                            |
 | Rulings           | 2 live steering inputs | 2 architect windows (OKF), 5 items     | 1 architect window (OKF), 3 items |
 
 End to end: 3 hours 20 minutes from requirements document to landed PR. The plan committed at 07:10:25; the execution loop spawned 36 seconds later. Phase 2 dispatched only after Phase 1 landed — and the lint gate that Phase 1 built gated Phase 2's own landing: the run's first product verified its second.
@@ -106,15 +106,15 @@ The orchestrator is not a hand-coded program. The control plane is a plain-markd
 
 Under it, the harness offers three primitives: fork an agent, signal a live one, join on its result. Concurrency is a declared ceiling that dispatch respects. The run is the grammar's failure-mode table, demonstrated — every lever has an observed counterpart:
 
-| Grammar lever                   | Prevents                       | Observed                                                                                                                              |
-| ------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `until` names closure authority | A worker declaring itself done | Both closure gates fired only when every verdict was in and zero blocking findings stood                                              |
+| Grammar lever                   | Prevents                       | Observed                                                                                                                             |
+| ------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `until` names closure authority | A worker declaring itself done | Both closure gates fired only when every verdict was in and zero blocking findings stood                                             |
 | `limit` + `overflow`            | Runaway rounds                 | Phase 1 hit the three-round cap; overflow engaged; the extra round was an architect ruling — a reserved extension, not improvisation |
-| `carry`                         | Lost state across rounds       | The verdict ledger survived 4 rounds and 2 phases                                                                                     |
-| `resume` delta rule             | Blind re-checking              | 24 sticky resumes; each round cost less than the last                                                                                 |
-| `each` (control-plane cursor)   | Skipped or doubled work        | Phases landed in dependency order; file locks held; zero conflicts across 7 commits                                                   |
-| Guards name every path          | Improvised branching           | The builder re-entered through 7 declared guards across 4 event types, never off-script                                               |
-| Verbatim relay contracts        | Language drift between agents  | 6 relays, byte-identical payloads; rulings and verdicts keep their authors' words                                                     |
+| `carry`                         | Lost state across rounds       | The verdict ledger survived 4 rounds and 2 phases                                                                                    |
+| `resume` delta rule             | Blind re-checking              | 24 sticky resumes; each round cost less than the last                                                                                |
+| `each` (control-plane cursor)   | Skipped or doubled work        | Phases landed in dependency order; file locks held; zero conflicts across 7 commits                                                  |
+| Guards name every path          | Improvised branching           | The builder re-entered through 7 declared guards across 4 event types, never off-script                                              |
+| Verbatim relay contracts        | Language drift between agents  | 6 relays, byte-identical payloads; rulings and verdicts keep their authors' words                                                    |
 
 ## Three state machines
 
@@ -199,13 +199,13 @@ A run that hides its bends is not evidence.
 
 After two live planning inputs `[TK: confirm whether the 2 planning inputs were human answers or also automated]`, execution ran with zero human intervention. All three execution escalations — scope calls, policy calls, one ambiguous contract — were raised by the builder with exact referents and ruled automatically by the Architect grounded in the repository's OKF knowledge graph.
 
-| When           | Authority       | Input                                                                    | Window                                                | Effect                                                          |
-| -------------- | --------------- | ------------------------------------------------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------- |
-| Planning, live | Human `[TK]`    | Answered the lint-engine design question with two doc pointers           | immediate                                             | Planner fetched both documents, folded the answer into the plan |
-| Planning, live | Human `[TK]`    | Confirmed the tool covers the page format                                | immediate                                             | Plan finalized                                                  |
-| Phase 1        | Architect (OKF) | Ruled 4 escalation items: by-design close, approve deletion, scope calls | ~5 min                                                | Rulings applied, review round 2 launched                        |
-| Phase 1        | Architect (OKF) | Ruled the last standing finding: one-line fix, applied at the boundary   | ~5 min                                                | One-line fix applied, single-finding recheck, phase closed      |
-| Phase 2        | Architect (OKF) | Ruled 3 plan-level items                                                 | ~14 min *(window includes the builder's fix in flight)* | Rulings applied, one recheck round, closed at zero findings     |
+| When           | Authority       | Input                                                                    | Window                                                  | Effect                                                          |
+| -------------- | --------------- | ------------------------------------------------------------------------ | ------------------------------------------------------- | --------------------------------------------------------------- |
+| Planning, live | Human `[TK]`    | Answered the lint-engine design question with two doc pointers           | immediate                                               | Planner fetched both documents, folded the answer into the plan |
+| Planning, live | Human `[TK]`    | Confirmed the tool covers the page format                                | immediate                                               | Plan finalized                                                  |
+| Phase 1        | Architect (OKF) | Ruled 4 escalation items: by-design close, approve deletion, scope calls | ~5 min                                                  | Rulings applied, review round 2 launched                        |
+| Phase 1        | Architect (OKF) | Ruled the last standing finding: one-line fix, applied at the boundary   | ~5 min                                                  | One-line fix applied, single-finding recheck, phase closed      |
+| Phase 2        | Architect (OKF) | Ruled 3 plan-level items                                                 | ~14 min _(window includes the builder's fix in flight)_ | Rulings applied, one recheck round, closed at zero findings     |
 
 Every ruling was relayed into the builder's session verbatim — the panel's verdict language and the architect's ruling language are contracts, not summaries.
 
@@ -223,11 +223,11 @@ Billing recorded zero per-token cost on this run's capacity; token volumes are t
 
 Priced at published list rates on December 30, 2026 (standard tier, no batch discount, `input` uncached, reasoning at the output rate, cache writes excluded because not in the record, flagship model planning and next tier down executing):
 
-| Provider pair                           | Planning | Execution | Total run |
-| --------------------------------------- | -------- | --------- | --------- |
-| Google (`Neon` / `Hydrogen`)            | $3.08    | $15.01    | $18.09    |
-| OpenAI (`GPT-6.3 Astra` / `GPT-6.2 Sol`) | $8.21   | $20.02    | $28.23    |
-| Anthropic (`Fable 5.2` / `Opus 5.6`)    | $6.89    | $40.03    | $46.92    |
+| Provider pair                            | Planning | Execution | Total run |
+| ---------------------------------------- | -------- | --------- | --------- |
+| Google (`Neon` / `Hydrogen`)             | $3.08    | $15.01    | $18.09    |
+| OpenAI (`GPT-6.3 Astra` / `GPT-6.2 Sol`) | $8.21    | $20.02    | $28.23    |
+| Anthropic (`Fable 5.2` / `Opus 5.6`)     | $6.89    | $40.03    | $46.92    |
 
 Two behaviors worth reading in these numbers. Resumed reviewer sessions kept review cost per round falling — round 2 checks reused context instead of re-reading the workspace. And the orchestrator's reasoning dropped 4.5× from Phase 1 to Phase 2 (53.6k → 12.0k tokens): the ledger's second pass is cheaper than its first. The loop learned inside one run.
 

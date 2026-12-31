@@ -36,8 +36,7 @@ Every component is either **Simple** or **Complex**. All components live under `
 
 <!-- markup -->
 
-<style lang="postcss">
-</style>
+<style lang="postcss"></style>
 ```
 
 ## Three-Axis Composition

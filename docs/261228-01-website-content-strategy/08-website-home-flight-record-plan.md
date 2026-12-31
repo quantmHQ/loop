@@ -22,11 +22,11 @@ Three content phases, one page each, same tier and skill. Each phase is the sole
 
 ### Phases
 
-| Phase | Tier | Domain | Goal | Depends on |
-| --- | --- | --- | --- | --- |
-| `flight-record-page` | code | marketing website (`07-flight-record.md`) | A new Flight record page carries the full article: lede, result, run at a glance, fleet, grammar and primitives, three state machines, scrutiny, steering, economics, held and caveats, references | none |
-| `home-page` | code | marketing website (`06-home.md`) | The homepage carries the new header, hero, stats strip, seven framework blocks, and footer CTA, with `Flight record` in the header and footer link rows | `flight-record-page` |
-| `get-started-page` | code | marketing website (`09-get-started.md`) | A Get started page carries install, workflow launch, creation, refinement, session learning, and manual MCP configuration | none |
+| Phase                | Tier | Domain                                    | Goal                                                                                                                                                                                               | Depends on           |
+| -------------------- | ---- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `flight-record-page` | code | marketing website (`07-flight-record.md`) | A new Flight record page carries the full article: lede, result, run at a glance, fleet, grammar and primitives, three state machines, scrutiny, steering, economics, held and caveats, references | none                 |
+| `home-page`          | code | marketing website (`06-home.md`)          | The homepage carries the new header, hero, stats strip, seven framework blocks, and footer CTA, with `Flight record` in the header and footer link rows                                            | `flight-record-page` |
+| `get-started-page`   | code | marketing website (`09-get-started.md`)   | A Get started page carries install, workflow launch, creation, refinement, session learning, and manual MCP configuration                                                                          | none                 |
 
 Size: each phase creates its material and has no existing anchors in this repository. The contract each phase introduces is its surface: one page.
 
