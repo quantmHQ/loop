@@ -1,7 +1,4 @@
 <script module lang="ts">
-  // Lifted from the old site's shared components. Per the lift's ruling, the
-  // section carries no analytics of its own: the social_click calls moved from
-  // the library into this app.
   import { Icon, Logo, SwitchTheme, gtag } from '@quantm.io/ui';
 </script>
 
@@ -20,16 +17,19 @@
     </a>
   </strong>
 
-  <nav>
+  <nav aria-label="Primary">
     <ul class="navigation">
       <li>
-        <a href="/#">About</a>
+        <a href="/#how-it-works">How it works</a>
       </li>
       <li>
-        <a href="#join-waitlist">Contact</a>
+        <a href="/#workflows">Workflows</a>
       </li>
       <li>
-        <a href="/blog">Blog</a>
+        <a href="/flight-record">Flight record</a>
+      </li>
+      <li>
+        <a href="/get-started">Docs</a>
       </li>
     </ul>
   </nav>
@@ -107,6 +107,7 @@
 
     .navigation {
       display: flex;
+      flex-wrap: wrap;
       gap: var(--q-size-7);
       margin-block: 0;
       list-style: none;
@@ -114,15 +115,23 @@
 
       @media (max-width: 768px) {
         margin: 0;
-        gap: var(--q-size-6);
+        gap: var(--q-space-sm);
       }
 
       a {
         display: inline-block;
         padding: var(--q-size-2) 0;
+        color: var(--q-text-muted);
+        font-size: var(--q-fs-1);
+        font-weight: 500;
+        white-space: nowrap;
+
+        &:hover {
+          color: var(--q-text);
+        }
 
         @media (max-width: 768px) {
-          padding: var(--q-size-3) 0;
+          padding: var(--q-size-2) 0;
         }
       }
     }
@@ -141,6 +150,11 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        color: var(--q-text-muted);
+
+        &:hover {
+          color: var(--q-text);
+        }
       }
 
       @media (max-width: 768px) {

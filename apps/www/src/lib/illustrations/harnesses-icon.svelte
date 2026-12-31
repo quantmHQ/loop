@@ -10,12 +10,14 @@
 </script>
 
 <svg {width} {height} viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <rect x="0.5" y="0.5" width="59" height="59" rx="10" fill="#32e6e2" fill-opacity="0.15" />
+  <rect x="0.5" y="0.5" width="59" height="59" rx="10" fill="var(--q-surface)" stroke="var(--q-border)" />
+  <rect x="15" y="17" width="30" height="26" rx="4" stroke="var(--q-text)" stroke-width="1.75" />
   <path
-    d="M16 23H33.5C39.299 23 44 27.701 44 33.5C44 39.299 39.299 44 33.5 44H16M16 23L23 16M16 23L23 30"
-    stroke="#32e6e2"
+    d="M21 26L25 30L21 34"
+    stroke="var(--q-accent-text)"
     stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
+  <path d="M29 34H37" stroke="var(--q-text)" stroke-width="1.75" stroke-linecap="round" />
 </svg>
