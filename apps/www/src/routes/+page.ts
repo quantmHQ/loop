@@ -1,21 +1,21 @@
-import { illustrations, type Illustrations } from '#lib/illustrations';
-
 import type { FeatureData } from '#lib/components/feature';
+import type { Stat } from '#lib/components/stats.svelte';
+import { illustrations, type Illustrations } from '#lib/illustrations';
 
 import type { PageLoad } from './$types';
 import data from './data.json';
 
-type FeatureKey = Exclude<keyof Illustrations, 'hero'>;
+type FeatureKey = keyof Illustrations;
 
 interface Copy {
-  hero: { title: string; content: string };
+  hero: { title: string; content: string; cmd: string; caption: string };
+  stats: Stat[];
   features: (Omit<FeatureData, 'icon' | 'image'> & { key: FeatureKey })[];
 }
 
 export const load: PageLoad = () => {
   const copy = data as Copy;
 
-  const hero = { ...copy.hero, image: illustrations.hero };
   const features = copy.features.map(feature => ({
     ...feature,
     icon: illustrations[feature.key].icon,
@@ -23,11 +23,10 @@ export const load: PageLoad = () => {
   }));
 
   return {
-    hero,
+    hero: copy.hero,
+    stats: copy.stats,
     features,
-    title: 'Release 15x faster. Rollback in Minutes! | Quantm',
-    // hero.content carries inline markup and renders with {@html}; the meta
-    // description needs the same copy as plain text.
+    title: 'Context Engineering for long running agents | Quantm',
     description: copy.hero.content.replace(/<[^>]*>/g, ''),
   };
 };

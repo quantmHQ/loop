@@ -1,46 +1,65 @@
 import type { Component } from 'svelte';
 
-import ChangesetIcon from './changeset--icon.svelte';
-import ChangesetImage from './changeset--image.svelte';
-import HeroImage from './hero-image.svelte';
-import ImmutableInfraIcon from './immutable-infra--icon.svelte';
-import ImmutableInfraImage from './immutable-infra--image.svelte';
-import MergeQueueIcon from './merge-queue--icon.svelte';
-import MergeQueueImage from './merge-queue--image.svelte';
-import ProgressiveRolloutsIcon from './progressive-rollouts--icon.svelte';
-import ProgressiveRolloutsImage from './progressive-rollouts--image.svelte';
+import AlignmentIcon from './alignment-icon.svelte';
+import AlignmentImage from './alignment-image.svelte';
+import BatteriesIcon from './batteries-icon.svelte';
+import BatteriesImage from './batteries-image.svelte';
+import DisclosureIcon from './disclosure-icon.svelte';
+import DisclosureImage from './disclosure-image.svelte';
+import EnrichmentIcon from './enrichment-icon.svelte';
+import EnrichmentImage from './enrichment-image.svelte';
+import FirstPrinciplesIcon from './first-principles-icon.svelte';
+import FirstPrinciplesImage from './first-principles-image.svelte';
+import HarnessesIcon from './harnesses-icon.svelte';
+import HarnessesImage from './harnesses-image.svelte';
+import PolicyIcon from './policy-icon.svelte';
+import PolicyImage from './policy-image.svelte';
 
 export type Illustration = Component<{ width?: string; height?: string }>;
+export type Visual = Component<Record<string, never>>;
 
 export interface FeatureIllustration {
   icon: Illustration;
-  image: Illustration;
+  image: Visual;
 }
 
 export interface Illustrations {
-  hero: Illustration;
-  mergequeue: FeatureIllustration;
-  changesets: FeatureIllustration;
-  immutableinfra: FeatureIllustration;
-  progressiverollouts: FeatureIllustration;
+  disclosure: FeatureIllustration;
+  firstprinciples: FeatureIllustration;
+  alignment: FeatureIllustration;
+  enrichment: FeatureIllustration;
+  policy: FeatureIllustration;
+  batteries: FeatureIllustration;
+  harnesses: FeatureIllustration;
 }
 
 export const illustrations: Illustrations = {
-  hero: HeroImage,
-  mergequeue: {
-    icon: MergeQueueIcon,
-    image: MergeQueueImage,
+  disclosure: {
+    icon: DisclosureIcon,
+    image: DisclosureImage,
   },
-  changesets: {
-    icon: ChangesetIcon,
-    image: ChangesetImage,
+  firstprinciples: {
+    icon: FirstPrinciplesIcon,
+    image: FirstPrinciplesImage,
   },
-  immutableinfra: {
-    icon: ImmutableInfraIcon,
-    image: ImmutableInfraImage,
+  alignment: {
+    icon: AlignmentIcon,
+    image: AlignmentImage,
   },
-  progressiverollouts: {
-    icon: ProgressiveRolloutsIcon,
-    image: ProgressiveRolloutsImage,
+  enrichment: {
+    icon: EnrichmentIcon,
+    image: EnrichmentImage,
+  },
+  policy: {
+    icon: PolicyIcon,
+    image: PolicyImage,
+  },
+  batteries: {
+    icon: BatteriesIcon,
+    image: BatteriesImage,
+  },
+  harnesses: {
+    icon: HarnessesIcon,
+    image: HarnessesImage,
   },
 };

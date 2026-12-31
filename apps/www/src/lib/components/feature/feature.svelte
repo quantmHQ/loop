@@ -12,11 +12,11 @@
   let { dark = false, data }: Props = $props();
 </script>
 
-<div class={['feature', { dark }]}>
+<section id={data.id} class={['feature', { dark }]}>
   <div class="feature-content">
     <FeatureList {data} />
   </div>
   <div class="feature-image">
     <data.image />
   </div>
-</div>
+</section>
