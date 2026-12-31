@@ -6,9 +6,15 @@
   "imports": {
     "#lib/*": "./src/lib/*"
   },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "svelte-kit sync && rsvelte typecheck && vite build",
+    "start": "node build/index.js"
+  },
   "devDependencies": {
     "@mdsvex/plugin-anchors": "^0.1.0",
-    "@sveltejs/adapter-auto": "^10.0.0",
     "@sveltejs/kit": "^3.7.0",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "mdsvex": "^1.0.0",
@@ -19,6 +25,7 @@
     "vite": "^8.4.6"
   },
   "dependencies": {
-    "@quantm.io/ui": "workspace:*"
+    "@quantm.io/ui": "workspace:*",
+    "@sveltejs/adapter-node": "^6.0.8"
   }
 }
