@@ -55,6 +55,7 @@
     font-weight: 600;
     line-height: var(--q-lh-7);
     letter-spacing: var(--q-tracking-tight);
+    text-wrap: balance;
     color: var(--q-text);
   }
 

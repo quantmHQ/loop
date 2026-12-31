@@ -1,103 +1,108 @@
 # home
 
-Revised draft copy for the Quantm homepage. Combines the opening and five failure modes from `apps/loop/README.md` with the lookahead trace, prompt-only authoring, and the skills comparison.
+Homepage copy for `quantm.io`, positioned as a context engineering framework for long-running agents, structured on the existing site rhythm: header, two-line hero, OKF compatibility stats strip, seven three-highlight framework blocks, and footer CTA.
+
+## Header
+
+Navigation: `quantm_` · `How it works` · `Workflows` · `Flight record` · `Docs` · `GitHub` · `Discord` · `X`
 
 ## Hero
 
 ```text
-HIDE THE REST OF THE WORKFLOW.
-FEED ONE STEP AT A TIME.
+Context Engineering
+for long running agents.
 
-Agents drift in long sessions because instructions arrive all at once.
-Quantm is an MCP server that hides future steps and loads them one at a time —
-leveraging recency bias so the model solves the problem instead of fitting a frame.
+The framework for agentic workflows. Quantm controls what enters the model's
+context one step at a time — so agents run for hours on plan instead of drifting
+or skipping ahead.
 
-$ npx -y @quantm.io/loop@latest --install   [Copy]
+$ npx -y @quantm.io/loop@latest --install   [Copy]     [Explore Workflows]
 ```
 
-Fly one loop and watch the checklist catch what your upfront prompt would have dropped.
+Sub-caption: Works with OpenCode, Claude Code, and Cursor.
 
-Secondary links: `How it works`, `Read the 3h20m flight record`.
+## Stats strip
 
-## Why upfront workflows fail
+| Metric   | Label                           |
+| -------- | ------------------------------- |
+| `97%`    | Decisions broken without memory |
+| `80%`    | Fewer prompt tokens via OKF     |
+| `<300µs` | Knowledge lookup                |
+| `4.5×`   | Reasoning drop across phases    |
 
-Display heading: When an agent sees the whole plan, it stops solving the problem.
+## Framework blocks
 
-```text
-Step 1: do x → do y → do z
-Step 2: do a → do b → do c
-```
+### Progressive Disclosure
 
-Once the model sees Step 2, `x` stops working toward your goal and starts working toward `y`. Step 1 stops working toward your goal and starts working toward Step 2's inputs. If Step 2's inputs are met after `y`, the agent skips `z` — regardless of why `z` mattered.
+Subtitle: Hide what's next. Stop the shortcut.
 
-With an upfront workflow, the agent maps the entire route, over-explores, and optimizes for finishing steps. Keeping it on track takes constant human feedback.
+- No lookahead gaming: give an agent the whole plan and it optimizes to reach the next step instead of solving your goal — skipping checks the moment it looks ready to move on. Hiding future steps forces it to finish what is in front of it.
+- No route-mapping upfront: agents stop over-exploring and burning context preparing for steps they have not reached.
+- One step in focus: each step loads only when the workflow reaches it.
 
-## Five failure modes it targets
+### First-Principles Execution
 
-| Failure mode     | What goes wrong upfront                                               | What step-gating changes                                              |
-| ---------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Cold starts      | Every new session rebuilds context from scratch                       | Charter sets identity, forbidden acts, and mission immediately        |
-| Lossy compaction | Generic harness compaction drops load-bearing facts                   | Each step reloads only the rules and facts that step needs            |
-| Context rot      | Long sessions accumulate noise until the agent drifts or hallucinates | Old step instructions stay out of context until needed                |
-| Context gravity  | Output grows and feeds rot into every downstream step                 | One step in focus keeps scope bounded per turn                        |
-| Prompt gaming    | Seeing later steps lets the agent rush and skip intermediate checks   | Future steps stay hidden behind markers, so there is no frame to game |
+Subtitle: Upfront instructions set the ceiling, not the floor.
 
-## How the MCP fixes it
+- No invented filler: give an agent a Shape Up pitch template upfront and it surfaces settled decisions as "Open Questions" just to fill the section — even when told not to. Hiding the output format until the thinking is done stops frame-filling.
+- Verify without a second agent: put a checklist next to a task and the agent writes to the boxes; spawning a separate reviewer agent burns a fresh context window just to re-gather the codebase. Quantm reveals the checklist after the work, reusing the same warm context.
+- Reason before formatting: separating problem-solving from schema and checklist steps lets the model work from first principles instead of fitting a frame.
 
-Display heading: No downstream frame. Continuous realignment.
+### Context Alignment
 
-Quantm runs as an MCP server, not a framework or wrapper. The charter exposes only step markers (`scope`, `plan`, `write`, `sanity`), never the instructions inside future steps. Each step loads through `leap` only when the workflow reaches it.
+Subtitle: Pulls drifting agents back to work — automatically.
 
-When the model cannot see what comes next, it has nothing to fit onto — so it solves the problem in front of it. And because the last thing loaded carries the most weight, each step transition uses recency bias to reorient the session, filter context, and reteach constraints before drift compounds.
+- Contains model sprawl: even capable models default to proving they understand — narrating the obvious, pulling in unrequired context, and burying the objective under noise. Keeping each step tightly scoped stops output from snowballing.
+- Auto-recovers via recency bias: even if an agent drifts or starts hallucinating mid-task, disclosing the next step puts fresh, concrete instructions at the end of the context — pulling it straight back onto the work without human intervention.
+- Leaves old noise behind: completed step instructions do not linger to muddy later turns, stopping context rot before it compounds over multi-hour runs.
 
-## Efficiency and proof
+### Context Enrichment
 
-Pending measurement: add a controlled upfront-vs-Quantm comparison strip once measured on the same task (tokens spent, skipped steps, wall time). Do not substitute one workflow's run stats as the headline metric.
+Subtitle: Byte-sized project knowledge, pulled without heavy reading.
 
-Until then, link directly to the 3h20m Flight Record as proof that plain prompts and step-gated MCP execution hold together under real load: 24 agents, 6 review rounds, 34 findings converged to zero, 5 operator inputs.
+- Built-in knowledge graph: compiles project decisions and docs into an Open Knowledge Format (OKF) graph of small, focused markdown nodes — structured like a maintained wiki instead of raw doc dumps.
+- BM25 lookup to the exact node: a built-in BM25 index pulls only the matching node for the current step, keeping cold starts fast without stuffing the prompt.
+- Graph traversal, not brute-force reading: linked concepts and domain nodes let agents follow exactly what matters and skip reading entire repositories or long history logs.
 
-## Quantm and skills
+### Policy Adherence
 
-Display heading: Skills are useful. They do not control the step.
+Subtitle: Rules enforced by the engine, not left to chance.
 
-Quantm does not replace skills; it ships with them and uses them.
+- Deterministic step loading: unlike agent-driven skills that lighter models often skip, Quantm loads every step and constraint on schedule.
+- Hard boundaries per workflow: every loop sets explicit identity, forbidden acts, and mission before work begins.
+- Structural linting: checks workflow shape automatically and keeps untouched steps intact when you refine a loop.
 
-Skill loading is agent-driven, so whether a skill loads depends on the model — a lighter model often skips it or loads it late. Quantm enforces granularity at the engine level: the charter gives markers, and the step loads explicitly at each transition regardless of which model is running.
+### Batteries Included
 
-## Just prompts, not code
+Subtitle: Shipped workflows, plus a builder for your own.
 
-Display heading: Anyone can write a loop.
+- Ready-made workflows: ships with loops for code changes (`lean`), bugfixing, workflow creation (`core`), and experiments (`lab`). Link: `See all workflows`.
+- Interactive workflow builder: describe a repeatable job and Quantm interviews you one question at a time to write the workflow.
+- Plain markdown, not code: no Python DAGs or custom SDKs — readable and editable by anyone on the team.
 
-Other tools sell a framework. Quantm is just markdown prompts — the MCP server holds and hides the rest. Anyone who can explain a job can author a workflow, from an engineer to a marketer or an operations lead.
+### Works with Your Agent
 
-```text
-/qtm core workflow {what you want}
-```
+Subtitle: Drop into the tools your team already runs.
 
-Quantm interviews you one question at a time, redraws the workflow after every answer, and writes the charter and step files once you approve.
+- One-command install: configures OpenCode, Claude Code, and Cursor with zero framework glue to wire up.
+- Complements your skills: keep your existing skills; Quantm coordinates when steps run alongside them.
+- No harness lock-in: workflows live as plain markdown files in your repo or home config.
 
-Shipped workflows come in the box (`lean`, `core`, `lab`). Built-in ADR records, an OKF knowledge graph, and BM25 lookup come along as a bonus when you want loops grounded in project docs.
+## Footer
 
-## Install
+`quantm_`
 
-Display heading: One command. Works in your existing harness.
-
-Supports OpenCode, Claude Code, and Cursor. Requires Node.js 20.19 or later.
+Context engineering with batteries included. Fly one loop and watch the checklist catch what your upfront prompt would have dropped.
 
 ```sh
 npx -y @quantm.io/loop@latest --install
 ```
 
-Secondary links: `Get started`, `Workflows`, `Flight record`.
-
-## Supersedes
-
-Supersedes `05-home.md` and `02-hero.md` by replacing the generic outcome-only hero with the mechanism-first opening and five failure modes from `apps/loop/README.md`.
+Links: `How it works` · `Workflows` · `Flight record` · `Docs` · `GitHub` · `Discord` · `X`
 
 ## References
 
-- `apps/loop/README.md` — opening pitch, five failure modes, install and workflow creation commands
-- [01-website-content-strategy.md](01-website-content-strategy.md) — voice rules and banned vocabulary
-- [02-hero.md](02-hero.md) — earlier hero superseded by this draft
-- [04-prd-to-pr-flight.md](04-prd-to-pr-flight.md) — 3h20m flight record linked as proof
-- [05-home.md](05-home.md) — initial homepage draft superseded by this draft
+- `https://quantm.io` — existing layout rhythm (two-line hero + stacked three-highlight blocks)
+- [03-numbers.md](03-numbers.md) — source figures for the OKF and telemetry stats strip
+- [04-prd-to-pr-flight.md](04-prd-to-pr-flight.md) — standalone Flight Record page
+- `apps/loop/README.md` — closing line, failure modes, supported harnesses
