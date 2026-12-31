@@ -9,7 +9,7 @@
   let { width = '100%', height = '100%' }: Props = $props();
 </script>
 
-<svg {width} {height} viewBox="0 0 618 437" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg {width} {height} viewBox="0 0 618 437" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <g style="mix-blend-mode:luminosity" opacity="0.5">
     <path
       opacity="0.5"

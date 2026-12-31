@@ -324,6 +324,13 @@ importers:
         version: 8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)
 
   libs/ui:
+    dependencies:
+      '@fontsource-variable/lexend':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource/courier-prime':
+        specifier: ^6.0.0
+        version: 6.0.0
     devDependencies:
       '@iconify-json/lucide':
         specifier: ^1.2.170
@@ -1219,6 +1226,12 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource-variable/lexend@6.0.1':
+    resolution: {integrity: sha512-ecYoYmq82SLi5vnUzQ0eg9PIbFFRzepO1n6EAzxnbwlstDZbs6mIwbrMWyCnZXGA92e23dNuBoI68g6WfXEQOQ==}
+
+  '@fontsource/courier-prime@6.0.0':
+    resolution: {integrity: sha512-XsQRKUyDvMLJbXp1El3ZxzwARaiViGvYIQeVVuacFrWVNzi0pHLAXynsFbKaPK0kzXC8LcyeUpDuJwBjYKAoFA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -6148,6 +6161,10 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fontsource-variable/lexend@6.0.1': {}
+
+  '@fontsource/courier-prime@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

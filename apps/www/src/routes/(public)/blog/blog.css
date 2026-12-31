@@ -6,6 +6,11 @@
     flex-direction: column;
   }
 
+  section {
+    flex: 1;
+    min-width: 0;
+  }
+
   h1 {
     margin-block-end: var(--q-size-6);
   }
@@ -52,9 +57,6 @@
   .excerpt {
     margin-top: var(--q-size-4);
     margin-bottom: var(--q-size-2);
-
-    /* prose bound: the shell is the container; the excerpt keeps the sheet's measure */
-    max-inline-size: var(--q-measure);
     color: var(--q-text);
   }
 }

@@ -28,10 +28,9 @@
         <strong>high availability</strong> and <strong>high performance</strong>.
       </p>
 
-      <h4 class="q-heading">Join the Waitlist</h4>
+      <h2 class="q-heading">Join the Waitlist</h2>
       <!-- Inert by design: the HubSpot call and reCAPTCHA were not lifted, so
-           the form anchors the layout and never submits. The reCAPTCHA small
-           print below is stale copy from the old site. -->
+           the form anchors the layout and never submits. -->
       <!-- the waitlist band: always-dark --q-ink container (--q-r-lg); the
            pinned theme scope re-points tokens for the primitives inside -->
       <form id="join-waitlist" data-theme="dark" onsubmit={event => event.preventDefault()}>
@@ -63,22 +62,12 @@
           <!-- the primitive carries no margins; composition owns spacing -->
           <Button type="submit" kind="primary" style="margin-top: var(--q-size-4)">Join the Waitlist!</Button>
         </fieldset>
-        <small>
-          This site is protected by reCAPTCHA and the Google
-          <a href="https://policies.google.com/privacy">Privacy Policy</a>
-          and
-          <a href="https://policies.google.com/terms">Terms of Service</a> apply.
-        </small>
       </form>
     </div>
   </div>
 
   <div class="legal">
-    <span class="legal-copyright"><strong>&copy {new Date().getFullYear()} quantm</strong>. All rights reserved.</span>
-    <div class="legal-links">
-      <a href="#">Privacy Policy</a>
-      <a href="#">Terms of Service</a>
-    </div>
+    <span class="legal-copyright"><strong>&copy; {new Date().getFullYear()} quantm</strong></span>
   </div>
 </footer>
 
@@ -106,7 +95,7 @@
       max-inline-size: var(--q-size-content-3);
     }
 
-    h4 {
+    h2 {
       color: var(--q-text);
     }
 
@@ -119,13 +108,6 @@
       padding: var(--q-size-5);
       background-color: var(--q-ink);
       border-radius: var(--q-r-lg);
-
-      small {
-        max-inline-size: var(--q-measure);
-        font-size: var(--q-fs-0);
-        font-weight: 400;
-        color: var(--q-text-muted);
-      }
     }
 
     fieldset {
@@ -144,23 +126,9 @@
       justify-content: space-between;
       color: var(--q-text-muted);
       border-top: 1px solid var(--q-border);
-
-      a {
-        display: inline-block;
-        margin-left: var(--q-size-2);
-        padding: var(--q-size-2) 0;
-        text-decoration: underline;
-        transition: color var(--q-dur-fast) var(--q-ease);
-      }
     }
 
     .legal-copyright {
-      margin-top: var(--q-size-6);
-      font-size: var(--q-fs-1);
-      font-weight: 400;
-    }
-
-    .legal-links {
       margin-top: var(--q-size-6);
       font-size: var(--q-fs-1);
       font-weight: 400;

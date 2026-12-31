@@ -39,11 +39,25 @@
       />
     </g>
     <g id="prompt">
-      <rect x="1194" y="216" width="150" height="48" fill="var(--q-accent)">
-        {#if animate}
-          <animate attributeName="opacity" values="0.25;1;0.25" dur="1.25s" repeatCount="indefinite" />
-        {/if}
-      </rect>
+      <rect class:animate x="1194" y="216" width="150" height="48" fill="var(--q-accent)" />
     </g>
   </g>
 </svg>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .animate {
+      animation: prompt-blink 1.25s ease-in-out infinite;
+    }
+
+    @keyframes prompt-blink {
+      0%,
+      100% {
+        opacity: 0.25;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+  }
+</style>

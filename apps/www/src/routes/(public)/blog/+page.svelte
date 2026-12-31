@@ -11,7 +11,7 @@
   let { data }: PageProps = $props();
 </script>
 
-<div class="blog q-container">
+<div class="blog">
   <section>
     <h1 class="q-title">Blog</h1>
     {#each data.posts as post (post.slug)}

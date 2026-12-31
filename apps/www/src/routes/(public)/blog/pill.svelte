@@ -39,9 +39,12 @@
     text-decoration: none;
     white-space: nowrap;
     transition:
-      background-color 0.2s,
-      color 0.2s,
-      border-color 0.2s;
+      background-color var(--q-dur-fast) var(--q-ease),
+      color var(--q-dur-fast) var(--q-ease),
+      border-color var(--q-dur-fast) var(--q-ease);
+  }
+
+  a.pill {
     cursor: pointer;
 
     &:hover {
@@ -61,7 +64,5 @@
 
   .pill-text {
     line-height: 1;
-    text-transform: uppercase;
-    letter-spacing: var(--q-tracking-wider);
   }
 </style>
