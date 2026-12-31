@@ -19,7 +19,7 @@ export default defineConfig({
       // See https://svelte.dev/docs/kit/adapters for more information about adapters.
       adapter: adapter(),
       prerender: {
-        entries: ['/', '/blog', '/blog/golang-channels', '/blog/golang-sync'],
+        entries: ['/', '/blog', '/blog/golang-channels', '/blog/golang-sync', '/flight-record'],
       },
     }),
   ],

@@ -28,13 +28,13 @@ One phase, one page, one surface. The phase creates its material; there are no e
 
 ### Scope
 
-| Proposal section | Published as |
-| --- | --- |
-| `## Header` | Navigation with the eight listed entries |
-| `## Hero` | Two-line hero, paragraph, install command with `Copy` and `Explore Workflows`, harness sub-caption |
-| `## Stats strip` | Four metrics with their labels |
+| Proposal section      | Published as                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `## Header`           | Navigation with the eight listed entries                                                                              |
+| `## Hero`             | Two-line hero, paragraph, install command with `Copy` and `Explore Workflows`, harness sub-caption                    |
+| `## Stats strip`      | Four metrics with their labels                                                                                        |
 | `## Framework blocks` | Seven blocks, each with its title, subtitle, and three highlights; the `See all workflows` link in Batteries Included |
-| `## Footer` | Brand line, closing line, install command, seven-link row |
+| `## Footer`           | Brand line, closing line, install command, seven-link row                                                             |
 
 Done when: the page builds, both `Flight record` links resolve, all seven blocks are present in proposal order, and the full site builds and passes.
 

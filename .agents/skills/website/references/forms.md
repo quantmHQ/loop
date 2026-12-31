@@ -12,6 +12,7 @@ Use `sveltekit-superforms` in SPA mode with Zod validation.
 <script lang="ts">
   import { superForm as superform } from 'sveltekit-superforms';
   import { zod4 } from 'sveltekit-superforms/adapters';
+
   import type { SuperFormsOnUpdate } from '$lib/types';
 
   const init: FormData = {

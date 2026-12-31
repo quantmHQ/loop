@@ -26,16 +26,16 @@ One phase, one page, one surface. The phase creates its material; there are no e
 
 ### Scope
 
-| Proposal section | Published as |
-| --- | --- |
-| Title, lede, harness line | Page title and lede |
-| `## Install` | Paragraph, `sh` block, two paragraphs, `/qtm setup` paragraph with its `text` block |
-| `## Launch a workflow` | Paragraph, `text` block, three example bullets, closing paragraph |
-| `## Create a new workflow` | Paragraph, `text` block, three numbered steps |
-| `## Refine an existing workflow` | Paragraph, `text` block, paragraph |
-| `## Learn workflows from your sessions` | Paragraph, `text` block, three numbered steps |
-| `## Manual MCP configuration` | Paragraph, `### OpenCode` block, `### Claude Code and Cursor` block |
-| `## References` | Plain text lines |
+| Proposal section                        | Published as                                                                        |
+| --------------------------------------- | ----------------------------------------------------------------------------------- |
+| Title, lede, harness line               | Page title and lede                                                                 |
+| `## Install`                            | Paragraph, `sh` block, two paragraphs, `/qtm setup` paragraph with its `text` block |
+| `## Launch a workflow`                  | Paragraph, `text` block, three example bullets, closing paragraph                   |
+| `## Create a new workflow`              | Paragraph, `text` block, three numbered steps                                       |
+| `## Refine an existing workflow`        | Paragraph, `text` block, paragraph                                                  |
+| `## Learn workflows from your sessions` | Paragraph, `text` block, three numbered steps                                       |
+| `## Manual MCP configuration`           | Paragraph, `### OpenCode` block, `### Claude Code and Cursor` block                 |
+| `## References`                         | Plain text lines                                                                    |
 
 Done when: the page builds, every proposal section is present in proposal order, and the full site builds and passes.
 
