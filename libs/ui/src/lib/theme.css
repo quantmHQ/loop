@@ -567,10 +567,15 @@
   box-sizing: border-box;
 }
 
+html {
+  scrollbar-color: var(--q-border-strong) var(--q-surface-sunken);
+}
+
 body {
   margin: 0;
   background: var(--q-bg);
   color: var(--q-text);
+  caret-color: var(--q-accent);
   font-family: var(--q-font-sans);
   font-size: var(--q-fs-3);
   line-height: var(--q-lh-3);

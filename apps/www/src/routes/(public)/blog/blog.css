@@ -13,6 +13,7 @@
 
   h1 {
     margin-block-end: var(--q-size-6);
+    text-wrap: balance;
   }
 
   article {
