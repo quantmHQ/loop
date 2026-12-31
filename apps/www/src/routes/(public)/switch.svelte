@@ -1,7 +1,8 @@
 <script module lang="ts">
-  // Route-local by design: the kit ships no Switch primitive, so the switch is styled in place.
-  import Moon from 'lucide-svelte/icons/moon';
-  import Sun from 'lucide-svelte/icons/sun';
+  // Route-local by design: the kit ships no Switch primitive, so the toggle
+  // styles itself — rexun's chrome pattern: it composes the kit Icon and
+  // never routes through Button.
+  import { Icon } from '@quantm.io/ui';
 
   import { theme } from '../../lib/stores/theme.svelte';
 </script>
@@ -15,9 +16,9 @@
   <span class="check" class:checked={theme.mode === 'dark'}>
     <span class="icon">
       {#if theme.mode === 'dark'}
-        <Moon strokeWidth={2.5} size={18} />
+        <Icon name="moon" size={18} />
       {:else}
-        <Sun strokeWidth={2.5} size={18} />
+        <Icon name="sun" size={18} />
       {/if}
     </span>
   </span>

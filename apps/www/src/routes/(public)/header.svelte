@@ -2,9 +2,7 @@
   // Lifted from the old site's shared components. Per the lift's ruling, the
   // section carries no analytics of its own: the social_click calls moved from
   // the library into this app, which owns every gtag path.
-  import SiDiscord from '@icons-pack/svelte-simple-icons/icons/SiDiscord';
-  import SiGithub from '@icons-pack/svelte-simple-icons/icons/SiGithub';
-  import SiX from '@icons-pack/svelte-simple-icons/icons/SiX';
+  import { Icon } from '@quantm.io/ui';
 
   import { gtag } from '../../lib/fns/gtag';
   import Logo from './logo.svelte';
@@ -21,7 +19,7 @@
 
 <header>
   <strong class="logo">
-    <a href="/">
+    <a href="/" aria-label="quantm home">
       <Logo height="32" />
     </a>
   </strong>
@@ -48,7 +46,7 @@
       aria-label="Quantm on GitHub"
       onclick={() => social('github')}
     >
-      <SiGithub aria-hidden="true" />
+      <Icon name="github" size={24} />
     </a>
     <a
       href="https://discord.gg/wKrQbsw7Tv"
@@ -57,7 +55,7 @@
       aria-label="Quantm on Discord"
       onclick={() => social('discord')}
     >
-      <SiDiscord aria-hidden="true" />
+      <Icon name="discord" size={24} />
     </a>
     <a
       href="https://twitter.com/quantmHQ"
@@ -66,7 +64,7 @@
       aria-label="Quantm on X (Twitter)"
       onclick={() => social('twitter')}
     >
-      <SiX aria-hidden="true" />
+      <Icon name="x" size={24} />
     </a>
   </span>
 </header>
@@ -77,6 +75,7 @@
     justify-content: space-between;
     align-items: center;
     gap: var(--q-size-8);
+    min-height: var(--q-size-9);
 
     @media (max-width: 768px) {
       flex-wrap: wrap;
@@ -90,7 +89,6 @@
     }
 
     nav {
-      padding-block: var(--q-size-4);
       display: flex;
       justify-content: center;
       flex: 1;
@@ -99,7 +97,6 @@
         flex: 1 0 100%;
         order: 3;
         justify-content: flex-start;
-        padding-block: 0;
       }
     }
 

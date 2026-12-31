@@ -23,18 +23,18 @@ Theme follows `DESIGN.md`: light is the default; dark is `data-theme="dark"` on 
 
 Re-point all ten consumer files (plan, R1):
 
-| File | Notes |
-| --- | --- |
-| `apps/www/src/app.css` | one read: `--font-sans` |
-| `apps/www/src/routes/(public)/+layout.svelte` | toast styles; `--z-toast` becomes a local literal (plan, R4) |
-| `apps/www/src/routes/(public)/landing.css` | reads undefined `--color-1` today |
-| `apps/www/src/routes/(public)/footer.svelte` | brand accents map via `DESIGN.md` |
-| `apps/www/src/routes/(public)/header.svelte` | nav spacing and ink |
-| `apps/www/src/routes/(public)/switch.svelte` | two reads |
-| `apps/www/src/routes/(public)/blog/blog.css` | list styles |
-| `apps/www/src/routes/(public)/blog/pill.svelte` | reads `--focus` |
-| `apps/www/src/routes/(public)/blog/[slug]/style.css` | reads `--code-*`, `--highlight`, `--brand`, `--surface-1` |
-| `apps/www/src/routes/(public)/blog/[slug]/prismjs.css` | reads only; keep the reads verbatim (plan, R3) |
+| File                                                   | Notes                                                        |
+| ------------------------------------------------------ | ------------------------------------------------------------ |
+| `apps/www/src/app.css`                                 | one read: `--font-sans`                                      |
+| `apps/www/src/routes/(public)/+layout.svelte`          | toast styles; `--z-toast` becomes a local literal (plan, R4) |
+| `apps/www/src/routes/(public)/landing.css`             | reads undefined `--color-1` today                            |
+| `apps/www/src/routes/(public)/footer.svelte`           | brand accents map via `DESIGN.md`                            |
+| `apps/www/src/routes/(public)/header.svelte`           | nav spacing and ink                                          |
+| `apps/www/src/routes/(public)/switch.svelte`           | two reads                                                    |
+| `apps/www/src/routes/(public)/blog/blog.css`           | list styles                                                  |
+| `apps/www/src/routes/(public)/blog/pill.svelte`        | reads `--focus`                                              |
+| `apps/www/src/routes/(public)/blog/[slug]/style.css`   | reads `--code-*`, `--highlight`, `--brand`, `--surface-1`    |
+| `apps/www/src/routes/(public)/blog/[slug]/prismjs.css` | reads only; keep the reads verbatim (plan, R3)               |
 
 Map each old read to its nearest new equivalent per `DESIGN.md`. Where the new sheet has no equivalent, a local literal replaces the read; no new token enters the sheet (plan, R4).
 

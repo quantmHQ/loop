@@ -1,0 +1,6 @@
+# Ruled skips — components with no honest visual contract to declare.
+# The tree reconciles exactly: 3 yamls + this 1 skip = 4 component directories.
+
+skips:
+  icon:
+    reason: data-driven glyph — name plus a numeric size and SVGAttributes passthrough onto the rendered svg; no signal, kind, or variant leaf interpolates

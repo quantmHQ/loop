@@ -8,14 +8,30 @@
         "cwd": "{projectRoot}",
         "command": "vite build && svelte-kit sync && svelte-package && publint"
       },
+      "dependsOn": ["gen-icons"],
       "outputs": ["{projectRoot}/dist"]
+    },
+    "gen-icons": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "node tools/gen-icons.cjs"
+      },
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/tools/gen-icons.cjs",
+        "{workspaceRoot}/node_modules/@iconify-json/lucide/icons.json",
+        "{workspaceRoot}/node_modules/@iconify-json/simple-icons/icons.json"
+      ],
+      "outputs": ["{projectRoot}/src/lib/icon/icons.json"]
     },
     "serve": {
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{projectRoot}",
         "command": "vite dev"
-      }
+      },
+      "dependsOn": ["gen-icons"]
     },
     "check": {
       "executor": "nx:run-commands",

@@ -37,21 +37,27 @@ The standard: all six button renderings and both input renderings compose `Butto
 Every button and input rendering carries a primitive configuration before any swap starts.
 
 ##### Owner
+
 `agent`.
 
 ##### Lifetime
+
 `ephemeral`.
 
 ##### Check
+
 The signal is a complete map: every rendering in the source inventory names the `Button` kind and size, or the `Field` with `Input` configuration, that replaces it. The material is the homepage source and the fetched primitive definitions.
 
 ##### Green
+
 The map covers every rendering in the inventory with exactly one configuration each.
 
 ##### Red
+
 A rendering matches no primitive configuration. Circuit breaker: record the gap as a kit finding, route it to the governing plan, and drop that control from this phase. The page never styles the control in place, and this verdict is never argued down.
 
 ##### Judge
+
 Design-system steward. Reads the inventory, the map, and the primitive definitions at the Move 1 gate.
 
 #### No direct control styling
@@ -59,21 +65,27 @@ Design-system steward. Reads the inventory, the map, and the primitive definitio
 After the swap, no button or input receives styling the page sets directly.
 
 ##### Owner
+
 `agent`.
 
 ##### Lifetime
+
 `ephemeral`.
 
 ##### Check
+
 The signal is absence in the homepage source: no declaration sets padding, radius, or font size on a button or an input outside primitive composition. The material is the after-state source, against the baseline that carried its own values on all eight renderings.
 
 ##### Green
+
 Zero direct control declarations remain on the homepage.
 
 ##### Red
+
 A direct control declaration survives. That control never moved, and the phase stays open until it is gone.
 
 ##### Judge
+
 Process engineer. Reads the after-state source at the Move 3 gate, and judges the absence from source, never from sight.
 
 ### Rung 2 — Prove the swap changes only what the system intends
@@ -85,21 +97,27 @@ The standard: the phase moves no pixel and no boot behavior beyond the differenc
 Every difference between the before and after homepage traces to the design system's vocabulary.
 
 ##### Owner
+
 `agent`.
 
 ##### Lifetime
+
 `ephemeral`.
 
 ##### Check
+
 The signal is a comparison of the Move 1 before capture against the after state: every observed difference names the primitive or utility behavior that explains it. The material is the two local renders.
 
 ##### Green
+
 No difference stays unexplained.
 
 ##### Red
+
 An unexplained difference is a regression the swap introduced. The phase stays open until the change maps to intent or reverts.
 
 ##### Judge
+
 Regression analyst. Reads the before capture, the after state, and the comparison at the Move 3 gate.
 
 #### No new mismatch instance
@@ -107,21 +125,27 @@ Regression analyst. Reads the before capture, the after state, and the compariso
 The new markup adds nothing to the recorded mismatch class.
 
 ##### Owner
+
 `agent`.
 
 ##### Lifetime
+
 `ephemeral`.
 
 ##### Check
+
 The signal is one boot observation of the after-state homepage, read against the fetched mismatch record. The material is the local boot and the mismatch record.
 
 ##### Green
+
 The boot shows no mismatch instance beyond the recorded class.
 
 ##### Red
+
 The new markup introduces an instance. Circuit breaker: withdraw the markup that caused it, and return that control to the Move 1 mapping decision. Never argue the instance down.
 
 ##### Judge
+
 Regression analyst. Reads the boot observation and the mismatch record at the Move 3 gate.
 
 ## Order

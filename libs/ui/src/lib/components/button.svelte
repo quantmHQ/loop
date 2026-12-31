@@ -7,30 +7,52 @@
   // set for either element. `disabled` only bites the button branch — an anchor
   // cannot be disabled.
   //
-  // Non-goals: no second shape; no loading, icons, tonal kinds, or xs — each
-  // waits for a consumer.
+  // Non-goals: no second shape; no loading, tonal kinds, or xs — each
+  // waits for a consumer. `icon` takes an Icon alias, renders the kit glyph,
+  // and squares the control (the post's scroll-to-top is its consumer).
   import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
+
+  import Icon from '../icon/icon.svelte';
 
   export interface Props extends HTMLButtonAttributes, Pick<HTMLAnchorAttributes, 'target' | 'rel'> {
     kind?: 'primary' | 'secondary' | 'ghost';
     size?: 'sm' | 'md' | 'lg';
     href?: string;
     disabled?: boolean;
+    icon?: string;
   }
 </script>
 
 <script lang="ts">
-  let { kind = 'primary', size = 'md', href, children, class: className, ...rest }: Props = $props();
+  let { kind = 'primary', size = 'md', href, icon, children, class: className, ...rest }: Props = $props();
 
-  const cls = $derived(['q-btn', `q-btn--${kind}`, size !== 'md' && `q-btn--${size}`, className]);
+  const cls = $derived([
+    'q-btn',
+    `q-btn--${kind}`,
+    size !== 'md' && `q-btn--${size}`,
+    icon && 'q-btn--icon',
+    className,
+  ]);
 
   const link = $derived(href ? (rest as HTMLAnchorAttributes) : undefined);
 </script>
 
 {#if href}
-  <a class={cls} {href} {...link}>{@render children?.()}</a>
+  <a class={cls} {href} {...link}>
+    {#if icon}
+      <Icon name={icon} size={16} />
+    {:else}
+      {@render children?.()}
+    {/if}
+  </a>
 {:else}
-  <button class={cls} {...rest}>{@render children?.()}</button>
+  <button class={cls} {...rest}>
+    {#if icon}
+      <Icon name={icon} size={16} />
+    {:else}
+      {@render children?.()}
+    {/if}
+  </button>
 {/if}
 
 <style lang="postcss">
@@ -96,5 +118,11 @@
 
   .q-btn--lg {
     height: var(--q-control-h-lg);
+  }
+
+  /* icon-only: square on the same control-height ladder */
+  .q-btn--icon {
+    padding: 0;
+    aspect-ratio: 1;
   }
 </style>

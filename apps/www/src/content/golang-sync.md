@@ -9,7 +9,7 @@ published: true
 
 The sync package in Go helps you manage multiple parts of your program that might run at the same time (concurrently) and need to coordinate with each other to avoid conflicts or errors. It provides tools like locks (mutexes), conditions, and wait groups to make sure that different parts of your program don't interfere with each other when they're accessing shared resources or performing tasks simultaneously. This helps ensure that your program runs smoothly and safely even in a multi-threaded or concurrent environment.
 
-![Svelte](https://miro.medium.com/v2/resize:fit:1400/format:webp/0*QyRdmvN5lHUVS5Uz.png)
+<img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/0*QyRdmvN5lHUVS5Uz.png" alt="Article illustration: the sync package in Go." loading="lazy" />
 
 ## sync.Mutex
 
@@ -60,7 +60,7 @@ func main() {
 
 **Output:**
 
-![Svelte](https://miro.medium.com/v2/resize:fit:1400/format:webp/1*OoktgBnuS9QBPYFbShOt2g.png)
+<img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*OoktgBnuS9QBPYFbShOt2g.png" alt="" loading="lazy" />
 
 In this example, multiple goroutines are simulating deposits and withdrawals from a bank account. The `sync.Mutex` ensures that only one operation (either deposit or withdrawal) can modify the balance at a time, preventing conflicts.
 
@@ -137,7 +137,7 @@ func main() {
 
 **Output:**
 
-![Svelte](https://miro.medium.com/v2/resize:fit:1400/format:webp/1*q5URb-dW_N7mGjBcTy1fww.png)
+<img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*q5URb-dW_N7mGjBcTy1fww.png" alt="" loading="lazy" />
 
 In this example, the `sync.RWMutex` is used to coordinate access to a shared resource, such as a book inventory in a library. It allows multiple goroutines to read the inventory concurrently using RLock, ensuring efficient parallel reads. For exclusive updates, Lock is employed, guaranteeing that only one goroutine can modify the inventory at a time, preventing conflicts. This ensures a balance between efficient concurrent access for reading and exclusive access for writing, optimizing the program’s performance and integrity in a multi-goroutine setting.
 
@@ -177,7 +177,7 @@ func main() {
 
 **Output:**
 
-![Svelte](https://miro.medium.com/v2/resize:fit:1400/format:webp/1*CL6lY0UO6eG8Py4hrTe_Sg.png)
+<img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*CL6lY0UO6eG8Py4hrTe_Sg.png" alt="" loading="lazy" />
 
 In this example, `sync.WaitGroup` is used to wait for all image processing tasks to complete before proceeding. It ensures that the main program doesn't exit before all goroutines finish processing.
 
@@ -236,7 +236,7 @@ func main() {
 
 **Output:**
 
-![Svelte](https://miro.medium.com/v2/resize:fit:1400/format:webp/1*AvB3FlNVsG_cyzA_h3wHyA.png)
+<img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*AvB3FlNVsG_cyzA_h3wHyA.png" alt="" loading="lazy" />
 
 In this example, initializes a server configuration using `sync.Once`, ensuring the configuration is set up only once. The `getServerConfig` function retrieves the configuration, initializing it if needed.
 

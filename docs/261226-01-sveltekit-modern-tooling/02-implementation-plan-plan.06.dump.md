@@ -55,12 +55,7 @@
 
   <svelte:head>
     {#if !loaded && mounted}
-      <script
-        async
-        src={`https://www.googletagmanager.com/gtag/js?id=${id}`}
-        {onload}
-      >
-      </script>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${id}`} {onload}></script>
     {/if}
   </svelte:head>
   ```
@@ -98,6 +93,7 @@
     }
   }
   ```
+
 - `social_click (old)`: `apps/www/src/components/header.svelte:9-13` at `1196ea5` — `gtag('event', 'social_click', { event_label: label })`; the three social anchors call it with `github`, `discord`, `twitter` (lines 44, 51, 58).
 - `banner_click (old)`: `apps/www/src/components/home/hero.svelte:17-27` at `1196ea5` — two calls: `{ event_label: 'durable_delivery', value: 1 }` and `{ event_label: 'join_waitlist', value: 1 }`; attached at lines 46 and 52, one anchor to a GitHub repo, one to `#join-waitlist`.
 - `library root (current)`: `libs/ui/src/lib/index.ts:1-2` — re-exports `./components` and `./illustrations` only.
@@ -128,6 +124,7 @@
     },
   });
   ```
+
 - `SvelteKit 3 env API — consumer`: `apps/www/node_modules/@sveltejs/kit/src/runtime/app/env/public/index.js:1` — `$app/env/public` re-exports `#app/env/public`; the consumer import is `import { PUBLIC_GA_ID } from '$app/env/public';`. rexun imports exactly this in `gtag.ts:1` and `consent-banner.svelte:4`.
 - `SvelteKit 3 env API — typing`: `apps/www/node_modules/@sveltejs/kit/src/core/env.js:304-320` — `create_explicit_env_types` emits `declare module '$app/env/public'` with one `export const <NAME>: InferOutput<schema>` per declared variable. A schema function returning `string | undefined` types the variable `string | undefined`; the d.ts comment (lines 38-39) states a function returning `undefined` describes an optional variable.
 - `SvelteKit 3 env API — generation`: `apps/www/node_modules/@sveltejs/kit/src/core/env.js:152-190` (`create_env_modules`) — with `static: true` the generated module inlines the validated value (`export const NAME = <devalue value>`); with the default `static: false` it emits `export const NAME = env.NAME`, read when the app starts, so an unset variable is `undefined`. With no `src/env.ts`, the loop runs over zero variables and the module declares no named exports — an import of an undeclared `PUBLIC_GA_ID` fails typecheck. Declaration is load-bearing.

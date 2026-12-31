@@ -26,7 +26,7 @@
   justify-content: space-between;
 
   gap: var(--q-size-8);
-  padding: var(--q-size-4) 0;
+  padding-block: var(--q-size-4);
 
   @media (max-width: 768px) {
     flex-direction: column;
@@ -37,8 +37,8 @@
     display: flex;
     flex-direction: column;
 
-    /* readable measure: ~76 rendered characters per line */
-    max-inline-size: 40rem;
+    /* readable measure: the sheet's 65ch prose bound */
+    max-inline-size: var(--q-measure);
   }
 
   header {
@@ -53,8 +53,9 @@
   h1 {
     margin-bottom: var(--q-size-1);
     font-size: var(--q-fs-display-2);
-    font-weight: 700;
+    font-weight: 600;
     line-height: var(--q-lh-7);
+    letter-spacing: var(--q-tracking-tight);
     color: var(--q-text);
   }
 
@@ -136,6 +137,16 @@
       background: var(--code-bg);
     }
 
+    /* the machine voice on the terminal panel: Courier Prime 15/24, tabular
+       numerals — the higher-specificity match wins over prism's classed
+       defaults, which load after this file; the prism file stays untouched */
+    pre[class*='language-'] {
+      font-family: var(--q-font-mono);
+      font-size: var(--q-fs-2);
+      line-height: var(--q-lh-2);
+      font-variant-numeric: tabular-nums;
+    }
+
     /* content heading ramp: title 38 → h2 23 → h3 18 → body 16 */
     h2 {
       margin-block-start: var(--q-size-6);
@@ -203,31 +214,6 @@
     }
   }
 
-  .actions {
-    display: flex;
-    flex-direction: column;
-    gap: var(--q-size-4);
-
-    margin-top: var(--q-size-4);
-  }
-
-  .action {
-    display: flex;
-
-    align-items: center;
-    justify-content: space-between;
-
-    padding: var(--q-size-2) var(--q-size-3);
-    border-radius: var(--q-r-md);
-    background-color: var(--q-accent);
-    color: var(--q-text-on-accent);
-
-    cursor: pointer;
-    text-decoration: none;
-
-    font-weight: 600;
-  }
-
   .header {
     display: flex;
     justify-content: space-between;
@@ -242,21 +228,5 @@
     font-weight: 600;
     line-height: var(--q-lh-4);
     color: var(--q-text);
-  }
-
-  .scroll-to-top {
-    display: flex;
-
-    color: var(--q-text-muted);
-    align-items: center;
-    padding: var(--q-size-3);
-    background-color: var(--q-surface-raised);
-    border-radius: var(--q-r-md);
-    cursor: pointer;
-    text-decoration: none;
-
-    &:hover {
-      background-color: var(--highlight);
-    }
   }
 }

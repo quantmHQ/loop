@@ -1,0 +1,53 @@
+# Button — the action primitive. One solid primary per viewport.
+component: button
+description: The action primitive; one solid primary per viewport.
+extends: HTMLButtonAttributes
+axes:
+  kind:
+    values: [primary, secondary, ghost]
+    default: primary
+  size:
+    values: [sm, md, lg]
+    default: md
+  icon:
+    values: icon-registry aliases
+dimensions:
+  height: --q-control-h-{size}
+  radius: --q-r-md
+compose:
+  primary:
+    surface: --q-accent
+    ink: --q-text-on-accent
+    hairline: transparent
+  secondary:
+    surface: transparent
+    ink: --q-text
+    hairline: --q-border-strong
+  ghost:
+    surface: transparent
+    ink: --q-text-muted
+    hairline: transparent
+states:
+  hover:
+    primary:
+      surface: --q-accent-hover
+      shadow: --q-shadow-1
+    ghost:
+      ink: --q-text
+  active:
+    primary:
+      shadow: none
+      transform: none
+  focus:
+    ring: --q-focus
+  disabled:
+    cursor: not-allowed
+rules:
+  - one shape — --q-r-md; no pills, no second geometry
+  - one solid primary per viewport — two cyan buttons never compete (DESIGN.md color rulings)
+  - href renders an anchor — the same class vocabulary and rest props spread onto it; disabled only bites the button branch
+  - the icon axis renders the kit glyph at size 16 and squares the control — aspect-ratio 1 on the same ladder
+  - the icon axis consumes the kit icon registry (src/lib/icon/icons.json) — the registry owns the vocabulary, not this contract
+  - the primary lifts translateY(-1px) on hover and presses flat on active — the DESIGN.md physics contract
+  - padding rides --q-space-lg, thinning to --q-space-md at sm
+  - no loading, no tonal kinds, no xs — each waits for a consumer

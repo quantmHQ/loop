@@ -1,0 +1,20 @@
+# Field — label, control, and one message in a stack.
+component: field
+description: Label, control, and one message in a stack; the nesting is the association.
+extends: HTMLAttributes<HTMLDivElement>
+axes:
+  message:
+    values: [helper, error]
+    default: helper
+compose:
+  helper:
+    ink: --q-text-muted
+  error:
+    ink: --q-error
+    face: --q-font-mono
+rules:
+  - validates nothing — the form owns validation and aims aria-describedby at the message id
+  - the control renders inside the <label> — the nesting is the association, so the label needs no id wiring
+  - the message id derives from the label (Your Work Email -> your-work-email-error) — duplicate labels in one form collide ids
+  - error renders in place of helper when both props are set
+  - the message carries no reserved height — the F14 polish item stands open

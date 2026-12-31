@@ -6,14 +6,14 @@ On 2026-12-25 a `lean / code` flight created a worktree, moved its session into 
 
 Times are PKT, from file mtimes and `~/.local/share/opencode/log/opencode.log`:
 
-| Time | Event |
-| --- | --- |
-| 15:59:11 | Worktree created. `.opencode/agents/flywheel.md` is a symlink with no target, because a fresh checkout has no `apps/loop/dist/`. |
-| 15:59:19 | Session moves. The server boots the location and looks up `flywheel`; not found. |
-| 15:59:21 | `node_modules` installed. |
-| 15:59:24 | `apps/loop/dist/` built; the link resolves on disk. |
-| 15:59:25 | The location's `quantm` MCP server connects. |
-| 16:06:36 | Resume of the same session fails identically; the location's agents were never reloaded. |
+| Time     | Event                                                                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 15:59:11 | Worktree created. `.opencode/agents/flywheel.md` is a symlink with no target, because a fresh checkout has no `apps/loop/dist/`.                 |
+| 15:59:19 | Session moves. The server boots the location and looks up `flywheel`; not found.                                                                 |
+| 15:59:21 | `node_modules` installed.                                                                                                                        |
+| 15:59:24 | `apps/loop/dist/` built; the link resolves on disk.                                                                                              |
+| 15:59:25 | The location's `quantm` MCP server connects.                                                                                                     |
+| 16:06:36 | Resume of the same session fails identically; the location's agents were never reloaded.                                                         |
 | 16:11:35 | After the four agent and skill links are recreated with identical targets, `agent.updated` fires for the location. The resumed flight completes. |
 
 The last 20 matches in the log show the same error for `flywheel` on five days between 2026-12-17 and 2026-12-25, across six sessions. One session was resumed five times over three hours and failed each time.
@@ -39,11 +39,11 @@ The owner ruled the direction: worktrees go through `wt` (worktrunk, v0.85.1), a
 
 ## Changes
 
-| Change | Where | Content |
-| --- | --- | --- |
-| Project hook | `.config/wt.toml`, new | `pre-start = "pnpm run worktree:ready"` |
-| The ready command | `package.json`, `scripts` | `pnpm install --frozen-lockfile --prefer-offline && pnpm exec nx build loop && test -e .opencode/agents/flywheel.md` |
-| The `worktree` step | `lean/code/steps/worktree.md`, live tree | Create and re-enter through `wt`; its exit is the gate; then move |
+| Change              | Where                                    | Content                                                                                                              |
+| ------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Project hook        | `.config/wt.toml`, new                   | `pre-start = "pnpm run worktree:ready"`                                                                              |
+| The ready command   | `package.json`, `scripts`                | `pnpm install --frozen-lockfile --prefer-offline && pnpm exec nx build loop && test -e .opencode/agents/flywheel.md` |
+| The `worktree` step | `lean/code/steps/worktree.md`, live tree | Create and re-enter through `wt`; its exit is the gate; then move                                                    |
 
 The script's last check is the gate: when the link still dangles, the hook fails and the switch aborts. `post-start` was rejected for the reason the race exists. It runs in the background, so the move would overtake it.
 
@@ -53,12 +53,12 @@ The step's last paragraph, proposed:
 
 ## What changes for a flight
 
-| | Today | With `wt` |
-| --- | --- | --- |
-| Creation | OpenCode's `worktree_create` tool | `wt switch --create <name>` |
-| Location | `~/.local/share/opencode/worktree/<hash>/<name>` | Beside the checkout, `<repo>.<name>`, by `wt`'s default template |
-| Branch | Detached HEAD | A branch named `<name>` |
-| Before the switch returns | Nothing | Install, build, link check |
+|                           | Today                                            | With `wt`                                                        |
+| ------------------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
+| Creation                  | OpenCode's `worktree_create` tool                | `wt switch --create <name>`                                      |
+| Location                  | `~/.local/share/opencode/worktree/<hash>/<name>` | Beside the checkout, `<repo>.<name>`, by `wt`'s default template |
+| Branch                    | Detached HEAD                                    | A branch named `<name>`                                          |
+| Before the switch returns | Nothing                                          | Install, build, link check                                       |
 
 The detached HEAD is why the commits behind PR #31 and PR #32 each needed a branch created by hand before they could be opened. The branch removes that step.
 

@@ -17,7 +17,14 @@
 </script>
 
 <script lang="ts">
-  let { value = $bindable(''), type = 'text', placeholder, invalid = false, class: className, ...rest }: Props = $props();
+  let {
+    value = $bindable(''),
+    type = 'text',
+    placeholder,
+    invalid = false,
+    class: className,
+    ...rest
+  }: Props = $props();
 </script>
 
 <input

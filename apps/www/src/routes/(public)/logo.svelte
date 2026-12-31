@@ -10,7 +10,7 @@
   let { width = '100%', height = '100%', animate = true }: Props = $props();
 </script>
 
-<svg {width} {height} viewBox="0 0 1344 264" xmlns="http://www.w3.org/2000/svg">
+<svg {width} {height} viewBox="0 0 1344 264" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <g id="qtm-logo">
     <g id="type">
       <path
@@ -39,7 +39,7 @@
       />
     </g>
     <g id="prompt">
-      <rect x="1194" y="216" width="150" height="48" fill="#32e6e2">
+      <rect x="1194" y="216" width="150" height="48" fill="var(--q-accent)">
         {#if animate}
           <animate attributeName="opacity" values="0.25;1;0.25" dur="1.25s" repeatCount="indefinite" />
         {/if}

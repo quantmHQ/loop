@@ -12,17 +12,17 @@ The design system now exists. Nothing in the workspace reads it.
 
 Facts about the current state, so nobody digs for them:
 
-| Fact | Where |
-| --- | --- |
-| The token sheet is one 781-line file. `apps/www` is its only consumer of custom properties | `libs/ui/src/lib/theme.css` |
-| The illustrations use no custom properties, only baked hex. They are unaffected by a token change | `libs/ui/src/lib/illustrations/` |
-| The old sheet styles `h1`–`h6`, `p`, `button`, lists and inputs as elements. The blog article inherits its heading and prose defaults from it | `apps/www/src/routes/(public)/blog/[slug]/style.css` |
-| The blog reads tokens that are defined nowhere: `--code-*` (ten names), `--size-content-4`. `landing.css` reads `--color-1`, also undefined | `blog/[slug]/style.css`, `landing.css` |
-| The theme store writes `color-scheme` on `<html>`. SSR emits no attribute, so the served page is in the CSS default until hydration | `apps/www/src/lib/stores/theme.svelte.ts` |
-| `Hello` has no consumer | `libs/ui/src/lib/components/hello.svelte` |
-| Two skill references describe the old tokens, the old five state names, and dark as the default | `.agents/skills/website/references/styling.md`, `components.md` |
-| The waitlist form is inert by an earlier ruling; the HubSpot call and reCAPTCHA were not lifted | `footer.svelte`, [ADR-261226-01](../261226-01-sveltekit-modern-tooling/01-sveltekit-modern-tooling.md) |
-| The homepage copy is being rewritten separately | [ADR-261228-01](../261228-01-website-content-strategy/01-website-content-strategy.md) |
+| Fact                                                                                                                                          | Where                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| The token sheet is one 781-line file. `apps/www` is its only consumer of custom properties                                                    | `libs/ui/src/lib/theme.css`                                                                            |
+| The illustrations use no custom properties, only baked hex. They are unaffected by a token change                                             | `libs/ui/src/lib/illustrations/`                                                                       |
+| The old sheet styles `h1`–`h6`, `p`, `button`, lists and inputs as elements. The blog article inherits its heading and prose defaults from it | `apps/www/src/routes/(public)/blog/[slug]/style.css`                                                   |
+| The blog reads tokens that are defined nowhere: `--code-*` (ten names), `--size-content-4`. `landing.css` reads `--color-1`, also undefined   | `blog/[slug]/style.css`, `landing.css`                                                                 |
+| The theme store writes `color-scheme` on `<html>`. SSR emits no attribute, so the served page is in the CSS default until hydration           | `apps/www/src/lib/stores/theme.svelte.ts`                                                              |
+| `Hello` has no consumer                                                                                                                       | `libs/ui/src/lib/components/hello.svelte`                                                              |
+| Two skill references describe the old tokens, the old five state names, and dark as the default                                               | `.agents/skills/website/references/styling.md`, `components.md`                                        |
+| The waitlist form is inert by an earlier ruling; the HubSpot call and reCAPTCHA were not lifted                                               | `footer.svelte`, [ADR-261226-01](../261226-01-sveltekit-modern-tooling/01-sveltekit-modern-tooling.md) |
+| The homepage copy is being rewritten separately                                                                                               | [ADR-261228-01](../261228-01-website-content-strategy/01-website-content-strategy.md)                  |
 
 ## Appetite
 
@@ -42,11 +42,11 @@ Theme follows `DESIGN.md`: light is the default, dark is `data-theme="dark"` on 
 
 ### Three primitives in `libs/ui`
 
-| Primitive | What it is |
-| --- | --- |
-| `Button` | one shape, `--q-r-md`; kinds `primary`, `secondary`, `ghost`; sizes `sm`, `md`, `lg`; `href` renders an anchor. Paint and physics per `DESIGN.md` |
-| `Input` | the text input on the shared control-height ladder; `invalid` renders the error border and `aria-invalid`. It validates nothing |
-| `Field` | label, control, helper or error in one stack. The form owns `aria-describedby` |
+| Primitive | What it is                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`  | one shape, `--q-r-md`; kinds `primary`, `secondary`, `ghost`; sizes `sm`, `md`, `lg`; `href` renders an anchor. Paint and physics per `DESIGN.md` |
+| `Input`   | the text input on the shared control-height ladder; `invalid` renders the error border and `aria-invalid`. It validates nothing                   |
+| `Field`   | label, control, helper or error in one stack. The form owns `aria-describedby`                                                                    |
 
 The rexun `Button` and `FormField` at `/Users/ysf/Work/rexun/apps/website/src/lib/ui/` are the shape of the target: props-driven, `class` and rest forwarded, one-word prop names. This pitch builds only the slice the site consumes. `loading`, icons, signals, tonal kinds and `xs` wait for a consumer.
 
