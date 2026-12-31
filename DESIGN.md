@@ -109,10 +109,10 @@ Imagery is scarce and real: cool, cyan-lit datacenter photography only — never
 
 Exactly **two** runtime axes remap tokens in CSS. Components read semantic aliases and remain blind to which theme or leading dial is active.
 
-| Axis    | Values                                     | Mechanism                                                              |
-| ------- | ------------------------------------------ | ---------------------------------------------------------------------- |
-| Theme   | `light` (default) / `dark`                 | `[data-theme="dark"]` (or `prefers-color-scheme: dark` when unset)     |
-| Leading | `normal` (default) / `dense` / `loose`     | `[data-leading="dense"]` (24px) / `[data-leading="loose"]` (32px)      |
+| Axis    | Values                                 | Mechanism                                                          |
+| ------- | -------------------------------------- | ------------------------------------------------------------------ |
+| Theme   | `light` (default) / `dark`             | `[data-theme="dark"]` (or `prefers-color-scheme: dark` when unset) |
+| Leading | `normal` (default) / `dense` / `loose` | `[data-leading="dense"]` (24px) / `[data-leading="loose"]` (32px)  |
 
 Any subtree can pin `[data-theme="light"|"dark"]` or `[data-leading="dense"|"loose"]`.
 
@@ -136,7 +136,10 @@ Components compose from base classes plus **kind** (or **status**) and **size** 
   color: var(--q-text-on-accent);
 }
 
-.q-btn--sm { height: var(--q-control-h-sm); padding-inline: var(--q-space-md); }
+.q-btn--sm {
+  height: var(--q-control-h-sm);
+  padding-inline: var(--q-space-md);
+}
 ```
 
 ```html
@@ -160,7 +163,7 @@ Components compose from base classes plus **kind** (or **status**) and **size** 
 
 All colors draw from nine registered ramps in the **Midnight Navy tonal spectrum** (`--q-neutral-02…100`, `--q-nv-10…95`, `--q-primary-10…95`, `--q-secondary-10…95`, `--q-tertiary-10…95`, `--q-emerald-10…95`, `--q-sky-10…95`, `--q-amber-10…95`, `--q-crimson-10…95`).
 
-**Naming law:** ramps carry *color* names, never signal names. Signals (`live`, `building`, `attention`, `error`, `warning`, `success`, `info`) bind in the semantic layer via `var()`.
+**Naming law:** ramps carry _color_ names, never signal names. Signals (`live`, `building`, `attention`, `error`, `warning`, `success`, `info`) bind in the semantic layer via `var()`.
 
 **Fixed primary pair (both themes):** Primary 85 (`#3CE9E5`) fill + Secondary 30 (`#254486`) ink — **6.21:1** contrast, identical on light and dark.
 
@@ -168,48 +171,48 @@ All colors draw from nine registered ramps in the **Midnight Navy tonal spectrum
 
 Product CSS reads semantic aliases only — never raw ramp tones or hex values.
 
-| Token                 | Role                                                  | Light                  | Dark                   |
-| --------------------- | ----------------------------------------------------- | ---------------------- | ---------------------- |
-| `--q-bg`              | Page canvas                                           | neutral-98 (`#F8F9FF`) | neutral-10 (`#0F1C2D`) |
-| `--q-surface`         | Cards, panels, inputs                                 | neutral-100 (`#FFFFFF`)| neutral-17 (`#1E2B3C`) |
-| `--q-surface-raised`  | Elevated surfaces                                     | neutral-100            | neutral-22 (`#293548`) |
-| `--q-surface-sunken`  | Input grounds (light), recesses, hover wells          | neutral-96 (`#EFF3FF`) | neutral-04 (`#061424`) |
-| `--q-text`            | Primary body and heading ink                          | neutral-10             | neutral-94 (`#E6EEFF`) |
-| `--q-text-muted`      | Secondary text, helper copy, nav links                | neutral-30             | neutral-70             |
-| `--q-text-faint`      | Micro-labels, placeholders, table headers             | neutral-40             | neutral-60             |
-| `--q-border`          | Hairline separators (decorative)                      | nv-80                  | nv-30                  |
-| `--q-border-strong`   | Interactive borders, focus borders                    | nv-50                  | nv-60                  |
-| `--q-accent`          | Cyan underscore, primary CTA fill, cursor             | primary-85             | primary-85             |
-| `--q-accent-text`     | Emphasis text and links                               | secondary-30           | secondary-70           |
-| `--q-text-on-accent`  | Ink on cyan and bright fills (`--q-text-on-fill`)     | secondary-30           | secondary-30           |
+| Token                | Role                                              | Light                   | Dark                   |
+| -------------------- | ------------------------------------------------- | ----------------------- | ---------------------- |
+| `--q-bg`             | Page canvas                                       | neutral-98 (`#F8F9FF`)  | neutral-10 (`#0F1C2D`) |
+| `--q-surface`        | Cards, panels, inputs                             | neutral-100 (`#FFFFFF`) | neutral-17 (`#1E2B3C`) |
+| `--q-surface-raised` | Elevated surfaces                                 | neutral-100             | neutral-22 (`#293548`) |
+| `--q-surface-sunken` | Input grounds (light), recesses, hover wells      | neutral-96 (`#EFF3FF`)  | neutral-04 (`#061424`) |
+| `--q-text`           | Primary body and heading ink                      | neutral-10              | neutral-94 (`#E6EEFF`) |
+| `--q-text-muted`     | Secondary text, helper copy, nav links            | neutral-30              | neutral-70             |
+| `--q-text-faint`     | Micro-labels, placeholders, table headers         | neutral-40              | neutral-60             |
+| `--q-border`         | Hairline separators (decorative)                  | nv-80                   | nv-30                  |
+| `--q-border-strong`  | Interactive borders, focus borders                | nv-50                   | nv-60                  |
+| `--q-accent`         | Cyan underscore, primary CTA fill, cursor         | primary-85              | primary-85             |
+| `--q-accent-text`    | Emphasis text and links                           | secondary-30            | secondary-70           |
+| `--q-text-on-accent` | Ink on cyan and bright fills (`--q-text-on-fill`) | secondary-30            | secondary-30           |
 
 Always-dark containers (`--q-ground` terminal panel `#132031`, `--q-ink` CTA band `#0F1C2D`) ignore theme switching and use fixed on-dark ink (`--q-text-on-dark-muted`, `--q-text-on-dark-dim`, `--q-cyan-lift`).
 
 ### What Writes on What
 
-| Surface (Light / Dark)          | Allowed Ink Tiers                               | Allowed Signal / Accent Ink                          |
-| ------------------------------- | ----------------------------------------------- | ---------------------------------------------------- |
-| `--q-bg` (canvas)               | `--q-text`, `--q-text-muted`                    | `--q-accent-text`, `--q-error`, filled badges        |
-| `--q-surface` (card)            | `--q-text`, `--q-text-muted`, `--q-text-faint`  | `--q-accent-text`, `--q-error`, all status badges    |
-| `--q-surface-sunken` (recess)   | `--q-text`, `--q-text-muted`, `--q-text-faint`  | `--q-accent-text` (avoid cyan text on light)         |
-| `--q-ground` / `--q-ink` (dark) | `--q-paper`, `--q-text-on-dark-muted/dim`       | `--q-cyan`, `--q-cyan-lift`                          |
-| Bright fills (`--q-accent`, status bg) | `--q-text-on-fill` / status dark ink only | never light/white text on bright fills               |
+| Surface (Light / Dark)                 | Allowed Ink Tiers                              | Allowed Signal / Accent Ink                       |
+| -------------------------------------- | ---------------------------------------------- | ------------------------------------------------- |
+| `--q-bg` (canvas)                      | `--q-text`, `--q-text-muted`                   | `--q-accent-text`, `--q-error`, filled badges     |
+| `--q-surface` (card)                   | `--q-text`, `--q-text-muted`, `--q-text-faint` | `--q-accent-text`, `--q-error`, all status badges |
+| `--q-surface-sunken` (recess)          | `--q-text`, `--q-text-muted`, `--q-text-faint` | `--q-accent-text` (avoid cyan text on light)      |
+| `--q-ground` / `--q-ink` (dark)        | `--q-paper`, `--q-text-on-dark-muted/dim`      | `--q-cyan`, `--q-cyan-lift`                       |
+| Bright fills (`--q-accent`, status bg) | `--q-text-on-fill` / status dark ink only      | never light/white text on bright fills            |
 
 ### Statuses & Semantic States
 
 Bright fill + dark ink across both themes; color never travels without a text label.
 
-| Role        | Family    | Light (fill / ink)       | Dark (fill / ink)        | Token prefix              |
-| ----------- | --------- | ------------------------ | ------------------------ | ------------------------- |
-| `live`      | primary   | primary-85 / secondary-30| primary-85 / secondary-30| `--q-status-live-*`       |
-| `building`  | sky       | sky-80 / sky-20          | sky-70 / sky-20          | `--q-status-building-*`   |
-| `attention` | secondary | secondary-80 / secondary-20 | secondary-80 / secondary-20 | `--q-status-attention-*` |
-| `failed`    | ink stamp | transparent / 1.5px dashed `--q-text` | same      | `.q-badge--failed`        |
-| `tertiary`  | plum-berry| tertiary-80 / tertiary-20| tertiary-80 / tertiary-20| `--q-accent-tertiary-*`   |
-| `error`     | crimson   | crimson-80 / crimson-20  | crimson-70 / crimson-20  | `--q-status-error-*`      |
-| `warning`   | amber     | amber-80 / amber-20      | amber-80 / amber-20      | `--q-status-warning-*`    |
-| `success`   | emerald   | emerald-80 / emerald-20  | emerald-70 / emerald-20  | `--q-status-success-*`    |
-| `info`      | sky       | sky-80 / sky-20          | sky-70 / sky-20          | `--q-status-info-*`       |
+| Role        | Family     | Light (fill / ink)                    | Dark (fill / ink)           | Token prefix             |
+| ----------- | ---------- | ------------------------------------- | --------------------------- | ------------------------ |
+| `live`      | primary    | primary-85 / secondary-30             | primary-85 / secondary-30   | `--q-status-live-*`      |
+| `building`  | sky        | sky-80 / sky-20                       | sky-70 / sky-20             | `--q-status-building-*`  |
+| `attention` | secondary  | secondary-80 / secondary-20           | secondary-80 / secondary-20 | `--q-status-attention-*` |
+| `failed`    | ink stamp  | transparent / 1.5px dashed `--q-text` | same                        | `.q-badge--failed`       |
+| `tertiary`  | plum-berry | tertiary-80 / tertiary-20             | tertiary-80 / tertiary-20   | `--q-accent-tertiary-*`  |
+| `error`     | crimson    | crimson-80 / crimson-20               | crimson-70 / crimson-20     | `--q-status-error-*`     |
+| `warning`   | amber      | amber-80 / amber-20                   | amber-80 / amber-20         | `--q-status-warning-*`   |
+| `success`   | emerald    | emerald-80 / emerald-20               | emerald-70 / emerald-20     | `--q-status-success-*`   |
+| `info`      | sky        | sky-80 / sky-20                       | sky-70 / sky-20             | `--q-status-info-*`      |
 
 Inline error text and invalid borders share `--q-error` (`crimson-40` light / `crimson-70` dark).
 
@@ -224,26 +227,26 @@ Inline error text and invalid borders share `--q-error` (`crimson-40` light / `c
 
 ### Families & Weights
 
-| Role                                       | Face          | Weights / Features                       | Token           |
-| ------------------------------------------ | ------------- | ---------------------------------------- | --------------- |
-| Display, headings, body, UI                | Lexend        | 300–700 (capped at 700); `"Noto Sans SC"` CJK fallback | `--q-font-sans` |
-| Machine voice: terminal, code, data, labels| Courier Prime | 400 / 700 + italic; `tabular-nums`, ligatures off | `--q-font-mono` |
+| Role                                        | Face          | Weights / Features                                     | Token           |
+| ------------------------------------------- | ------------- | ------------------------------------------------------ | --------------- |
+| Display, headings, body, UI                 | Lexend        | 300–700 (capped at 700); `"Noto Sans SC"` CJK fallback | `--q-font-sans` |
+| Machine voice: terminal, code, data, labels | Courier Prime | 400 / 700 + italic; `tabular-nums`, ligatures off      | `--q-font-mono` |
 
 ### The Type Ladder
 
 Nine numbered steps (`--q-fs-0…8`, `--q-lh-0…8`). Every line box lands on a 4px multiple.
 
-| Utility       | Size token   | Line token  | Composition                                        |
-| ------------- | ------------ | ----------- | -------------------------------------------------- |
-| `.q-label`    | `--q-fs-0` (12) | `--q-lh-0` (12) | mono 400 · uppercase · `--q-tracking-wider` (+0.12em) · faint |
-| `.q-caption`  | `--q-fs-1` (14) | `--q-lh-1` (20) | sans 400 · `--q-text-muted`                        |
-| `.q-data`     | `--q-fs-2` (15) | `--q-lh-2` (24) | mono · `tabular-nums` (separates body and caption) |
-| `.q-body`     | `--q-fs-3` (16) | `--q-lh-3` (dial) | sans 400 · 24px dense / 28px normal / 32px loose |
-| `.q-lead`     | `--q-fs-4` (18) | `--q-lh-4` (28) | sans 400                                           |
-| `.q-heading`  | `--q-fs-5` (20) | `--q-lh-5` (24) | sans 600                                           |
-| `.q-title`    | `--q-fs-6` (28) | `--q-lh-6` (36) | sans 600                                           |
-| `.q-subtitle` | `--q-fs-7` (32→44) | `--q-lh-7` (36→48) | sans 600 · `--q-tracking-tight` (−0.02em) · 20ch balanced |
-| `.q-display`  | `--q-fs-8` (40→64) | `--q-lh-8` (44→72) | sans 600 · `--q-tracking-tight` (−0.02em) · 20ch balanced |
+| Utility       | Size token         | Line token         | Composition                                                   |
+| ------------- | ------------------ | ------------------ | ------------------------------------------------------------- |
+| `.q-label`    | `--q-fs-0` (12)    | `--q-lh-0` (12)    | mono 400 · uppercase · `--q-tracking-wider` (+0.12em) · faint |
+| `.q-caption`  | `--q-fs-1` (14)    | `--q-lh-1` (20)    | sans 400 · `--q-text-muted`                                   |
+| `.q-data`     | `--q-fs-2` (15)    | `--q-lh-2` (24)    | mono · `tabular-nums` (separates body and caption)            |
+| `.q-body`     | `--q-fs-3` (16)    | `--q-lh-3` (dial)  | sans 400 · 24px dense / 28px normal / 32px loose              |
+| `.q-lead`     | `--q-fs-4` (18)    | `--q-lh-4` (28)    | sans 400                                                      |
+| `.q-heading`  | `--q-fs-5` (20)    | `--q-lh-5` (24)    | sans 600                                                      |
+| `.q-title`    | `--q-fs-6` (28)    | `--q-lh-6` (36)    | sans 600                                                      |
+| `.q-subtitle` | `--q-fs-7` (32→44) | `--q-lh-7` (36→48) | sans 600 · `--q-tracking-tight` (−0.02em) · 20ch balanced     |
+| `.q-display`  | `--q-fs-8` (40→64) | `--q-lh-8` (44→72) | sans 600 · `--q-tracking-tight` (−0.02em) · 20ch balanced     |
 
 Use `.q-label--console` (`--q-tracking-wide`, `+0.08em`) for tight console eyebrows; keep `+0.12em` on marketing/site labels. Use `.q-mono` or `.q-num` for inline tabular numerals and `.q-measure` to cap prose at `65ch`.
 
@@ -264,12 +267,12 @@ Use `.q-label--console` (`--q-tracking-wide`, `+0.08em`) for tight console eyebr
 
 ### Radii & Elevation
 
-| Token        | Value  | Use                                              |
-| ------------ | ------ | ------------------------------------------------ |
-| `--q-r-sm`   | `6px`  | Inputs, badges, filter chips, sidebar items      |
-| `--q-r-md`   | `10px` | Cards, panels, terminal, **buttons (only shape)**|
-| `--q-r-lg`   | `16px` | Modals, CTA bands, large feature tiles           |
-| `--q-r-icon` | `24%`  | App-icon squircle                                |
+| Token        | Value  | Use                                               |
+| ------------ | ------ | ------------------------------------------------- |
+| `--q-r-sm`   | `6px`  | Inputs, badges, filter chips, sidebar items       |
+| `--q-r-md`   | `10px` | Cards, panels, terminal, **buttons (only shape)** |
+| `--q-r-lg`   | `16px` | Modals, CTA bands, large feature tiles            |
+| `--q-r-icon` | `24%`  | App-icon squircle                                 |
 
 Hairlines carry structure; shadows only lift. `--q-shadow-1` lifts cards and hovered primary buttons; `--q-shadow-2` lifts dialogs and menus. No blur-as-depth, no neon glow, no stacked-card shadows.
 

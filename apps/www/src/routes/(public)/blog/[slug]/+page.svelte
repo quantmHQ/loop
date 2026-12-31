@@ -1,8 +1,5 @@
 <script module lang="ts">
-  import IconCalendar from 'lucide-svelte/icons/calendar';
-  import IconChevronUp from 'lucide-svelte/icons/chevron-up';
-  import IconPhoneOutgoing from 'lucide-svelte/icons/phone-outgoing';
-  import IconAuthor from 'lucide-svelte/icons/user-pen';
+  import { Button, Icon } from '@quantm.io/ui';
   import { onMount } from 'svelte';
 
   import { format } from '#lib/fns';
@@ -38,7 +35,7 @@
   });
 </script>
 
-<div class="post">
+<div class="post q-container">
   <article bind:this={article}>
     <header>
       <div class="eyebrow">
@@ -49,11 +46,11 @@
       </h1>
       <div class="meta">
         <div class="meta-date">
-          <IconCalendar size={12} aria-hidden="true" />
+          <Icon name="calendar" size={12} />
           <time datetime={data.meta.date}>{format(data.meta.date)}</time>
         </div>
         <div class="meta-author">
-          <IconAuthor size={12} aria-hidden="true" />
+          <Icon name="userpen" size={12} />
           {data.meta.author}
         </div>
       </div>
@@ -65,9 +62,7 @@
   <aside>
     <div class="header">
       <h2 class="toc-title">Table of Contents</h2>
-      <button class="scroll-to-top" onclick={top} aria-label="Scroll back to top">
-        <IconChevronUp size={16} strokeWidth={4} aria-hidden="true" />
-      </button>
+      <Button icon="chevronup" size="lg" kind="secondary" onclick={top} aria-label="Scroll back to top" />
     </div>
     <div class="toc">
       {#each headings as heading (heading.id)}
@@ -75,12 +70,6 @@
           {heading.text}
         </a>
       {/each}
-    </div>
-    <div class="actions">
-      <a href="#" class="action">
-        <span>Talk to An Expert</span>
-        <IconPhoneOutgoing size={24} strokeWidth={2} aria-hidden="true" />
-      </a>
     </div>
   </aside>
 </div>

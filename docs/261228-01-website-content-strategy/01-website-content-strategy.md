@@ -10,11 +10,11 @@ The web-search provider was out of credits on 2026-12-28, so every term-ownershi
 
 The owner ruled three questions on 2026-12-28:
 
-| Question | Ruling |
-| --- | --- |
+| Question           | Ruling                                                                          |
+| ------------------ | ------------------------------------------------------------------------------- |
 | Primary conversion | Activated installs: a visitor copies the install command and flies a first loop |
-| Voice | Dry, mechanism-first prose plus bold coined vocabulary |
-| First audience | Agent power users running long sessions in agent harnesses |
+| Voice              | Dry, mechanism-first prose plus bold coined vocabulary                          |
+| First audience     | Agent power users running long sessions in agent harnesses                      |
 
 The conversion ruling sets the CTA ladder on every page: copy install → quickstart → glossary. Any section that does not move a reader toward running a loop is cut.
 
@@ -37,12 +37,12 @@ Hypothesis: this form converts better than a static page and is hard to copy wit
 
 The test: a sentence survives if an engineer would say it at a whiteboard; it is cut if it sounds like a landing page.
 
-| Rule | Content |
-| --- | --- |
-| Mechanism first | First sentence of every page names the mechanism |
-| Definitions over adjectives | Every coined term gets one set-off definition line |
-| Traces over illustrations | Claims are backed by transcripts a reader could diff |
-| Banned | supercharge, seamlessly, unlock, powerful, next-generation |
+| Rule                        | Content                                                    |
+| --------------------------- | ---------------------------------------------------------- |
+| Mechanism first             | First sentence of every page names the mechanism           |
+| Definitions over adjectives | Every coined term gets one set-off definition line         |
+| Traces over illustrations   | Claims are backed by transcripts a reader could diff       |
+| Banned                      | supercharge, seamlessly, unlock, powerful, next-generation |
 
 ## Message hierarchy
 
@@ -54,14 +54,14 @@ Proof blocks, in order: the loop diagram, the five failure modes, dogfood proof.
 
 ## Site structure
 
-| Page | Single job | CTA |
-| --- | --- | --- |
-| Home | Feel the failure in five seconds | Copy install command |
-| How it works | Trust the mechanism | Read a workflow spec |
-| Workflows | Recipes, not features: `lean`, `core`, `okf`, `adrs`, `lab` | Open docs |
-| Failure modes | Glossary: get found, get quoted | To the mechanism |
-| Alternatives | Displace the default fixes | To the mechanism |
-| Build log | Dogfood proof | GitHub |
+| Page          | Single job                                                  | CTA                  |
+| ------------- | ----------------------------------------------------------- | -------------------- |
+| Home          | Feel the failure in five seconds                            | Copy install command |
+| How it works  | Trust the mechanism                                         | Read a workflow spec |
+| Workflows     | Recipes, not features: `lean`, `core`, `okf`, `adrs`, `lab` | Open docs            |
+| Failure modes | Glossary: get found, get quoted                             | To the mechanism     |
+| Alternatives  | Displace the default fixes                                  | To the mechanism     |
+| Build log     | Dogfood proof                                               | GitHub               |
 
 Alternatives pages are written against the default fixes — better prompts, memory tools, longer context — never against competitors.
 
@@ -69,11 +69,11 @@ Alternatives pages are written against the default fixes — better prompts, mem
 
 Vocabulary fed all at once gets re-ranked into noise; the product's own lesson applies to the site's terms. One new term every six weeks, each with an artifact behind it.
 
-| Term | Status | Vehicle |
-| --- | --- | --- |
-| recency bias | Wedge, now | Pillar essay; anchored to existing discourse (Lost in the Middle) |
-| context gravity | Flagship coinage, after the essay lands | Pending ownership audit; fallback: prompt gaming |
-| cold starts, lossy compaction, context rot | Docs only until each has a teardown | Glossary pages |
+| Term                                       | Status                                  | Vehicle                                                           |
+| ------------------------------------------ | --------------------------------------- | ----------------------------------------------------------------- |
+| recency bias                               | Wedge, now                              | Pillar essay; anchored to existing discourse (Lost in the Middle) |
+| context gravity                            | Flagship coinage, after the essay lands | Pending ownership audit; fallback: prompt gaming                  |
+| cold starts, lossy compaction, context rot | Docs only until each has a teardown     | Glossary pages                                                    |
 
 "context rot" has circulating industry usage — cite it, never claim it. "context engineering" is industry currency, not a coinage.
 
@@ -92,20 +92,20 @@ Distribution: essay → Show HN / one X thread per failure mode → glossary →
 
 ## Measurement
 
-| Metric | Definition |
-| --- | --- |
-| North star | Weekly activated installs: first loop flown, not merely copied |
-| Proxy | Share of home visitors reaching the mechanism section |
-| Proxy | Install-copy clicks |
-| Proxy | Glossary → quickstart path conversion |
-| Positioning KPI | Strangers using the coined terms unprompted |
+| Metric          | Definition                                                     |
+| --------------- | -------------------------------------------------------------- |
+| North star      | Weekly activated installs: first loop flown, not merely copied |
+| Proxy           | Share of home visitors reaching the mechanism section          |
+| Proxy           | Install-copy clicks                                            |
+| Proxy           | Glossary → quickstart path conversion                          |
+| Positioning KPI | Strangers using the coined terms unprompted                    |
 
 ## Sequence
 
-| Days | Delivered |
-| --- | --- |
-| 0–14 | Voice guide, home copy, glossary skeletons |
-| 15–45 | Five failure-mode pages, pillar essay, first teardown |
+| Days  | Delivered                                                           |
+| ----- | ------------------------------------------------------------------- |
+| 0–14  | Voice guide, home copy, glossary skeletons                          |
+| 15–45 | Five failure-mode pages, pillar essay, first teardown               |
 | 46–90 | Alternatives pages, changelog rhythm, second essay, first benchmark |
 
 ## Open

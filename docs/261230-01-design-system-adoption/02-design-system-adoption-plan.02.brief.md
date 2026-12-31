@@ -19,11 +19,11 @@ The second slice of the plan's two weeks.
 
 Three primitives land in `libs/ui`, shaped after the rexun `Button` and `FormField` at `/Users/ysf/Work/rexun/apps/website/src/lib/ui/`: props-driven, `class` and rest forwarded, one-word prop names. Paint and physics per `DESIGN.md`.
 
-| Primitive | Shape |
-| --- | --- |
-| `Button` | one shape, `--q-r-md`; kinds `primary`, `secondary`, `ghost`; sizes `sm`, `md`, `lg`; `href` renders an anchor |
-| `Input` | the text input on the shared control-height ladder; `invalid` renders the error border and sets `aria-invalid`; it validates nothing |
-| `Field` | label, control, helper or error in one stack; the form owns `aria-describedby` |
+| Primitive | Shape                                                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Button`  | one shape, `--q-r-md`; kinds `primary`, `secondary`, `ghost`; sizes `sm`, `md`, `lg`; `href` renders an anchor                       |
+| `Input`   | the text input on the shared control-height ladder; `invalid` renders the error border and sets `aria-invalid`; it validates nothing |
+| `Field`   | label, control, helper or error in one stack; the form owns `aria-describedby`                                                       |
 
 This builds only the slice the site consumes. `loading`, icons, signals, tonal kinds, and `xs` wait for a consumer.
 

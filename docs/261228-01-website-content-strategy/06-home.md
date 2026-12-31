@@ -34,13 +34,13 @@ With an upfront workflow, the agent maps the entire route, over-explores, and op
 
 ## Five failure modes it targets
 
-| Failure mode | What goes wrong upfront | What step-gating changes |
-| --- | --- | --- |
-| Cold starts | Every new session rebuilds context from scratch | Charter sets identity, forbidden acts, and mission immediately |
-| Lossy compaction | Generic harness compaction drops load-bearing facts | Each step reloads only the rules and facts that step needs |
-| Context rot | Long sessions accumulate noise until the agent drifts or hallucinates | Old step instructions stay out of context until needed |
-| Context gravity | Output grows and feeds rot into every downstream step | One step in focus keeps scope bounded per turn |
-| Prompt gaming | Seeing later steps lets the agent rush and skip intermediate checks | Future steps stay hidden behind markers, so there is no frame to game |
+| Failure mode     | What goes wrong upfront                                               | What step-gating changes                                              |
+| ---------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Cold starts      | Every new session rebuilds context from scratch                       | Charter sets identity, forbidden acts, and mission immediately        |
+| Lossy compaction | Generic harness compaction drops load-bearing facts                   | Each step reloads only the rules and facts that step needs            |
+| Context rot      | Long sessions accumulate noise until the agent drifts or hallucinates | Old step instructions stay out of context until needed                |
+| Context gravity  | Output grows and feeds rot into every downstream step                 | One step in focus keeps scope bounded per turn                        |
+| Prompt gaming    | Seeing later steps lets the agent rush and skip intermediate checks   | Future steps stay hidden behind markers, so there is no frame to game |
 
 ## How the MCP fixes it
 

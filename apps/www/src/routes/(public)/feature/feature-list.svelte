@@ -29,7 +29,7 @@
           <FeatureListIcon width="24px" />
         </div>
         <div class="featurelist-highlight-data">
-          <h3 class="q-lead">{highlight.title}</h3>
+          <h3 class="q-heading">{highlight.title}</h3>
           <p class="q-body q-muted">{highlight.description}</p>
         </div>
       </div>

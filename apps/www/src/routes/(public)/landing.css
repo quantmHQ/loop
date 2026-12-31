@@ -14,6 +14,7 @@
     h1 {
       font-size: var(--q-fs-display-1);
       line-height: var(--q-lh-8);
+      letter-spacing: var(--q-tracking-tight);
     }
   }
 
@@ -59,7 +60,7 @@
 
   gap: var(--q-size-12);
   margin-top: var(--q-size-8);
-  padding: var(--q-size-8);
+  padding: var(--q-size-9);
   background-color: var(--q-surface);
   border-radius: var(--q-r-md);
 
@@ -132,7 +133,7 @@
       position: relative;
       min-width: 64px;
       height: 64px;
-      color: var(--q-accent); /* brand accent owns feature iconography */
+      color: var(--q-text-muted);
 
       @media (max-width: 768px) {
         min-width: 24px;

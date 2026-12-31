@@ -1,6 +1,5 @@
 <script module lang="ts">
-  import IconCalendar from 'lucide-svelte/icons/calendar';
-  import IconAuthor from 'lucide-svelte/icons/user-pen';
+  import { Icon } from '@quantm.io/ui';
 
   import { format } from '#lib/fns';
 
@@ -12,9 +11,9 @@
   let { data }: PageProps = $props();
 </script>
 
-<div class="blog">
+<div class="blog q-container">
   <section>
-    <h1 class="sr-only">Blog</h1>
+    <h1 class="q-title">Blog</h1>
     {#each data.posts as post (post.slug)}
       <article>
         <header>
@@ -22,15 +21,15 @@
             <Pill title={post.category} />
           </div>
           <h2>
-            <a href={`/blog/${post.slug}`}>{post.title} </a>
+            <a href={`/blog/${post.slug}`}>{post.title}</a>
           </h2>
           <div class="meta">
             <div class="meta-date">
-              <IconCalendar size={12} aria-hidden="true" />
+              <Icon name="calendar" size={12} />
               <time datetime={post.date}>{format(post.date)}</time>
             </div>
             <div class="meta-author">
-              <IconAuthor size={12} aria-hidden="true" />
+              <Icon name="userpen" size={12} />
               {post.author}
             </div>
           </div>

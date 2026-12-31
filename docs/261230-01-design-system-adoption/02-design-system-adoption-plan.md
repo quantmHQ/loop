@@ -10,18 +10,18 @@ The homepage styles every button and input in place: six button renderings acros
 
 Demand lines, each mapped:
 
-| Demand | Phase |
-| --- | --- |
-| No interactive primitives in the kit | Phase 2 |
-| Old token sheet; old names across ten files | Phase 1 |
-| Theme flips at hydration; served page unthemed | Phase 1 |
-| Blog inherits element rules; reads undefined names | Phase 1 |
-| Homepage styled in place | Phase 3 |
-| `Hello` unconsumed; scaffold demo route | Phase 2 |
-| Skill references teach the removed system | Unmet by ruling: prompts/skills are out of scope |
-| Illustrations on baked hex | Unmet by ruling: rabbit hole, separate decision |
-| Homepage copy | Unmet by ruling: owned by ADR-261228-01 |
-| Waitlist form inert | Unmet by ruling: ADR-261226-01 stands; restyled in place |
+| Demand                                             | Phase                                                    |
+| -------------------------------------------------- | -------------------------------------------------------- |
+| No interactive primitives in the kit               | Phase 2                                                  |
+| Old token sheet; old names across ten files        | Phase 1                                                  |
+| Theme flips at hydration; served page unthemed     | Phase 1                                                  |
+| Blog inherits element rules; reads undefined names | Phase 1                                                  |
+| Homepage styled in place                           | Phase 3                                                  |
+| `Hello` unconsumed; scaffold demo route            | Phase 2                                                  |
+| Skill references teach the removed system          | Unmet by ruling: prompts/skills are out of scope         |
+| Illustrations on baked hex                         | Unmet by ruling: rabbit hole, separate decision          |
+| Homepage copy                                      | Unmet by ruling: owned by ADR-261228-01                  |
+| Waitlist form inert                                | Unmet by ruling: ADR-261226-01 stands; restyled in place |
 
 ## Appetite
 
@@ -75,11 +75,11 @@ Three primitives carry all interactive styling. `Button` — one shape, `--q-r-m
 
 ### Phases
 
-| Phase | Candidates | Tier | Domain | Goal |
-| --- | --- | --- | --- | --- |
+| Phase            | Candidates                                  | Tier | Domain                  | Goal                                                                                                                              |
+| ---------------- | ------------------------------------------- | ---- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | P1 — token batch | token-sheet, theme-mechanism, blog-adoption | code | none — un-domained (R7) | The site runs on the new vocabulary: sheet replaced, theme mechanism live, all ten files re-pointed, blog styled by its own rules |
-| P2 — kit batch | ui-primitives, kit-gallery | code | none — un-domained (R7) | `Button`, `Input`, `Field` land in the kit; the demo route galleries them; `Hello` goes |
-| P3 — homepage | homepage-adoption | code | none — un-domained (R7) | Homepage controls are primitives; `.q-*` utilities in place; literal values gone |
+| P2 — kit batch   | ui-primitives, kit-gallery                  | code | none — un-domained (R7) | `Button`, `Input`, `Field` land in the kit; the demo route galleries them; `Hello` goes                                           |
+| P3 — homepage    | homepage-adoption                           | code | none — un-domained (R7) | Homepage controls are primitives; `.q-*` utilities in place; literal values gone                                                  |
 
 Dependency DAG:
 

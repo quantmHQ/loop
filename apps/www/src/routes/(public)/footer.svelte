@@ -4,6 +4,17 @@
   import Logo from './logo.svelte';
 </script>
 
+<script lang="ts">
+  // Field grammar on the email: validate on blur, clear on edit. The form
+  // stays inert (ADR-261226-01) — this is state feedback, not submission.
+  let email = $state('');
+  let err = $state('');
+
+  const check = () => {
+    err = email && !/^\S+@\S+\.\S+$/.test(email) ? "That address doesn't parse. Use a name@domain.tld address." : '';
+  };
+</script>
+
 <footer>
   <div class="content">
     <div class="content-intro">
@@ -17,20 +28,27 @@
         <strong>high availability</strong> and <strong>high performance</strong>.
       </p>
 
-      <h4 class="q-heading">Join the Waitlist!</h4>
+      <h4 class="q-heading">Join the Waitlist</h4>
       <!-- Inert by design: the HubSpot call and reCAPTCHA were not lifted, so
            the form anchors the layout and never submits. The reCAPTCHA small
            print below is stale copy from the old site. -->
-      <form id="join-waitlist" onsubmit={event => event.preventDefault()}>
+      <!-- the waitlist band: always-dark --q-ink container (--q-r-lg); the
+           pinned theme scope re-points tokens for the primitives inside -->
+      <form id="join-waitlist" data-theme="dark" onsubmit={event => event.preventDefault()}>
         <fieldset>
-          <!-- the form owns aria-describedby: each id must match the helper its Field renders -->
-          <Field label="Your Work Email" helper="Enter your company email.">
+          <!-- the form owns aria-describedby: each id must match the helper or
+               error its Field renders -->
+          <Field label="Your Work Email" helper="Enter your company email." error={err || undefined}>
             <Field.Input
               id="email"
               name="email"
               type="email"
               autocomplete="email"
-              aria-describedby="your-work-email-helper"
+              bind:value={email}
+              invalid={Boolean(err)}
+              aria-describedby={err ? 'your-work-email-error' : 'your-work-email-helper'}
+              onblur={check}
+              oninput={() => (err = '')}
             />
           </Field>
           <Field label="Your Name" helper="Your full name.">
@@ -56,7 +74,7 @@
   </div>
 
   <div class="legal">
-    <span class="legal-copyright"><strong>&copy {new Date().getFullYear()} Quantm</strong>. All rights reserved.</span>
+    <span class="legal-copyright"><strong>&copy {new Date().getFullYear()} quantm</strong>. All rights reserved.</span>
     <div class="legal-links">
       <a href="#">Privacy Policy</a>
       <a href="#">Terms of Service</a>
@@ -96,6 +114,11 @@
       display: flex;
       flex-direction: column;
       gap: var(--q-size-4);
+
+      /* the .q-band grammar */
+      padding: var(--q-size-5);
+      background-color: var(--q-ink);
+      border-radius: var(--q-r-lg);
 
       small {
         max-inline-size: var(--q-measure);

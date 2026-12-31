@@ -7,7 +7,7 @@ category: golang
 published: true
 ---
 
-![Svelte](https://miro.medium.com/v2/resize:fit:4800/format:webp/0*T0hOgQ48Q3bK19Iw.jpeg)
+<img src="https://miro.medium.com/v2/resize:fit:4800/format:webp/0*T0hOgQ48Q3bK19Iw.jpeg" alt="Article illustration: concurrency management in Golang." loading="lazy" />
 
 Before understanding these two concepts we need to understand goroutines first. A goroutine is an independent function that executes simultaneously in some separate lightweight threads managed by Go.
 
@@ -88,7 +88,7 @@ func main() {
 
 **Output:**
 
-![Svelte](https://miro.medium.com/v2/resize:fit:4800/format:webp/1*rogAwkm0Bxrwori8pukNyg.png)
+<img src="https://miro.medium.com/v2/resize:fit:4800/format:webp/1*rogAwkm0Bxrwori8pukNyg.png" alt="" loading="lazy" />
 
 The `producer` function sends integers to the channel `(ch)` in a loop. The channel is passed as an argument with the `chan<- int` syntax, indicating it's a send-only channel.
 
@@ -140,7 +140,7 @@ func main() {
 
 **Output:**
 
-![Svelte](https://miro.medium.com/v2/resize:fit:1400/format:webp/1*APPq6L9yT548l5FS3A5T5A.png)
+<img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*APPq6L9yT548l5FS3A5T5A.png" alt="" loading="lazy" />
 
 The `counter` variable is a shared resource protected by a mutex.
 

@@ -1,8 +1,10 @@
 <script lang="ts">
-  import { Button, Field } from '../lib/components/index.js';
+  import { Button, Field, Icon } from '../lib/components/index.js';
 
   let email = $state('');
   let handle = $state('');
+
+  const glyphs = ['sun', 'moon', 'chevronup', 'github', 'discord', 'x', 'calendar', 'userpen'];
 </script>
 
 <div class="gallery">
@@ -22,6 +24,7 @@
     </div>
     <div class="row">
       <Button href="#input">Anchor</Button>
+      <Button icon="chevronup" kind="secondary" size="lg" aria-label="Icon button">Icon</Button>
     </div>
   </section>
 
@@ -42,6 +45,18 @@
       <Field label="Handle" helper="Lowercase, no spaces.">
         <Field.Input bind:value={handle} aria-describedby="handle-helper" />
       </Field>
+    </div>
+  </section>
+
+  <section id="icon">
+    <h2 class="q-heading">Icon</h2>
+    <div class="glyphs">
+      {#each glyphs as glyph (glyph)}
+        <span class="glyph">
+          <Icon name={glyph} />
+          <span class="q-label">{glyph}</span>
+        </span>
+      {/each}
     </div>
   </section>
 </div>
@@ -65,5 +80,19 @@
   .stack {
     display: grid;
     gap: var(--q-space-md);
+  }
+
+  .glyphs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--q-space-lg);
+  }
+
+  .glyph {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--q-space-xs);
+    color: var(--q-text);
   }
 </style>

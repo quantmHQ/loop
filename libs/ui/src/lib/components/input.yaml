@@ -1,0 +1,20 @@
+# Input — the one text control, on the shared ladder.
+component: input
+description: The site's one text input, on the shared control-height ladder; it validates nothing.
+extends: HTMLInputAttributes
+compose:
+  base:
+    surface: --q-surface-sunken
+    ink: --q-text
+    hairline: --q-border
+states:
+  hover:
+    hairline: --q-border-strong
+  focus:
+    hairline: --q-focus
+  disabled:
+    cursor: not-allowed
+rules:
+  - no size prop — the ladder owns the height (--q-control-h-md) and the CSS owns the width; the native attribute would be a prop that does nothing
+  - invalid paints the dashed --q-error border and sets aria-invalid — it validates nothing; the form owns validation
+  - the invalid border is dashed — the dashed ink stamp is the system's invalid vocabulary

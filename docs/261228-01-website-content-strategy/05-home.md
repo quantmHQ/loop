@@ -4,11 +4,11 @@ Draft copy and structure for the Quantm homepage. Built around one mechanism: hi
 
 ## Audience and motion
 
-| Role | Motion | What the page must do |
-| --- | --- | --- |
-| Engineers | Bottoms-up adoption | Show the lookahead failure in seconds, explain MCP step-gating, give the install command |
-| CTOs and leads | Technical validation | Point to real multi-agent execution proof without turning one workflow into the product |
-| Non-engineer builders | Prompt-only authoring | Show that workflows are plain markdown written via interview, not code or a framework |
+| Role                  | Motion                | What the page must do                                                                    |
+| --------------------- | --------------------- | ---------------------------------------------------------------------------------------- |
+| Engineers             | Bottoms-up adoption   | Show the lookahead failure in seconds, explain MCP step-gating, give the install command |
+| CTOs and leads        | Technical validation  | Point to real multi-agent execution proof without turning one workflow into the product  |
+| Non-engineer builders | Prompt-only authoring | Show that workflows are plain markdown written via interview, not code or a framework    |
 
 ## Page copy
 
@@ -61,10 +61,10 @@ Pending measurement: replace this block once an upfront-vs-Quantm A/B run exists
 
 Two placeholder options until measured:
 
-| Option | Content | Trade-off |
-| --- | --- | --- |
-| A: Link out | Point directly to the 3h20m Flight Record (`24 agents`, `34 findings → 0`, `5 operator inputs`) as proof that plain prompts + MCP hold under load | Keeps the page honest; no synthetic strip |
-| B: Structural strip | `1 step loaded per turn` · `0 framework code` · `3 MCP clients supported` | Holds visual slot; swaps cleanly for benchmark numbers later |
+| Option              | Content                                                                                                                                           | Trade-off                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| A: Link out         | Point directly to the 3h20m Flight Record (`24 agents`, `34 findings → 0`, `5 operator inputs`) as proof that plain prompts + MCP hold under load | Keeps the page honest; no synthetic strip                    |
+| B: Structural strip | `1 step loaded per turn` · `0 framework code` · `3 MCP clients supported`                                                                         | Holds visual slot; swaps cleanly for benchmark numbers later |
 
 ### Quantm and skills
 

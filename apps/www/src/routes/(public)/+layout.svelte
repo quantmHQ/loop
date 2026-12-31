@@ -29,7 +29,7 @@
 </script>
 
 <div class="layout">
-  <a class="skip-link" href="#main"> Skip to content </a>
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <Header />
 

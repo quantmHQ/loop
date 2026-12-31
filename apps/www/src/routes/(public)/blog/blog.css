@@ -2,11 +2,12 @@
   display: flex;
   flex-direction: row;
 
-  /* single reading column; no sidebar content on this page */
-  max-inline-size: 40rem;
-
   @media (max-width: 768px) {
     flex-direction: column;
+  }
+
+  h1 {
+    margin-block-end: var(--q-size-6);
   }
 
   article {
@@ -52,6 +53,8 @@
     margin-top: var(--q-size-4);
     margin-bottom: var(--q-size-2);
 
+    /* prose bound: the shell is the container; the excerpt keeps the sheet's measure */
+    max-inline-size: var(--q-measure);
     color: var(--q-text);
   }
 }

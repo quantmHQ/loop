@@ -54,7 +54,6 @@
 
 <svelte:head>
   {#if !loaded && mounted}
-    <script async src={`https://www.googletagmanager.com/gtag/js?id=${id}`} {onload}>
-    </script>
+    <script async src={`https://www.googletagmanager.com/gtag/js?id=${id}`} {onload}></script>
   {/if}
 </svelte:head>
