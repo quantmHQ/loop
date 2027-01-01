@@ -30,6 +30,7 @@
         <div class="featurelist-highlight-data">
           <h3 class="q-heading">{highlight.title}</h3>
           <p class="q-body q-muted">
+            <!-- eslint-disable-next-line svelte/no-at-html-tags -->
             {@html highlight.description}
             {#if highlight.link}
               <a class="featurelist-link" href={highlight.link.href}>{highlight.link.label}</a>

@@ -1,6 +1,6 @@
 import type { FeatureData } from '#lib/components/feature';
 import type { Stat } from '#lib/components/stats.svelte';
-import { illustrations, type Illustrations } from '#lib/illustrations';
+import { type Illustrations, illustrations } from '#lib/illustrations';
 
 import type { PageLoad } from './$types';
 import data from './data.json';

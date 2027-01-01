@@ -25,7 +25,9 @@
 
 <section class="hero">
   <div class="hero-content">
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -->
     <h1>{@html title}</h1>
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -->
     <div class="hero-prose">{@html content}</div>
     <div class="hero-actions">
       <Install {cmd} event="install_copy" />

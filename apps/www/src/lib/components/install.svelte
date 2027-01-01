@@ -36,7 +36,7 @@
   <Button kind="secondary" size="md" icon={done ? 'check' : 'copy'} aria-label="Copy" onclick={oncopy} />
 </div>
 
-<style>
+<style lang="postcss">
   .install {
     display: inline-flex;
     align-items: center;

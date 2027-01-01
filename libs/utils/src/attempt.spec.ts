@@ -69,6 +69,7 @@ describe('attempt', () => {
     expect(failure.error).toBe(err);
 
     const wrapped = await attempt((): Promise<number> => {
+      // oxlint-disable-next-line typescript/only-throw-error
       throw 'raw';
     });
 
@@ -121,6 +122,7 @@ describe('attempt', () => {
 
   it('survives a thrown value whose String() throws', () => {
     const result = attempt((): number => {
+      // oxlint-disable-next-line typescript/only-throw-error
       throw hostile;
     });
 

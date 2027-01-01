@@ -39,12 +39,12 @@
       />
     </g>
     <g id="prompt">
-      <rect class:animate x="1194" y="216" width="150" height="48" fill="var(--q-accent)" />
+      <rect class={{ animate }} x="1194" y="216" width="150" height="48" fill="var(--q-accent)" />
     </g>
   </g>
 </svg>
 
-<style>
+<style lang="postcss">
   @media (prefers-reduced-motion: no-preference) {
     .animate {
       animation: prompt-blink 1.25s ease-in-out infinite;

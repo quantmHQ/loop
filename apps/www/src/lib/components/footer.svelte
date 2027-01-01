@@ -85,7 +85,7 @@
 
 <div class="gap"></div>
 
-<style>
+<style lang="postcss">
   footer {
     display: flex;
     flex-direction: column;
