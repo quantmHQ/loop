@@ -1,15 +1,16 @@
-# Website: home and flight record
+# Website: home, flight record, and get started
 
 ## Problem
 
-The `quantm.io` homepage does not position Quantm as a context engineering framework for long-running agents, and the site has no page that shows a complete run as evidence. Two proposals supply the copy for both. The site must carry that copy on its existing rhythm and link the two pages to each other.
+The `quantm.io` homepage does not position Quantm as a context engineering framework for long-running agents. The site has no page that shows a complete run as evidence, and no page that takes a new user from install to a first workflow. Three proposals supply the copy: `06-home.md`, `07-flight-record.md`, and `09-get-started.md`. The site must carry that copy on its existing rhythm and link the homepage to the Flight record page.
 
 ## Rulings
 
-- `Boundary:` both proposals are copy, not structure. The homepage follows the existing rhythm: header, two-line hero, stats strip, seven three-highlight blocks, footer CTA.
+- `Boundary:` all three proposals are copy, not structure. The homepage follows the existing rhythm: header, two-line hero, stats strip, seven three-highlight blocks, footer CTA.
 - `Boundary:` all numbers and figures come from the proposals as written. No phase invents, recomputes, or scans a number.
 - `Choice:` the three `[TK: …]` brackets in `07-flight-record.md` (the fleet sentence and two steering rows) are authoring notes, not copy. The copy is the sentence with the bracket removed. Risk: the facts behind those brackets are unconfirmed by this plan.
-- `Choice:` the relative `.md` references at the end of both proposals are author sources, not published links. The only new linkable target is the `Flight record` page.
+- `Choice:` the relative `.md` references at the end of all three proposals are author sources, not published links. The only new cross-page link is the homepage's `Flight record` entries.
+- `Boundary:` the code blocks in `09-get-started.md` publish as written. No phase executes or validates their contents.
 - `Boundary:` the mermaid blocks in `07-flight-record.md` publish as written. Diagram rendering support on the site is an existing-site property, not new scope.
 - `Domain:` no knowledge-graph page claims website work; every page disowns it. The phases cite the marketing website named in the proposals as their domain owner.
 - `Stale:` none. No knowledge-graph page makes a claim about this work.
