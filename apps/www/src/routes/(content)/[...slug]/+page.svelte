@@ -20,7 +20,7 @@
   onMount(() => {
     if (data.kind !== 'guide') return;
 
-    const views = [...root.querySelectorAll('pre')].map((pre) => {
+    const views = [...root.querySelectorAll('pre')].map(pre => {
       const cmd = pre.querySelector('code')?.textContent ?? '';
       const view = mount(Block, { target: root, anchor: pre, props: { cmd } });
       pre.remove();
