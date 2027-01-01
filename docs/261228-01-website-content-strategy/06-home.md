@@ -60,7 +60,7 @@ Subtitle: Pulls drifting agents back to work — automatically.
 
 Subtitle: Byte-sized project knowledge, pulled without heavy reading.
 
-- Built-in knowledge graph: compiles project decisions and docs into an Open Knowledge Format (OKF) graph of small, focused markdown nodes — structured like a maintained wiki instead of raw doc dumps.
+- Built-in knowledge graph: compiles project decisions and docs into an [Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format)-compliant graph of small, focused markdown nodes — structured like a maintained wiki instead of raw doc dumps.
 - BM25 lookup to the exact node: a built-in BM25 index pulls only the matching node for the current step, keeping cold starts fast without stuffing the prompt.
 - Graph traversal, not brute-force reading: linked concepts and domain nodes let agents follow exactly what matters and skip reading entire repositories or long history logs.
 
@@ -92,13 +92,14 @@ Subtitle: Drop into the tools your team already runs.
 
 `quantm_`
 
-Context engineering with batteries included. Fly one loop and watch the checklist catch what your upfront prompt would have dropped.
+Build workflows visually.
+Run across every harness.
 
-```sh
-npx -y @quantm.io/loop@latest --install
-```
+Sign up for early access to the visual builder and multi-harness runs.
 
-Links: `How it works` · `Workflows` · `Flight record` · `Docs` · `GitHub` · `Discord` · `X`
+CTA: Existing waitlist signup form (`Join the Waitlist!`).
+
+Vertical menu: `How it works` · `Workflows` · `Flight record` · `Docs` · `GitHub` · `Discord` · `X`
 
 ## References
 
