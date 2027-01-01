@@ -19,6 +19,8 @@ const config = {
   x: { iconset: 'simple-icons', name: 'x' },
   calendar: { iconset: 'lucide', name: 'calendar' },
   userpen: { iconset: 'lucide', name: 'user-pen' },
+  copy: { iconset: 'lucide', name: 'copy' },
+  check: { iconset: 'lucide', name: 'check' },
 };
 
 const icons = {};
