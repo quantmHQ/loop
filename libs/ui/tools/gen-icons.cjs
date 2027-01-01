@@ -1,4 +1,9 @@
 // oxlint-disable typescript/no-require-imports
+// Writes the icon registry icon.svelte reads. `config` is the one place that
+// decides which glyphs ship: alias → (iconset, name). The output is flattened
+// to `{ icons }` with no set-level dimensions, and icon.svelte hands an entry
+// straight to @iconify/svelte, so each entry carries the set's default width
+// and height itself.
 const fs = require('fs');
 const path = require('path');
 const { getIcons } = require('@iconify/utils');
@@ -42,7 +47,7 @@ for (const [alias, { iconset, name }] of Object.entries(config)) {
   }
 }
 
-const out = path.resolve(ROOT, 'src/lib/icon/icons.json');
+const out = path.resolve(ROOT, 'src/lib/components/icon/icons.json');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify({ icons }), 'utf8');
 console.log(`[gen-icons] ${Object.keys(icons).length} icons → ${out}`);

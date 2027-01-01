@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <script>
       // Applies the stored theme before first paint — SSR ships no data-theme
-      // attribute and the sheet defaults to light. Mirrors theme.svelte.ts by
-      // hand (app.html cannot import it); keep the 'qtm.theme' key in sync.
+      // attribute and the sheet defaults to light. Mirrors the kit's theme store
+      // by hand (app.html cannot import it); keep the 'qtm.theme' key in sync.
       try {
         const stored = JSON.parse(localStorage.getItem('qtm.theme') ?? 'null');
         if (stored === 'dark' || stored === 'light') {
