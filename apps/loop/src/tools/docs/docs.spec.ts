@@ -16,6 +16,23 @@ writeFileSync(
 );
 process.chdir(base);
 
+interface Text {
+  text: string;
+}
+
+interface Shown {
+  content: Text[];
+}
+
+interface Paths {
+  adrs: string;
+  okf: string;
+}
+
+interface Roots {
+  structuredContent: Paths;
+}
+
 const ctx = {} as Parameters<typeof docs.run>[1];
 
 describe('docs', () => {
@@ -30,15 +47,13 @@ describe('docs', () => {
   });
 
   it('dispatches one mode', () => {
-    const shown = docs.run({ show: { page: '261210-01-alpha' } }, ctx) as unknown as {
-      content: { text: string }[];
-    };
+    const shown = docs.run({ show: { page: '261210-01-alpha' } }, ctx) as unknown as Shown;
 
     expect(shown.content[0]?.text).toContain('261210-01-alpha');
   });
 
   it('returns the resolved roots', () => {
-    const roots = docs.run({ path: {} }, ctx) as unknown as { structuredContent: { adrs: string; okf: string } };
+    const roots = docs.run({ path: {} }, ctx) as unknown as Roots;
 
     expect(roots.structuredContent.adrs).toBe(join(process.cwd(), 'docs'));
     expect(roots.structuredContent.okf).toBe(join(process.cwd(), '.okfs'));

@@ -12,12 +12,12 @@ Three launch surfaces in `apps/www` are unbacked or regressed against the previo
 
 `apps/www/src/routes/+layout.ts:3` sets `export const prerender = true` globally. Because `/` compiles to static HTML, a SvelteKit form action (`?/waitlist`) on `+page.server.ts` cannot execute unless `/` opts out of prerendering or submits to a dedicated non-prerendered endpoint.
 
-| Codebase | Captcha mechanism | Mailing list / email backend | Current state |
-| --- | --- | --- | --- |
-| `apps/www` (current) | None | None | `#join-waitlist` validates locally and drops submit |
-| `../web` (old `quantm.io`) | reCAPTCHA v3 (`api.js`, `/api/recaptcha` `siteverify`) | HubSpot Forms API via `+page.server.ts` | Client check ran before submit; HubSpot dropped in ADR-261226-01 |
-| `../rexun` | GCP IAM `module.permissions.recaptcha.x` (`infra/envs/v0/api.tf:18`) | None wired (`RESEND__API_KEY` in `locals.tf:55` for API transactional mail) | `apps/website` `waitlist-form.svelte` had no captcha and simulated submit |
-| `../double/redux` | reCAPTCHA Enterprise (`enterprise.js`, `recaptchaenterprise_v1` `CreateAssessment`) | Resend (`RESEND_API_KEY`, `RESEND_SENDER_DOMAIN`, Cloudflare DKIM/MX/SPF) | Active captcha verification (`score >= 0.5`) and Resend DNS/API config |
+| Codebase                   | Captcha mechanism                                                                   | Mailing list / email backend                                                | Current state                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `apps/www` (current)       | None                                                                                | None                                                                        | `#join-waitlist` validates locally and drops submit                       |
+| `../web` (old `quantm.io`) | reCAPTCHA v3 (`api.js`, `/api/recaptcha` `siteverify`)                              | HubSpot Forms API via `+page.server.ts`                                     | Client check ran before submit; HubSpot dropped in ADR-261226-01          |
+| `../rexun`                 | GCP IAM `module.permissions.recaptcha.x` (`infra/envs/v0/api.tf:18`)                | None wired (`RESEND__API_KEY` in `locals.tf:55` for API transactional mail) | `apps/website` `waitlist-form.svelte` had no captcha and simulated submit |
+| `../double/redux`          | reCAPTCHA Enterprise (`enterprise.js`, `recaptchaenterprise_v1` `CreateAssessment`) | Resend (`RESEND_API_KEY`, `RESEND_SENDER_DOMAIN`, Cloudflare DKIM/MX/SPF)   | Active captcha verification (`score >= 0.5`) and Resend DNS/API config    |
 
 ### Firebase App Hosting and redirects
 
@@ -27,30 +27,30 @@ Old `quantm/web` ran on Firebase Hosting plus Cloud Functions (`../web/firebase.
 
 ### Old `quantm.io` routes and SEO parity
 
-| Old `quantm.io` surface (`../web`) | Current `apps/www` status | Gap |
-| --- | --- | --- |
-| `/` | Present | Missing anchor targets `#how-it-works` and `#workflows` linked in `header.svelte` and `footer.svelte` |
-| `/blog`, `/blog/golang-channels`, `/blog/golang-sync` | Present | Preserved under `(content)/blog` and `src/content/blog/*.svx` |
-| `/legal/privacy-policy` | Missing | Returns 404; previously a full route and linked in footer |
-| `/legal/terms-of-service` | Missing | Returns 404; previously a full route and linked in footer |
-| `/consult` | Missing | Returns 404; previously `303` redirect to Google Calendar (`ZqN6NiqBm6kfMrYN6`) |
-| `/sitemap.xml` | Missing | Returns 404; previously generated dynamically via `super-sitemap` |
-| `/robots.txt` | Present (`static/robots.txt`) | Missing `Sitemap: https://quantm.io/sitemap.xml` directive |
-| Document `<head>` SEO | Partial (`+layout.svelte:31-32`) | Missing `<link rel="canonical">`, OpenGraph (`og:*`), and Twitter card tags |
-| Error boundary (`+error.svelte`) | Missing | No `noindex` meta or branded 404 recovery |
-| Host and slash canonicalization | Missing | No `www.quantm.io` -> `quantm.io` or trailing-slash `301` handling |
+| Old `quantm.io` surface (`../web`)                    | Current `apps/www` status        | Gap                                                                                                   |
+| ----------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `/`                                                   | Present                          | Missing anchor targets `#how-it-works` and `#workflows` linked in `header.svelte` and `footer.svelte` |
+| `/blog`, `/blog/golang-channels`, `/blog/golang-sync` | Present                          | Preserved under `(content)/blog` and `src/content/blog/*.svx`                                         |
+| `/legal/privacy-policy`                               | Missing                          | Returns 404; previously a full route and linked in footer                                             |
+| `/legal/terms-of-service`                             | Missing                          | Returns 404; previously a full route and linked in footer                                             |
+| `/consult`                                            | Missing                          | Returns 404; previously `303` redirect to Google Calendar (`ZqN6NiqBm6kfMrYN6`)                       |
+| `/sitemap.xml`                                        | Missing                          | Returns 404; previously generated dynamically via `super-sitemap`                                     |
+| `/robots.txt`                                         | Present (`static/robots.txt`)    | Missing `Sitemap: https://quantm.io/sitemap.xml` directive                                            |
+| Document `<head>` SEO                                 | Partial (`+layout.svelte:31-32`) | Missing `<link rel="canonical">`, OpenGraph (`og:*`), and Twitter card tags                           |
+| Error boundary (`+error.svelte`)                      | Missing                          | No `noindex` meta or branded 404 recovery                                                             |
+| Host and slash canonicalization                       | Missing                          | No `www.quantm.io` -> `quantm.io` or trailing-slash `301` handling                                    |
 
 ## Root cause
 
 `apps/www` was migrated off Firebase Hosting, HubSpot, and reCAPTCHA v3 as a prerendered shell (`ADR-261226-01`), then moved onto Firebase App Hosting (`d4e86a3`) without a server hook, API endpoint, or SEO artifact parity layer.
 
-| Property | Evidence | Effect |
-| --- | --- | --- |
-| Global `prerender = true` | `routes/+layout.ts:3` | Prevents `+page.server.ts` actions on `/` without an explicit server endpoint |
-| No captcha or Resend contract | `env.ts:8-13`, `libs/ui/src/lib/vendors/` | `#join-waitlist` cannot verify humans or persist subscribers |
-| App Hosting routes to Node server | `firebase.json:2-12`, `apphosting.yaml:12` | `firebase.json` redirects cannot apply; missing `hooks.server.ts` turns old URLs into 404s |
-| Unmigrated legal, consult, and sitemap routes | `src/routes/`, `src/content/` | Crawlers and existing backlinks hit 404s; `/robots.txt` omits sitemap discovery |
-| Minimal `<head>` in root layout | `routes/+layout.svelte:29-33` | Duplicate/host-variant URLs lack canonical and social metadata |
+| Property                                      | Evidence                                   | Effect                                                                                     |
+| --------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Global `prerender = true`                     | `routes/+layout.ts:3`                      | Prevents `+page.server.ts` actions on `/` without an explicit server endpoint              |
+| No captcha or Resend contract                 | `env.ts:8-13`, `libs/ui/src/lib/vendors/`  | `#join-waitlist` cannot verify humans or persist subscribers                               |
+| App Hosting routes to Node server             | `firebase.json:2-12`, `apphosting.yaml:12` | `firebase.json` redirects cannot apply; missing `hooks.server.ts` turns old URLs into 404s |
+| Unmigrated legal, consult, and sitemap routes | `src/routes/`, `src/content/`              | Crawlers and existing backlinks hit 404s; `/robots.txt` omits sitemap discovery            |
+| Minimal `<head>` in root layout               | `routes/+layout.svelte:29-33`              | Duplicate/host-variant URLs lack canonical and social metadata                             |
 
 ## Fix direction
 
@@ -60,10 +60,10 @@ Proposed: move reusable client loading (`GoogleRecaptcha.svelte`) and token exec
 
 Load captcha unconditionally without gating on GA cookie consent, as bot protection is strictly necessary for form submission. Display Google's reCAPTCHA privacy/terms notice beneath the submit button in `footer.svelte` when using invisible verification.
 
-| Option | Client + server surface | Trade-off |
-| --- | --- | --- |
+| Option                                           | Client + server surface                                                                            | Trade-off                                                                                                                           |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | reCAPTCHA Enterprise (`../double/redux` pattern) | `enterprise.js?render=` + REST `projects/{id}/assessments` or `@google-cloud/recaptcha-enterprise` | Aligns with `quantm-live` GCP project and `../double` / `../rexun` IAM; needs `RECAPTCHA_PROJECT_ID` and GCP credentials or API key |
-| reCAPTCHA v3 (`../web` pattern) | `api.js?render=` + `fetch` to `recaptcha/api/siteverify` | Zero GCP SDK/IAM setup beyond `RECAPTCHA_SECRET_KEY`; legacy Google API compared to Enterprise |
+| reCAPTCHA v3 (`../web` pattern)                  | `api.js?render=` + `fetch` to `recaptcha/api/siteverify`                                           | Zero GCP SDK/IAM setup beyond `RECAPTCHA_SECRET_KEY`; legacy Google API compared to Enterprise                                      |
 
 ### Waitlist via Resend
 

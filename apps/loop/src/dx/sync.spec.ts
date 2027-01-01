@@ -6,6 +6,11 @@ import { VERSION } from '~/install';
 
 import { sync } from './sync';
 
+interface Plugin {
+  $schema: string;
+  version: string;
+}
+
 const dirs: string[] = [];
 
 const fresh = (): string => {
@@ -94,10 +99,7 @@ describe('assemble', () => {
 
     expect(existsSync(join(root, 'apps', 'loop', 'sync-manifest.json'))).toBe(false);
 
-    const manifest = JSON.parse(readFileSync(join(root, 'apps', 'loop', 'dist', 'plugin', 'plugin.json'), 'utf8')) as {
-      $schema: string;
-      version: string;
-    };
+    const manifest = JSON.parse(readFileSync(join(root, 'apps', 'loop', 'dist', 'plugin', 'plugin.json'), 'utf8')) as Plugin;
 
     expect(manifest.$schema).toBe('https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
     expect(manifest.version).toBe(VERSION);

@@ -8,8 +8,12 @@ import { entries } from './entries';
 import { leap as fly } from './leap';
 import { LEAP_SCHEMA } from './schemas';
 
+interface Text {
+  text: string;
+}
+
 interface Rendered {
-  content: { text: string }[];
+  content: Text[];
   isError?: boolean;
 }
 
@@ -18,7 +22,7 @@ describe('entries', () => {
   const home = join(base, 'installed');
   const njk = prompts.env([home]);
   const values = { adrs: 'adrs/src', okf: 'adrs' };
-  const load = fly.run(async () => ({ env: njk, dirs: [home], facts: values }));
+  const load = fly.run(() => Promise.resolve({ env: njk, dirs: [home], facts: values }));
   const ctx = {} as Parameters<typeof load>[1];
 
   mkdirSync(join(home, 'workflows', 'lab', 'steps'), { recursive: true });
@@ -190,11 +194,13 @@ describe('roots', () => {
 
   it('renders the first root for a duplicated entry', async () => {
     const merged = entries.roots({ cwd, home });
-    const rendered = (await fly.run(async () => ({
-      env: prompts.env(merged),
-      dirs: merged,
-      facts: { adrs: '', okf: '' },
-    }))(LEAP_SCHEMA.parse({ name: 'demo' }), ctx)) as unknown as Rendered;
+    const rendered = (await fly.run(() =>
+      Promise.resolve({
+        env: prompts.env(merged),
+        dirs: merged,
+        facts: { adrs: '', okf: '' },
+      }),
+    )(LEAP_SCHEMA.parse({ name: 'demo' }), ctx)) as unknown as Rendered;
 
     expect(rendered.content[0]?.text).toBe('local');
   });

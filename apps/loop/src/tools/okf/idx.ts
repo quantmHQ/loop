@@ -77,7 +77,7 @@ const specs = (root: string): Map<string, string> => {
   for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
     const match = /^- \[([^\]]+)\]\((?:[^)]*\/)?specs\/[^)]+\)\s+[—-]\s+(.*)$/.exec(line);
 
-    if (match?.[1] !== undefined && match[2] !== undefined) out.set(match[1], match[2].trim());
+    if (match !== null) out.set(match[1], match[2].trim());
   }
 
   return out;

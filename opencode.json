@@ -26,5 +26,5 @@
   "experimental": {
     "subagent_depth": 3
   },
-  "plugins": ["github:nrwl/nx-ai-agents-config#main::path:plugins/nx"]
+  "plugins": ["github:nrwl/nx-ai-agents-config#main::path:plugins/nx", "@sveltejs/opencode"]
 }

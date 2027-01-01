@@ -43,9 +43,7 @@ export class BaseError extends Error {
 
     // V8-specific API; not available in all JS runtimes
 
-    if (Error.captureStackTrace) {
-      Error.captureStackTrace(this, this.constructor);
-    }
+    Error.captureStackTrace(this, this.constructor);
   }
 }
 

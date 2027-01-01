@@ -15,7 +15,7 @@ import { VERSION } from './version';
 
 const spot = (): Spot => ({ home: homedir(), cwd: process.cwd(), path: process.env.PATH });
 
-const tty = (): boolean => Boolean(stdin.isTTY && stdout.isTTY);
+const tty = (): boolean => stdin.isTTY && stdout.isTTY;
 
 const apply = (action: Action, skill: Tree): Glyph => {
   if (action.state === 'same') return 'same';

@@ -221,7 +221,7 @@ describe('plan', () => {
 
     const first = Object.keys(action?.files ?? {})[0];
 
-    writeFileSync(join(action?.path ?? '', first ?? ''), 'edited');
+    writeFileSync(join(action?.path ?? '', first), 'edited');
 
     expect(
       plan

@@ -2,15 +2,24 @@ import { SHOW_SCHEMA, show } from './show';
 
 const ctx = {} as Parameters<typeof show.run>[1];
 
+interface Text {
+  text: string;
+}
+
 interface Shown {
-  content: { text: string }[];
+  content: Text[];
   isError?: boolean;
 }
 
-const run = (input: { page: string; section?: string; full?: boolean }): Shown =>
-  show.run(input, ctx) as unknown as Shown;
+interface Input {
+  page: string;
+  section?: string;
+  full?: boolean;
+}
 
-const text = (input: { page: string; section?: string; full?: boolean }): string => run(input).content[0]?.text ?? '';
+const run = (input: Input): Shown => show.run(input, ctx) as unknown as Shown;
+
+const text = (input: Input): string => run(input).content[0]?.text ?? '';
 
 describe('show', () => {
   it('resolves a folder to its index page', () => {
