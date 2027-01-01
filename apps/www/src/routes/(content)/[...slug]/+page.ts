@@ -19,6 +19,6 @@ export const load: PageLoad = ({ params }) => {
       description: page.description,
     };
   } catch {
-    throw error(404, `Could not find ${params.slug}`);
+    error(404, `Could not find ${params.slug}`);
   }
 };

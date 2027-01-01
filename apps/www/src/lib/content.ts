@@ -14,7 +14,7 @@ interface Entry {
   metadata: Meta;
 }
 
-interface Page {
+export interface Page {
   slug: string;
   content: Component;
 }
@@ -41,12 +41,12 @@ export const SLUGS = Object.entries(entries)
  * the claim.
  * @throws For an unknown or unpublished slug; the catch-all route maps it to 404.
  */
-export const lookup = <T extends Meta = Meta>(slug: string): Page & T => {
-  const entry = entries[`../content/${slug}.svx`];
+export const lookup = (slug: string): Page & Meta => {
+  const entry = entries[`../content/${slug}.svx`] as Entry | undefined;
 
   if (!entry || !live(entry)) {
     throw new Error(`Page ${slug} is not found`);
   }
 
-  return { slug, content: entry.default, ...entry.metadata } as Page & T;
+  return { slug, content: entry.default, ...entry.metadata };
 };

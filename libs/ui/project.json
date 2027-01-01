@@ -3,12 +3,14 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "targets": {
     "build": {
+      "cache": true,
+      "inputs": ["production", "^production"],
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{projectRoot}",
         "command": "vite build && svelte-kit sync && svelte-package && publint"
       },
-      "dependsOn": ["gen-icons"],
+      "dependsOn": ["gen-icons", "check"],
       "outputs": ["{projectRoot}/dist"]
     },
     "gen-icons": {
@@ -34,6 +36,8 @@
       "dependsOn": ["gen-icons"]
     },
     "check": {
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{projectRoot}",
@@ -41,10 +45,12 @@
       }
     },
     "lint": {
+      "cache": true,
+      "inputs": ["default", "^production", "{workspaceRoot}/.oxlintrc.json", "{workspaceRoot}/.oxlintrc.svelte.json"],
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{projectRoot}",
-        "command": "rsvelte lint src"
+        "command": "rsvelte lint -c ../../.oxlintrc.svelte.json src"
       }
     },
     "format": {

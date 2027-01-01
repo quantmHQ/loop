@@ -35,6 +35,7 @@
     "@nx/js/node",
     {
       "plugin": "@nx/oxlint",
+      "exclude": ["apps/www/**/*", "libs/ui/**/*"],
       "options": {
         "targetName": "lint"
       }

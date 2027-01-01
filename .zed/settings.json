@@ -22,6 +22,12 @@
           "run": "onSave"
         }
       }
+    },
+    "svelte-language-server": {
+      "binary": {
+        "path": "pnpm",
+        "arguments": ["exec", "rsvelte", "lsp", "--stdio"]
+      }
     }
   },
   "languages": {
@@ -128,6 +134,20 @@
         {
           "language_server": {
             "name": "oxfmt"
+          }
+        }
+      ]
+    },
+    "Svelte": {
+      "language_servers": ["svelte-language-server", "!oxlint", "!oxfmt", "..."],
+      "format_on_save": "on",
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "svelte-language-server"
           }
         }
       ]

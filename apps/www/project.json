@@ -3,7 +3,9 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "targets": {
     "build": {
-      "dependsOn": ["^build"],
+      "cache": true,
+      "inputs": ["production", "^production"],
+      "dependsOn": ["check", "^build"],
       "executor": "nx:run-commands",
       "options": {
         "command": "vite build",
@@ -20,6 +22,8 @@
       }
     },
     "check": {
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
       "executor": "nx:run-commands",
       "options": {
         "command": "svelte-kit sync && rsvelte typecheck",
@@ -27,9 +31,11 @@
       }
     },
     "lint": {
+      "cache": true,
+      "inputs": ["default", "^production", "{workspaceRoot}/.oxlintrc.json", "{workspaceRoot}/.oxlintrc.svelte.json"],
       "executor": "nx:run-commands",
       "options": {
-        "command": "rsvelte lint src",
+        "command": "rsvelte lint -c ../../.oxlintrc.svelte.json src",
         "cwd": "{projectRoot}"
       }
     },

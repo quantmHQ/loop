@@ -20,7 +20,7 @@
   const icon = $derived((data.icons as Record<string, { body: string }>)[name]);
 
   // @ts-expect-error -- @iconify/svelte types its props more narrowly than Svelte 5's null-allowing DOM attributes; forwarded attributes are runtime-valid.
-  const forwarded: IconProps = { ...rest };
+  const forwarded: IconProps = $derived({ ...rest });
 </script>
 
 {#if icon}

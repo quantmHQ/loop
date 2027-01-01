@@ -9,7 +9,7 @@
   aria-pressed={theme.mode === 'dark' ? 'true' : 'false'}
   aria-label="Toggle theme"
 >
-  <span class="check" class:checked={theme.mode === 'dark'}>
+  <span class={['check', theme.mode === 'dark' && 'checked']}>
     <span class="icon">
       {#if theme.mode === 'dark'}
         <Icon name="moon" size={18} />
