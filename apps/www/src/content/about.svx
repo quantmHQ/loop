@@ -1,0 +1,32 @@
+---
+title: About Quantm
+description: 'Why Quantm was built: turning LLM recency bias into a control mechanism against cold starts, lossy compaction, context rot, context gravity, and prompt gaming.'
+kind: record
+---
+
+# About Quantm
+
+Quantm is an agentic workflow engine delivered as an MCP server. Agents drift in long sessions because instructions arrive all at once; Quantm hides future steps and feeds them one at a time.
+
+## Why it was built
+
+Long-running coding sessions fail in predictable ways when an agent receives an upfront wall of instructions. Quantm targets five failure modes:
+
+- **Cold starts.** Every new session rebuilds context from scratch.
+- **Lossy compaction.** Compaction follows generic harness rules, not what the job needs, so load-bearing facts drop.
+- **Context rot.** The longer a session runs, the more noise it holds; the agent drifts off task, then hallucinates.
+- **Context gravity.** LLMs don't know when to stop. Output grows, and the growth feeds the rot downstream.
+- **Prompt gaming.** Given a long step-by-step prompt, agents skip ahead, rush, and optimize for completing steps instead of solving the problem.
+
+## How the engine controls drift
+
+The engine turns an LLM's own recency bias into a control mechanism by supplying instructions just in time. By keeping the context blind to upcoming steps and loading them one at a time via a `charter` and `steps`, each transition reorients the session, filters noise, and reteaches what matters in step.
+
+## Memory and workflows
+
+- **Clean product memory.** Every step records only how the product changed, stripped of process machinery, into ADR records queried over a BM25-style index.
+- **OKF compilation.** A separate compiler turns those records into an [Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format) knowledge graph, with human sign-off and classification.
+- **OKF-backed SDLC.** Every workflow grounds its changes in the product knowledge and conventions your team already works with.
+- **Write your own.** A workflow creator loop interviews you and writes new workflows end to end: the charter, one page per step, and a lint pass.
+
+[Get started in your terminal](/get-started), or inspect a [complete PRD-to-PR flight record](/flight-record).

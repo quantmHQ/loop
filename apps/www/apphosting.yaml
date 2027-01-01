@@ -11,6 +11,31 @@ scripts:
   buildCommand: pnpm exec nx build @quantm.io/www
   runCommand: pnpm --filter @quantm.io/www start
 
+# PUBLIC_RECAPTCHA_SITE_KEY needs BUILD availability because SvelteKit inlines
+# $app/env/public during buildCommand; private secrets stay RUNTIME-only.
+env:
+  - variable: PUBLIC_RECAPTCHA_SITE_KEY
+    secret: PUBLIC_RECAPTCHA_SITE_KEY
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: RECAPTCHA_PROJECT_ID
+    value: quantm-live
+    availability:
+      - RUNTIME
+  - variable: RECAPTCHA_API_KEY
+    secret: RECAPTCHA_API_KEY
+    availability:
+      - RUNTIME
+  - variable: RESEND_API_KEY
+    secret: RESEND_API_KEY
+    availability:
+      - RUNTIME
+  - variable: RESEND_AUDIENCE_ID
+    secret: RESEND_AUDIENCE_ID
+    availability:
+      - RUNTIME
+
 # Environment variables and secrets.
 # env:
 # Configure environment variables.

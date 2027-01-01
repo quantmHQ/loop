@@ -1,0 +1,271 @@
+---
+title: Terms of Service
+description: The agreement governing your use of the Quantm Platform Offering.
+kind: record
+---
+
+# Terms of Service
+
+**Last Updated: August 16, 2024**
+
+This Terms of Service ("Agreement") is a legally binding contract between you and Breu Inc. ("Breu," "us," "we," "our") regarding your use of its Platform Offering (as defined in Overview section). References to "Customer," "you," and "your" refer to the individual, company, or other entity that accepts the Agreement, by executing an ordering document provided to you by us, placing an Order using online functionality Breu makes available like clicking a box, creating an Account (as defined in Section 3.2), or otherwise affirmatively accepting the Agreement through another means Breu offers you. If the Platform Offering is being used on behalf of a company or other entity by an individual authorized to accept this Agreement on its behalf, then all references to "Customer," "you," or "your" refer to the company or other entity. If you are a company or other entity, the individual accepting this Agreement on your behalf represents and warrants that they have authority to bind you to this Agreement. If you are not eligible, or do not agree to the terms and conditions of this Agreement, then you do not have our permission to use the Platform Offering. Your use of and our provision of the Platform Offering to you, constitutes an agreement by Breu and by you to be bound by this Agreement.
+
+YOU AGREE TO RECEIVE TEXTS/CALLS FROM OR ON BEHALF OF BREU AT THE PHONE NUMBER YOU PROVIDE TO BREU. THESE TEXTS/CALLS MAY INCLUDE OPERATIONAL MESSAGES ABOUT YOUR USE OF THE PLATFORM OFFERING. YOU UNDERSTAND AND AGREE THAT THESE TEXTS/CALLS MAY BE CONSIDERED TELEMARKETING UNDER LAW, THEY MAY BE SENT USING AN AUTOMATIC TELEPHONE DIALING SYSTEM OR OTHER AUTOMATED TECHNOLOGY, AND YOUR CONSENT IS NOT A CONDITION OF ANY PURCHASE.
+
+If you purchase the Platform Offering from an authorized partner or reseller of Breu ("Reseller"), your use of the Platform Offering will be governed by this Agreement, subject to Section 11.8 below.
+
+## Defined Terms
+
+Certain capitalized terms used in this Agreement are defined in Definitions and others are defined contextually in this Agreement.
+
+## Overview
+
+Quantm, offered by Breu Inc, is a proprietary, software-as-a-service platform ("Platform") and related software agents in binary form ("Agents" and, together, with the Platform, the "Platform Offering") that allow you to accelerate code to customer velocity with reliability and security. Agents may be hosted on Quantm's environment ("Hosted Agents") or on your own environment ("On-Premise Agents"). At the moment, however, Quantm only offers hosted agents.
+
+## 1. Platform Offering
+
+### 1.1 Permitted Use
+
+Subject to the terms and conditions of this Agreement and the applicable Order, Breu will make the Platform Offering available to you during the applicable Subscription Term. You may only use the Platform Offering for your internal business purposes. To the extent that an applicable Order specifies that On-Premise Agents will be provided or made available to you as part of your Platform Offering, Breu grants you, subject to the terms and conditions of this Agreement and the applicable Order, a royalty-free, worldwide, non-exclusive, non-sublicensable, non-transferable (except as permitted in Section 11.2) license, during the applicable Subscription Term, to reproduce, install, and use licensed copies of the On-Premise Agents provided or otherwise made available by Breu to you under this Agreement solely for purposes of accessing or using the Platform.
+
+### 1.2 Availability
+
+During the Subscription Term, Breu will provide the Platform Offering in accordance with the Service Level Agreement (SLA) outlined in the Order. The Platform Offering includes all updates, upgrades, and enhancements that Breu makes available to its customers.
+
+### 1.3 Accounts
+
+To access the Platform Offering, you and your Users must register for an account ("Account") and, in doing so, may be required to provide Breu with certain information (such as name, email address, or other contact information). You agree that the information you provide to Breu is accurate, complete, and not misleading and that you will keep it accurate and up to date at all times. Only Users, using the mechanisms designated by Breu ("Log-in Credentials"), may access and use the Platform Offering. Each User must keep their Log-in Credentials confidential and not share them with anyone else. You are responsible for your Users' compliance with this Agreement and all actions taken through their Log-in Credentials. You will promptly notify Breu if you become aware of any compromise of any Log-in Credentials. Breu may Process Log-in Credentials in connection with Breu's provision of the Platform Offering or for Breu's internal business purposes. You represent and warrant to Breu that: (a) you have not previously been suspended or removed from the Platform Offering; and (b) your registration and use of the Platform Offering is in compliance with all Laws.
+
+### 1.4 Restrictions
+
+You will not (and will not permit your Users or anyone else to) do any of the following: (a) provide access to, distribute, sell, or sublicense the Platform Offering to a third party (other than Users); (b) use the Platform Offering on behalf of, or to provide any product or service to, third parties; (c) use the Platform Offering to develop a similar or competing product or service; (d) reverse engineer, decompile, disassemble, or seek to access the source code or non-public APIs to the Platform Offering, except to the extent expressly permitted by Law (and then only with prior notice to Breu); (e) modify or create derivative works of the Platform Offering or copy any element of the Platform Offering; (f) remove or obscure any proprietary notices in the Platform Offering; (g) publish benchmarks or performance information about the Platform Offering; (h) interfere with the operation of the Platform Offering, circumvent any access restrictions, or conduct any security or vulnerability test of the Platform Offering; (i) transmit any viruses or other harmful materials to the Platform Offering; (j) take any action that risks harm to others or to the security, availability, or integrity of the Platform Offering; (k) access or use the Platform Offering in a manner that violates any Law; (l) use the Platform Offering with Prohibited Data or for High Risk Activities; (m) implement the On-Premise Agents in any software, infrastructure, or other technology or to support any interfaces between computing devices or computing functions (in each case, other than as necessary to access or use the Platform); (n) display, expose, or disclose the Platform Offering to any third party; or (o) use the Platform Offering to create or develop any command set, application, or other application programming interface or software that can be used with any service or product other than the Platform Offering. You acknowledge that the Platform Offering is not intended to meet any legal obligations for these uses, including HIPAA requirements, and that Breu is not a Business Associate as defined under HIPAA. Notwithstanding anything else in this Agreement, Breu has no liability for Prohibited Data or use of the Platform Offering for High Risk Activities.
+
+### 1.5 Support
+
+Please contact us at [quantm@breu.io](mailto:quantm@breu.io) if you experience any issues with respect to the Platform Offering. We are under no obligation to respond to or resolve all or any issues reported to us or to provide any updates, upgrades, or other technical or maintenance support with respect to the Platform Offering.
+
+### 1.6 Use of Customer Data
+
+You grant Breu the non-exclusive, worldwide, sublicensable right to use, copy, store, disclose, transmit, transfer, publicly display, modify, and create derivative works from Customer Data only as necessary to: (a) provide the Platform Offering; (b) derive or generate Usage Data; (c) create and compile Aggregated Data; and (d) as otherwise required by Laws or as agreed to in writing between the parties.
+
+### 1.7 Security
+
+Breu will implement reasonable information security measures designed to protect Customer Data from unauthorized access, use, or disclosure. You hereby acknowledge and agree that Breu does not have access to any data, content, or other information stored, residing on, or otherwise contained in any of your cloud service accounts, clusters, environments, or other cloud resources used in connection with On-Premise Agents ("Cloud Data").
+
+### 1.8 Privacy Policy
+
+To the extent Personal Data as defined in Breu's Privacy Policy at [https://quantm.io/legal/privacy-policy](/legal/privacy-policy) is uploaded, transmitted, submitted, provided, or Processed in connection with your use of the Platform Offering, Breu will comply with the Privacy Policy.
+
+### 1.9 Usage Data; Aggregated Data
+
+Breu may Process Usage Data and Aggregated Data for internal business purposes to: (a) track use of the Platform Offering for billing purposes; (b) provide support for the Platform Offering; (c) monitor the performance and stability of the Platform Offering; (d) prevent or address technical issues with the Platform Offering; (e) to improve the Platform Offering, its other products and services, and to develop new products and services; and (f) for all other lawful business practices, such as analytics, benchmarking, and reports. You will not interfere with the collection of Usage Data.
+
+### 1.10 Customer Obligations
+
+You are responsible for your Customer Data and Cloud Data, including its content and accuracy, and will comply with Laws when using the Platform Offering.
+
+### 1.11 Suspension
+
+Breu may immediately suspend your and your Users' access to the Platform Offering if: (a) you breach Section 1.4 or Section 1.10; (b) your Account is 30 days or more overdue; (c) changes to Laws or new Laws require that Breu suspend the Platform Offering or otherwise may impose additional liability on us; or (d) your or your Users' actions risk harm to any of Breu's other customers or the security, availability, or integrity of the Platform Offering. Where practicable, Breu will use reasonable efforts to provide you with prior notice of the suspension. If the issue that led to the suspension is resolved, Breu will use reasonable efforts to restore your access to the Platform Offering.
+
+### 1.12 Modifications to the Platform Offering
+
+Breu may modify or discontinue all or any part of the Platform Offering at any time (including by limiting or discontinuing certain features or functionality of the Platform Offering), temporarily or permanently, without notifying you (except that Breu will use commercially reasonable efforts to provide you with 30 days' prior notice in the event of any deprecation of any material feature or functionality of the Platform Offering). Breu will have no liability for any change or modification to the Platform Offering or any suspension or termination of access to or use of the Platform Offering as a result thereof. Notwithstanding the foregoing, any such change or modification will only apply on a going-forward basis with respect to any Order entered into or renewed after Breu's implementation thereof.
+
+### 1.13 Customer Systems
+
+You will provide and maintain any hardware, software, other technology, and infrastructure that you are required to provide and maintain in order for you to access and use the Platform Offering (including those described in the Documentation).
+
+### 1.14 Third-Party Platforms
+
+Use of Third-Party Platforms is subject to your agreements with the relevant provider and not this Agreement. Breu does not control and has no liability for Third-Party Platforms, including their security, functionality, operation, availability, or interoperability with the Platform Offering or how the Third-Party Platforms or their providers use Customer Data. By enabling a Third-Party Platform to interact with the Platform Offering, you authorize Breu to access and exchange Customer Data with such Third-Party Platform on your behalf.
+
+## 2. Commercial Terms
+
+### 2.1 Renewal
+
+Each Subscription Term will automatically renew for successive terms equal in length to the initial Subscription Term unless either party gives notice of non-renewal at least thirty (30) days prior to the expiration of the then-current Subscription Term. Customer may cancel the Platform Offering by following the cancellation procedures described on the Platform or by emailing Quantm at [quantm@breu.io](mailto:quantm@breu.io). **Your cancellation must be received at least thirty (30) days before the expiration of the then-current Subscription Term to avoid being charged for the next Subscription Period.**
+
+### 2.2 Fees
+
+Fees for the Platform Offering are described in the Order. All fees for the Platform Offering ("Fees") will be paid in US dollars unless otherwise provided in an Order. Fees are invoiced or charged as described in the Order. Unless the Order provides otherwise, all Fees are due within thirty (30) days of the invoice date. **Your Account will be charged a service charge of 1.5% per month or the maximum amount allowed by law, whichever is less, and Customer will also be responsible for any fees or charges that are incidental to any chargeback or collection of any unpaid amount, including any collection fees.** All Fees and other expenses are non-refundable. Customer is responsible for any sales, use, GST, value-added, withholding, or similar taxes or levies that apply to Orders, whether domestic or foreign, other than Quantm's income tax ("Taxes"). Fees are exclusive of all Taxes.
+
+### 2.3 Authorization
+
+You authorize Quantm to charge all sums for the Orders that you make and any level of Platform Offering you select as described in this Agreement or published by Quantm, including all applicable Taxes, to the payment method specified in your Account. If you pay any Fees with a credit card, then Quantm may seek pre-authorization of your credit card account prior to your purchase to verify that the credit card is valid and has the necessary funds or credit available to cover your purchase. **You agree that Quantm may seek pre-authorization of the credit card account you provide to Quantm for payment prior to any purchase to verify that the credit card is valid and has the necessary funds or credit available to cover such purchase.** If your payment method is no longer valid at the time a renewal Fee is due, then Quantm reserves the right to delete your Account and any information or Customer Data associated with your Account without any liability to you.
+
+### 2.4 Pricing
+
+Quantm reserves the right to determine pricing for the Platform Offering. **We will use reasonable efforts to keep pricing information with respect to the Platform Offering that is published on Quantm's pricing page available at [https://quantm.io](https://quantm.io) up to date, and Quantm encourages Customers to check it regularly for current pricing information.** Unless Quantm and Customer otherwise agree in an Order executed by the parties, Quantm may change the Fees for the Platform Offering (including any feature or functionality of the Platform Offering) and Quantm will notify Customer of any such changes before they apply. Quantm may make promotional offers with different features and different pricing to any of Quantm's other customers. **These promotional offers, unless made to Customer, will not apply to your Order or this Agreement.**
+
+### 2.5 Renewal Fees
+
+Fees for renewal Subscription Terms are at Quantm's then-current Fees at the time of such renewal, regardless of any discounted pricing in a prior Order or promotional offers previously extended to Customer.
+
+### 2.6 Affiliate Orders
+
+Customer may allow any of its Affiliates to enter into its own Order(s) with Quantm under this Agreement; provided that Quantm may refuse to enter into any such Order(s) with any such Affiliate in its sole discretion. Such Affiliate will be deemed to be the "Customer" only for purposes of such Order(s), but Customer will at all times be solely liable for such Affiliate's and its Users' access to and use of the Platform Offering and their compliance with the terms and conditions set forth herein (including any fees due under any such Order(s)).
+
+## 3. Warranties; Disclaimer
+
+### 3.1 Mutual
+
+Each party represents and warrants to the other party that: (a) this Agreement has been duly executed and delivered and constitutes a valid and binding agreement enforceable against such party in accordance with its terms; (b) no authorization or approval from any third party is required in connection with such party's execution, delivery, or performance of its obligations under this Agreement; and (c) it will comply with all Laws in its performance of its obligations or exercise of rights under this Agreement.
+
+### 3.2 Customer
+
+Customer represents and warrants to BREU that it has provided all notices to and obtained all necessary and sufficient rights, permissions, capacity, consents, and authority to fully comply with its obligations under this Agreement without violating Laws, infringing, misappropriating, or otherwise diluting any third-party rights (including intellectual property, publicity, privacy, or other proprietary rights), or breaching any terms or conditions in any agreement or privacy policies with a third party.
+
+### 3.3 Disclaimer
+
+THE PLATFORM OFFERING IS PROVIDED "AS IS". EXCEPT AS OTHERWISE EXPRESSLY SET FORTH HEREIN, BREU, ON ITS OWN BEHALF AND ON BEHALF OF ITS SUPPLIERS AND LICENSORS, MAKES NO REPRESENTATIONS OR WARRANTIES, WHETHER EXPRESS, IMPLIED, STATUTORY, OR OTHERWISE, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, OR NONINFRINGEMENT. WE DO NOT WARRANT THAT CUSTOMER'S USE OF THE PLATFORM OFFERING WILL BE UNINTERRUPTED OR ERROR-FREE, THAT BREU WILL REVIEW CUSTOMER DATA FOR ACCURACY, OR THAT IT WILL MAINTAIN CUSTOMER DATA WITHOUT LOSS. BREU IS NOT LIABLE FOR DELAYS, FAILURES, OR PROBLEMS INHERENT IN USE OF THE INTERNET AND ELECTRONIC COMMUNICATIONS OR OTHER SYSTEMS OUTSIDE BREU'S CONTROL. CUSTOMER MAY HAVE OTHER STATUTORY RIGHTS, BUT ANY STATUTORILY REQUIRED WARRANTIES WILL BE PERFORMANCE TO THE SHORTEST LEGALLY PERMITTED PERIOD.
+
+## 4. Term and Termination
+
+### 4.1 Term
+
+This Agreement starts on the Effective Date and continues until expiration or termination of all Subscription Terms.
+
+### 4.2 Termination
+
+Either party may terminate this Agreement (including any or all Orders) if the other party fails to cure a material breach of this Agreement (including a failure to pay Fees) within 30 days after notice. If Customer violates any provision of this Agreement, then your authorization to access the Platform Offering and this Agreement automatically terminate. In addition, BREU may, in its sole discretion, terminate this Agreement or Customer's Account on the Platform Offering, or suspend or terminate Customer's access to the Platform Offering, at any time for any reason or no reason, with or without notice, and without any liability to Customer arising from such termination. Customer may terminate your Account and this Agreement at any time by following the cancellation procedures described on the Platform or by emailing BREU at [quantm@breu.io](mailto:quantm@breu.io).
+
+### 4.3 Effect of Termination
+
+Upon expiration or termination of an Order, Customer's access to and BREU's obligations to provide the Platform Offering will cease and Customer will uninstall and destroy all copies of the On-Premises Agents in its possession or control (if any). During a Subscription Term and for the 30 day period immediately following the date of expiration or earlier termination of the applicable Subscription Term, Customer may export data or information that Customer (including its Users) submits to the Platform Offering, including from Third-Party Platforms from the applicable Platform Offering, using the export features described in the applicable Documentation. After that 30 day period, BREU will be under no obligation to store or retain the applicable Customer Data and may delete the applicable Customer Data at any time in its sole discretion. Customer Data and other Confidential Information, as defined in Section 8, may be retained in Recipient's standard backups notwithstanding any obligation to delete the applicable Confidential Information but will remain subject to this Agreement's confidentiality restrictions.
+
+### 4.4 Survival
+
+All rights to payment and the following Sections (and all defined terms needed to interpret those Sections) will survive expiration or termination of this Agreement: Section 2, Section 3, Section 4, Section 5, Section 6, Section 7, Section 8, Section 9, Section 10, Section 11, and Definitions. Except where an exclusive remedy is provided in this Agreement, exercising a remedy under this Agreement, including termination, does not limit other remedies a party may have.
+
+## 5. Ownership
+
+Neither party grants the other any rights or licenses not expressly set out in this Agreement. Except as expressly provided in this Agreement, as between the parties, Customer retains all intellectual property rights and other rights in Customer Data. Except for Customer's use rights in this Agreement, Breu and its licensors retain all intellectual property rights and other rights in the Platform Offering, Documentation, Usage Data, Aggregated Data, and Breu's technology, templates, formats, and dashboards, including any modifications or improvements to these items made by us. If Customer provides Breu with feedback or suggestions regarding the Platform Offering or its other offerings, Breu may use the feedback or suggestions without restriction or obligation.
+
+## 6. Limitations of Liability
+
+Except for (a) Customer's breach of Section 1.4, or (b) a party's breach of Section 8 or its gross negligence, willful misconduct, fraud, or violations of Laws (collectively, "Excluded Liabilities"), neither Breu's, Customer's or their respective suppliers or licensors will have liability arising out of or related to this Agreement for any loss of use, lost data, lost profits, failure of security mechanisms, interruption of business, or any indirect, special, incidental, reliance, or consequential damages of any kind, even if informed of their possibility in advance. Except for Excluded Liabilities or Customer's liabilities arising out of Section 7, neither Breu's, Customer's or their respective suppliers or licensors liability arising out of or related to this Agreement will exceed in aggregate the amounts paid or payable by Customer to Breu pursuant to this Agreement during the 12 months prior to the date on which the applicable claim giving rise to the liability arose under this Agreement. The waivers and limitations in this Section 6 apply regardless of the form of action, whether in contract, tort (including negligence), strict liability or otherwise and will survive and apply even if any limited remedy in this Agreement fails of its essential purpose.
+
+## 7. Indemnification
+
+### 7.1 By Customer
+
+Customer will defend or at its option settle any claims, demands, or actions brought by a third party ("Claims") against Breu, its Affiliates, and their respective directors, officers, employers, agents, successors and assigns (collectively "Breu Parties") arising out of or in connection with: (a) the Customer Data; (b) its or its Users' violations of Law, fraud, gross negligence, or willful misconduct; or (c) its or its Users' breach or non-fulfillment of any representation, warranty, or covenant in this Agreement. Customer will pay, on the Breu Parties' behalf, all damages awarded in a final judgment or settlement of such Claims (including reasonable attorney's fees, interest, and penalties to the extent included therein).
+
+### 7.2 By Breu
+
+Breu will defend or at its option settle any Claims against Customer, its Affiliates, and their respective directors, officers, employers, agents, successors, and assigns (collectively "Customer Parties" and, together with the Breu Parties, the "Indemnified Parties") alleging that the authorized use of the Platform Offering infringes any U.S. patent, copyright, or trade secret right of a third party. Breu will pay, on the Customer Parties' behalf, all damages awarded in a final judgment or settlement of such Claims (including reasonable attorney's fees, interest, and penalties to the extent included therein). Notwithstanding the foregoing, Breu will have no obligation under this Section for Claims arising from: (a) combination of the Platform Offering with other software, hardware, products, or technology not provided by Breu; (b) any modification of the Platform Offering, in whole or in part, by anyone other than Breu; (c) the unauthorized use of the Platform Offering; or (d) use by Customer or its Users of any specified release of the Platform Offering after Breu notifies Customer that continued use may subject Customer to a Claim under this Section, provided Breu provides Customer with a replacement release. If any portion of the Platform Offering becomes, or in Breu's reasonable opinion is likely to become, subject to a Claim under this Section, then Breu may at its sole option and expense: (a) procure for Customer the right to continue using the Platform Offering; (b) replace the Platform Offering with a non-infringing equivalent; (c) modify the Platform Offering to make it non-infringing; or (d) in the event that neither of the foregoing is reasonably practicable, terminate this Agreement and the licenses granted herein. THIS SECTION 7.2 STATES THE ENTIRE LIABILITY AND OBLIGATION OF BREU, AND THE SOLE AND EXCLUSIVE REMEDY OF CUSTOMER, WITH RESPECT TO ANY ACTUAL OR ALLEGED INFRINGEMENT OF ANY INTELLECTUAL PROPERTY RIGHTS BY THE PLATFORM OFFERING.
+
+### 7.3 Procedures
+
+Each Claim subject to indemnification under this Section is subject to the following. The applicable Indemnified Party will provide the indemnifying Party with: (a) reasonable written notice of the Claim (provided that any delay in providing notice will not relieve the indemnifying Party of its indemnity obligations under this Agreement unless, and only to the extent, the indemnifying Party was prejudiced by the delay); (b) the exclusive right to control and direct the investigation, defense and settlement of the Claim (provided that no settlement admitting liability on the part of the applicable Indemnified Party may be made without its express written consent); and (c) reasonable assistance and cooperation at the indemnifying Party's sole cost and expense. The Indemnified Party may participate in a Claim with its own counsel at its own expense.
+
+## 8. Confidentiality
+
+### 8.1 Definition
+
+"Confidential Information" means information disclosed to the receiving party ("Recipient") under this Agreement that is marked by the disclosing party ("Discloser") as proprietary or confidential or, if disclosed orally, is designated as proprietary or confidential at the time of disclosure. Breu's Confidential Information includes the terms and conditions of this Agreement and any technical or performance information about the Platform Offering.
+
+### 8.2 Obligations
+
+As Recipient, each party will: (a) hold Confidential Information in confidence and not disclose it to third parties except as permitted in this Agreement; and (b) only use Confidential Information to fulfill its obligations and exercise its rights in this Agreement. At Discloser's request, Recipient will delete all Confidential Information, except, in the case where Breu is the Recipient, Breu may retain the Customer's Confidential Information to the extent required to continue to provide the Platform Offerings. Recipient may disclose Confidential Information to its employees, agents, contractors, and other representatives having a legitimate need to know, provided it remains responsible for their compliance with this Section 8 and they are bound to confidentiality obligations no less protective than this Section 8.
+
+### 8.3 Exclusions
+
+These confidentiality obligations do not apply to information that Recipient can document: (a) is or becomes public knowledge through no fault of the receiving party; (b) it rightfully knew or possessed prior to receipt under this Agreement; (c) it rightfully received from a third party without breach of confidentiality obligations; or (d) it independently developed without using or referencing Confidential Information.
+
+### 8.4 Remedies
+
+Unauthorized use or disclosure of Confidential Information may cause substantial harm for which damages alone are an insufficient remedy. Each party may seek appropriate equitable relief, in addition to other available remedies, for breach or threatened breach of this Section 8.
+
+### 8.5 Required Disclosures
+
+Nothing in this Agreement prohibits either party from making disclosures, including of Customer Data and other Confidential Information, if required by Law, subpoena, or court order, provided (if permitted by Law) it notifies the other party in advance and cooperates in any effort to obtain confidential treatment.
+
+### 8.6 Customer Data
+
+Customer Data is not subject to the confidentiality obligations under this Section 8, and Breu's obligations with respect to the security thereof are governed by Section 1.7 only.
+
+## 9. Trials
+
+If Customer or its Users receive access to or use of Platform Offerings or features thereof on a free or trial basis or as an alpha, beta, or early access offering (collectively, "Trials"), such access to or use is permitted only for Customer's internal evaluation and testing purposes during the period designated by Breu (not to exceed thirty (30) days unless otherwise agreed upon by the parties in writing). Trials will be considered part of the Platform Offering and, subject to the remainder of this Section, all provisions of this Agreement relating to the Platform Offering will apply to Trials. Trials are optional and either party may terminate Trials at any time for any reason. Trials may be inoperable, incomplete, or include features that Breu may never release, and their features and performance information are deemed to be Breu's Confidential Information. Breu may suspend Customer's and its Users' access to the Trials at any time. Customer's and its Users' use of Trials is at their own risk. NOTWITHSTANDING ANYTHING TO THE CONTRARY IN THIS AGREEMENT, BREU PROVIDES NO WARRANTY, INDEMNITY, OR SUPPORT FOR TRIALS AND BETAS, AND OUR LIABILITY FOR TRIALS WILL NOT EXCEED US $50.00.
+
+## 10. Modifications
+
+Breu may modify this Agreement from time to time with notice to Customer. Modifications take effect at Customer's next Subscription Term or Order unless Breu indicates an earlier effective date. If Breu requires modifications with an earlier effective date and Customer objects, Customer's exclusive remedy is to terminate this Agreement with notice to Breu, in which case Breu will provide Customer a refund of any pre-paid Fees for the terminated portion of the current Subscription Term. To exercise this termination right, Customer must notify Breu of its objections within 30 days after Breu's notice of the modified Agreement. Once the modified Agreement takes effect, Customer's continued use of the Platform Offering constitutes its acceptance of the modifications. Breu may require Customer to click to accept the modified Agreement.
+
+## 11. Miscellaneous
+
+### 11.1 General Provisions
+
+This Agreement, including the Privacy Policy and any other agreements expressly incorporated by reference into this Agreement, are the entire and exclusive understanding and agreement between Customer and Breu regarding your use of the Platform Offering. The failure to require performance of any provision will not affect Breu's right to require performance at any other time after that, nor will a waiver by Breu of any breach or default of this Agreement, or any provision of this Agreement, be a waiver of any subsequent breach or default or a waiver of the provision itself. Use of Section headers in this Agreement is for convenience only and will not have any impact on the interpretation of any provision. Neither party is liable for any delay or failure to perform any obligation under this Agreement (except for a failure to pay Fees) due to events beyond its reasonable control, such as a strike, pandemic, epidemic, health emergency, blockade, war, act of terrorism, riot, Internet or utility failures, refusal of government license, or natural disaster. Throughout this Agreement the use of the word "including" means "including but not limited to." If any part of this Agreement is held to be invalid or unenforceable, then the unenforceable part will be given effect to the greatest extent possible, and the remaining parts will remain in full force and effect.
+
+### 11.2 Assignment
+
+Customer may not assign or transfer this Agreement or your rights under this Agreement, in whole or in part, by operation of law or otherwise, without Breu's prior written consent. Breu may assign this Agreement and all rights granted under this Agreement, including with respect to your Customer Data, at any time without notice or consent. Any assignment in violation of this Section will be null and void. This Agreement shall be binding upon and inure to the benefit of the parties and their successors and permitted assigns.
+
+### 11.3 Governing Law
+
+This Agreement is governed by the laws of the State of California and the United States without regard to conflicts of laws provisions that would result in the application of the laws of another jurisdiction and without regard to the United Nations Convention on the International Sale of Goods. The jurisdiction and venue for actions related to this Agreement will be the state and United States federal courts located in Santa Clara County, California and both parties submit to the personal jurisdiction of those courts.
+
+### 11.4 Additional Terms
+
+Customer's use of the Platform Offering is subject to all additional terms, policies, rules, or guidelines applicable to the Platform Offering or certain features of the Platform Offering that Breu may post on or link to from the Platform Offering ("Additional Terms"). All Additional Terms are incorporated by this reference into, and made a part of, this Agreement.
+
+### 11.5 Consent to Electronic Communications
+
+By using the Platform Offering, Customer consents to receiving certain electronic communications from Breu as further described in Breu's Privacy Policy. Please read Breu's Privacy Policy to learn more about Breu electronic communications practices. Customer agrees that Breu and those acting on our behalf may call and send you text (SMS) messages at the phone number you provide us. These calls and messages may include operational calls or messages about your use of the Platform Offering, as well as marketing calls or messages. Calls and text messages may be made or sent using an automatic telephone dialing system. Standard data and message rates may apply whenever you send or receive such calls or messages, as specified by your carrier. IF YOU WISH TO OPT OUT OF MARKETING CALLS AND TEXT MESSAGES FROM BREU, YOU CAN EMAIL [quantm@breu.io](mailto:quantm@breu.io) OR TEXT THE WORD "STOP" TO THE NUMBER FROM WHICH YOU ARE RECEIVING THE MESSAGES. IF YOU WISH TO OPT OUT OF ALL CALLS AND TEXT MESSAGES FROM BREU, YOU CAN EMAIL [quantm@breu.io](mailto:quantm@breu.io) OR TEXT THE WORD "STOPALL" TO THE NUMBER FROM WHICH YOU ARE RECEIVING THE MESSAGES, HOWEVER YOU ACKNOWLEDGE THAT OPTING OUT OF RECEIVING ALL CALLS AND MESSAGES MAY IMPACT YOUR USE OF THE PLATFORM OFFERING. You may continue to receive calls and text messages for a short period while we process your request, including a message confirming the receipt of your opt-out request. Your agreement to receive calls and texts is not a condition of any purchase on or use of the Platform Offering. We may also send you emails concerning our products and services, as well as those of third parties. You may opt out of promotional emails by following the unsubscribe instructions in the promotional email itself.
+
+### 11.6 Contact Information
+
+The Platform Offering is offered by Breu, Inc., located at 5907 Rocky Mount Drive, 32258, Jacksonville, FL. Customer may contact Breu by sending correspondence to that address or by emailing Breu at [quantm@breu.io](mailto:quantm@breu.io).
+
+### 11.7 Notice to California Residents
+
+If Customer is a California resident, then under California Civil Code Section 1789.3, Customer may contact the Complaint Assistance Unit of the Division of Consumer Platform Offerings of the California Department of Consumer Affairs in writing at 1625 N. Market Blvd., Suite S-202, Sacramento, California 95834, or by telephone at +1-800-952-5210 in order to resolve a complaint regarding the Platform Offering or to receive further information regarding use of the Platform Offering.
+
+### 11.8 Reseller Orders
+
+This Section applies to any access to or use of the Service purchased by Customer through a Reseller.
+
+#### (a) Commercial Terms
+
+Instead of paying Breu, Customer will pay applicable amounts to the Reseller as agreed upon between Customer and the Reseller. Customer's order details (e.g., scope of use, Subscription Term, and fees) will be as stated in the Order placed by Reseller with Breu on Customer's behalf. The Reseller is responsible for the accuracy of such Order. Breu may suspend or terminate Customer's rights to access and use the Platform Offering if it does not receive the corresponding payment from the Reseller. If Customer is entitled to a refund under this Agreement, Breu will refund any applicable fees to the Reseller and the Reseller will be solely responsible for refunding the appropriate amounts to Customer, unless otherwise specified.
+
+#### (b) Relationship
+
+This Agreement is directly between Breu and Customer and governs all use of the Platform Offering by Customer and its Users. Resellers are not authorized to modify this Agreement or make any promises, representations, warranties, or commitments on Breu's behalf, and Breu is not bound by any obligations to Customer other than as set forth in this Agreement. Breu is not party to (or responsible under) any separate agreement between Customer and Reseller and is not responsible for the Reseller's acts, omissions, products, or services. The amount paid or payable by the Reseller to Breu for Customer's use of the applicable Platform Offering under this Agreement will be deemed the amount paid or payable by Customer to Breu under this Agreement for purposes of Section 6.
+
+## Definitions
+
+"Affiliate" means an entity which: (a) is owned or Controlled by, (b) owns or Controls, or (c) is under common Control, in each case, with a party; where "Control" means having more than fifty percent (50%) of the controlled entity's shares or ownership interests representing the right to make decisions for such controlled entity.
+
+"Aggregated Data" means Customer Data that has been deidentified or aggregated with other data such that the resulting data no longer reasonably identifies Customer or a specific individual.
+
+"Customer Data" means any data or information that: (a) Customer (including its Users) submits to the Platform Offering, including from Third-Party Platforms; and (b) is collected, accessed, used, disclosed, transferred, transmitted, stored, hosted, or otherwise processed by Breu to provide the Platform Offering to Customer. Customer Data excludes Cloud Data.
+
+"Documentation" means the then-current version of Breu's usage guidelines and standard technical documentation for the Platform Offering that Breu provides or makes available to its customers.
+
+"High Risk Activities" means activities where use or failure of the Platform Offering could lead to death, personal injury, or environmental damage, including life support systems, emergency services, nuclear facilities, autonomous vehicles, or air traffic control.
+
+"Laws" means all applicable relevant local, state, federal and international laws, regulations and conventions, including those related to data privacy and data transfer, international communications, and export of data, including Customer Data and Personal Data.
+
+"Order" means an order that is executed by the parties or a process Customer completes through the online order flow Breu provides, each of which references this Agreement.
+
+"Personal Data" means any information or data that constitutes "personal data," "personal information," "personally identifiable information," "nonpublic personal information," or any similar concept under Laws, where such information is contained within Customer Data and is Processed by Breu in connection with this Agreement.
+
+"Privacy Policy" means the Privacy Policy available at [https://quantm.io/legal/privacy-policy](/legal/privacy-policy).
+
+"Process" means to collect, access, use, disclose, transfer, transmit, store, host, or otherwise process.
+
+"Prohibited Data" means any: (a) special categories of data enumerated in European Union Regulation 2016/679, Article 9(1) or any successor legislation; (b) patient, medical, or other protected health information regulated by the Health Insurance Portability and Accountability Act (as amended and supplemented) ("HIPAA"); (c) credit, debit, or other payment card data subject to the Payment Card Industry Data Security Standards; (d) other information subject to regulation or protection under specific Laws such as the Children's Online Privacy Protection Act or Gramm-Leach-Bliley Act (or related rules or regulations); (e) social security numbers, driver's license numbers, or other government ID numbers; or (f) any data similar to the above protected Laws.
+
+"SLA" means Breu's Service Level Agreement available in the Order.
+
+"Subscription Term" means the period during which Customer's subscription to access and use the Platform Offering is in effect, as identified in the applicable Order.
+
+"Third-Party Platform" means any third-party platform, add-on, service, or product not provided by Breu that Customer elects to integrate or enable for use with the Platform Offering.
+
+"Usage Data" means information generated from the use of the Platform Offering, which data does not identify Users, any other natural human persons, or Customer, such as technical logs, data, and learnings about Customer's use of the Platform Offering, but excluding any identifiable Customer Data.
+
+"User" means any employee or contractor of Customer that Customer allows to use the Platform Offering on Customer's behalf.

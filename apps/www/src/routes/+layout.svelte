@@ -13,12 +13,17 @@
 
   import Footer from '#lib/components/footer.svelte';
   import Header from '#lib/components/header.svelte';
-  import { PUBLIC_GA_ID } from '$app/env/public';
+  import Recaptcha from '#lib/components/recaptcha.svelte';
+  import { PUBLIC_GA_ID, PUBLIC_RECAPTCHA_SITE_KEY } from '$app/env/public';
   import { page } from '$app/state';
 
   import type { LayoutProps } from './$types';
 
+  const ORIGIN = 'https://quantm.io';
+
   let { children }: LayoutProps = $props();
+  // Strip trailing slashes (except /) against the production origin to match hooks.server.ts canonicalization.
+  let canonical = $derived(`${ORIGIN}${page.url.pathname === '/' ? '/' : page.url.pathname.replace(/\/+$/, '')}`);
 
   onMount(() => {
     consent.init();
@@ -27,9 +32,21 @@
 </script>
 
 <svelte:head>
-  <!-- Single writer: every route returns title and description from its load; this is the only place they reach the document. -->
-  <title>{page.data.title}</title>
-  <meta name="description" content={page.data.description} />
+  {#if !page.error}
+    <!-- Single writer: every route returns title and description from its load; this is the only place they reach the document. -->
+    <!-- Guarded by !page.error so +error.svelte owns the error title and noindex tag without conflicting canonicals. -->
+    <title>{page.data.title}</title>
+    <meta name="description" content={page.data.description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Quantm" />
+    <meta property="og:title" content={page.data.title} />
+    <meta property="og:description" content={page.data.description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={page.data.title} />
+    <meta name="twitter:description" content={page.data.description} />
+  {/if}
 </svelte:head>
 
 <div class="layout">
@@ -43,6 +60,11 @@
 
   <Footer />
 </div>
+
+<!-- Intentionally outside the GA consent gate: bot protection is strictly necessary for waitlist submission. -->
+{#if PUBLIC_RECAPTCHA_SITE_KEY}
+  <Recaptcha key={PUBLIC_RECAPTCHA_SITE_KEY} />
+{/if}
 
 {#if PUBLIC_GA_ID}
   {#if consent.decision === 'accepted'}
