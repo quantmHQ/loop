@@ -78,7 +78,10 @@
   }
 
   .q-btn:disabled {
+    opacity: 0.55;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
   }
 
   .q-btn--primary {

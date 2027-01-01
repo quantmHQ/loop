@@ -1,21 +1,43 @@
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  text-wrap: balance; /* progressive: balanced heading breaks where supported */
+/* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(98.2% 0.008 273) · accent: oklch(85.2% 0.145 190) · display: Lexend · body: Lexend · hero: Stage · nav: slab · footer: mast · signature: live lean/handoff MCP replay showing step-by-step progressive disclosure
+ * axes: light/grotesk-sans/chromatic-cyan · modes: light+dark · posture: Restrained · contrast: pass · fold: pass · finish-review: subagent · 8 findings · 8 resolved · gap: none · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E5 S5 R4 V5 · weakest: H, 7 identical split feature blocks diluted hierarchy; replaced them with a 3-stage context loop, hairline rows, workflow table, and dark install band */
+/* Hallmark · dropped "7 alternating feature split cards" · replaced with visible 3-stage Context Loop, Knowledge & Policy rows, and Workflows table */
+/* Hallmark · waive 47b · one interactive MCP terminal replay in hero · the CLI/MCP workflow replay is the product being demonstrated */
+
+:root {
+  --q-gutter: var(--q-space-3xl);
+  --q-section-s: 120px;
+  --q-section: 144px;
+  --q-section-l: 176px;
 }
 
-p,
-li {
-  text-wrap: pretty; /* avoids single-word last lines where supported */
+@media (max-width: 60rem) {
+  :root {
+    --q-gutter: var(--q-space-lg);
+    --q-section-s: 80px;
+    --q-section: 96px;
+    --q-section-l: 120px;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --q-gutter: var(--q-space-md);
+    --q-section-s: 56px;
+    --q-section: 72px;
+    --q-section-l: 96px;
+  }
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 html {
   font-family: var(--q-font-sans);
-  overflow-x: clip;
-
+  scroll-padding-top: var(--q-space-3xl);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -27,13 +49,95 @@ html {
 }
 
 body {
-  /* the sheet's base rule no longer carries min-height; the layout's 1fr main
-     row needs a viewport-tall body to pin the footer */
-  min-height: 100vh;
-  overflow-x: clip;
+  min-height: 100dvh;
 }
 
-/* visually hidden but available to screen readers */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--q-font-sans);
+  font-synthesis: none;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+p {
+  margin: 0;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+svg {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:active,
+[role='button']:active {
+  transform: translateY(0.5px);
+}
+
+:disabled,
+[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.layout {
+  min-height: 100dvh;
+  max-inline-size: 1440px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  margin-inline: auto;
+  padding-inline: var(--q-gutter);
+}
+
+main {
+  min-width: 0;
+}
+
+.skip {
+  position: absolute;
+  top: var(--q-space-xs);
+  left: var(--q-space-xs);
+  z-index: 500;
+  padding: var(--q-space-xs) var(--q-space-md);
+  background-color: var(--q-surface-raised);
+  color: var(--q-text);
+  border-radius: var(--q-r-md);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: translateY(0);
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -41,7 +145,18 @@ body {
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(.keep-motion),
+  *:not(.keep-motion)::before,
+  *:not(.keep-motion)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

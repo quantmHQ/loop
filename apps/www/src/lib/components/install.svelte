@@ -1,16 +1,17 @@
 <script module lang="ts">
-  import { Button, gtag } from '@quantm.io/ui';
+  import { Icon, gtag } from '@quantm.io/ui';
 
   export const INSTALL_CMD = 'npx -y @quantm.io/loop@latest --install';
 
   export interface Props {
     cmd?: string;
     event?: string;
+    dark?: boolean;
   }
 </script>
 
 <script lang="ts">
-  let { cmd = INSTALL_CMD, event = 'install_copy' }: Props = $props();
+  let { cmd = INSTALL_CMD, event = 'install_copy', dark = false }: Props = $props();
   let done = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -28,56 +29,104 @@
   };
 </script>
 
-<div class="install">
+<div class={['install', { dark }]}>
   <code class="q-mono">
     <span aria-hidden="true">$</span>
     {cmd}
   </code>
-  <Button kind="secondary" size="md" icon={done ? 'check' : 'copy'} aria-label="Copy" onclick={oncopy} />
+  <button
+    type="button"
+    aria-label={done ? 'Copied install command' : 'Copy install command'}
+    onclick={oncopy}
+  >
+    <Icon name={done ? 'check' : 'copy'} size={16} />
+  </button>
 </div>
 
 <style lang="postcss">
   .install {
     display: inline-flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: space-between;
-    gap: var(--q-space-xs);
-    min-height: var(--q-control-h-md);
+    min-height: var(--q-control-h-lg);
     max-width: 100%;
-    padding: 0 0 0 var(--q-space-md);
-    background-color: var(--q-surface);
-    border: 1px solid var(--q-border-strong);
+    background-color: var(--q-ground);
+    color: var(--q-neutral-94);
+    border: 1px solid var(--q-nv-30);
     border-radius: var(--q-r-md);
-  }
+    overflow: hidden;
 
-  .install code {
-    display: flex;
-    align-items: baseline;
-    gap: var(--q-space-xs);
-    min-width: 0;
-    padding-block: var(--q-space-xs);
-    font-size: var(--q-fs-2);
-    line-height: var(--q-lh-2);
-    color: var(--q-text);
-    white-space: nowrap;
-  }
+    &.dark {
+      border-color: var(--q-nv-60);
 
-  .install span {
-    color: var(--q-accent-text);
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-
-  @media (max-width: 520px) {
-    .install {
-      width: 100%;
+      button {
+        border-left-color: var(--q-nv-60);
+      }
     }
 
-    .install code {
+    code {
+      display: flex;
+      align-items: center;
+      gap: var(--q-space-xs);
+      min-width: 0;
+      padding: var(--q-space-xs) var(--q-space-md);
       font-size: var(--q-fs-1);
       line-height: var(--q-lh-1);
-      white-space: normal;
-      overflow-wrap: anywhere;
+      color: var(--q-neutral-94);
+      white-space: nowrap;
+    }
+
+    span {
+      color: var(--q-cyan-lift);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--q-control-h-lg);
+      min-height: var(--q-control-h-lg);
+      flex-shrink: 0;
+      padding: 0;
+      border: 0;
+      border-left: 1px solid var(--q-nv-30);
+      background: transparent;
+      color: var(--q-text-on-dark-muted);
+      cursor: pointer;
+      transition:
+        background-color var(--q-dur-fast) var(--q-ease),
+        color var(--q-dur-fast) var(--q-ease);
+
+      &:hover {
+        background-color: var(--q-neutral-17);
+        color: var(--q-neutral-94);
+      }
+
+      &:active {
+        background-color: var(--q-neutral-22);
+        transform: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--q-cyan-lift);
+        outline-offset: -3px;
+      }
+
+      &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+    }
+
+    @media (max-width: 560px) {
+      width: 100%;
+
+      code {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
     }
   }
 </style>

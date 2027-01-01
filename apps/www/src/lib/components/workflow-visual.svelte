@@ -108,16 +108,39 @@
     done: false,
     replied: false,
   });
+
+  const seed = (): Entry[] => [
+    {
+      name: STEPS[0].name,
+      thought: STEPS[0].thinking[0],
+      response: STEPS[0].responses[0],
+      seconds: STEPS[0].min,
+      done: true,
+      replied: true,
+    },
+    {
+      name: STEPS[1].name,
+      thought: STEPS[1].thinking[0],
+      response: STEPS[1].responses[0],
+      seconds: STEPS[1].min,
+      done: false,
+      replied: false,
+    },
+  ];
 </script>
 
 <script lang="ts">
-  let phase = $state<Phase>('init');
-  let entries = $state<Entry[]>([]);
+  let phase = $state<Phase>('steps');
+  let entries = $state<Entry[]>(seed());
   let paused = $state(false);
+  let hovering = $state(false);
+  let focusing = $state(false);
   let notice = $state('');
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let stage: 'idle' | 'working' | 'replying' | 'waiting' = 'idle';
-  let cursor = 0;
+  let stage: 'idle' | 'working' | 'replying' | 'waiting' = 'working';
+  let cursor = 1;
+
+  const held = $derived(paused || hovering || focusing);
 
   const stop = () => {
     if (timer) {
@@ -128,7 +151,7 @@
 
   const schedule = (fn: () => void, ms: number) => {
     stop();
-    if (paused) return;
+    if (held) return;
     timer = setTimeout(fn, ms);
   };
 
@@ -200,13 +223,9 @@
     }
   };
 
-  const play = () => {
+  const play = (restart = false) => {
     stop();
     paused = false;
-    phase = 'init';
-    entries = [];
-    cursor = 0;
-    stage = 'idle';
 
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       phase = 'steps';
@@ -222,6 +241,18 @@
       return;
     }
 
+    if (restart) {
+      phase = 'init';
+      entries = [];
+      cursor = 0;
+      stage = 'idle';
+    } else {
+      phase = 'steps';
+      entries = seed();
+      cursor = 1;
+      stage = 'working';
+    }
+
     resume();
   };
 
@@ -230,17 +261,39 @@
     paused = !paused;
     if (paused) {
       stop();
-    } else {
+    } else if (!held) {
       resume();
     }
   };
 
+  const onenter = () => {
+    hovering = true;
+    stop();
+  };
+
+  const onleave = () => {
+    hovering = false;
+    if (!held && !complete) resume();
+  };
+
+  const onfocusin = () => {
+    focusing = true;
+    stop();
+  };
+
+  const onfocusout = (event: FocusEvent) => {
+    const frame = event.currentTarget as HTMLElement | null;
+    if (frame && event.relatedTarget instanceof Node && frame.contains(event.relatedTarget)) return;
+    focusing = false;
+    if (!held && !complete) resume();
+  };
+
   const onreplay = () => {
-    play();
+    play(true);
   };
 
   onMount(() => {
-    play();
+    play(false);
     return stop;
   });
 
@@ -251,81 +304,89 @@
   const chartered = $derived(phase === 'charter' || phase === 'steps');
 </script>
 
-<section class="visual" data-theme="dark" aria-label="Interactive workflow replay">
-  <div class="visual-frame">
-    <div class="visual-bar">
-      <span class="visual-title q-mono">lean/handoff</span>
-      <div class="visual-actions">
-        <span class={['visual-badge', { complete }]}>
-          {complete ? `DONE ${total}s` : paused ? 'PAUSED' : 'RUNNING'}
+<section
+  class="visual"
+  data-theme="dark"
+  aria-label="Interactive workflow replay"
+  onpointerenter={onenter}
+  onpointerleave={onleave}
+  onfocusin={onfocusin}
+  onfocusout={onfocusout}
+>
+  <div class="frame">
+    <div class="bar">
+      <span class="title q-mono">lean/handoff</span>
+      <div class="actions">
+        <span class={['badge', { complete }]}>
+          {complete ? `Done ${total}s` : paused ? 'Paused' : 'Running'}
         </span>
         {#if !complete}
-          <button type="button" class="visual-control" onclick={onpause}>
+          <button type="button" class="control" onclick={onpause}>
             {paused ? 'Resume' : 'Pause'}
           </button>
         {/if}
-        <button type="button" class="visual-control" onclick={onreplay}>Replay</button>
+        <button type="button" class="control" onclick={onreplay}>Replay</button>
       </div>
     </div>
 
-    <div class="visual-screen">
-      <div class="visual-log">
-        <div class="visual-user">
-          <span class="visual-who q-mono">you</span>
-          <span class="visual-cmd">/qtm handoff the product design requirements</span>
+    <div class="screen">
+      <div class="log">
+        <div class="user">
+          <span class="who">you</span>
+          <span class="cmd">/qtm handoff the product design requirements</span>
         </div>
 
         {#if discovered}
-          <div class="visual-tool q-mono">
-            <span class="visual-tag">MCP</span>
-            <span class="visual-call">quantm.loops('handoff')</span>
-            <span class="visual-meta">lean/handoff · 30 ms</span>
+          <div class="tool q-mono">
+            <span class="tag">MCP</span>
+            <span class="call">quantm.loops('handoff')</span>
+            <span class="meta">lean/handoff, 30 ms</span>
           </div>
         {/if}
 
         {#if chartered}
-          <div class="visual-turn">
-            <div class="visual-tool q-mono">
-              <span class="visual-tag">MCP</span>
-              <span class="visual-call">quantm.leap('handoff')</span>
-              <span class="visual-meta">6 steps</span>
+          <div class="turn">
+            <div class="tool q-mono">
+              <span class="tag">MCP</span>
+              <span class="call">quantm.leap('handoff')</span>
+              <span class="meta">6 steps</span>
             </div>
-            <div class="visual-thought q-mono">steps: draft → lens → presets → references → checklist → finalize</div>
+            <div class="thought q-mono">steps: draft, lens, presets, references, checklist, finalize</div>
           </div>
         {/if}
 
         {#each entries as entry (entry.name)}
-          <div class="visual-turn">
-            <div class={['visual-step', 'q-mono', entry.done ? 'done' : 'running']}>
-              <span class="visual-glyph" aria-hidden="true">
+          <div class="turn">
+            <div class={['step', 'q-mono', entry.done ? 'done' : 'running']}>
+              <span class="glyph" aria-hidden="true">
                 {entry.done ? '✓' : '▸'}
               </span>
-              <span class="visual-leap">quantm.leap('{entry.name}')</span>
-              <span class="visual-duration">
+              <span class="leap">quantm.leap('{entry.name}')</span>
+              <span class="duration">
                 {entry.done ? `done ${entry.seconds}s` : 'running…'}
               </span>
             </div>
             {#if !entry.replied}
-              <div class="visual-thought q-mono">
+              <div class="thought q-mono">
                 {entry.thought}
               </div>
             {:else}
-              <div class="visual-response">
-                <span class="visual-dot" aria-hidden="true">●</span>
+              <div class="response">
+                <span class="dot" aria-hidden="true">●</span>
                 <span>{entry.response}</span>
               </div>
             {/if}
           </div>
         {/each}
 
-        <div class="visual-cursor q-mono" aria-hidden="true">
-          <span class="visual-prompt">&gt;</span>
+        <div class="cursor q-mono" aria-hidden="true">
+          <span class="prompt">&gt;</span>
           <span class="q-cursor"></span>
         </div>
       </div>
     </div>
 
-    <div class="visual-foot q-mono">
+    <div class="foot q-mono">
       <span>
         {#if complete}
           6/6 steps disclosed, 0 lookahead leaked
@@ -340,3 +401,284 @@
   </div>
   <span class="sr-only" aria-live="polite">{notice}</span>
 </section>
+
+<style lang="postcss">
+  .visual {
+    container: visual / inline-size;
+    width: 100%;
+  }
+
+  .frame {
+    background-color: var(--q-ground);
+    color: var(--q-text);
+    border: 1px solid var(--q-border-strong);
+    border-radius: var(--q-r-lg);
+    overflow: hidden;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--q-space-sm);
+    padding: var(--q-space-sm) var(--q-space-md);
+    background-color: var(--q-surface);
+    border-bottom: 1px solid var(--q-border);
+  }
+
+  .title {
+    font-size: var(--q-fs-1);
+    color: var(--q-text-muted);
+    white-space: nowrap;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-xs);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    height: var(--q-control-h-sm);
+    padding: 0 var(--q-space-xs);
+    border-radius: var(--q-r-sm);
+    font-family: var(--q-font-sans);
+    font-size: var(--q-fs-0);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+    background-color: var(--q-status-warning-bg);
+    color: var(--q-status-warning-text);
+
+    &.complete {
+      background-color: var(--q-status-live-bg);
+      color: var(--q-status-live-text);
+    }
+  }
+
+  .control {
+    position: relative;
+    height: var(--q-control-h-sm);
+    padding: 0 var(--q-space-sm);
+    border: 1px solid var(--q-border-strong);
+    border-radius: var(--q-r-sm);
+    background: transparent;
+    color: var(--q-text-muted);
+    font-family: var(--q-font-sans);
+    font-size: var(--q-fs-0);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--q-dur-fast) var(--q-ease),
+      border-color var(--q-dur-fast) var(--q-ease);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px -4px;
+    }
+
+    &:hover {
+      color: var(--q-text);
+      border-color: var(--q-cyan-lift);
+    }
+  }
+
+  .screen {
+    position: relative;
+    min-height: 25rem;
+    padding: var(--q-space-md);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .log {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-xs);
+  }
+
+  .user {
+    display: flex;
+    align-items: baseline;
+    gap: var(--q-space-sm);
+    padding: var(--q-space-xs) var(--q-space-sm);
+    background-color: var(--q-surface-raised);
+    border: 1px solid var(--q-border-strong);
+    border-radius: var(--q-r-sm);
+    animation: line-in var(--q-dur-move) var(--q-ease) both;
+  }
+
+  .who {
+    font-family: var(--q-font-sans);
+    font-size: var(--q-fs-0);
+    font-weight: 600;
+    color: var(--q-cyan-lift);
+    flex-shrink: 0;
+  }
+
+  .cmd {
+    font-size: var(--q-fs-1);
+    line-height: var(--q-lh-1);
+    font-weight: 600;
+    color: var(--q-text);
+  }
+
+  .tool {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--q-space-xs);
+    padding-left: var(--q-space-xs);
+    font-size: var(--q-fs-1);
+    line-height: var(--q-lh-1);
+    color: var(--q-text-muted);
+    animation: line-in var(--q-dur-move) var(--q-ease) both;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    height: var(--q-lh-1);
+    padding: 0 var(--q-space-2xs);
+    border-radius: var(--q-r-sm);
+    background-color: var(--q-surface-raised);
+    border: 1px solid var(--q-border);
+    color: var(--q-text);
+    font-size: var(--q-fs-0);
+    font-weight: 700;
+  }
+
+  .call {
+    color: var(--q-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .meta {
+    color: var(--q-text-muted);
+    white-space: nowrap;
+  }
+
+  .turn {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    animation: line-in var(--q-dur-move) var(--q-ease) both;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 2ch minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--q-space-xs);
+    padding: 0 var(--q-space-xs);
+    font-size: var(--q-fs-1);
+    line-height: var(--q-lh-1);
+    color: var(--q-text-muted);
+    transition: color var(--q-dur-move) var(--q-ease);
+
+    &.running {
+      color: var(--q-cyan-lift);
+    }
+
+    &.done {
+      .glyph,
+      .duration {
+        color: var(--q-cyan-lift);
+        font-weight: 700;
+      }
+    }
+  }
+
+  .glyph {
+    text-align: center;
+  }
+
+  .leap {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .duration {
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .thought {
+    padding-left: calc(var(--q-space-sm) + 2ch);
+    font-size: var(--q-fs-1);
+    line-height: var(--q-lh-1);
+    color: var(--q-text-muted);
+  }
+
+  .response {
+    display: flex;
+    align-items: baseline;
+    gap: var(--q-space-xs);
+    padding-left: var(--q-space-xs);
+    font-size: var(--q-fs-1);
+    line-height: var(--q-lh-1);
+    font-weight: 500;
+    color: var(--q-text);
+    animation: line-in var(--q-dur-move) var(--q-ease) both;
+  }
+
+  .dot {
+    color: var(--q-cyan-lift);
+    font-size: var(--q-fs-0);
+    line-height: var(--q-lh-1);
+    flex-shrink: 0;
+  }
+
+  .cursor {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-xs);
+    padding-top: var(--q-space-2xs);
+  }
+
+  .prompt {
+    color: var(--q-cyan-lift);
+    font-weight: 700;
+  }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--q-space-sm);
+    padding: var(--q-space-xs) var(--q-space-md);
+    background-color: var(--q-surface);
+    border-top: 1px solid var(--q-border);
+    font-size: var(--q-fs-0);
+    color: var(--q-text-faint);
+  }
+
+  @keyframes line-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--q-space-2xs));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .user,
+    .tool,
+    .turn,
+    .response {
+      animation: none;
+    }
+  }
+</style>

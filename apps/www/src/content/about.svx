@@ -29,4 +29,4 @@ The engine turns an LLM's own recency bias into a control mechanism by supplying
 - **OKF-backed SDLC.** Every workflow grounds its changes in the product knowledge and conventions your team already works with.
 - **Write your own.** A workflow creator loop interviews you and writes new workflows end to end: the charter, one page per step, and a lint pass.
 
-[Get started in your terminal](/get-started), or inspect a [complete PRD-to-PR flight record](/flight-record).
+[Get started in your terminal](/get-started), or inspect a [complete PRD-to-PR flight record](/all-you-need-is-a-design-document).

@@ -9,6 +9,7 @@ const ORIGIN = 'https://quantm.io';
  * `apphosting.yaml` provides no redirect schema.
  */
 const REDIRECTS: Record<string, string> = {
+  '/flight-record': '/all-you-need-is-a-design-document',
   '/privacy': '/legal/privacy-policy',
   '/terms': '/legal/terms-of-service',
 };

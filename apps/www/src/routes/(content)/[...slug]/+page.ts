@@ -13,8 +13,13 @@ export const load: PageLoad = ({ params }) => {
     const page = lookup(params.slug);
 
     return {
+      slug: page.slug,
       content: page.content,
+      headings: page.headings,
       kind: page.kind,
+      date: page.date,
+      author: page.author,
+      category: page.category,
       title: `${page.title} | Quantm`,
       description: page.description,
     };

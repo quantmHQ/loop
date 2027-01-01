@@ -9,8 +9,19 @@ export type Mode = 'light' | 'dark' | 'system';
 
 class Theme {
   public mode = $state<Mode>('system');
+  private system = $state(false);
+
+  public get dark() {
+    return this.mode === 'dark' || (this.mode === 'system' && this.system);
+  }
 
   public init() {
+    const query = window.matchMedia('(prefers-color-scheme: dark)');
+    this.system = query.matches;
+    query.addEventListener('change', event => {
+      this.system = event.matches;
+    });
+
     const stored = localStorage.getItem('qtm.theme');
     let mode: Mode = 'system';
     try {
@@ -28,7 +39,7 @@ class Theme {
   // Collapses 'system' into an explicit mode on first use; there is no way
   // back to 'system' except clearing localStorage.
   public toggle() {
-    const next = this.mode === 'light' ? 'dark' : 'light';
+    const next = this.dark ? 'light' : 'dark';
     localStorage.setItem('qtm.theme', JSON.stringify(next));
     this.mode = next;
     this.reflect();
