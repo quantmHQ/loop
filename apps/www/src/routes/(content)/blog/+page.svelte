@@ -16,27 +16,27 @@
     <h1 class="q-title">Quantm Blog</h1>
     <div class="posts">
       {#each data.posts as post (post.slug)}
-      <article>
-        <header>
-          <h2>
-            <a href={`/blog/${post.slug}`}>{post.title}</a>
-          </h2>
-          <div class="meta">
-            <Pill title={post.category} />
-            <div class="meta-date">
-              <Icon name="calendar" size={12} />
-              <time datetime={post.date}>{format(post.date)}</time>
+        <article>
+          <header>
+            <h2>
+              <a href={`/blog/${post.slug}`}>{post.title}</a>
+            </h2>
+            <div class="meta">
+              <Pill title={post.category} />
+              <div class="meta-date">
+                <Icon name="calendar" size={12} />
+                <time datetime={post.date}>{format(post.date)}</time>
+              </div>
+              <div class="meta-author">
+                <Icon name="userpen" size={12} />
+                {post.author}
+              </div>
             </div>
-            <div class="meta-author">
-              <Icon name="userpen" size={12} />
-              {post.author}
-            </div>
+          </header>
+          <div class="excerpt">
+            <p>{post.excerpt}</p>
           </div>
-        </header>
-        <div class="excerpt">
-          <p>{post.excerpt}</p>
-        </div>
-      </article>
+        </article>
       {/each}
     </div>
   </section>

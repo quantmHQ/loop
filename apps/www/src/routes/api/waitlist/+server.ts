@@ -9,14 +9,18 @@ interface Payload {
   token?: unknown;
 }
 
+interface TokenProperties {
+  valid?: boolean;
+  action?: string;
+}
+
+interface RiskAnalysis {
+  score?: number;
+}
+
 interface Assessment {
-  tokenProperties?: {
-    valid?: boolean;
-    action?: string;
-  };
-  riskAnalysis?: {
-    score?: number;
-  };
+  tokenProperties?: TokenProperties;
+  riskAnalysis?: RiskAnalysis;
 }
 
 type Verdict = 'ok' | 'bot' | 'unavailable';

@@ -7,11 +7,13 @@ interface Enterprise {
   execute(key: string, opts: Action): Promise<string>;
 }
 
+interface Recaptcha {
+  enterprise?: Enterprise;
+}
+
 declare global {
   interface Window {
-    grecaptcha?: {
-      enterprise?: Enterprise;
-    };
+    grecaptcha?: Recaptcha;
   }
 }
 

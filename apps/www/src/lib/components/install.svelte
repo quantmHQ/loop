@@ -34,11 +34,7 @@
     <span aria-hidden="true">$</span>
     {cmd}
   </code>
-  <button
-    type="button"
-    aria-label={done ? 'Copied install command' : 'Copy install command'}
-    onclick={oncopy}
-  >
+  <button type="button" aria-label={done ? 'Copied install command' : 'Copy install command'} onclick={oncopy}>
     <Icon name={done ? 'check' : 'copy'} size={16} />
   </button>
 </div>

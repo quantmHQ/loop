@@ -16,6 +16,6 @@ export const load: PageLoad = () => {
   return {
     posts,
     title: 'Blog | Quantm',
-    description: 'The latest posts from the Quantm blog.',
+    description: 'Engineering posts from Quantm on Go concurrency, agentic workflows, and context engineering.',
   };
 };
