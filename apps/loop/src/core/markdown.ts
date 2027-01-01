@@ -13,7 +13,7 @@ export interface Ref {
   note: string;
 }
 
-export type Keys = Record<string, string>;
+export type Keys = Record<string, string | undefined>;
 
 export interface Meta {
   keys: Keys;
@@ -76,10 +76,10 @@ const split = (body: string): Section[] => {
   }
 
   for (const [i, section] of out.entries()) {
-    const next = out[i + 1];
+    const end = i + 1 < out.length ? out[i + 1].line - 1 : lines.length;
 
     section.text = lines
-      .slice(section.line - 1, next === undefined ? lines.length : next.line - 1)
+      .slice(section.line - 1, end)
       .join('\n')
       .trimEnd();
   }

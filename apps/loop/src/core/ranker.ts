@@ -32,7 +32,7 @@ const tokenize = (text: string): string[] =>
     .filter(token => token !== '');
 
 const count = (tokens: string[], term: string): number => {
-  const prefix = [...term].length >= 4;
+  const prefix = Array.from(term).length >= 4;
   let n = 0;
 
   for (const token of tokens) if (token === term || (prefix && token.startsWith(term))) n += 1;

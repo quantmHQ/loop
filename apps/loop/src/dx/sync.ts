@@ -205,7 +205,7 @@ const uncovered = (root: string = ROOT): string[] => {
   const manifest = load(join(root, MANIFEST));
 
   return [...read(join(root, SEED)).keys()].filter(
-    rel => !skip(rel) && manifest[`${posix(SEED)}/${rel}`] === undefined,
+    rel => !skip(rel) && !Object.hasOwn(manifest, `${posix(SEED)}/${rel}`),
   );
 };
 

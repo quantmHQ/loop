@@ -23,9 +23,9 @@ One code phase in `apps/www`. It builds the content frame, moves the blog and th
 
 ### Phases
 
-| Phase | Tier | Domain | Goal | Depends on |
-| --- | --- | --- | --- | --- |
-| `www-content-frame` | code | `apps/www` | One content registry, one catch-all route, one layout and `content.css` in `(content)`; blog, shared chrome, Flight record, and Get started moved onto it; `(public)` removed; five `vite.config.ts` edits | none |
+| Phase               | Tier | Domain     | Goal                                                                                                                                                                                                       | Depends on |
+| ------------------- | ---- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `www-content-frame` | code | `apps/www` | One content registry, one catch-all route, one layout and `content.css` in `(content)`; blog, shared chrome, Flight record, and Get started moved onto it; `(public)` removed; five `vite.config.ts` edits | none       |
 
 Size: one structural change — one module, one route directory, one layout, one sheet, two renamed posts, one moved index, one chrome relocation, two carried pages, one config file.
 

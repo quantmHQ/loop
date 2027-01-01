@@ -26,8 +26,22 @@ process.chdir(base);
 
 const ctx = {} as Parameters<typeof search.run>[1];
 
-const run = (input: { query?: string; path?: string; limit?: number }): string =>
-  (search.run(input, ctx) as unknown as { content: { text: string }[] }).content[0]?.text ?? '';
+interface Input {
+  query?: string;
+  path?: string;
+  limit?: number;
+}
+
+interface Text {
+  text: string;
+}
+
+interface Output {
+  content: Text[];
+}
+
+const run = (input: Input): string =>
+  (search.run(input, ctx) as unknown as Output).content[0]?.text ?? '';
 
 const hits = (text: string): string[] =>
   text

@@ -4,11 +4,11 @@
 
 Each new content page in `apps/www` costs a route directory, a layout, a prose stylesheet, and an edit to `vite.config.ts`. The first two pages paid it separately, in two worktrees at `74e7489`, and both edited the same line.
 
-| Tree | One page, as built | Build-config edit |
-| --- | --- | --- |
+| Tree                                         | One page, as built                                                                                         | Build-config edit                                           |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | worktree `quantm.261228-01-get-started-page` | 5 route-local files: `+layout.svelte`, `+page.md`, `+page.ts`, `block.svelte`, `get-started.css`; 3 `:is(` | `vite.config.ts:22` `prerender.entries` plus `/get-started` |
-| worktree `quantm.flight-record-page` | 8 route-local files: `+layout.svelte`, `+page.md`, `+page.ts`, `style.css`, 4 webp; 2 `:is(` | the same line plus `/flight-record` |
-| reference `../rexun/apps/website` | 7 pages as 7 files under `src/content/`, served by 4 files in `routes/(public)/[...slug=page]/` | none; no `prerender` key |
+| worktree `quantm.flight-record-page`         | 8 route-local files: `+layout.svelte`, `+page.md`, `+page.ts`, `style.css`, 4 webp; 2 `:is(`               | the same line plus `/flight-record`                         |
+| reference `../rexun/apps/website`            | 7 pages as 7 files under `src/content/`, served by 4 files in `routes/(public)/[...slug=page]/`            | none; no `prerender` key                                    |
 
 The worktree files are uncommitted; the two branches collide on line 22 at merge.
 
@@ -57,14 +57,14 @@ In rexun the same name is correct: `(public)` opposes `(dashboards)`, which runs
 
 Nothing in `apps/www` owns content except the blog route and the build config. A new content page has no frame to inherit, so each page builds one.
 
-| Property | Reference | Effect |
-| --- | --- | --- |
-| the prose sheet belongs to the blog route | `blog/[slug]/+layout.svelte:3-4` | every non-blog page re-derives prose and reaches across routes for it |
-| `.md` is a route file | `vite.config.ts:11` | content lands in route directories; a page is a layout, a sheet, and a route |
-| heading anchors injected, never styled | `vite.config.ts:9`, `theme.css:592-602` | per-page `:is(…)` compensation; blog headings render as accent links |
-| the registry is the blog's | `src/lib/content.ts:11` | no loader for a non-blog page; frontmatter does not reach the head |
-| pages listed in the build config | `vite.config.ts:21-23` | one build-config edit per page; branches collide |
-| the group marks no boundary | `routes/(public)/+layout.svelte`, root `+layout.ts:4-5` | landing against document pages has no layout and no shared sheet |
+| Property                                  | Reference                                               | Effect                                                                       |
+| ----------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| the prose sheet belongs to the blog route | `blog/[slug]/+layout.svelte:3-4`                        | every non-blog page re-derives prose and reaches across routes for it        |
+| `.md` is a route file                     | `vite.config.ts:11`                                     | content lands in route directories; a page is a layout, a sheet, and a route |
+| heading anchors injected, never styled    | `vite.config.ts:9`, `theme.css:592-602`                 | per-page `:is(…)` compensation; blog headings render as accent links         |
+| the registry is the blog's                | `src/lib/content.ts:11`                                 | no loader for a non-blog page; frontmatter does not reach the head           |
+| pages listed in the build config          | `vite.config.ts:21-23`                                  | one build-config edit per page; branches collide                             |
+| the group marks no boundary               | `routes/(public)/+layout.svelte`, root `+layout.ts:4-5` | landing against document pages has no layout and no shared sheet             |
 
 ## Fix direction
 
@@ -83,24 +83,24 @@ Proposed: a page is one `.svx` file under `apps/www/src/content/`, its frontmatt
 
 Proposed: `(content)`. Every member is a page rendered from `src/content/`, the group's layout is the one grammar they share, and the word already owns the concept (`src/content/`, `#lib/content`). It names the only boundary: the landing is not content.
 
-| Candidate | Trade-off |
-| --- | --- |
+| Candidate     | Trade-off                                                                            |
+| ------------- | ------------------------------------------------------------------------------------ |
 | `(documents)` | more precise about form; a second word for what `src/content/` already calls content |
-| `(prose)` | honest about why the group exists; names the mechanism, not the pages |
-| `(articles)` | fits blog and flight record; excludes get-started and future faq or legal pages |
-| `(public)` | carries no information here; hides the boundary it should mark |
+| `(prose)`     | honest about why the group exists; names the mechanism, not the pages                |
+| `(articles)`  | fits blog and flight record; excludes get-started and future faq or legal pages      |
+| `(public)`    | carries no information here; hides the boundary it should mark                       |
 
 Open: the `/blog` index is about content without being a document. If it takes the reading column, `(content)` holds both routes; if it must break out, the boundary is the layout and that member is the exception to name.
 
 ### Build config
 
-| Line in `vite.config.ts` | Change | Reason |
-| --- | --- | --- |
-| 9 | delete `plugins: [anchors()]` | heading links are the source of the per-page `:is(…)` rules |
-| 11 | `extensions: ['.svelte']` | content is never a route |
-| 12-14 | delete `compilerOptions.runes` | its own comment says it can go |
-| 17-20 | `adapter-static` replaces `adapter-auto` and the template comments | the site is fully prerendered |
-| 21-23 | delete `prerender.entries` | the crawler reaches every linked page |
+| Line in `vite.config.ts` | Change                                                             | Reason                                                      |
+| ------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| 9                        | delete `plugins: [anchors()]`                                      | heading links are the source of the per-page `:is(…)` rules |
+| 11                       | `extensions: ['.svelte']`                                          | content is never a route                                    |
+| 12-14                    | delete `compilerOptions.runes`                                     | its own comment says it can go                              |
+| 17-20                    | `adapter-static` replaces `adapter-auto` and the template comments | the site is fully prerendered                               |
+| 21-23                    | delete `prerender.entries`                                         | the crawler reaches every linked page                       |
 
 What remains: `mdsvex({ extensions: ['.svx'], heading_ids: true })`, `sveltekit({ adapter })`, `environments`.
 

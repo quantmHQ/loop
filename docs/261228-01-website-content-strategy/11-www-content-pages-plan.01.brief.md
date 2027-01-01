@@ -31,23 +31,23 @@ One structural change in `apps/www`: one module, one route directory, one layout
 
 ### Scope
 
-| Item | Change |
-| --- | --- |
-| `src/lib/content.ts` | Exposes `SLUGS` and `lookup` over `src/content/**/*.svx` |
-| `(content)/[...slug=page]/` | `+page.ts` reads frontmatter; `+page.svelte` renders it |
-| `(content)/+layout.svelte`, `content.css` | The one document grammar |
-| `routes/(public)/blog/[slug]/*` | Deleted |
-| Blog posts | `src/content/*.md` become `src/content/blog/*.svx` |
-| `/blog` index | Moved into `(content)`; reads `SLUGS` |
-| `routes/(public)/+layout.svelte` | Shared chrome moves into `routes/+layout.svelte` |
-| `(public)` directory | Removed; homepage parts (`+page.svelte`, `+page.ts`, `feature/*`, `hero.svelte`, `data.json`, `landing.css`) stay with the homepage |
-| Flight record | Carried from `quantm.flight-record-page` as `src/content/flight-record.svx`; four webp to `static/` |
-| Get started | Carried from `quantm.261228-01-get-started-page` as `src/content/get-started.svx` |
-| `vite.config.ts:9` | `plugins: [anchors()]` deleted |
-| `vite.config.ts:11` | `extensions: ['.svelte']` |
-| `vite.config.ts:12-14` | `compilerOptions.runes` deleted |
-| `vite.config.ts:17-20` | `adapter-static` replaces `adapter-auto` and the template comments |
-| `vite.config.ts:21-23` | `prerender.entries` deleted |
+| Item                                      | Change                                                                                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/content.ts`                      | Exposes `SLUGS` and `lookup` over `src/content/**/*.svx`                                                                            |
+| `(content)/[...slug=page]/`               | `+page.ts` reads frontmatter; `+page.svelte` renders it                                                                             |
+| `(content)/+layout.svelte`, `content.css` | The one document grammar                                                                                                            |
+| `routes/(public)/blog/[slug]/*`           | Deleted                                                                                                                             |
+| Blog posts                                | `src/content/*.md` become `src/content/blog/*.svx`                                                                                  |
+| `/blog` index                             | Moved into `(content)`; reads `SLUGS`                                                                                               |
+| `routes/(public)/+layout.svelte`          | Shared chrome moves into `routes/+layout.svelte`                                                                                    |
+| `(public)` directory                      | Removed; homepage parts (`+page.svelte`, `+page.ts`, `feature/*`, `hero.svelte`, `data.json`, `landing.css`) stay with the homepage |
+| Flight record                             | Carried from `quantm.flight-record-page` as `src/content/flight-record.svx`; four webp to `static/`                                 |
+| Get started                               | Carried from `quantm.261228-01-get-started-page` as `src/content/get-started.svx`                                                   |
+| `vite.config.ts:9`                        | `plugins: [anchors()]` deleted                                                                                                      |
+| `vite.config.ts:11`                       | `extensions: ['.svelte']`                                                                                                           |
+| `vite.config.ts:12-14`                    | `compilerOptions.runes` deleted                                                                                                     |
+| `vite.config.ts:17-20`                    | `adapter-static` replaces `adapter-auto` and the template comments                                                                  |
+| `vite.config.ts:21-23`                    | `prerender.entries` deleted                                                                                                         |
 
 What remains in the mdsvex and sveltekit calls: `mdsvex({ extensions: ['.svx'], heading_ids: true })`, `sveltekit({ adapter })`, `environments`.
 

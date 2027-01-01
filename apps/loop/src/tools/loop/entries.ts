@@ -45,17 +45,17 @@ const call = (at: string[]): Leap => {
   const [root, workflow, second, third, fourth] = at;
   const last = at[at.length - 1];
 
-  if (root !== 'workflows' || workflow === undefined) {
+  if (root !== 'workflows' || at.length < 2) {
     return { at };
-  } else if (second === undefined) {
+  } else if (at.length === 2) {
     return { name: workflow };
-  } else if (second === 'charter' && third === undefined) {
+  } else if (second === 'charter' && at.length === 3) {
     return { name: workflow };
-  } else if (last === 'charter' && fourth === undefined) {
+  } else if (last === 'charter' && at.length <= 4) {
     return { name: workflow, routine: second };
-  } else if (second === 'steps' && third !== undefined && fourth === undefined) {
+  } else if (second === 'steps' && at.length === 4) {
     return { name: workflow, step: third };
-  } else if (third === 'steps' && fourth !== undefined) {
+  } else if (third === 'steps' && at.length >= 5) {
     return { name: workflow, routine: second, step: fourth };
   } else {
     return { name: workflow, routine: second };

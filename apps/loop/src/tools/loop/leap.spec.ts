@@ -7,18 +7,28 @@ import { BUNDLE, prompts } from '~/core';
 import { leap } from './leap';
 import { LEAP_SCHEMA, type Leap } from './schemas';
 
+interface Text {
+  text: string;
+}
+
 interface Rendered {
-  content: { text: string }[];
+  content: Text[];
   isError?: boolean;
+}
+
+interface Facts {
+  adrs: string;
+  okf: string;
 }
 
 /** A space resolver over fixed roots — the spec stands in for the server's per-connection resolution. */
 const fixed =
-  (env: ReturnType<typeof prompts.env>, dirs: string[], facts?: { adrs: string; okf: string }) => async () => ({
-    env,
-    dirs,
-    facts: facts ?? { adrs: '', okf: '' },
-  });
+  (env: ReturnType<typeof prompts.env>, dirs: string[], facts?: Facts) => () =>
+    Promise.resolve({
+      env,
+      dirs,
+      facts: facts ?? { adrs: '', okf: '' },
+    });
 
 describe('leap', () => {
   const base = mkdtempSync(join(tmpdir(), 'quantm-leap-installed-'));

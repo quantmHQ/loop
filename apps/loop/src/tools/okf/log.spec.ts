@@ -2,8 +2,22 @@ import { log } from './log';
 
 const ctx = {} as Parameters<typeof log.run>[1];
 
-const run = (input: { since?: string; adr?: string; limit?: number }): string =>
-  (log.run(input, ctx) as unknown as { content: { text: string }[] }).content[0]?.text ?? '';
+interface Input {
+  since?: string;
+  adr?: string;
+  limit?: number;
+}
+
+interface Text {
+  text: string;
+}
+
+interface Output {
+  content: Text[];
+}
+
+const run = (input: Input): string =>
+  (log.run(input, ctx) as unknown as Output).content[0]?.text ?? '';
 
 const entries = (text: string): string[] => text.split('\n\n').filter(block => block.startsWith('['));
 

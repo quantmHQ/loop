@@ -54,7 +54,7 @@ const create = async () => {
       const served = entries.roots({ protocol: client });
 
       return { env: prompts.env(served), dirs: served, facts: config.paths(config.resolve({ root: dirname(found) })) };
-    })().catch(err => {
+    })().catch((err: unknown) => {
       pending = undefined;
       throw err;
     }));
