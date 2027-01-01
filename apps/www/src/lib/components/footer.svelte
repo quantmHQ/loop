@@ -20,7 +20,8 @@
         <strong>Need Cross-Harness Workflows &amp; Multi-Repo Memory?</strong>
       </p>
       <p class="desc">
-        Join the Quantm Cloud waitlist for a GUI to build and debug workflows, shared team knowledge graphs across repositories, and loops where Claude and Gemini work together across harnesses.
+        Join the Quantm Cloud waitlist for a GUI to build and debug workflows, shared team knowledge graphs across
+        repositories, and loops where Claude and Gemini work together across harnesses.
       </p>
 
       <div class="actions">

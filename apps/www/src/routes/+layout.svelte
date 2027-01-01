@@ -23,6 +23,70 @@
   let { children }: LayoutProps = $props();
   // Strip trailing slashes (except /) against the production origin to match hooks.server.ts canonicalization.
   let canonical = $derived(`${ORIGIN}${page.url.pathname === '/' ? '/' : page.url.pathname.replace(/\/+$/, '')}`);
+  let article = $derived(
+    typeof page.data.slug === 'string' &&
+      (page.data.slug.startsWith('blog/') || page.data.slug === 'all-you-need-is-a-design-document'),
+  );
+  let schema = $derived.by(() => {
+    const segments = page.url.pathname.split('/').filter(Boolean);
+    const crumbs = [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/` },
+      ...segments.map((segment, index) => ({
+        '@type': 'ListItem',
+        position: index + 2,
+        name: index === segments.length - 1 ? String(page.data.title ?? segment).replace(/ \| Quantm$/, '') : segment,
+        item: `${ORIGIN}/${segments.slice(0, index + 1).join('/')}`,
+      })),
+    ];
+
+    const graph: Record<string, unknown>[] = [
+      {
+        '@type': 'Organization',
+        '@id': `${ORIGIN}/#organization`,
+        name: 'Quantm',
+        url: ORIGIN,
+        logo: `${ORIGIN}/favicon.png`,
+        sameAs: ['https://github.com/quantmHQ', 'https://discord.gg/wKrQbsw7Tv', 'https://twitter.com/quantmHQ'],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${ORIGIN}/#website`,
+        name: 'Quantm',
+        url: ORIGIN,
+        publisher: { '@id': `${ORIGIN}/#organization` },
+      },
+      {
+        '@type': 'Product',
+        '@id': `${ORIGIN}/#product`,
+        name: 'Quantm',
+        description: 'Context engineering workflow engine delivered as an MCP server for long-running coding agents.',
+        brand: { '@id': `${ORIGIN}/#organization` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: crumbs,
+      },
+    ];
+
+    if (article) {
+      const author =
+        typeof page.data.author === 'string' && page.data.author
+          ? { '@type': 'Person', name: page.data.author }
+          : { '@id': `${ORIGIN}/#organization` };
+
+      graph.push({
+        '@type': 'Article',
+        headline: String(page.data.title ?? '').replace(/ \| Quantm$/, ''),
+        description: page.data.description,
+        url: canonical,
+        author,
+        publisher: { '@id': `${ORIGIN}/#organization` },
+        ...(typeof page.data.date === 'string' && page.data.date ? { datePublished: page.data.date } : {}),
+      });
+    }
+
+    return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+  });
 
   onMount(() => {
     consent.init();
@@ -36,8 +100,12 @@
     <!-- Guarded by !page.error so +error.svelte owns the error title and noindex tag without conflicting canonicals. -->
     <title>{page.data.title}</title>
     <meta name="description" content={page.data.description} />
+    <meta
+      name="author"
+      content={typeof page.data.author === 'string' && page.data.author ? page.data.author : 'Quantm'}
+    />
     <link rel="canonical" href={canonical} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:site_name" content="Quantm" />
     <meta property="og:title" content={page.data.title} />
     <meta property="og:description" content={page.data.description} />
@@ -45,6 +113,7 @@
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={page.data.title} />
     <meta name="twitter:description" content={page.data.description} />
+    <svelte:element this={'script'} type="application/ld+json">{schema}</svelte:element>
   {/if}
 </svelte:head>
 

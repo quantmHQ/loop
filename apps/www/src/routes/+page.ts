@@ -9,23 +9,30 @@ export interface StageRow {
   tone: 'done' | 'active' | 'muted';
 }
 
+export interface Terminal {
+  title: string;
+  command: string;
+  rows: StageRow[];
+}
+
 export interface StageItem {
   id: string;
   title: string;
   heading: string;
   problem: string;
   fix: string;
-  terminal: {
-    title: string;
-    command: string;
-    rows: StageRow[];
-  };
+  terminal: Terminal;
+}
+
+export interface Link {
+  label: string;
+  href: string;
 }
 
 export interface CapabilityItem {
   title: string;
   summary: string;
-  link?: { label: string; href: string };
+  link?: Link;
   proof: string;
 }
 
@@ -40,8 +47,16 @@ export interface HarnessItem {
   integration: string;
 }
 
+export interface Hero {
+  title: string;
+  content: string;
+  cmd: string;
+  caption: string;
+  consult: string;
+}
+
 interface Copy {
-  hero: { title: string; content: string; cmd: string; caption: string; consult: string };
+  hero: Hero;
   stats: Stat[];
   stages: StageItem[];
   capabilities: CapabilityItem[];

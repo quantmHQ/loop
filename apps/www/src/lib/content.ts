@@ -14,14 +14,18 @@ interface Meta {
   category?: string;
 }
 
+interface Toc {
+  headings?: Heading[];
+}
+
+interface PluginData {
+  toc?: Toc;
+}
+
 interface Entry {
   default: Component;
   metadata: Meta;
-  plugin_data?: {
-    toc?: {
-      headings?: Heading[];
-    };
-  };
+  plugin_data?: PluginData;
 }
 
 export interface Page {

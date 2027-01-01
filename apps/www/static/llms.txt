@@ -1,0 +1,24 @@
+# Quantm
+
+> Quantm is a progressive disclosure engine for long running  agenetic  workflows. It feeds coding agents one workflow step at a time and backs each step with an OKF knowledge graph to prevent context drift.
+
+## Core
+
+- [Home](https://quantm.io/): Context engineering for long-running agents — progressive disclosure, first-principles execution, and OKF memory.
+- [Get started](https://quantm.io/get-started): Install `@quantm.io/loop`, configure OpenCode, Claude Code, or Cursor, and launch your first workflow.
+- [About Quantm](https://quantm.io/about): Why Quantm was built to stop cold starts, lossy compaction, context rot, context gravity, and prompt gaming.
+
+## Case Study
+
+- [All you need is a design document](https://quantm.io/all-you-need-is-a-design-document): End-to-end PRD-to-PR flight record across 24 agents, 6 review rounds, and 0 human stops in execution.
+
+## Blog
+
+- [Quantm Blog](https://quantm.io/blog): Engineering posts on Go concurrency, agentic workflows, and context control.
+- [Concurrency Management in Golang Exploring Mutexes and Channels](https://quantm.io/blog/golang-channels): Guide to coordinating Go goroutines using channels and mutexes.
+- [Synchronization in Go: Mutex Explained](https://quantm.io/blog/golang-sync): Guide to `sync.Mutex`, `sync.RWMutex`, `sync.WaitGroup`, and `sync.Once`.
+
+## Legal
+
+- [Privacy Policy](https://quantm.io/legal/privacy-policy): How Quantm collects, uses, and safeguards personal information.
+- [Terms of Service](https://quantm.io/legal/terms-of-service): Terms governing use of the Quantm Platform Offering.

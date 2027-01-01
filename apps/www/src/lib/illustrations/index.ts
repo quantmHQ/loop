@@ -15,7 +15,12 @@ import HarnessesImage from './harnesses-image.svelte';
 import PolicyIcon from './policy-icon.svelte';
 import PolicyImage from './policy-image.svelte';
 
-export type Illustration = Component<{ width?: string; height?: string }>;
+export interface Dimensions {
+  width?: string;
+  height?: string;
+}
+
+export type Illustration = Component<Dimensions>;
 export type Visual = Component<Record<string, never>>;
 
 export interface FeatureIllustration {

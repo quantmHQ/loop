@@ -8,7 +8,7 @@
 
   import type { PageProps } from './$types';
 
-  const RECORD_FACTS = [
+  const FACTS = [
     { label: 'Window', value: '07:10 to 10:12' },
     { label: 'Wall time', value: '3h 20m' },
     { label: 'Agents', value: '24 (51 dispatches)' },
@@ -37,8 +37,8 @@
     });
   };
 
-  const isblog = $derived(data.slug.startsWith('blog/'));
-  const isrecord = $derived(data.slug === 'all-you-need-is-a-design-document');
+  const blog = $derived(data.slug.startsWith('blog/'));
+  const record = $derived(data.slug === 'all-you-need-is-a-design-document');
 
   // Swaps the guide's <pre> for copy rows after mount; prerendered HTML keeps
   // the <pre> and the sheet gives both the same row metrics so nothing reflows.
@@ -64,7 +64,7 @@
   <article class="guide q-measure" bind:this={root}>
     <data.content />
   </article>
-{:else if isrecord}
+{:else if record}
   <div class="post record shell">
     <article bind:this={article}>
       <div class="content">
@@ -72,9 +72,9 @@
       </div>
     </article>
 
-    <aside class="aside" aria-label="Run summary and table of contents">
+    <aside aria-label="Run summary and table of contents">
       <dl class="facts">
-        {#each RECORD_FACTS as item (item.label)}
+        {#each FACTS as item (item.label)}
           <div class="facts-row">
             <dt>{item.label}</dt>
             <dd class="q-mono">{item.value}</dd>
@@ -99,7 +99,7 @@
       {/if}
     </aside>
   </div>
-{:else if isblog}
+{:else if blog}
   <div class="post shell">
     <article bind:this={article}>
       <div class="content">
@@ -107,20 +107,20 @@
       </div>
     </article>
 
-    <aside class="aside card" aria-label="Article table of contents">
+    <aside class="card" aria-label="Article table of contents">
       {#if data.category || data.date || data.author}
-        <div class="post-meta">
+        <div class="meta">
           {#if data.category}
             <Pill title={data.category} />
           {/if}
           {#if data.date}
-            <span class="post-meta-item q-mono">
+            <span class="meta-item q-mono">
               <Icon name="calendar" size={12} />
               <time datetime={data.date}>{format(data.date)}</time>
             </span>
           {/if}
           {#if data.author}
-            <span class="post-meta-item">
+            <span class="meta-item">
               <Icon name="userpen" size={12} />
               {data.author}
             </span>
@@ -144,7 +144,7 @@
         </nav>
       {/if}
 
-      <div class="aside-cta">
+      <div class="cta">
         <Button kind="primary" size="lg" href="/consult" rel="external" onclick={consult}>
           Scale Across Repos &amp; Harnesses
         </Button>

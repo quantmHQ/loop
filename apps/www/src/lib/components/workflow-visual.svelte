@@ -1,7 +1,9 @@
 <script module lang="ts">
   import { onMount } from 'svelte';
 
-  type Phase = 'init' | 'discovered' | 'charter' | 'steps';
+  type Phase = 'typing' | 'init' | 'discovered' | 'charter' | 'steps';
+
+  const PROMPT = '/qtm handoff the product design requirements';
 
   interface Step {
     name: string;
@@ -14,6 +16,7 @@
   interface Entry {
     name: string;
     thought: string;
+    revealed: number;
     response: string;
     seconds: number;
     done: boolean;
@@ -100,19 +103,24 @@
 
   const rand = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
 
-  const sample = (step: Step): Entry => ({
-    name: step.name,
-    thought: step.thinking[rand(0, step.thinking.length - 1)],
-    response: step.responses[rand(0, step.responses.length - 1)],
-    seconds: rand(step.min, step.max),
-    done: false,
-    replied: false,
-  });
+  const sample = (step: Step): Entry => {
+    const thought = step.thinking[rand(0, step.thinking.length - 1)];
+    return {
+      name: step.name,
+      thought,
+      revealed: 0,
+      response: step.responses[rand(0, step.responses.length - 1)],
+      seconds: rand(step.min, step.max),
+      done: false,
+      replied: false,
+    };
+  };
 
   const seed = (): Entry[] => [
     {
       name: STEPS[0].name,
       thought: STEPS[0].thinking[0],
+      revealed: STEPS[0].thinking[0].length,
       response: STEPS[0].responses[0],
       seconds: STEPS[0].min,
       done: true,
@@ -121,6 +129,7 @@
     {
       name: STEPS[1].name,
       thought: STEPS[1].thinking[0],
+      revealed: STEPS[1].thinking[0].length,
       response: STEPS[1].responses[0],
       seconds: STEPS[1].min,
       done: false,
@@ -131,6 +140,7 @@
 
 <script lang="ts">
   let phase = $state<Phase>('steps');
+  let typed = $state(PROMPT.length);
   let entries = $state<Entry[]>(seed());
   let paused = $state(false);
   let hovering = $state(false);
@@ -139,6 +149,8 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
   let stage: 'idle' | 'working' | 'replying' | 'waiting' = 'working';
   let cursor = 1;
+  let duration = 1100;
+  let pinned = true;
 
   const held = $derived(paused || hovering || focusing);
 
@@ -163,16 +175,32 @@
 
     cursor = idx;
     stage = 'working';
+    duration = rand(750, 1500);
     entries = [...entries, sample(STEPS[idx])];
     resume();
   };
 
   const resume = () => {
+    if (phase === 'typing') {
+      if (typed < PROMPT.length) {
+        schedule(() => {
+          typed += 1;
+          resume();
+        }, 22);
+        return;
+      }
+      phase = 'discovered';
+      resume();
+      return;
+    }
     if (phase === 'init') {
-      schedule(() => {
-        phase = 'discovered';
-        resume();
-      }, 550);
+      schedule(
+        () => {
+          phase = 'discovered';
+          resume();
+        },
+        rand(260, 420),
+      );
       return;
     }
     if (phase === 'discovered') {
@@ -181,7 +209,7 @@
           phase = 'charter';
           resume();
         },
-        rand(550, 750),
+        rand(320, 480),
       );
       return;
     }
@@ -191,19 +219,33 @@
           phase = 'steps';
           advance(0);
         },
-        rand(650, 900),
+        rand(360, 540),
       );
       return;
     }
     const idx = cursor;
-    if (stage === 'working') {
+    const current = entries[idx];
+    if (stage === 'working' && current) {
+      if (current.revealed < current.thought.length) {
+        const chunk = 2;
+        const ticks = Math.max(1, Math.ceil(current.thought.length / chunk));
+        const interval = Math.max(16, Math.round(duration / ticks));
+        schedule(() => {
+          entries = entries.map((entry, i) =>
+            i === idx ? { ...entry, revealed: Math.min(entry.thought.length, entry.revealed + chunk) } : entry,
+          );
+          resume();
+        }, interval);
+        return;
+      }
+
       schedule(
         () => {
           entries = entries.map((entry, i) => (i === idx ? { ...entry, done: true } : entry));
           stage = 'replying';
           resume();
         },
-        rand(750, 1150),
+        rand(120, 240),
       );
       return;
     }
@@ -214,24 +256,27 @@
           stage = 'waiting';
           resume();
         },
-        rand(220, 380),
+        rand(160, 280),
       );
       return;
     }
     if (stage === 'waiting') {
-      schedule(() => advance(idx + 1), rand(650, 950));
+      schedule(() => advance(idx + 1), rand(320, 560));
     }
   };
 
   const play = (restart = false) => {
     stop();
     paused = false;
+    pinned = true;
 
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       phase = 'steps';
+      typed = PROMPT.length;
       entries = STEPS.map(item => ({
         name: item.name,
         thought: item.thinking[0],
+        revealed: item.thinking[0].length,
         response: item.responses[0],
         seconds: item.min,
         done: true,
@@ -242,13 +287,19 @@
     }
 
     if (restart) {
-      phase = 'init';
+      phase = 'typing';
+      typed = 0;
       entries = [];
       cursor = 0;
       stage = 'idle';
     } else {
       phase = 'steps';
-      entries = seed();
+      typed = PROMPT.length;
+      duration = rand(750, 1500);
+      entries = [
+        { ...sample(STEPS[0]), revealed: STEPS[0].thinking[0].length, done: true, replied: true },
+        sample(STEPS[1]),
+      ];
       cursor = 1;
       stage = 'working';
     }
@@ -292,6 +343,11 @@
     play(true);
   };
 
+  const onscroll = (event: UIEvent) => {
+    const node = event.currentTarget as HTMLElement;
+    pinned = node.scrollHeight - node.scrollTop - node.clientHeight < 24;
+  };
+
   onMount(() => {
     play(false);
     return stop;
@@ -302,17 +358,18 @@
   const active = $derived(entries.length);
   const discovered = $derived(phase === 'discovered' || phase === 'charter' || phase === 'steps');
   const chartered = $derived(phase === 'charter' || phase === 'steps');
+  const snapshot = $derived(
+    `${phase}:${typed}:${entries.map(entry => `${entry.revealed}:${entry.done}:${entry.replied}`).join(',')}`,
+  );
+
+  const follow = (node: HTMLElement) => {
+    if (snapshot && pinned) {
+      node.scrollTop = node.scrollHeight;
+    }
+  };
 </script>
 
-<section
-  class="visual"
-  data-theme="dark"
-  aria-label="Interactive workflow replay"
-  onpointerenter={onenter}
-  onpointerleave={onleave}
-  onfocusin={onfocusin}
-  onfocusout={onfocusout}
->
+<section class="visual" data-theme="dark" aria-label="Interactive workflow replay">
   <div class="frame">
     <div class="bar">
       <span class="title q-mono">lean/handoff</span>
@@ -329,11 +386,22 @@
       </div>
     </div>
 
-    <div class="screen">
+    <div
+      class="screen"
+      {@attach follow}
+      role="region"
+      aria-label="Workflow output"
+      {onscroll}
+      onpointerenter={onenter}
+      onpointerleave={onleave}
+      {onfocusin}
+      {onfocusout}
+    >
       <div class="log">
         <div class="user">
-          <span class="who">you</span>
-          <span class="cmd">/qtm handoff the product design requirements</span>
+          <span class="cmd">
+            {PROMPT.slice(0, typed)}{#if phase === 'typing'}<span class="q-cursor" aria-hidden="true"></span>{/if}
+          </span>
         </div>
 
         {#if discovered}
@@ -366,11 +434,10 @@
                 {entry.done ? `done ${entry.seconds}s` : 'running…'}
               </span>
             </div>
-            {#if !entry.replied}
-              <div class="thought q-mono">
-                {entry.thought}
-              </div>
-            {:else}
+            <div class="thought q-mono">
+              {entry.thought.slice(0, entry.revealed)}
+            </div>
+            {#if entry.replied}
               <div class="response">
                 <span class="dot" aria-hidden="true">●</span>
                 <span>{entry.response}</span>
@@ -379,10 +446,12 @@
           </div>
         {/each}
 
-        <div class="cursor q-mono" aria-hidden="true">
-          <span class="prompt">&gt;</span>
-          <span class="q-cursor"></span>
-        </div>
+        {#if phase !== 'typing'}
+          <div class="cursor q-mono" aria-hidden="true">
+            <span class="prompt">&gt;</span>
+            <span class="q-cursor"></span>
+          </div>
+        {/if}
       </div>
     </div>
 
@@ -392,6 +461,8 @@
           6/6 steps disclosed, 0 lookahead leaked
         {:else if active > 0}
           step {active} in focus, future steps hidden
+        {:else if phase === 'typing'}
+          typing prompt…
         {:else}
           calling quantm mcp…
         {/if}
@@ -490,14 +561,17 @@
 
   .screen {
     position: relative;
-    min-height: 25rem;
+    height: 25rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--q-border-strong) transparent;
     padding: var(--q-space-md);
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
   }
 
   .log {
+    margin-top: auto;
     display: flex;
     flex-direction: column;
     gap: var(--q-space-xs);
@@ -514,19 +588,19 @@
     animation: line-in var(--q-dur-move) var(--q-ease) both;
   }
 
-  .who {
-    font-family: var(--q-font-sans);
-    font-size: var(--q-fs-0);
-    font-weight: 600;
-    color: var(--q-cyan-lift);
-    flex-shrink: 0;
-  }
-
   .cmd {
+    min-height: var(--q-lh-1);
     font-size: var(--q-fs-1);
     line-height: var(--q-lh-1);
     font-weight: 600;
     color: var(--q-text);
+
+    .q-cursor {
+      display: inline-block;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: none;
+    }
   }
 
   .tool {
@@ -586,6 +660,10 @@
 
     &.running {
       color: var(--q-cyan-lift);
+
+      .duration {
+        animation: running-blink 1s ease-in-out infinite;
+      }
     }
 
     &.done {
@@ -662,6 +740,16 @@
     color: var(--q-text-faint);
   }
 
+  @keyframes running-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
   @keyframes line-in {
     from {
       opacity: 0;
@@ -674,6 +762,10 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .step.running .duration {
+      animation: none;
+    }
+
     .user,
     .tool,
     .turn,
