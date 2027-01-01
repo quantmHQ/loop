@@ -1,0 +1,53 @@
+<script module lang="ts">
+  import { Button, gtag } from '@quantm.io/ui';
+
+  import type { Illustration } from '#lib/illustrations';
+
+  interface Props {
+    title?: string;
+    content?: string;
+    image: Illustration;
+  }
+</script>
+
+<script lang="ts">
+  // title and content come from data.json at build time and may carry inline
+  // markup, hence {@html}; never feed user input through it.
+  let { title = '', content = '', image: Image }: Props = $props();
+
+  // banner_click fires here; no component in @quantm.io/ui fires analytics.
+  //
+  // Hero layout styles live in routes/landing.css; this component ships no <style>.
+  const banner = (label: string) => {
+    gtag('event', 'banner_click', {
+      event_label: label,
+      value: 1,
+    });
+  };
+</script>
+
+<section class="hero">
+  <div class="hero-content">
+    <h1>{@html title}</h1>
+    <div class="hero-prose">{@html content}</div>
+    <div class="hero-actions">
+      <Button
+        kind="secondary"
+        size="md"
+        href="https://github.com/quantmHQ/durable-delivery"
+        target="_blank"
+        rel="noopener noreferrer"
+        onclick={() => banner('durable_delivery')}
+      >
+        What is Durable Delivery?
+      </Button>
+      <!-- #join-waitlist is the footer form's id; the form is inert — see footer.svelte -->
+      <Button kind="primary" size="md" href="#join-waitlist" onclick={() => banner('join_waitlist')}>
+        Join the Waitlist!
+      </Button>
+    </div>
+  </div>
+  <div class="hero-image">
+    <Image />
+  </div>
+</section>

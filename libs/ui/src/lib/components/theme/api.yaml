@@ -1,0 +1,20 @@
+# Theme — the light/dark toggle. One lever over data-theme.
+component: theme
+description: The light/dark toggle.
+dimensions:
+  width: 40px
+  height: --q-control-h-xs
+  radius: --q-r-sm
+compose:
+  track:
+    border: 2px solid --q-text
+  icon:
+    size: 18
+    ink: --q-text
+states:
+  checked:
+    knob: translateX(16px)
+  transition: --q-dur-move --q-ease
+rules:
+  - storage key qtm.theme — app.html mirrors it by hand
+  - not a Button — composes only the kit Icon

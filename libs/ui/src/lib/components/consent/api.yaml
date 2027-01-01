@@ -1,0 +1,11 @@
+# Consent — the GA consent prompt. Two terminal decisions.
+component: consent
+description: The GA consent prompt.
+dimensions:
+  inset: --q-space-md
+  padding: --q-space-md
+compose:
+  surface: --q-ink
+  ink: --q-text-on-dark-muted
+  accept: Button primary sm
+  decline: Button secondary sm

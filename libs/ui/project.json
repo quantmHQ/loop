@@ -23,7 +23,7 @@
         "{workspaceRoot}/node_modules/@iconify-json/lucide/icons.json",
         "{workspaceRoot}/node_modules/@iconify-json/simple-icons/icons.json"
       ],
-      "outputs": ["{projectRoot}/src/lib/icon/icons.json"]
+      "outputs": ["{projectRoot}/src/lib/components/icon/icons.json"]
     },
     "serve": {
       "executor": "nx:run-commands",
