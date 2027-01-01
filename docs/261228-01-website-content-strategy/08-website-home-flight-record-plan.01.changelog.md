@@ -18,3 +18,19 @@
   - Rhythm rules scoped to `.post.record`. Vite ships the borrowed blog sheet in a shared chunk after the page sheet; equal specificity loses on order.
 - **Out-of-set ledger**
   - A `rsvelte format` pass at 10:31:16 rewrote eight tracked files outside the node: `libs/ui/src/lib/theme.css` (one value wrapped), two `.agents/skills/website/references/*.md`, and table padding in the proposal, the three briefs, and the plan. No value changed. The author ruled keep; they commit with this node.
+
+## Post-land steering (2027-01-01)
+
+### What changed
+
+- `apps/www/src/content/flight-record.svx` — Updated frontmatter `description` to match the condensed lede, condensed body prose across all sections to dry telemetry, and removed `## What held; what one run cannot prove`, `## References`, and internal investigation commentary.
+- `apps/www/src/routes/(content)/content.css` — Changed `.post.record th` and mobile `.post.record td::before` to `text-transform: none`, set `.post.record .content h2` (`margin-block: var(--q-size-8) var(--q-size-2)`) and `h3` (`margin-block: var(--q-size-7) var(--q-size-2)`), and added CSS rationale comments from `docblock`.
+
+### Decisions
+
+- Steering override on `07-flight-record.md`: Stripped internal author source references and retrospective caveats from `/flight-record` and condensed prose per operator steering.
+- `.post.record` table and heading rhythm: Scoped `text-transform: none` and `h2`/`h3` spacing rules strictly to `.post.record` in `content.css` so blog and guide routes stay unchanged.
+
+### Out-of-set ledger
+
+- `apps/www/src/routes/(content)/[...slug]/+page.svelte`, `apps/www/src/routes/(content)/[...slug]/+page.ts` — Reformatted arrow parens by `rsvelte format` during quality verification; committed with this pass.

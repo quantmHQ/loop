@@ -437,6 +437,7 @@
 
 .post.record {
   .content {
+    /* Measure-cap prose only so tables and full-width diagrams span the article column. */
     :is(p, ul, blockquote) {
       max-inline-size: var(--q-measure);
     }
@@ -446,11 +447,13 @@
     }
 
     h2 {
+      margin-block: var(--q-size-8) var(--q-size-2);
       font-size: var(--q-fs-6);
       line-height: var(--q-lh-6);
     }
 
     h3 {
+      margin-block: var(--q-size-7) var(--q-size-2);
       font-size: var(--q-fs-5);
     }
 
@@ -500,7 +503,7 @@
   th {
     font-size: var(--q-fs-0);
     font-weight: 600;
-    text-transform: uppercase;
+    text-transform: none;
     color: var(--q-text-muted);
   }
 
@@ -510,6 +513,8 @@
     color: var(--q-text);
   }
 
+  /* Stack multi-column tables before the 768px layout breakpoint; keep thead
+     in the accessibility tree while td::before renders visual labels. */
   @media (max-width: 1023px) {
     table,
     thead,
@@ -552,7 +557,7 @@
       display: block;
       font-size: var(--q-fs-0);
       font-weight: 600;
-      text-transform: uppercase;
+      text-transform: none;
       color: var(--q-text-muted);
     }
 

@@ -1,25 +1,23 @@
 ---
 title: 'From PRD to Pull Request: the flight record'
-description: 'The requirements document committed at 07:10. The pull request landed at 10:12. Between those commits: two phases, seven commits, six review rounds, two live planning inputs, three automated OKF-grounded planner rulings, and twenty-four agents.'
+description: 'PRD committed at 07:10; pull request landed at 10:12. Between them: two phases, seven commits, six review rounds, two planning inputs, three OKF-grounded planner rulings, and 24 agents.'
 kind: record
 ---
 
 # From PRD to Pull Request: the flight record
 
-The requirements document committed at 07:10. The pull request landed at 10:12. Between those commits: two phases, seven commits, six review rounds, two live planning inputs, three automated OKF-grounded planner rulings, and twenty-four agents.
+PRD committed at 07:10; pull request landed at 10:12. Between them: two phases, seven commits, six review rounds, two planning inputs, three OKF-grounded planner rulings, and 24 agents.
 
-The job was two dependent features for a marketing website: content freshness automation (proving every public page date from git history behind a lint-time gate that degrades cleanly when history is unavailable) and migrating the landing page onto the pipeline that record drives, byte-identical in rendered output.
+Scope: git-backed content freshness verification behind a lint gate, and migrating the landing page onto the content pipeline with byte-identical output.
 
-Planning took 18 minutes — one planner, two criteria authors in parallel, 17.7k output tokens. Execution took 181 minutes of wall time and 288 agent-minutes — one orchestrator, peak nine agents in flight, 34 first-round review findings converged to zero standing, zero human interruptions. No failed agents, no rollbacks, no restarts.
-
-Control plane for both legs: Quantm's context engineering framework — a three-construct markdown grammar (`step`, `cycle`, `condition`) and three harness primitives (`fork`, `signal`, `join`), with zero custom Python or TypeScript orchestration code and no external scheduler. Every number below is telemetry from the run: session transcripts, per-agent token accounting, and message timestamps.
+Planning took 18 minutes across 3 agents (17.7k output tokens). Execution took 181 minutes wall time (288 agent-minutes), peaking at 9 concurrent agents, resolving 34 round-1 blocking findings to zero with zero human interruptions, failed agents, rollbacks, or restarts. Control plane: Quantm's markdown grammar (`step`, `cycle`, `condition`) and harness primitives (`fork`, `signal`, `join`), with zero orchestration code.
 
 ## Result
 
-- Subject: the marketing website — content freshness automation, meaning every public page date proven from repository history and enforced by a lint-time gate that degrades honestly when history is unavailable; plus the landing page migrated onto the content pipeline that record drives, byte-identical in rendered output.
-- Delivery: a multiphase plan, end to end — one PRD in; decision-and-plan, two phase briefs, automated evaluation criteria, and two change records out — landed in dependency order as one pull request.
-- Verification: every phase passed through a parallel review pipeline and closed with zero blocking findings standing.
-- Attention required: two live steering inputs during planning, then zero human involvement across three hours of execution — all three execution escalation windows were ruled automatically by the planner grounded in the repository's Open Knowledge Format (OKF) graph.
+- Subject: git-proven page dates behind a lint gate, plus landing-page migration onto the content pipeline.
+- Delivery: PRD, phased plan, two briefs, evaluation criteria, and two change records landed in dependency order as one PR.
+- Verification: parallel review panels closed both phases at zero blocking findings.
+- Escalations: two live planning inputs, then three OKF-grounded planner rulings during execution with zero human stops.
 
 ## The run at a glance
 
@@ -78,11 +76,11 @@ Control plane for both legs: Quantm's context engineering framework — a three-
   </tbody>
 </table>
 
-End to end: 3 hours 20 minutes from requirements document to landed PR. The plan committed at 07:10:25; the execution loop spawned 36 seconds later. Phase 2 dispatched only after Phase 1 landed — and the lint gate that Phase 1 built gated Phase 2's own landing: the run's first product verified its second.
+3 hours 20 minutes end to end. Plan committed at 07:10:25; execution started 36 seconds later. Phase 2 dispatched after Phase 1 landed and was gated by the lint check Phase 1 built.
 
 ## The fleet
 
-Twenty-four agents, one machine. Drawn end to end — planning leg, then the delivery loop both phases ran:
+Twenty-four agents, one machine:
 
 <a href="/flight-record-comic.webp">
   <img
@@ -145,17 +143,17 @@ Twenty-four agents, one machine. Drawn end to end — planning leg, then the del
   </tbody>
 </table>
 
-Fifty-one dispatches carried execution. Twenty-four were resumes of a reviewer's existing context — sticky sessions, so each recheck round reuses what the last one learned. Six were verbatim relays: verdicts, rulings, and closure signals move through the orchestrator word for word, never summarized. Nothing edits a finding's language, including the planner.
+Fifty-one dispatches total: 24 sticky reviewer session resumptions and 6 verbatim relays of verdicts, rulings, and closure signals.
 
 ## What ran it: grammar and three primitives
 
-The orchestrator is not a hand-coded program. The control plane is a plain-markdown grammar — three constructs — evaluated by an agent reading its charter:
+The control plane is a three-construct markdown grammar evaluated by agents:
 
-- `step` — ordered sequence; instructions load per step name.
-- `cycle` — guarded repetition: closure authority named in plain language, state carried across rounds, a round cap, a declared overflow action.
-- `condition` — declared selection: every branch named by a guard, and a guard is a checkable sentence. There is no expression evaluator anywhere.
+- `step` — ordered instructions loaded one step at a time.
+- `cycle` — guarded repetition with declared closure authority, carried state, round cap, and overflow action.
+- `condition` — named branch guards evaluated in order without an expression evaluator.
 
-Under it, the harness offers three primitives: fork an agent, signal a live one, join on its result. Concurrency is a declared ceiling that dispatch respects. The run is the grammar's failure-mode table, demonstrated — every lever has an observed counterpart:
+Harness primitives: fork an agent, signal a live session, and join on completion within declared concurrency limits. Observed counterparts across the run:
 
 <table>
   <thead>
@@ -206,31 +204,25 @@ Under it, the harness offers three primitives: fork an agent, signal a live one,
 
 ## Three state machines
 
-The run is not a chat. Each agent class runs a fixed machine; the orchestrator's transitions carry the whole delivery.
-
 ### Orchestrator
 
-Ingest plan → dispatch ready phase → review cycle (form panel → collect verdicts → relay to builder) → escalation path (route out-of-scope or ambiguous findings to the OKF-grounded planner, relay ruling verbatim) → closure gate → finalize and land → release locks, dispatch next phase.
-
-The closure gate is a condition, not a judgment: every expected review verdict is in, and zero blocking findings stand. The review cycle is capped at three rounds; a fourth ran once, on explicit planner sanction. The ledger holds node states, round numbers, file locks, and each reviewer's session identity for resumption.
+Ingest plan → dispatch ready phase → review cycle (panel → verdicts → relay) → escalate out-of-license items to planner → closure gate → land, release locks, dispatch next phase. Closure requires all expected verdicts in with zero blocking findings; rounds cap at 3 (4 on planner sanction).
 
 ### Builder
 
-Fourteen states under seven entry conditions: prepare → research → implement → reconcile deltas → exit report; then, per event received: fix against verdicts → verify every finding resolved → exit; or apply planner rulings and exit; or, on closure: final sanity pass → documentation → change record → seal.
-
-The builder escalates instead of guessing. A wrong premise, a scope question, an out-of-license fix: it stops that decision and returns it upward. Three escalations occurred; all eight underlying decision items were resolved automatically by the planner grounded in OKF.
+Bootstrap → research → implement → reconcile deltas → exit; then fix against verdicts, apply rulings, or run closure (`sanity` → `docs` → `changelog` → `commit`). Escalates wrong premises, scope questions, and out-of-license fixes instead of guessing (3 escalations, 8 items resolved via OKF).
 
 ### Reviewer
 
-Each reviewer loads its assigned criteria, writes or reuses the instrument that runs each check, executes it, and returns a verdict of pass, warning, or blocking finding — located at file and line, with cause and fix classification. Standing reviewers never run each other's checks. Role-matched reviewers judge only the criteria their plan role names.
+Loads assigned criteria, runs checks, and returns pass, warning, or blocking findings with file/line location, cause, and fix classification. Standing and role-matched reviewers stay strictly within scope.
 
 ## The scrutiny, shown
 
-One of the nineteen, at the resolution the panel returned it:
+Sample round-1 finding:
 
 > Both files carry their creation stamp, November 22, while a November 26 commit substantively edited both description lines — real content under the plan's own strip rule. Git truth is November 26; both stamps are four days stale; a repair write is required. Instrument: day-granularity compare of frontmatter against each file's last content commit, run against the worktree's real history. Fix classification: in license — restamp both to their commit truth, prose format preserved.
 
-Each of the seven reviewers returned this shape: location at file and line, cause, fix classified in license or escalating, criterion cited from the plan. The round's mechanics:
+Blocking findings across rounds:
 
 <table>
   <thead>
@@ -264,19 +256,11 @@ Each of the seven reviewers returned this shape: location at file and line, caus
   </tbody>
 </table>
 
-The nine criteria the planner authored, which the panels executed: backfill truth, convergence contract, armed gate, verdict names its mode (Phase 1); captured baseline, no body drift, record agreement, no ghost URLs, gate coverage (Phase 2). Each carries an owner, a runnable check, a green clause, and a red clause. Phase 2's round 2 is the clean case: seven reviewers, zero findings, first recheck.
-
-Three findings from the investigation that a summary would hide:
-
-- Reviewers overlapped: the same stale-date fact appeared in up to six of seven Phase 1 verdicts, each reviewer re-deriving the same repository forensics independently. The panel converged anyway — but a consolidation pass before the builder sees verdicts is the next designed improvement, and its absence cost roughly five minutes of fix-churn in Phase 1.
-- Two reviewers contradicted each other once: one classified a finding in license, the other escalating, on the same construct. The verbatim-relay contract delivered both; the builder resolved the conflict; the pattern argues for declared conflicts between reviewer scopes at planning time.
-- Two reviewer instruments raced on the same workspace once, leaving stray uncommitted writes the release reviewer then had to flag as foreign. Real cost: one false lead, one discard order. The fix is already designed — instruments write outside the product tree.
-
-A run that hides its bends is not evidence.
+Nine planner criteria executed across both phases (backfill truth, convergence contract, armed gate, verdict mode in Phase 1; captured baseline, no body drift, record agreement, no ghost URLs, gate coverage in Phase 2). Phase 2 closed in round 2 with zero findings.
 
 ## Steering: automated via OKF, zero human stops in execution
 
-After two live planning inputs from a human, execution ran with zero human intervention. All three execution escalations — scope calls, policy calls, one ambiguous contract — were raised by the builder with exact referents and ruled automatically by the planner grounded in the repository's OKF knowledge graph.
+After two live planning inputs, execution ran with zero human stops. Three execution escalations were resolved by the planner against the OKF graph.
 
 <table>
   <thead>
@@ -327,7 +311,7 @@ After two live planning inputs from a human, execution ran with zero human inter
   </tbody>
 </table>
 
-Every ruling was relayed into the builder's session verbatim — the panel's verdict language and the planner's ruling language are contracts, not summaries.
+Every ruling was relayed into the builder's session verbatim.
 
 ## The economics
 
@@ -370,7 +354,7 @@ Billing recorded zero per-token cost on this run's capacity; token volumes are t
 
 ### List-price cost equivalents
 
-Priced at published list rates on December 30, 2026 (standard tier, no batch discount, `input` uncached, reasoning at the output rate, cache writes excluded because not in the record, flagship model planning and next tier down executing):
+Priced at published list rates on December 30, 2026 (standard tier, no batch discount, uncached input, reasoning at output rate, cache writes excluded, flagship model planning and next tier down executing):
 
 <table>
   <thead>
@@ -403,30 +387,4 @@ Priced at published list rates on December 30, 2026 (standard tier, no batch dis
   </tbody>
 </table>
 
-Two behaviors worth reading in these numbers. Resumed reviewer sessions kept review cost per round falling — round 2 checks reused context instead of re-reading the workspace. And the orchestrator's reasoning dropped 4.5× from Phase 1 to Phase 2 (53.6k → 12.0k tokens): the ledger's second pass is cheaper than its first. The loop learned inside one run.
-
-Planning spent 17.7k output tokens on six artifacts — decision record, phased plan, two briefs, two criteria sets. YAGNI shows in the spend: no scaffolding phases, no speculative tooling, nothing commissioned for later — the plan authored exactly nine criteria and the fleet flew exactly those.
-
-Wall time, decomposed: ~63 minutes of review-panel gates across six rounds, ~25 minutes of OKF-grounded planner ruling windows across three escalations, ~93 minutes of build, fix, orchestration, and relays. The 288 agent-minutes sit inside that wall — parallelism is the difference between what the machine spent and what the team waited.
-
-## What held; what one run cannot prove
-
-Held, measurably:
-
-- No failed agents, no rollbacks, no re-created sessions across 51 dispatches and 24 agents.
-- Dependency order and single-writer file locks enforced across both phases; no merge conflicts.
-- Convergence: 34 round-1 blocking findings resolved to zero at closure, every finding located, classified, and fixed in license or ruled by the OKF-grounded planner.
-- Verbatim contracts held at every boundary: verdicts, escalations, and rulings moved unchanged through the orchestrator.
-- The control plane held together with Quantm's grammar and charters alone — no hand-coded engine to debug, no external state store to corrupt, nothing to restart.
-
-One run proves the mechanism flew; it does not prove the cost curve. The caveats:
-
-- Sample size one, one model tier, one small plan. The 4.5× orchestrator reasoning drop is one data point.
-- Escalation ruling windows dominated the Phase 1 tail; a plan with fewer ambiguity escalations would time differently.
-- Round-1 finding duplication is structural — reviewers are scoped to be independent. Consolidation before relay is the proposed next step, and its savings are estimated, not yet measured.
-
-## References
-
-- 03-numbers.md — published list-price cost calculations (December 30, 2026)
-- 04-prd-to-pr-flight.md — source flight telemetry and diagrams
-- 06-home.md — homepage context engineering framework positioning
+Sticky reviewer sessions cut re-check cost per round, and orchestrator reasoning dropped 4.5× from Phase 1 to Phase 2 (53.6k → 12.0k tokens). Planning spent 17.7k output tokens across six artifacts (decision record, plan, two briefs, two criteria sets). Wall time broke down into ~63 min review gates, ~25 min OKF planner rulings, and ~93 min build, fix, and orchestration (288 parallel agent-minutes).
