@@ -1,0 +1,93 @@
+.guide {
+  margin-inline: auto;
+
+  h1 {
+    font-size: var(--q-fs-6);
+    font-weight: 600;
+    line-height: var(--q-lh-6);
+    margin: 0;
+  }
+
+  h1 + p {
+    font-size: var(--q-fs-4);
+    line-height: var(--q-lh-4);
+    margin-block: var(--q-space-lg) 0;
+  }
+
+  h2 {
+    font-size: var(--q-fs-5);
+    font-weight: 600;
+    line-height: var(--q-lh-5);
+    margin-block: var(--q-space-2xl) var(--q-space-lg);
+  }
+
+  p {
+    margin-block: var(--q-space-md);
+  }
+
+  /* Heading anchor injected by mdsvex's anchors() plugin in vite.config.ts. */
+  :is(h1, h2) > a {
+    color: inherit;
+  }
+
+  :is(p, li) > code {
+    padding: var(--q-space-2xs) var(--q-space-xs);
+    border-radius: var(--q-r-sm);
+    background-color: var(--q-surface-sunken);
+    font-size: var(--q-fs-2);
+    overflow-wrap: anywhere;
+  }
+
+  ol,
+  ul {
+    padding-inline-start: var(--q-space-2xl);
+    margin-block: var(--q-space-md);
+  }
+
+  li + li {
+    margin-block-start: var(--q-space-sm);
+  }
+
+  @media (max-width: 768px) {
+    h2 {
+      margin-block: var(--q-space-lg) var(--q-space-md);
+    }
+  }
+}
+
+/* `.guide > pre` is the prerendered stand-in for `.cmd` until +layout.svelte swaps it for Block. */
+.guide > pre,
+.cmd {
+  margin-block: var(--q-space-lg);
+  font-family: var(--q-font-mono);
+  font-size: var(--q-fs-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide > pre {
+  display: flex;
+  align-items: center;
+  height: var(--q-control-h-md);
+  padding: 0 var(--q-space-md);
+  overflow: hidden;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-r-sm);
+  background-color: var(--q-surface-sunken);
+  color: var(--q-text);
+  white-space: pre;
+
+  @media (forced-colors: active) {
+    border-color: CanvasText;
+  }
+}
+
+.cmd {
+  display: flex;
+  gap: var(--q-space-sm);
+  align-items: center;
+
+  &-field {
+    flex: 1;
+    min-width: 0;
+  }
+}
