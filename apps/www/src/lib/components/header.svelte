@@ -11,14 +11,14 @@
 </script>
 
 <header>
-  <strong class="logo">
+  <strong>
     <a href="/" aria-label="quantm home">
-      <Logo height="32" />
+      <Logo height="28" />
     </a>
   </strong>
 
   <nav aria-label="Primary">
-    <ul class="navigation">
+    <ul>
       <li>
         <a href="/#how-it-works">How it works</a>
       </li>
@@ -26,13 +26,14 @@
         <a href="/#workflows">Workflows</a>
       </li>
       <li>
-        <a href="/flight-record">Flight record</a>
+        <a href="/all-you-need-is-a-design-document">Flight record</a>
       </li>
       <li>
         <a href="/get-started">Docs</a>
       </li>
     </ul>
   </nav>
+
   <span class="icons">
     <SwitchTheme />
     <a
@@ -42,7 +43,7 @@
       aria-label="Quantm on GitHub"
       onclick={() => social('github')}
     >
-      <Icon name="github" size={24} />
+      <Icon name="github" size={20} />
     </a>
     <a
       href="https://discord.gg/wKrQbsw7Tv"
@@ -51,7 +52,7 @@
       aria-label="Quantm on Discord"
       onclick={() => social('discord')}
     >
-      <Icon name="discord" size={24} />
+      <Icon name="discord" size={20} />
     </a>
     <a
       href="https://twitter.com/quantmHQ"
@@ -60,7 +61,7 @@
       aria-label="Quantm on X (Twitter)"
       onclick={() => social('twitter')}
     >
-      <Icon name="x" size={24} />
+      <Icon name="x" size={20} />
     </a>
   </span>
 </header>
@@ -70,101 +71,95 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: var(--q-size-8);
-    min-height: var(--q-size-9);
+    gap: var(--q-space-lg);
+    min-height: 72px;
+    border-bottom: 1px solid var(--q-border);
 
-    .logo {
+    strong {
       display: flex;
       align-items: center;
 
       a {
         display: inline-flex;
         align-items: center;
-      }
-    }
-
-    @media (max-width: 768px) {
-      flex-wrap: wrap;
-      row-gap: 0;
-      padding: var(--q-size-3) 0 0;
-
-      .logo a {
-        padding-block: var(--q-size-3);
+        min-height: 44px;
       }
     }
 
     nav {
       display: flex;
-      justify-content: center;
+      justify-content: flex-start;
       flex: 1;
-
-      @media (max-width: 768px) {
-        flex: 1 0 100%;
-        order: 3;
-        justify-content: flex-start;
-      }
+      padding-left: var(--q-space-xl);
     }
 
-    .navigation {
+    ul {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--q-size-7);
-      margin-block: 0;
-      list-style: none;
+      gap: var(--q-space-xl);
+      margin: 0;
       padding: 0;
-
-      @media (max-width: 768px) {
-        margin: 0;
-        gap: var(--q-space-sm);
-      }
+      list-style: none;
 
       a {
-        display: inline-block;
-        padding: var(--q-size-2) 0;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
         color: var(--q-text-muted);
         font-size: var(--q-fs-1);
-        font-weight: 500;
+        font-weight: 400;
         white-space: nowrap;
+        text-decoration: none;
 
         &:hover {
           color: var(--q-text);
-        }
-
-        @media (max-width: 768px) {
-          padding: var(--q-size-2) 0;
+          text-decoration: underline;
+          text-decoration-color: var(--q-accent);
+          text-decoration-thickness: 2px;
+          text-underline-offset: 6px;
         }
       }
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
     }
 
     .icons {
       display: flex;
       align-items: center;
-      gap: var(--q-size-4);
+      gap: var(--q-space-md);
 
       a {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        min-width: 32px;
+        min-height: 32px;
         color: var(--q-text-muted);
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset: -6px;
+        }
 
         &:hover {
           color: var(--q-text);
         }
       }
+    }
 
-      @media (max-width: 768px) {
-        justify-content: end;
+    @media (max-width: 768px) {
+      flex-wrap: wrap;
+      row-gap: var(--q-space-2xs);
+      padding-block: var(--q-space-sm);
 
-        a {
-          min-width: 44px;
-          min-height: 44px;
-          padding: var(--q-size-2);
-        }
+      nav {
+        flex: 1 0 100%;
+        order: 3;
+        padding-left: 0;
+      }
+
+      ul {
+        gap: var(--q-space-md);
       }
     }
   }

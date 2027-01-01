@@ -7,5 +7,5 @@ export const prerender = false;
 
 /** Redirects `/consult` with `303` (avoiding permanent `301` caching on the booking slug) to Google Calendar. */
 export const load: PageServerLoad = () => {
-  redirect(303, 'https://calendar.app.google/ZqN6NiqBm6kfMrYN6');
+  redirect(303, 'https://calendar.app.google/ZqN6NiqBm6kfMrYN6', { external: true });
 };

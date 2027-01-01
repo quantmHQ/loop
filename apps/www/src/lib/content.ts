@@ -1,5 +1,7 @@
 import type { Component } from 'svelte';
 
+import type { Heading } from '#lib/toc';
+
 // `kind` selects the page's grammar; the catch-all route and content.css name
 // its values.
 interface Meta {
@@ -7,16 +9,25 @@ interface Meta {
   description: string;
   kind?: string;
   published?: boolean;
+  date?: string;
+  author?: string;
+  category?: string;
 }
 
 interface Entry {
   default: Component;
   metadata: Meta;
+  plugin_data?: {
+    toc?: {
+      headings?: Heading[];
+    };
+  };
 }
 
 export interface Page {
   slug: string;
   content: Component;
+  headings: Heading[];
 }
 
 // Pages compile at build: mdsvex turns each content/**/*.svx into a Svelte
@@ -48,5 +59,10 @@ export const lookup = (slug: string): Page & Meta => {
     throw new Error(`Page ${slug} is not found`);
   }
 
-  return { slug, content: entry.default, ...entry.metadata };
+  return {
+    slug,
+    content: entry.default,
+    headings: entry.plugin_data?.toc?.headings ?? [],
+    ...entry.metadata,
+  };
 };

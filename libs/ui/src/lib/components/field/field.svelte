@@ -51,6 +51,7 @@
   }
 
   .q-field__helper {
+    min-height: 1lh;
     margin: var(--q-space-2xs) 0 0;
     font-size: var(--q-fs-1);
     line-height: var(--q-lh-1);
@@ -58,6 +59,7 @@
   }
 
   .q-field__error {
+    min-height: 1lh;
     margin: var(--q-space-2xs) 0 0;
     font-family: var(--q-font-mono);
     font-size: var(--q-fs-1);

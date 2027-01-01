@@ -1,9 +1,10 @@
 {
   "hero": {
-    "title": "Context Engineering<br/>for long running agents.",
-    "content": "<p>The framework for agentic workflows. Quantm controls what enters the model's context one step at a time — so agents run for hours on plan instead of drifting or skipping ahead.</p>",
+    "title": "Context Engineering for Long Running Agents.",
+    "content": "Quantm feeds agents one workflow step at a time without drift.",
     "cmd": "npx -y @quantm.io/loop@latest --install",
-    "caption": "Works with OpenCode, Claude Code, and Cursor."
+    "caption": "Works with OpenCode, Claude Code, and Cursor.",
+    "consult": "Talk to us for multi-repo memory, a GUI workflow builder, and workflow execution across harnesses."
   },
   "stats": [
     {
@@ -23,145 +24,103 @@
       "label": "Reasoning drop across phases"
     }
   ],
-  "features": [
+  "stages": [
     {
-      "id": "how-it-works",
-      "name": "Progressive Disclosure",
-      "description": "Hide what's next. Stop the shortcut.",
-      "highlights": [
-        {
-          "title": "No lookahead gaming",
-          "description": "give an agent the whole plan and it optimizes to reach the next step instead of solving your goal — skipping checks the moment it looks ready to move on. Hiding future steps forces it to finish what is in front of it."
-        },
-        {
-          "title": "No route-mapping upfront",
-          "description": "agents stop over-exploring and burning context preparing for steps they have not reached."
-        },
-        {
-          "title": "One step in focus",
-          "description": "each step loads only when the workflow reaches it."
-        }
-      ],
-      "key": "disclosure"
+      "id": "disclose",
+      "title": "Progressive disclosure",
+      "heading": "Hide what's next. Stop the shortcut.",
+      "problem": "Give an agent the whole plan upfront and it optimizes to reach the next step, skipping checks and burning context route-mapping future steps.",
+      "fix": "Quantm loads one step at a time, forcing the model to finish what is in front of it.",
+      "terminal": {
+        "title": "step queue",
+        "command": "quantm.leap('lens')",
+        "rows": [
+          { "label": "01 draft", "state": "completed", "tone": "done" },
+          { "label": "02 lens", "state": "in focus", "tone": "active" },
+          { "label": "03 presets", "state": "hidden", "tone": "muted" },
+          { "label": "04 checklist", "state": "hidden", "tone": "muted" }
+        ]
+      }
     },
     {
-      "name": "First-Principles Execution",
-      "description": "Upfront instructions set the ceiling, not the floor.",
-      "highlights": [
-        {
-          "title": "No invented filler",
-          "description": "give an agent a Shape Up pitch template upfront and it surfaces settled decisions as \"Open Questions\" just to fill the section — even when told not to. Hiding the output format until the thinking is done stops frame-filling."
-        },
-        {
-          "title": "Verify without a second agent",
-          "description": "put a checklist next to a task and the agent writes to the boxes; spawning a separate reviewer agent burns a fresh context window just to re-gather the codebase. Quantm reveals the checklist after the work, reusing the same warm context."
-        },
-        {
-          "title": "Reason before formatting",
-          "description": "separating problem-solving from schema and checklist steps lets the model work from first principles instead of fitting a frame."
-        }
-      ],
-      "key": "firstprinciples"
+      "id": "reason",
+      "title": "First-principles execution",
+      "heading": "Upfront instructions set the ceiling, not the floor.",
+      "problem": "Give a Shape Up template upfront and the model invents \"Open Questions\" to fill the frame, or writes to a checklist. Spawning a second reviewer burns a fresh context window re-reading the repo.",
+      "fix": "Quantm reveals schemas and checklists after reasoning settles, reusing the same warm context.",
+      "terminal": {
+        "title": "two-phase gate",
+        "command": "quantm.leap('presets')",
+        "rows": [
+          { "label": "phase 1: reason", "state": "plain prose, no schema", "tone": "active" },
+          { "label": "phase 2: verify", "state": "checklist unlocked after work", "tone": "done" },
+          { "label": "second reviewer", "state": "not required", "tone": "muted" }
+        ]
+      }
     },
     {
-      "name": "Context Alignment",
-      "description": "Pulls drifting agents back to work — automatically.",
-      "highlights": [
-        {
-          "title": "Contains model sprawl",
-          "description": "even capable models default to proving they understand — narrating the obvious, pulling in unrequired context, and burying the objective under noise. Keeping each step tightly scoped stops output from snowballing."
-        },
-        {
-          "title": "Auto-recovers via recency bias",
-          "description": "even if an agent drifts or starts hallucinating mid-task, disclosing the next step puts fresh, concrete instructions at the end of the context — pulling it straight back onto the work without human intervention."
-        },
-        {
-          "title": "Leaves old noise behind",
-          "description": "completed step instructions do not linger to muddy later turns, stopping context rot before it compounds over multi-hour runs."
-        }
-      ],
-      "key": "alignment"
-    },
-    {
-      "name": "Context Enrichment",
-      "description": "Byte-sized project knowledge, pulled without heavy reading.",
-      "highlights": [
-        {
-          "title": "Built-in knowledge graph",
-          "description": "compiles project decisions and docs into an <a href=\"https://github.com/GoogleCloudPlatform/open-knowledge-format\" target=\"_blank\" rel=\"noopener noreferrer\">Open Knowledge Format (OKF)</a>-compliant graph of small, focused markdown nodes — structured like a maintained wiki instead of raw doc dumps."
-        },
-        {
-          "title": "BM25 lookup to the exact node",
-          "description": "a built-in BM25 index pulls only the matching node for the current step, keeping cold starts fast without stuffing the prompt."
-        },
-        {
-          "title": "Graph traversal, not brute-force reading",
-          "description": "linked concepts and domain nodes let agents follow exactly what matters and skip reading entire repositories or long history logs."
-        }
-      ],
-      "key": "enrichment"
-    },
-    {
-      "name": "Policy Adherence",
-      "description": "Rules enforced by the engine, not left to chance.",
-      "highlights": [
-        {
-          "title": "Deterministic step loading",
-          "description": "unlike agent-driven skills that lighter models often skip, Quantm loads every step and constraint on schedule."
-        },
-        {
-          "title": "Hard boundaries per workflow",
-          "description": "every loop sets explicit identity, forbidden acts, and mission before work begins."
-        },
-        {
-          "title": "Structural linting",
-          "description": "checks workflow shape automatically and keeps untouched steps intact when you refine a loop."
-        }
-      ],
-      "key": "policy"
-    },
-    {
-      "id": "workflows",
-      "name": "Batteries Included",
-      "description": "Shipped workflows, plus a builder for your own.",
-      "highlights": [
-        {
-          "title": "Ready-made workflows",
-          "description": "ships with loops for code changes (lean), bugfixing, workflow creation (core), and experiments (lab).",
-          "link": {
-            "label": "See all workflows",
-            "href": "/get-started"
-          }
-        },
-        {
-          "title": "Interactive workflow builder",
-          "description": "describe a repeatable job and Quantm interviews you one question at a time to write the workflow."
-        },
-        {
-          "title": "Plain markdown, not code",
-          "description": "no Python DAGs or custom SDKs — readable and editable by anyone on the team."
-        }
-      ],
-      "key": "batteries"
-    },
-    {
-      "name": "Works with Your Agent",
-      "description": "Drop into the tools your team already runs.",
-      "highlights": [
-        {
-          "title": "One-command install",
-          "description": "configures OpenCode, Claude Code, and Cursor with zero framework glue to wire up."
-        },
-        {
-          "title": "Complements your skills",
-          "description": "keep your existing skills; Quantm coordinates when steps run alongside them."
-        },
-        {
-          "title": "No harness lock-in",
-          "description": "workflows live as plain markdown files in your repo or home config."
-        }
-      ],
-      "key": "harnesses"
+      "id": "align",
+      "title": "Context alignment",
+      "heading": "Pull drifting agents back via recency bias.",
+      "problem": "Even capable models narrate the obvious and bury the objective under noise. Over multi-hour runs, lingering instructions compound into context rot and hallucinations.",
+      "fix": "Each transition drops old chatter and pins fresh instructions at the recency tail.",
+      "terminal": {
+        "title": "context window",
+        "command": "quantm.leap('checklist')",
+        "rows": [
+          { "label": "earlier step prompt", "state": "dropped", "tone": "muted" },
+          { "label": "intermediate sprawl", "state": "superseded", "tone": "muted" },
+          { "label": "active step contract", "state": "pinned at recency tail", "tone": "active" }
+        ]
+      }
     }
+  ],
+  "capabilities": [
+    {
+      "title": "OKF knowledge graph",
+      "summary": "Compiles ADRs and design specs into focused markdown nodes under an",
+      "link": {
+        "label": "OKF knowledge graph",
+        "href": "https://github.com/GoogleCloudPlatform/open-knowledge-format"
+      },
+      "proof": "okf.distill -> .okfs/concepts/ + .okfs/domains/\nstructured markdown nodes, no raw doc dumps"
+    },
+    {
+      "title": "BM25 node retrieval",
+      "summary": "Fetches only the matching node for the active step in microseconds, keeping cold starts fast.",
+      "proof": "okf.search({ query: 'workflow step' })\ndomains/workflows/recipes (loaded, <300µs)"
+    },
+    {
+      "title": "Charter & lint gates",
+      "summary": "Loads explicit identity and forbidden acts per workflow while linting structure without touching edited steps.",
+      "proof": "charter.gate -> identity: loaded\nforbidden: active\nlint: pass"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "lean",
+      "steps": "code, bugfix, handoff",
+      "purpose": "Minimal deterministic code edits and bugfixes."
+    },
+    {
+      "name": "core",
+      "steps": "spec, charter, step, lint, refine",
+      "purpose": "Interactive workflow authoring to linted markdown."
+    },
+    {
+      "name": "okf",
+      "steps": "distill, index, specs, compiler",
+      "purpose": "Compile ADRs into a searchable OKF graph."
+    },
+    {
+      "name": "lab",
+      "steps": "observe, transform, report",
+      "purpose": "Structured experiments with grounded logs."
+    }
+  ],
+  "harnesses": [
+    { "name": "OpenCode", "integration": "MCP + skills" },
+    { "name": "Claude Code", "integration": "MCP + skills" },
+    { "name": "Cursor", "integration": "MCP + rules" }
   ]
 }

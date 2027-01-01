@@ -12,6 +12,7 @@
   export interface Props extends Omit<HTMLInputAttributes, 'size'> {
     value?: string;
     type?: string;
+    size?: 'md' | 'lg';
     invalid?: boolean;
   }
 </script>
@@ -20,6 +21,7 @@
   let {
     value = $bindable(''),
     type = 'text',
+    size = 'md',
     placeholder,
     invalid = false,
     class: className,
@@ -28,7 +30,7 @@
 </script>
 
 <input
-  class={['q-input', invalid && 'q-input--invalid', className]}
+  class={['q-input', size === 'lg' && 'q-input--lg', invalid && 'q-input--invalid', className]}
   {type}
   {placeholder}
   bind:value
@@ -43,10 +45,16 @@
     padding: 0 var(--q-space-md);
     background: var(--q-surface-sunken);
     color: var(--q-text);
-    border: 1px solid var(--q-border);
+    border: 1px solid var(--q-border-strong);
     border-radius: var(--q-r-sm);
+    outline: 2px solid transparent;
+    outline-offset: -3px;
     font: inherit;
     transition: border-color var(--q-dur-fast) var(--q-ease);
+  }
+
+  .q-input--lg {
+    height: var(--q-control-h-lg);
   }
 
   .q-input::placeholder {
@@ -54,10 +62,11 @@
   }
 
   .q-input:hover {
-    border-color: var(--q-border-strong);
+    border-color: var(--q-text-muted);
   }
 
   .q-input:focus-visible {
+    outline-color: var(--q-focus);
     border-color: var(--q-focus);
   }
 
@@ -66,6 +75,7 @@
   }
 
   .q-input:disabled {
+    opacity: 0.55;
     cursor: not-allowed;
   }
 </style>

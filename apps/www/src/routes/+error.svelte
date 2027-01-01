@@ -88,9 +88,5 @@
       flex-direction: column;
       align-items: stretch;
     }
-
-    .actions :global(.q-btn) {
-      width: 100%;
-    }
   }
 </style>

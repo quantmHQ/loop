@@ -1,31 +1,64 @@
-import type { FeatureData } from '#lib/components/feature';
 import type { Stat } from '#lib/components/stats.svelte';
-import { type Illustrations, illustrations } from '#lib/illustrations';
 
 import type { PageLoad } from './$types';
 import data from './data.json';
 
-type FeatureKey = keyof Illustrations;
+export interface StageRow {
+  label: string;
+  state: string;
+  tone: 'done' | 'active' | 'muted';
+}
+
+export interface StageItem {
+  id: string;
+  title: string;
+  heading: string;
+  problem: string;
+  fix: string;
+  terminal: {
+    title: string;
+    command: string;
+    rows: StageRow[];
+  };
+}
+
+export interface CapabilityItem {
+  title: string;
+  summary: string;
+  link?: { label: string; href: string };
+  proof: string;
+}
+
+export interface WorkflowItem {
+  name: string;
+  steps: string;
+  purpose: string;
+}
+
+export interface HarnessItem {
+  name: string;
+  integration: string;
+}
 
 interface Copy {
-  hero: { title: string; content: string; cmd: string; caption: string };
+  hero: { title: string; content: string; cmd: string; caption: string; consult: string };
   stats: Stat[];
-  features: (Omit<FeatureData, 'icon' | 'image'> & { key: FeatureKey })[];
+  stages: StageItem[];
+  capabilities: CapabilityItem[];
+  workflows: WorkflowItem[];
+  harnesses: HarnessItem[];
 }
 
 export const load: PageLoad = () => {
   const copy = data as Copy;
 
-  const features = copy.features.map(feature => ({
-    ...feature,
-    icon: illustrations[feature.key].icon,
-    image: illustrations[feature.key].image,
-  }));
-
   return {
     hero: copy.hero,
     stats: copy.stats,
-    features,
+    stages: copy.stages,
+    capabilities: copy.capabilities,
+    workflows: copy.workflows,
+    harnesses: copy.harnesses,
     title: 'Context Engineering for long running agents | Quantm',
     description: copy.hero.content.replace(/<[^>]*>/g, ''),
   };

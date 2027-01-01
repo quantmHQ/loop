@@ -1,10 +1,12 @@
 <script module lang="ts">
-  import { Feature } from '#lib/components/feature';
+  import ContextLoop from '#lib/components/context-loop.svelte';
+  import HarnessBand from '#lib/components/harness-band.svelte';
   import Hero from '#lib/components/hero.svelte';
+  import KnowledgePolicy from '#lib/components/knowledge-policy.svelte';
   import Stats from '#lib/components/stats.svelte';
+  import WorkflowsTable from '#lib/components/workflows-table.svelte';
 
   import type { PageProps } from './$types';
-  import './landing.css';
 </script>
 
 <script lang="ts">
@@ -15,6 +17,10 @@
 
 <Stats items={data.stats} />
 
-{#each data.features as feature, i (feature.name)}
-  <Feature dark={i % 2 === 0} data={feature} />
-{/each}
+<ContextLoop stages={data.stages} />
+
+<KnowledgePolicy items={data.capabilities} />
+
+<WorkflowsTable items={data.workflows} />
+
+<HarnessBand cmd={data.hero.cmd} harnesses={data.harnesses} />

@@ -2,18 +2,24 @@
 component: theme
 description: The light/dark toggle.
 dimensions:
-  width: 40px
-  height: --q-control-h-xs
+  width: 56px
+  height: --q-control-h-sm
   radius: --q-r-sm
 compose:
   track:
-    border: 2px solid --q-text
+    surface: --q-surface-sunken
+    border: 1px solid --q-border-strong
+  thumb:
+    size: 24px
+    radius: 4px
+    surface: --q-surface-raised
+    border: 1px solid --q-border
   icon:
-    size: 18
-    ink: --q-text
+    size: 14
+    ink: --q-text (active) / --q-text-faint (inactive)
 states:
   checked:
-    knob: translateX(16px)
+    thumb: translateX(24px)
   transition: --q-dur-move --q-ease
 rules:
   - storage key qtm.theme — app.html mirrors it by hand

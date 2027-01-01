@@ -6,7 +6,6 @@ import type { RequestHandler } from './$types';
 
 interface Payload {
   email?: unknown;
-  full_name?: unknown;
   token?: unknown;
 }
 
@@ -70,7 +69,7 @@ const verify = async (token: string, project: string, key: string, site: string)
  * Writes the subscriber to the Resend Audience over raw `fetch` rather than the
  * Resend SDK, keeping zero extra runtime dependencies.
  */
-const enroll = async (email: string, name: string, key: string, audience: string): Promise<boolean> => {
+const enroll = async (email: string, key: string, audience: string): Promise<boolean> => {
   try {
     const res = await fetch(`https://api.resend.com/audiences/${encodeURIComponent(audience)}/contacts`, {
       method: 'POST',
@@ -80,7 +79,6 @@ const enroll = async (email: string, name: string, key: string, audience: string
       },
       body: JSON.stringify({
         email,
-        first_name: name,
         unsubscribed: false,
       }),
     });
@@ -145,11 +143,10 @@ export const POST: RequestHandler = async ({ request }) => {
   }
 
   const email = typeof body.email === 'string' ? body.email.trim() : '';
-  const name = typeof body.full_name === 'string' ? body.full_name.trim() : '';
   const token = typeof body.token === 'string' ? body.token.trim() : '';
 
-  const errs = waitlist.validate({ email, full_name: name });
-  if (errs.email || errs.full_name) {
+  const errs = waitlist.validate({ email });
+  if (errs.email) {
     return Response.json({ errors: errs }, { status: 400 });
   }
 
@@ -165,7 +162,7 @@ export const POST: RequestHandler = async ({ request }) => {
     return Response.json({ error: 'Sorry! We suspect that you are not a human.' }, { status: 403 });
   }
 
-  const enrolled = await enroll(email, name, RESEND_API_KEY, RESEND_AUDIENCE_ID);
+  const enrolled = await enroll(email, RESEND_API_KEY, RESEND_AUDIENCE_ID);
   if (!enrolled) {
     return Response.json({ error: 'Unable to save your waitlist request. Please try again.' }, { status: 502 });
   }

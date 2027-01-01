@@ -1,10 +1,10 @@
 ---
-title: 'From PRD to Pull Request: the flight record'
+title: 'All you need is a design document'
 description: 'PRD committed at 07:10; pull request landed at 10:12. Between them: two phases, seven commits, six review rounds, two planning inputs, three OKF-grounded planner rulings, and 24 agents.'
 kind: record
 ---
 
-# From PRD to Pull Request: the flight record
+# All you need is a design document
 
 PRD committed at 07:10; pull request landed at 10:12. Between them: two phases, seven commits, six review rounds, two planning inputs, three OKF-grounded planner rulings, and 24 agents.
 
@@ -25,18 +25,17 @@ Planning took 18 minutes across 3 agents (17.7k output tokens). Execution took 1
   <img
     src="/flight-record-timeline-1360.webp"
     srcset="/flight-record-timeline-1360.webp 1360w, /flight-record-timeline.webp 2720w"
-    sizes="(max-width: 1023px) 100vw, 1344px"
+    sizes="(max-width: 1023px) 100vw, 1024px"
     alt="Timeline of the run, 06:50 to 10:15: planning, then Phase 1's build, reviews, fix passes and landing from 07:11 to 08:37, then Phase 2's from 08:37 to its zero-finding close."
     width="2720"
     height="1530"
-    loading="lazy"
   />
 </a>
 
 <table>
   <thead>
     <tr>
-      <th scope="col"></th>
+      <th scope="col">Metric</th>
       <th scope="col">Planning</th>
       <th scope="col">Phase 1: freshness gate</th>
       <th scope="col">Phase 2: landing pipeline</th>
@@ -57,13 +56,13 @@ Planning took 18 minutes across 3 agents (17.7k output tokens). Execution took 1
     </tr>
     <tr>
       <th scope="row">Review rounds</th>
-      <td data-label="Planning">—</td>
+      <td data-label="Planning">n/a</td>
       <td data-label="Phase 1: freshness gate">4 (3 designed, 1 planner-sanctioned)</td>
       <td data-label="Phase 2: landing pipeline">2 (closed under the cap)</td>
     </tr>
     <tr>
       <th scope="row">Blocking findings</th>
-      <td data-label="Planning">—</td>
+      <td data-label="Planning">n/a</td>
       <td data-label="Phase 1: freshness gate">19 → 0</td>
       <td data-label="Phase 2: landing pipeline">15 → 0</td>
     </tr>
@@ -86,11 +85,10 @@ Twenty-four agents, one machine:
   <img
     src="/flight-record-comic-1360.webp"
     srcset="/flight-record-comic-1360.webp 1360w, /flight-record-comic.webp 2720w"
-    sizes="(max-width: 1023px) 100vw, 1344px"
+    sizes="(max-width: 1023px) 100vw, 1024px"
     alt="From proposal to done: an eighteen-panel comic of the run, from the proposal arriving to the final recheck clearing at zero issues."
     width="2720"
     height="1530"
-    loading="lazy"
   />
 </a>
 
@@ -149,9 +147,9 @@ Fifty-one dispatches total: 24 sticky reviewer session resumptions and 6 verbati
 
 The control plane is a three-construct markdown grammar evaluated by agents:
 
-- `step` — ordered instructions loaded one step at a time.
-- `cycle` — guarded repetition with declared closure authority, carried state, round cap, and overflow action.
-- `condition` — named branch guards evaluated in order without an expression evaluator.
+- `step`: ordered instructions loaded one step at a time.
+- `cycle`: guarded repetition with declared closure authority, carried state, round cap, and overflow action.
+- `condition`: named branch guards evaluated in order without an expression evaluator.
 
 Harness primitives: fork an agent, signal a live session, and join on completion within declared concurrency limits. Observed counterparts across the run:
 
@@ -172,7 +170,7 @@ Harness primitives: fork an agent, signal a live session, and join on completion
     <tr>
       <th scope="row"><code>limit</code> + <code>overflow</code></th>
       <td data-label="Prevents">Runaway rounds</td>
-      <td data-label="Observed">Phase 1 hit the three-round cap; overflow engaged; the extra round was a planner ruling — a reserved extension, not improvisation</td>
+      <td data-label="Observed">Phase 1 hit the three-round cap; overflow engaged; the extra round was a planner ruling (a reserved extension, not improvisation)</td>
     </tr>
     <tr>
       <th scope="row"><code>carry</code></th>
@@ -204,23 +202,26 @@ Harness primitives: fork an agent, signal a live session, and join on completion
 
 ## Three state machines
 
-### Orchestrator
-
-Ingest plan → dispatch ready phase → review cycle (panel → verdicts → relay) → escalate out-of-license items to planner → closure gate → land, release locks, dispatch next phase. Closure requires all expected verdicts in with zero blocking findings; rounds cap at 3 (4 on planner sanction).
-
-### Builder
-
-Bootstrap → research → implement → reconcile deltas → exit; then fix against verdicts, apply rulings, or run closure (`sanity` → `docs` → `changelog` → `commit`). Escalates wrong premises, scope questions, and out-of-license fixes instead of guessing (3 escalations, 8 items resolved via OKF).
-
-### Reviewer
-
-Loads assigned criteria, runs checks, and returns pass, warning, or blocking findings with file/line location, cause, and fix classification. Standing and role-matched reviewers stay strictly within scope.
+<div class="machines">
+  <section>
+    <h3>Orchestrator</h3>
+    <p>Ingest plan → dispatch ready phase → review cycle (panel → verdicts → relay) → escalate out-of-license items to planner → closure gate → land, release locks, dispatch next phase. Closure requires all expected verdicts in with zero blocking findings; rounds cap at 3 (4 on planner sanction).</p>
+  </section>
+  <section>
+    <h3>Builder</h3>
+    <p>Bootstrap → research → implement → reconcile deltas → exit; then fix against verdicts, apply rulings, or run closure (<code>sanity</code> → <code>docs</code> → <code>changelog</code> → <code>commit</code>). Escalates wrong premises, scope questions, and out-of-license fixes instead of guessing (3 escalations, 8 items resolved via OKF).</p>
+  </section>
+  <section>
+    <h3>Reviewer</h3>
+    <p>Loads assigned criteria, runs checks, and returns pass, warning, or blocking findings with file/line location, cause, and fix classification. Standing and role-matched reviewers stay strictly within scope.</p>
+  </section>
+</div>
 
 ## The scrutiny, shown
 
 Sample round-1 finding:
 
-> Both files carry their creation stamp, November 22, while a November 26 commit substantively edited both description lines — real content under the plan's own strip rule. Git truth is November 26; both stamps are four days stale; a repair write is required. Instrument: day-granularity compare of frontmatter against each file's last content commit, run against the worktree's real history. Fix classification: in license — restamp both to their commit truth, prose format preserved.
+> Both files carry their creation stamp, November 22, while a November 26 commit substantively edited both description lines (real content under the plan's own strip rule). Git truth is November 26; both stamps are four days stale; a repair write is required. Instrument: day-granularity compare of frontmatter against each file's last content commit, run against the worktree's real history. Fix classification: in license, restamp both to their commit truth, prose format preserved.
 
 Blocking findings across rounds:
 
@@ -246,12 +247,12 @@ Blocking findings across rounds:
     <tr>
       <th scope="row">3</th>
       <td data-label="Phase 1 blocking">3</td>
-      <td data-label="Phase 2 blocking">— (closed)</td>
+      <td data-label="Phase 2 blocking">closed</td>
     </tr>
     <tr>
       <th scope="row">4</th>
       <td data-label="Phase 1 blocking">0</td>
-      <td data-label="Phase 2 blocking">—</td>
+      <td data-label="Phase 2 blocking">closed</td>
     </tr>
   </tbody>
 </table>

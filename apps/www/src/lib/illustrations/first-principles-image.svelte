@@ -10,7 +10,7 @@
     </div>
     <div class="card-phase gated">
       <span class="card-label q-mono">phase 2: verify and format</span>
-      <p class="q-caption">Schema and checklist revealed only after reasoning settles — reusing warm context.</p>
+      <p class="q-caption">Schema and checklist revealed only after reasoning settles, reusing warm context.</p>
     </div>
   </div>
 </Card>

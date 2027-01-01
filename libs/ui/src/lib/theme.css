@@ -195,11 +195,13 @@
   /* accents in role */
   --q-accent: var(--q-primary-85); /* fills, cursors, underscore */
   --q-accent-text: var(--q-secondary-30); /* emphasis text / links on light · 9.33:1 on white */
+  --q-accent-lift: var(--q-secondary-30); /* primary emphasis text switching to cyan on dark */
   --q-accent-soft: var(--q-secondary-80); /* soft cobalt accents */
 
   /* tertiary accent — plum-berry pair, theme-fixed */
   --q-accent-tertiary-bg: var(--q-tertiary-80);
   --q-accent-tertiary-text: var(--q-tertiary-20);
+  --q-tertiary-text: var(--q-tertiary-50); /* plum text on light · 4.35:1 on paper */
 
   /* release statuses — bright fill + dark ink on both themes (midnight-navy.md);
      color never travels without its label */
@@ -259,10 +261,12 @@
 
   --q-accent: var(--q-primary-85);
   --q-accent-text: var(--q-secondary-30);
+  --q-accent-lift: var(--q-secondary-30);
   --q-accent-soft: var(--q-secondary-80);
 
   --q-accent-tertiary-bg: var(--q-tertiary-80);
   --q-accent-tertiary-text: var(--q-tertiary-20);
+  --q-tertiary-text: var(--q-tertiary-50);
 
   --q-status-live-bg: var(--q-primary-85);
   --q-status-live-text: var(--q-secondary-30);
@@ -316,10 +320,12 @@
 
   --q-accent: var(--q-primary-85);
   --q-accent-text: var(--q-secondary-70); /* emphasis text / links on dark · 6.26:1 on card */
+  --q-accent-lift: var(--q-primary-85); /* cyan emphasis text on dark · 11.42:1 on canvas */
   --q-accent-soft: var(--q-secondary-80);
 
   --q-accent-tertiary-bg: var(--q-tertiary-80);
   --q-accent-tertiary-text: var(--q-tertiary-20);
+  --q-tertiary-text: var(--q-tertiary-80); /* plum emphasis text on dark · 9.51:1 on canvas */
 
   /* release statuses — bright fill + dark ink on both themes (midnight-navy.md) */
   --q-status-live-bg: var(--q-primary-85);
@@ -374,7 +380,9 @@
     --q-border-strong: var(--q-nv-60);
 
     --q-accent-text: var(--q-secondary-70);
+    --q-accent-lift: var(--q-primary-85);
     --q-accent-soft: var(--q-secondary-80);
+    --q-tertiary-text: var(--q-tertiary-80);
 
     --q-status-live-bg: var(--q-primary-85);
     --q-status-live-text: var(--q-secondary-30);
@@ -705,21 +713,20 @@ pre {
   max-inline-size: var(--q-measure);
 }
 
-/* label — mono micro-label, the kit's signature caption treatment */
+/* label — quiet caption role, body face, sentence case, untracked */
 .q-label {
-  font-family: var(--q-font-mono);
-  font-size: var(--q-fs-0);
-  font-weight: 400;
-  line-height: var(--q-lh-0);
-  letter-spacing: var(--q-tracking-wider);
-  text-transform: uppercase;
-  color: var(--q-text-faint);
+  font-family: var(--q-font-sans);
+  font-size: var(--q-fs-1);
+  font-weight: 500;
+  line-height: var(--q-lh-1);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--q-text-muted);
   margin: 0;
 }
 
-/* Trial (type handoff): console eyebrows tighten to +0.08em — site labels keep +0.12em */
 .q-label--console {
-  letter-spacing: var(--q-tracking-wide);
+  letter-spacing: 0;
 }
 
 .q-code {

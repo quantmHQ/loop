@@ -13,17 +13,16 @@
 
 <div class="blog">
   <section>
-    <h1 class="q-title">Blog</h1>
-    {#each data.posts as post (post.slug)}
+    <h1 class="q-title">Quantm Blog</h1>
+    <div class="posts">
+      {#each data.posts as post (post.slug)}
       <article>
         <header>
-          <div class="eyebrow">
-            <Pill title={post.category} />
-          </div>
           <h2>
             <a href={`/blog/${post.slug}`}>{post.title}</a>
           </h2>
           <div class="meta">
+            <Pill title={post.category} />
             <div class="meta-date">
               <Icon name="calendar" size={12} />
               <time datetime={post.date}>{format(post.date)}</time>
@@ -38,6 +37,7 @@
           <p>{post.excerpt}</p>
         </div>
       </article>
-    {/each}
+      {/each}
+    </div>
   </section>
 </div>

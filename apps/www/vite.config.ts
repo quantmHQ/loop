@@ -4,12 +4,14 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { mdsvex } from 'mdsvex';
 import { defineConfig } from 'vite';
 
+import { toc } from './src/lib/toc.ts';
+
 export default defineConfig({
   plugins: [
     // Content is .svx and never a route: mdsvex compiles the Svelte markup
     // the pages carry, and sveltekit() keeps its default extensions so no .md
     // can become a page by landing under routes/.
-    mdsvex({ extensions: ['.svx'], heading_ids: true, plugins: [anchors()] }),
+    mdsvex({ extensions: ['.svx'], heading_ids: true, plugins: [anchors()], parse_plugins: [toc()] }),
     sveltekit({
       // adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
       // If your environment is not supported, or you settled on a specific environment, switch out the adapter.
