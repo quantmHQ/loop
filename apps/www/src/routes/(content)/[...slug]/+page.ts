@@ -20,6 +20,7 @@ export const load: PageLoad = ({ params }) => {
       date: page.date,
       author: page.author,
       category: page.category,
+      image: page.image,
       title: `${page.title} | Quantm`,
       description: page.description,
     };

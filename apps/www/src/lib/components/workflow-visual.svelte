@@ -151,6 +151,7 @@
   let cursor = 1;
   let duration = 1100;
   let pinned = true;
+  let scrolled = $state(false);
 
   const held = $derived(paused || hovering || focusing);
 
@@ -346,6 +347,7 @@
   const onscroll = (event: UIEvent) => {
     const node = event.currentTarget as HTMLElement;
     pinned = node.scrollHeight - node.scrollTop - node.clientHeight < 24;
+    scrolled = node.scrollTop > 2;
   };
 
   onMount(() => {
@@ -366,6 +368,7 @@
     if (snapshot && pinned) {
       node.scrollTop = node.scrollHeight;
     }
+    scrolled = node.scrollTop > 2;
   };
 </script>
 
@@ -387,7 +390,7 @@
     </div>
 
     <div
-      class="screen"
+      class={['screen', { scrolled }]}
       {@attach follow}
       role="region"
       aria-label="Workflow output"
@@ -568,6 +571,10 @@
     padding: var(--q-space-md);
     display: flex;
     flex-direction: column;
+
+    &.scrolled {
+      mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 100%);
+    }
   }
 
   .log {
@@ -758,6 +765,14 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  @container visual (max-width: 440px) {
+    .call,
+    .leap {
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
   }
 

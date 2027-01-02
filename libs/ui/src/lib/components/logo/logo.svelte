@@ -45,6 +45,10 @@
 </svg>
 
 <style lang="postcss">
+  svg {
+    color: light-dark(var(--q-ink), var(--q-white));
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .animate {
       animation: prompt-blink 1.25s ease-in-out infinite;

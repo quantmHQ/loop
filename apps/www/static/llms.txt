@@ -1,6 +1,6 @@
 # Quantm
 
-> Quantm is a progressive disclosure engine for long running  agenetic  workflows. It feeds coding agents one workflow step at a time and backs each step with an OKF knowledge graph to prevent context drift.
+> Quantm is a progressive disclosure engine for long-running agentic workflows. It feeds coding agents one workflow step at a time and backs each step with an OKF knowledge graph to prevent context drift.
 
 ## Core
 
@@ -15,7 +15,7 @@
 ## Blog
 
 - [Quantm Blog](https://quantm.io/blog): Engineering posts on Go concurrency, agentic workflows, and context control.
-- [Concurrency Management in Golang Exploring Mutexes and Channels](https://quantm.io/blog/golang-channels): Guide to coordinating Go goroutines using channels and mutexes.
+- [Go Concurrency: Mutexes and Channels Explained](https://quantm.io/blog/golang-channels): Guide to coordinating Go goroutines using channels and mutexes.
 - [Synchronization in Go: Mutex Explained](https://quantm.io/blog/golang-sync): Guide to `sync.Mutex`, `sync.RWMutex`, `sync.WaitGroup`, and `sync.Once`.
 
 ## Legal

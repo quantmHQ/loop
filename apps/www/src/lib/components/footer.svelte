@@ -3,11 +3,19 @@
 </script>
 
 <script lang="ts">
+  const redirect = (label: string, href: string) => {
+    gtag('event', 'footer_click', {
+      event_label: label,
+      link_url: href,
+    });
+  };
+
   const consult = () => {
     gtag('event', 'banner_click', {
       event_label: 'footer_consult',
       value: 1,
     });
+    redirect('consult', '/consult');
   };
 </script>
 
@@ -20,8 +28,8 @@
         <strong>Need Cross-Harness Workflows &amp; Multi-Repo Memory?</strong>
       </p>
       <p class="desc">
-        Join the Quantm Cloud waitlist for a GUI to build and debug workflows, shared team knowledge graphs across
-        repositories, and loops where Claude and Gemini work together across harnesses.
+        Talk to us for multi-repo memory, a GUI workflow builder, and cross-harness workflows where Claude and Gemini
+        work together.
       </p>
 
       <div class="actions">
@@ -35,20 +43,56 @@
       <div class="group">
         <span class="q-label">Product</span>
         <ul>
-          <li><a href="/#how-it-works">How it works</a></li>
-          <li><a href="/#workflows">Workflows</a></li>
-          <li><a href="/all-you-need-is-a-design-document">Flight record</a></li>
-          <li><a href="/get-started">Docs</a></li>
-          <li><a href="/blog">Blog</a></li>
-          <li><a href="/about">About</a></li>
+          <li>
+            <a href="/#how-it-works" onclick={() => redirect('how_it_works', '/#how-it-works')}>How it works</a>
+          </li>
+          <li><a href="/#workflows" onclick={() => redirect('workflows', '/#workflows')}>Workflows</a></li>
+          <li>
+            <a
+              href="/all-you-need-is-a-design-document"
+              onclick={() => redirect('flight_record', '/all-you-need-is-a-design-document')}
+            >
+              Flight record
+            </a>
+          </li>
+          <li><a href="/get-started" onclick={() => redirect('docs', '/get-started')}>Docs</a></li>
+          <li><a href="/blog" onclick={() => redirect('blog', '/blog')}>Blog</a></li>
+          <li><a href="/about" onclick={() => redirect('about', '/about')}>About</a></li>
         </ul>
       </div>
       <div class="group">
         <span class="q-label">Community</span>
         <ul>
-          <li><a href="https://github.com/quantmHQ" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-          <li><a href="https://discord.gg/wKrQbsw7Tv" target="_blank" rel="noopener noreferrer">Discord</a></li>
-          <li><a href="https://twitter.com/quantmHQ" target="_blank" rel="noopener noreferrer">X</a></li>
+          <li>
+            <a
+              href="https://github.com/quantmHQ"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick={() => redirect('github', 'https://github.com/quantmHQ')}
+            >
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://discord.gg/wKrQbsw7Tv"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick={() => redirect('discord', 'https://discord.gg/wKrQbsw7Tv')}
+            >
+              Discord
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://twitter.com/quantmHQ"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick={() => redirect('twitter', 'https://twitter.com/quantmHQ')}
+            >
+              X
+            </a>
+          </li>
         </ul>
       </div>
     </nav>
@@ -57,8 +101,12 @@
   <div class="legal">
     <span class="copy">&copy; {new Date().getFullYear()} quantm</span>
     <div class="links">
-      <a href="/legal/privacy-policy">Privacy Policy</a>
-      <a href="/legal/terms-of-service">Terms of Service</a>
+      <a href="/legal/privacy-policy" onclick={() => redirect('privacy_policy', '/legal/privacy-policy')}>
+        Privacy Policy
+      </a>
+      <a href="/legal/terms-of-service" onclick={() => redirect('terms_of_service', '/legal/terms-of-service')}>
+        Terms of Service
+      </a>
     </div>
   </div>
 </footer>

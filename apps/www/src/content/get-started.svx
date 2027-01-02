@@ -1,6 +1,6 @@
 ---
-title: Get started
-description: Install Quantm, wire your repo, and fly your first workflow in under two minutes.
+title: Get Started with Quantm MCP & Agent Workflows
+description: Install @quantm.io/loop, wire your repository, and run step-gated AI workflows across OpenCode, Claude Code, and Cursor in under two minutes.
 kind: guide
 ---
 

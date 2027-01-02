@@ -3,16 +3,24 @@
 </script>
 
 <script lang="ts">
-  const social = (label: string) => {
+  const redirect = (label: string, href: string) => {
+    gtag('event', 'header_click', {
+      event_label: label,
+      link_url: href,
+    });
+  };
+
+  const social = (label: string, href: string) => {
     gtag('event', 'social_click', {
       event_label: label,
     });
+    redirect(label, href);
   };
 </script>
 
 <header>
   <strong>
-    <a href="/" aria-label="quantm home">
+    <a href="/" aria-label="quantm home" onclick={() => redirect('home', '/')}>
       <Logo height="28" />
     </a>
   </strong>
@@ -20,16 +28,16 @@
   <nav aria-label="Primary">
     <ul>
       <li>
-        <a href="/#how-it-works">How it works</a>
+        <a href="/#how-it-works" onclick={() => redirect('how_it_works', '/#how-it-works')}>How it works</a>
       </li>
       <li>
-        <a href="/#workflows">Workflows</a>
+        <a href="/#workflows" onclick={() => redirect('workflows', '/#workflows')}>Workflows</a>
       </li>
       <li>
-        <a href="/all-you-need-is-a-design-document">Flight record</a>
+        <a href="/all-you-need-is-a-design-document" onclick={() => redirect('flight_record', '/all-you-need-is-a-design-document')}>Flight record</a>
       </li>
       <li>
-        <a href="/get-started">Docs</a>
+        <a href="/get-started" onclick={() => redirect('docs', '/get-started')}>Docs</a>
       </li>
     </ul>
   </nav>
@@ -41,7 +49,7 @@
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Quantm on GitHub"
-      onclick={() => social('github')}
+      onclick={() => social('github', 'https://github.com/quantmHQ')}
     >
       <Icon name="github" size={20} />
     </a>
@@ -50,7 +58,7 @@
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Quantm on Discord"
-      onclick={() => social('discord')}
+      onclick={() => social('discord', 'https://discord.gg/wKrQbsw7Tv')}
     >
       <Icon name="discord" size={20} />
     </a>
@@ -59,7 +67,7 @@
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Quantm on X (Twitter)"
-      onclick={() => social('twitter')}
+      onclick={() => social('twitter', 'https://twitter.com/quantmHQ')}
     >
       <Icon name="x" size={20} />
     </a>

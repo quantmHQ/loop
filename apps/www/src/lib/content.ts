@@ -12,6 +12,7 @@ interface Meta {
   date?: string;
   author?: string;
   category?: string;
+  image?: string;
 }
 
 interface Toc {

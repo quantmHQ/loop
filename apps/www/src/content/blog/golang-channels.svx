@@ -1,6 +1,6 @@
 ---
-title: Concurrency Management in Golang Exploring Mutexes and Channels
-description: Concurrency Management in Golang Exploring Mutexes and Channels — golang post on the Quantm blog.
+title: 'Go Concurrency: Mutexes and Channels Explained'
+description: 'Coordinate Go goroutines safely with channels and sync.Mutex. Practical concurrency examples covering buffered channels, locking, and race prevention.'
 excerpt: Learn how to handle concurrency in Go with mutexes and channels.
 date: '2024-10-10'
 author: Muhammad Asghar Ali
@@ -10,7 +10,7 @@ published: true
 
 # Concurrency Management in Golang Exploring Mutexes and Channels
 
-<img src="https://miro.medium.com/v2/resize:fit:4800/format:webp/0*T0hOgQ48Q3bK19Iw.jpeg" alt="Article illustration: concurrency management in Golang." loading="lazy" />
+<img src="/blog/golang-channels.webp" alt="Article illustration: concurrency management in Golang." width="1200" height="675" />
 
 Before understanding these two concepts we need to understand goroutines first. A goroutine is an independent function that executes simultaneously in some separate lightweight threads managed by Go.
 
@@ -91,7 +91,21 @@ func main() {
 
 **Output:**
 
-<img src="https://miro.medium.com/v2/resize:fit:4800/format:webp/1*rogAwkm0Bxrwori8pukNyg.png" alt="" loading="lazy" />
+```text
+> go run main.go
+
+Producing: 0
+Consuming: 0
+Producing: 1
+Consuming: 1
+Producing: 2
+Consuming: 2
+Producing: 3
+Consuming: 3
+Producing: 4
+Consuming: 4
+Channel closed. Exiting consumer.
+```
 
 The `producer` function sends integers to the channel `(ch)` in a loop. The channel is passed as an argument with the `chan<- int` syntax, indicating it's a send-only channel.
 
@@ -143,7 +157,21 @@ func main() {
 
 **Output:**
 
-<img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*APPq6L9yT548l5FS3A5T5A.png" alt="" loading="lazy" />
+```text
+> go run main.go
+
+Incrementing counter to: 1
+Incrementing counter to: 2
+Incrementing counter to: 3
+Incrementing counter to: 4
+Incrementing counter to: 5
+Incrementing counter to: 6
+Incrementing counter to: 7
+Incrementing counter to: 8
+Incrementing counter to: 9
+Incrementing counter to: 10
+Final counter value: 10
+```
 
 The `counter` variable is a shared resource protected by a mutex.
 

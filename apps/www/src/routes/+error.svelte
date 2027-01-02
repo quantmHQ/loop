@@ -14,22 +14,25 @@
 </script>
 
 <svelte:head>
-  <title>{page.status === 404 ? 'Page not found' : 'Something went wrong'} | Quantm</title>
+  <title>{page.status === 404 ? 'Page not found' : `Server error (${page.status})`} | Quantm</title>
   <meta name="robots" content="noindex" />
 </svelte:head>
 
 <section class="error">
   <p class="code">{page.status}</p>
   <h1>
-    {page.status === 404 ? 'This page rolled back out of existence.' : 'Something went wrong on our side.'}
+    {page.status === 404 ? 'This page rolled back out of existence.' : 'The server could not load this page.'}
   </h1>
   <p class="prose q-muted">
     {page.status === 404
       ? 'The page you are looking for does not exist or has been moved.'
-      : 'An unexpected error occurred. Try again, and if it persists, reach out to us.'}
+      : 'Reload the page to retry, or return to the home page or blog.'}
   </p>
   <div class="actions">
-    <Button href="/" kind="primary" size="md">Back to Home</Button>
+    {#if page.status !== 404}
+      <Button kind="primary" size="md" onclick={() => location.reload()}>Try again</Button>
+    {/if}
+    <Button href="/" kind={page.status === 404 ? 'primary' : 'secondary'} size="md">Back to Home</Button>
     <Button href="/blog" kind="secondary" size="md">Read the Blog</Button>
   </div>
 </section>

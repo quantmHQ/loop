@@ -1,6 +1,7 @@
 ---
 title: 'All you need is a design document'
 description: 'PRD committed at 07:10; pull request landed at 10:12. Between them: two phases, seven commits, six review rounds, two planning inputs, three OKF-grounded planner rulings, and 24 agents.'
+date: '2027-01-01'
 kind: record
 ---
 

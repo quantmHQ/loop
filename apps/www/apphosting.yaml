@@ -15,7 +15,7 @@ scripts:
 # $app/env/public during buildCommand.
 env:
   - variable: PUBLIC_GA_ID
-    value: G-VPHRZ2RXG0
+    value: G-42XDHJ0P6D
     availability:
       - BUILD
       - RUNTIME

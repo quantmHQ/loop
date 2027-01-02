@@ -22,8 +22,9 @@
     timer = setTimeout(() => {
       done = false;
     }, 2000);
-    gtag('event', 'banner_click', {
+    gtag('event', 'npm_copy', {
       event_label: event,
+      command: cmd,
       value: 1,
     });
   };
@@ -120,8 +121,17 @@
       width: 100%;
 
       code {
-        white-space: normal;
-        overflow-wrap: anywhere;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-inline: var(--q-space-sm);
+        font-size: var(--q-fs-0);
+      }
+    }
+
+    @media (max-width: 420px) {
+      code {
+        padding-right: var(--q-space-lg);
+        mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
       }
     }
   }

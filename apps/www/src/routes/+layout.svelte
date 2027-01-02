@@ -23,21 +23,37 @@
   let { children }: LayoutProps = $props();
   // Strip trailing slashes (except /) against the production origin to match hooks.server.ts canonicalization.
   let canonical = $derived(`${ORIGIN}${page.url.pathname === '/' ? '/' : page.url.pathname.replace(/\/+$/, '')}`);
+  let image = $derived(
+    typeof page.data.image === 'string' && page.data.image
+      ? page.data.image.startsWith('http')
+        ? page.data.image
+        : `${ORIGIN}${page.data.image}`
+      : `${ORIGIN}/og.png`,
+  );
   let article = $derived(
     typeof page.data.slug === 'string' &&
       (page.data.slug.startsWith('blog/') || page.data.slug === 'all-you-need-is-a-design-document'),
   );
   let schema = $derived.by(() => {
-    const segments = page.url.pathname.split('/').filter(Boolean);
-    const crumbs = [
+    const clean = page.url.pathname === '/' ? '' : page.url.pathname.replace(/\/+$/, '');
+    const parts = clean.split('/').filter(Boolean);
+    const title = String(page.data.title ?? '').replace(/ \| Quantm$/, '');
+    const crumbs: Record<string, unknown>[] = [
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/` },
-      ...segments.map((segment, index) => ({
-        '@type': 'ListItem',
-        position: index + 2,
-        name: index === segments.length - 1 ? String(page.data.title ?? segment).replace(/ \| Quantm$/, '') : segment,
-        item: `${ORIGIN}/${segments.slice(0, index + 1).join('/')}`,
-      })),
     ];
+
+    if (parts[0] === 'blog' && parts.length > 1) {
+      crumbs.push({ '@type': 'ListItem', position: 2, name: 'Blog', item: `${ORIGIN}/blog` });
+    }
+
+    if (parts.length > 0) {
+      crumbs.push({
+        '@type': 'ListItem',
+        position: crumbs.length + 1,
+        name: title || parts[parts.length - 1],
+        item: canonical,
+      });
+    }
 
     const graph: Record<string, unknown>[] = [
       {
@@ -56,17 +72,28 @@
         publisher: { '@id': `${ORIGIN}/#organization` },
       },
       {
-        '@type': 'Product',
-        '@id': `${ORIGIN}/#product`,
-        name: 'Quantm',
-        description: 'Context engineering workflow engine delivered as an MCP server for long-running coding agents.',
-        brand: { '@id': `${ORIGIN}/#organization` },
-      },
-      {
         '@type': 'BreadcrumbList',
         itemListElement: crumbs,
       },
     ];
+
+    if (clean === '' || clean === '/get-started') {
+      graph.push({
+        '@type': 'SoftwareApplication',
+        '@id': `${ORIGIN}/#software`,
+        name: 'Quantm',
+        url: ORIGIN,
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'macOS, Linux, Windows',
+        description: 'Context engineering workflow engine delivered as an MCP server for long-running coding agents.',
+        publisher: { '@id': `${ORIGIN}/#organization` },
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+      });
+    }
 
     if (article) {
       const author =
@@ -76,9 +103,11 @@
 
       graph.push({
         '@type': 'Article',
-        headline: String(page.data.title ?? '').replace(/ \| Quantm$/, ''),
+        headline: title,
         description: page.data.description,
         url: canonical,
+        image,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
         author,
         publisher: { '@id': `${ORIGIN}/#organization` },
         ...(typeof page.data.date === 'string' && page.data.date ? { datePublished: page.data.date } : {}),
@@ -110,9 +139,16 @@
     <meta property="og:title" content={page.data.title} />
     <meta property="og:description" content={page.data.description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={image} />
+    {#if !page.data.image}
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+    {/if}
+    <meta property="og:image:alt" content={page.data.title} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={page.data.title} />
     <meta name="twitter:description" content={page.data.description} />
+    <meta name="twitter:image" content={image} />
     <svelte:element this={'script'} type="application/ld+json">{schema}</svelte:element>
   {/if}
 </svelte:head>

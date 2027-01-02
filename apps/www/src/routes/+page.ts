@@ -75,6 +75,7 @@ export const load: PageLoad = () => {
     workflows: copy.workflows,
     harnesses: copy.harnesses,
     title: 'Context Engineering for long running agents | Quantm',
-    description: copy.hero.content.replace(/<[^>]*>/g, ''),
+    description:
+      'Quantm is an MCP workflow engine that feeds coding agents one step at a time with OKF memory to prevent context drift in OpenCode, Claude Code, and Cursor.',
   };
 };
