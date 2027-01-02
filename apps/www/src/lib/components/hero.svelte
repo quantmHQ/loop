@@ -27,7 +27,7 @@
   <div class="content">
     <h1>
       <span class="context">Context</span> Engineering<br />
-      for <span class="run">Long Running</span> Agents.
+      for <span class="run">Long Horizon</span> Agents.
     </h1>
     <p class="prose">{content}</p>
     <div class="actions">

@@ -85,7 +85,7 @@
         url: ORIGIN,
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'macOS, Linux, Windows',
-        description: 'Context engineering workflow engine delivered as an MCP server for long-running coding agents.',
+        description: 'Context engineering workflow engine delivered as an MCP server for long horizon coding agents.',
         publisher: { '@id': `${ORIGIN}/#organization` },
         offers: {
           '@type': 'Offer',

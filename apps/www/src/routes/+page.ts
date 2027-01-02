@@ -1,5 +1,3 @@
-import type { Stat } from '#lib/components/stats.svelte';
-
 import type { PageLoad } from './$types';
 import data from './data.json';
 
@@ -47,6 +45,17 @@ export interface HarnessItem {
   integration: string;
 }
 
+export interface ProofItem {
+  value: string;
+  label: string;
+}
+
+export interface Proof {
+  lead: string;
+  items: ProofItem[];
+  link: Link;
+}
+
 export interface Hero {
   title: string;
   content: string;
@@ -57,7 +66,7 @@ export interface Hero {
 
 interface Copy {
   hero: Hero;
-  stats: Stat[];
+  proof: Proof;
   stages: StageItem[];
   capabilities: CapabilityItem[];
   workflows: WorkflowItem[];
@@ -69,12 +78,12 @@ export const load: PageLoad = () => {
 
   return {
     hero: copy.hero,
-    stats: copy.stats,
+    proof: copy.proof,
     stages: copy.stages,
     capabilities: copy.capabilities,
     workflows: copy.workflows,
     harnesses: copy.harnesses,
-    title: 'Context Engineering for long running agents | Quantm',
+    title: 'Context Engineering for long horizon agents | Quantm',
     description:
       'Quantm is an MCP workflow engine that feeds coding agents one step at a time with OKF memory to prevent context drift in OpenCode, Claude Code, and Cursor.',
   };

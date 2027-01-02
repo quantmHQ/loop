@@ -1,29 +1,28 @@
 {
   "hero": {
-    "title": "Context Engineering for Long Running Agents.",
+    "title": "Context Engineering for Long Horizon Agents.",
     "content": "Quantm feeds agents one workflow step at a time without drift.",
     "cmd": "npx -y @quantm.io/loop@latest --install",
     "caption": "Works with OpenCode, Claude Code, and Cursor.",
     "consult": "Talk to us for multi-repo memory, a GUI workflow builder, and workflow execution across harnesses."
   },
-  "stats": [
-    {
-      "value": "97%",
-      "label": "Decisions broken without memory"
-    },
-    {
-      "value": "80%",
-      "label": "Fewer prompt tokens via OKF"
-    },
-    {
-      "value": "<300µs",
-      "label": "Knowledge lookup"
-    },
-    {
-      "value": "4.5×",
-      "label": "Reasoning drop across phases"
+  "proof": {
+    "lead": "One design doc in. A merged PR three hours later. No one watching.",
+    "items": [
+      { "value": "3h 20m", "label": "PRD commit to landed PR" },
+      { "value": "24", "label": "agents on one machine, 0 human stops once execution started" },
+      { "value": "34", "label": "blocking findings in round one, 0 by the close" },
+      { "value": "3-round", "label": "cap hit, extended once by a planner ruling, not a human" },
+      {
+        "value": "$18",
+        "label": "at Google list rates, $47 at Anthropic's (published rates, Dec 30 2026, standard tier, no batch discount)"
+      }
+    ],
+    "link": {
+      "label": "Read the run",
+      "href": "/all-you-need-is-a-design-document"
     }
-  ],
+  },
   "stages": [
     {
       "id": "disclose",

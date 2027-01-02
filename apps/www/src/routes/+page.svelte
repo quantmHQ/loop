@@ -3,7 +3,7 @@
   import HarnessBand from '#lib/components/harness-band.svelte';
   import Hero from '#lib/components/hero.svelte';
   import KnowledgePolicy from '#lib/components/knowledge-policy.svelte';
-  import Stats from '#lib/components/stats.svelte';
+  import Proof from '#lib/components/proof.svelte';
   import WorkflowsTable from '#lib/components/workflows-table.svelte';
 
   import type { PageProps } from './$types';
@@ -15,7 +15,7 @@
 
 <Hero {...data.hero} />
 
-<Stats items={data.stats} />
+<Proof {...data.proof} />
 
 <ContextLoop stages={data.stages} />
 

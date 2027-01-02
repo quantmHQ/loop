@@ -1,10 +1,10 @@
 # Quantm
 
-> Quantm is a progressive disclosure engine for long-running agentic workflows. It feeds coding agents one workflow step at a time and backs each step with an OKF knowledge graph to prevent context drift.
+> Quantm is a progressive disclosure engine for long horizon agentic workflows. It feeds coding agents one workflow step at a time and backs each step with an OKF knowledge graph to prevent context drift.
 
 ## Core
 
-- [Home](https://quantm.io/): Context engineering for long-running agents — progressive disclosure, first-principles execution, and OKF memory.
+- [Home](https://quantm.io/): Context engineering for long horizon agents — progressive disclosure, first-principles execution, and OKF memory.
 - [Get started](https://quantm.io/get-started): Install `@quantm.io/loop`, configure OpenCode, Claude Code, or Cursor, and launch your first workflow.
 - [About Quantm](https://quantm.io/about): Why Quantm was built to stop cold starts, lossy compaction, context rot, context gravity, and prompt gaming.
 
